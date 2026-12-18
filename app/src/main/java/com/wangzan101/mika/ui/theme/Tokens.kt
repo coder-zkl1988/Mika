@@ -7,19 +7,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** 词标「Mika」统一用这个字重:比标题轻一档,顶栏、侧栏、回答头看起来是同一个名字。 */
-val WordmarkWeight = FontWeight.Medium
-
 /** 字号与字重。只定大小、字重、行高,颜色由用的地方给。 */
-object MikaType {
+object IYoungType {
+    val Wordmark = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.55).sp)
+    val Badge = TextStyle(fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
     /** 大标题:空状态、欢迎页。 */
     val LargeTitle = TextStyle(fontSize = 28.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)
     /** 页面标题:顶栏。 */
     val Title = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     /** 正文、行标题。 */
-    val Body = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal)
+    val Body = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal)
     /** 卡片标题等需要强调的正文。 */
-    val BodyStrong = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
+    val BodyStrong = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     /** 说明文字。 */
     val Caption = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal)
     /** 分组小标题。 */
@@ -35,7 +34,7 @@ object MikaType {
 }
 
 /** 间距。页面左右留 [Page]。 */
-object MikaSpace {
+object IYoungSpace {
     val S4 = 4.dp
     val S8 = 8.dp
     val S12 = 12.dp
@@ -46,11 +45,11 @@ object MikaSpace {
 }
 
 /** 各类元素的尺寸。 */
-object MikaSize {
+object IYoungSize {
     val TopBar = 56.dp
     val IconButton = 40.dp
     val RowMin = 52.dp
-    val Button = 52.dp
+    val Button = 50.dp
     val Composer = 52.dp
     val Icon = 22.dp
     /** 列表行左边的图标块,里面的图形是 [TileIcon]。 */
@@ -62,37 +61,37 @@ object MikaSize {
 }
 
 /** 圆角。 */
-object MikaRadius {
+object IYoungRadius {
     /** 极小:徽标、圆点。 */
     val Micro = 4.dp
     val BubbleTail = 6.dp
-    val Tile = 9.dp
+    val Tile = 8.dp
     /** 小卡片、图片、芯片。 */
     val Chip = 12.dp
-    val Button = 14.dp
+    val Button = 12.dp
     val Card = 16.dp
     val Bubble = 20.dp
     /** 聊天里用户、回答气泡的圆角。 */
-    val ChatBubble = 16.dp
+    val ChatBubble = 20.dp
     /** 大卡片、对话框、底部弹窗。 */
-    val Sheet = 24.dp
+    val Sheet = 28.dp
 }
 
 /** 常用形状;顶层常量,重组时不新建。 */
-object MikaShapes {
-    val Micro = RoundedCornerShape(MikaRadius.Micro)
-    val Card = RoundedCornerShape(MikaRadius.Card)
-    val Chip = RoundedCornerShape(MikaRadius.Chip)
-    val Sheet = RoundedCornerShape(MikaRadius.Sheet)
+object IYoungShapes {
+    val Micro = RoundedCornerShape(IYoungRadius.Micro)
+    val Card = RoundedCornerShape(IYoungRadius.Card)
+    val Chip = RoundedCornerShape(IYoungRadius.Chip)
+    val Sheet = RoundedCornerShape(IYoungRadius.Sheet)
     /** 底部弹窗:上面两个角圆、下面直角。 */
-    val SheetTop = RoundedCornerShape(topStart = MikaRadius.Bubble, topEnd = MikaRadius.Bubble)
+    val SheetTop = RoundedCornerShape(topStart = IYoungRadius.Bubble, topEnd = IYoungRadius.Bubble)
     /** 用户消息气泡:四角一样,和卡片同一种圆角;谁说的靠颜色和左右分。 */
-    val UserBubble = RoundedCornerShape(MikaRadius.ChatBubble)
-    /** Mika 的回答:四角一样,和用户气泡、下面的任务卡片、文件卡片一致。 */
-    val AnswerBubble = RoundedCornerShape(MikaRadius.ChatBubble)
-    val Button = RoundedCornerShape(MikaRadius.Button)
-    val Tile = RoundedCornerShape(MikaRadius.Tile)
+    val UserBubble = RoundedCornerShape(IYoungRadius.ChatBubble)
+    /** iYoung 的回答:四角一样,和用户气泡、下面的任务卡片、文件卡片一致。 */
+    val AnswerBubble = RoundedCornerShape(IYoungRadius.ChatBubble)
+    val Button = RoundedCornerShape(IYoungRadius.Button)
+    val Tile = RoundedCornerShape(IYoungRadius.Tile)
     /** 输入栏外壳:固定圆角,多行时圆角不变(不像 [Pill] 那样随高度变圆)。 */
-    val Composer = RoundedCornerShape(MikaRadius.Sheet)
+    val Composer = RoundedCornerShape(24.dp)
     val Pill = CircleShape
 }

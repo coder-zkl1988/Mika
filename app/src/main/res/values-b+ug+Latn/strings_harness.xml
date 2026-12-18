@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">Karxana hësabatigha kirish</string>
+    <string name="harness_scope">Tor körgüchten kirip karxana modëlini ishliting. Yëngi söhbetning uchur we esli qoshumche höjjetliri (her biri 200 MB ghiche) masqedemlinidu. Konilirini birlep tallang.</string>
+    <string name="harness_server">Karxana mulazimëtiri</string>
+    <string name="harness_models">Karxana modëlliri</string>
+    <string name="harness_no_models">Bu hësabatqa modël bërilmigen.</string>
+    <string name="harness_vision">Resim</string>
+    <string name="harness_no_tools">Qoral yoq</string>
+    <string name="harness_address_error">Yolsiz HTTPS adrësi kirgüzüng.</string>
+    <string name="harness_version_error">Bu mulazimëtir karxana kirishini qollimaydu.</string>
+    <string name="harness_denied">Kirelmidingiz. Qayta sinang.</string>
+    <string name="harness_storage">Hësabat uchuri saqlanmidi.</string>
+    <string name="harness_unavailable">Torni tekshürüp qayta sinang.</string>
+    <string name="harness_logout_notice">Karxana modëli we masqedem xatirisi yoshurulidu. Yerlik söhbetler saqlinidu.</string>
+    <string name="harness_logout_unconfirmed">Bu tëlëfondin chiqtingiz. Mulazimëtirdin chiqqanliqingiz jezmlestürülmidi.</string>
+</resources>

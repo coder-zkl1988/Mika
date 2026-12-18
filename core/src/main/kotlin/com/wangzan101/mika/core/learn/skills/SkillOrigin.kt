@@ -22,7 +22,7 @@ data class SkillOrigin(
     val license: String? = null,
     /** 导入时做过的修正([SkillDiscovery] 的修正码)。 */
     val adapters: List<String> = emptyList(),
-    /** [FORMAT_STANDARD]:别家的标准技能,原样保存、读取时加附注;[FORMAT_MIKA]:本来就是 Mika 的格式。 */
+    /** [FORMAT_STANDARD]:别家的标准技能,原样保存、读取时加附注;[FORMAT_MIKA]:本来就是 iYoung 的格式。 */
     val format: String = FORMAT_STANDARD,
     /** 导入后用户在本机改过。 */
     val edited: Boolean = false,

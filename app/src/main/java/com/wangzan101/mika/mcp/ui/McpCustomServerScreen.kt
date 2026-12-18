@@ -48,17 +48,17 @@ import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.openInSystemBrowser
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSpace
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSpace
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -95,7 +95,7 @@ fun McpCustomServerScreen(
     val hasSavedToken = savedId != null && savedId in savedTokenIds
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val signInLabel = stringResource(R.string.mcp_servers_sign_in)
     val signInOk = stringResource(R.string.mcp_servers_sign_in_ok)
     val transportIds = listOf("streamable-http", "http-sse", "stdio")
@@ -172,14 +172,14 @@ fun McpCustomServerScreen(
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
                 TopBar(
                     if (initial == null) stringResource(R.string.mcp_catalog_custom_server) else name.ifBlank { initial.name },
-                    MikaIcons.Back,
+                    IYoungIcons.Back,
                     onBack,
                     stringResource(R.string.back),
                 )
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = MikaSpace.Page),
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = IYoungSpace.Page),
                 ) {
-                    Spacer(Modifier.height(MikaSpace.S4))
+                    Spacer(Modifier.height(IYoungSpace.S4))
                     GroupCard(note = if (transport == "stdio") stringResource(R.string.mcp_servers_stdio_help) else null) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -236,23 +236,23 @@ fun McpCustomServerScreen(
                                 stringResource(R.string.mcp_servers_use_oauth),
                                 onClick = if (busy) null else ({ oauth = !oauth; feedback = null }),
                             ) {
-                                MikaSwitch(oauth, { oauth = it; feedback = null }, enabled = !busy)
+                                IYoungSwitch(oauth, { oauth = it; feedback = null }, enabled = !busy)
                             }
                             ListRow(
                                 null,
                                 stringResource(R.string.mcp_servers_allow_local_http),
                                 onClick = if (busy) null else ({ allowLocal = !allowLocal; feedback = null }),
                             ) {
-                                MikaSwitch(allowLocal, { allowLocal = it; feedback = null }, enabled = !busy)
+                                IYoungSwitch(allowLocal, { allowLocal = it; feedback = null }, enabled = !busy)
                             }
                         }
                     }
 
                     if (oauth && transport != "stdio") {
-                        MikaButton(
+                        IYoungButton(
                             text = if (signingIn) stringResource(R.string.mcp_servers_signing_in) else signInLabel,
                             onClick = {
-                                val saved = save() ?: return@MikaButton
+                                val saved = save() ?: return@IYoungButton
                                 signingIn = true
                                 scope.launch {
                                     try {
@@ -316,7 +316,7 @@ fun McpCustomServerScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            MikaIcons.Trash,
+                                            IYoungIcons.Trash,
                                             contentDescription = stringResource(R.string.mcp_servers_delete),
                                             modifier = Modifier.size(18.dp),
                                             tint = c.bad,
@@ -336,7 +336,7 @@ fun McpCustomServerScreen(
                             }
                         }
                         ListRow(
-                            MikaIcons.Plus,
+                            IYoungIcons.Plus,
                             stringResource(R.string.mcp_custom_add_header),
                             first = headers.isEmpty(),
                             titleColor = c.ink,
@@ -360,7 +360,7 @@ fun McpCustomServerScreen(
                             stringResource(R.string.mcp_servers_trust_annotations),
                             onClick = if (busy) null else ({ trustAnnotations = !trustAnnotations; feedback = null }),
                         ) {
-                            MikaSwitch(trustAnnotations, { trustAnnotations = it; feedback = null }, enabled = !busy)
+                            IYoungSwitch(trustAnnotations, { trustAnnotations = it; feedback = null }, enabled = !busy)
                         }
                     }
 
@@ -369,7 +369,7 @@ fun McpCustomServerScreen(
                             title = stringResource(R.string.mcp_custom_advanced),
                             expanded = advanced,
                             onToggle = { advanced = !advanced },
-                            icon = MikaIcons.Gear,
+                            icon = IYoungIcons.Gear,
                             first = true,
                         ) {
                             Hairline(start = 0.dp)
@@ -408,7 +408,7 @@ fun McpCustomServerScreen(
                     if (initial != null && onDeleted != null) {
                         GroupCard {
                             ListRow(
-                                MikaIcons.Trash,
+                                IYoungIcons.Trash,
                                 stringResource(R.string.mcp_servers_delete),
                                 titleColor = c.bad,
                                 tone = TileTone.Bad,
@@ -417,7 +417,7 @@ fun McpCustomServerScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(MikaSpace.S12))
+                    Spacer(Modifier.height(IYoungSpace.S12))
                 }
 
                 Column(Modifier.fillMaxWidth().background(c.bg)) {
@@ -429,7 +429,7 @@ fun McpCustomServerScreen(
                         feedback?.let { (text, isError) ->
                             Text(
                                 text,
-                                style = MikaType.Caption,
+                                style = IYoungType.Caption,
                                 color = if (isError) c.bad else c.ok,
                             )
                         }
@@ -437,10 +437,10 @@ fun McpCustomServerScreen(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            MikaButton(
+                            IYoungButton(
                                 text = stringResource(if (testing) R.string.mcp_servers_testing else R.string.mcp_servers_save_test),
                                 onClick = {
-                                    val saved = save() ?: return@MikaButton
+                                    val saved = save() ?: return@IYoungButton
                                     testing = true
                                     scope.launch {
                                         try {
@@ -466,7 +466,7 @@ fun McpCustomServerScreen(
                                 size = ButtonSize.Medium,
                                 enabled = !busy,
                             )
-                            MikaButton(
+                            IYoungButton(
                                 text = stringResource(R.string.mcp_servers_save),
                                 onClick = {
                                     if (save() != null) onSaved()

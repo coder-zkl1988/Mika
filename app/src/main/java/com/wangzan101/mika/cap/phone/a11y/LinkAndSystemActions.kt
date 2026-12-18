@@ -84,8 +84,8 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
     }
 
     /**
-     * 经安卓标准 intent 做系统动作(见 [SystemIntents])。先在 Mika 这边查谁接(能力检测,不用建屏):没有就 not_supported;
-     * 有几个时按 [SystemIntents.choose] 直接指定一个。再交给内置助手启动到 Mika 的屏(第一次用时建屏),动作前后照常盯着主屏。
+     * 经安卓标准 intent 做系统动作(见 [SystemIntents])。先在 iYoung 这边查谁接(能力检测,不用建屏):没有就 not_supported;
+     * 有几个时按 [SystemIntents.choose] 直接指定一个。再交给内置助手启动到 iYoung 的屏(第一次用时建屏),动作前后照常盯着主屏。
      * 闹钟、计时器本该悄悄设好:之后读系统的下一个闹钟核对;App 却开了界面时照实报。闹钟列表、新日程要等那个 App 到最上面。
      */
     suspend fun systemAction(action: SystemAction): SystemActionResult = withContext(Dispatchers.IO) {
@@ -112,11 +112,11 @@ internal class LinkAndSystemActions(private val screen: AndroidScreen) {
             val beforeTree = treeHash()
             val startedAt = System.nanoTime()
             val w = spill.armSpillWatch()
-            // 接手的页面要求的权限(设闹钟)shell 可能没有:备一个以 Mika 身份启动的
-            val asMika = PendingIntent.getActivity(a11y, SYSTEM_ACTION_REQUEST, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            // 接手的页面要求的权限(设闹钟)shell 可能没有:备一个以 iYoung 身份启动的
+            val asIYoung = PendingIntent.getActivity(a11y, SYSTEM_ACTION_REQUEST, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             // 悄悄设好的(闹钟、计时器)不开界面,不去静它:时钟到点要响
             if (!action.silent) beforeOpen(pkg, null)
-            val code = runCatching { shell.startSystemAction(id, intent, asMika) }.getOrDefault(ShellService.START_ERROR)
+            val code = runCatching { shell.startSystemAction(id, intent, asIYoung) }.getOrDefault(ShellService.START_ERROR)
             if (code != ShellService.START_OK && !action.silent) notOpened(pkg, null)
             when (code) {
                 ShellService.START_OK -> Unit

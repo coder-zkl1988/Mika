@@ -2,7 +2,7 @@ package com.wangzan101.mika.teach
 
 import android.content.Context
 import android.view.Display
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.core.assembly.knownToolNames
 import com.wangzan101.mika.core.assembly.knownTools
@@ -155,7 +155,7 @@ class TeachRuntime(
         // 提示只作预填:这次的目标已经开始了,别再拿它去猜下一次的入口
         _ui.value = _ui.value.copy(hint = null)
         TeachNotifier.tryShow(app, TeachPhase.Recording)
-        (app.applicationContext as? MikaApp)?.capsule?.yieldToTeaching()
+        (app.applicationContext as? IYoungApp)?.capsule?.yieldToTeaching()
         return null
     }
 
@@ -419,7 +419,7 @@ class TeachRuntime(
         return store.modelFor(ModelRole.Light) ?: store.modelFor(ModelRole.Main)
     }
 
-    private fun skills(): PersonalSkills = (app.applicationContext as MikaApp).memory.skills()
+    private fun skills(): PersonalSkills = (app.applicationContext as IYoungApp).memory.skills()
 
     private fun interrupt() = loseWatch()
 

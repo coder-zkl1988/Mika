@@ -23,7 +23,7 @@ internal class SplashScan(
     /** 点这个控件(或它可点的祖先),不行再手势点它中心。 */
     private val clickNode: suspend (AccessibilityNodeInfo) -> Boolean,
 ) {
-    /** Mika 自己的屏(任务里打开 App 的那块)。 */
+    /** iYoung 自己的屏(任务里打开 App 的那块)。 */
     constructor(screen: AndroidScreen) : this(
         { if (screen.hasDisplay) screen.windows() else null },
         { screen.screenWidth to screen.screenHeight },

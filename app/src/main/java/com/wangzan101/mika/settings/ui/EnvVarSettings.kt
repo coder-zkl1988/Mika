@@ -38,16 +38,16 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.keepsKeyboard
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import java.util.Locale
 
 internal const val ENV_VAR_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
@@ -107,12 +107,12 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.env_vars_title), onBack) {
         if (entries.isEmpty()) {
             StateCard(
-                icon = MikaIcons.Code,
+                icon = IYoungIcons.Code,
                 title = stringResource(R.string.env_vars_empty),
                 subtitle = stringResource(R.string.env_vars_empty_sub),
                 modifier = Modifier.testTag("env-vars-empty"),
             )
-            MikaButton(
+            IYoungButton(
                 text = stringResource(R.string.env_vars_add),
                 onClick = { editor = EnvVarEditorMode.Add },
                 modifier = Modifier
@@ -136,7 +136,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                     )
                 }
             }
-            MikaButton(
+            IYoungButton(
                 text = stringResource(R.string.env_vars_add),
                 onClick = { editor = EnvVarEditorMode.Add },
                 modifier = Modifier
@@ -185,7 +185,7 @@ private fun EnvVarRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val displayValue = formatEnvVarDisplayValue(value, revealed)
     val revealLabel = stringResource(if (revealed) R.string.hide else R.string.show)
     val editLabel = stringResource(R.string.env_vars_edit)
@@ -196,7 +196,7 @@ private fun EnvVarRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = MikaSize.RowMin)
+            .heightIn(min = IYoungSize.RowMin)
             .padding(end = 6.dp)
             .testTag("env-var-row-$name"),
         verticalAlignment = Alignment.CenterVertically,
@@ -204,14 +204,14 @@ private fun EnvVarRow(
         Column(
             Modifier
                 .weight(1f)
-                .heightIn(min = MikaSize.RowMin)
+                .heightIn(min = IYoungSize.RowMin)
                 .clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEdit)
                 .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         ) {
             Text(
                 name,
-                style = MikaType.Body.copy(fontFamily = FontFamily.Monospace),
+                style = IYoungType.Body.copy(fontFamily = FontFamily.Monospace),
                 color = c.ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -222,7 +222,7 @@ private fun EnvVarRow(
                     modifier = Modifier
                         .then(if (revealed) Modifier else Modifier.semantics { contentDescription = hiddenLabel })
                         .testTag("env-var-value-$name"),
-                    style = if (revealed) MikaType.Caption.copy(fontFamily = FontFamily.Monospace) else MikaType.Caption,
+                    style = if (revealed) IYoungType.Caption.copy(fontFamily = FontFamily.Monospace) else IYoungType.Caption,
                     color = if (revealed) c.ink2 else c.ink3,
                     maxLines = if (revealed) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
@@ -231,28 +231,28 @@ private fun EnvVarRow(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             BarIconButton(
-                if (revealed) MikaIcons.EyeOff else MikaIcons.Eye,
+                if (revealed) IYoungIcons.EyeOff else IYoungIcons.Eye,
                 revealLabel,
                 onToggleReveal,
                 modifier = Modifier.testTag("env-var-reveal-$name"),
                 tint = if (revealed) c.accent else c.ink3,
-                iconSize = MikaSize.TileIcon,
+                iconSize = IYoungSize.TileIcon,
             )
             BarIconButton(
-                MikaIcons.Edit,
+                IYoungIcons.Edit,
                 editLabel,
                 onEdit,
                 modifier = Modifier.testTag("env-var-edit-$name"),
                 tint = c.ink3,
-                iconSize = MikaSize.TileIcon,
+                iconSize = IYoungSize.TileIcon,
             )
             BarIconButton(
-                MikaIcons.Trash,
+                IYoungIcons.Trash,
                 deleteLabel,
                 onDelete,
                 modifier = Modifier.testTag("env-var-delete-$name"),
                 tint = c.ink3,
-                iconSize = MikaSize.TileIcon,
+                iconSize = IYoungSize.TileIcon,
             )
         }
     }
@@ -271,7 +271,7 @@ private fun EnvVarEditorDialog(
     var value by remember(mode) { mutableStateOf(initialValue) }
     val validation = validateEnvVarDraft(name, value, existingKeys, originalName)
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -288,14 +288,14 @@ private fun EnvVarEditorDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    MikaTextField(
+                    IYoungTextField(
                         value = name,
                         onValueChange = { name = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .keepsKeyboard()
                             .testTag("env-var-dialog-name"),
-                        textStyle = MikaType.Body.copy(fontFamily = FontFamily.Monospace),
+                        textStyle = IYoungType.Body.copy(fontFamily = FontFamily.Monospace),
                         label = { Text(stringResource(R.string.env_vars_name)) },
                         placeholder = {
                             Text(
@@ -313,14 +313,14 @@ private fun EnvVarEditorDialog(
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                         singleLine = true,
                     )
-                    MikaTextField(
+                    IYoungTextField(
                         value = value,
                         onValueChange = { value = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .keepsKeyboard()
                             .testTag("env-var-dialog-value"),
-                        textStyle = MikaType.Body.copy(fontFamily = FontFamily.Monospace),
+                        textStyle = IYoungType.Body.copy(fontFamily = FontFamily.Monospace),
                         label = { Text(stringResource(R.string.env_vars_value)) },
                         secret = true,
                         singleLine = true,
@@ -355,7 +355,7 @@ private fun EnvVarDeleteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.env_vars_delete_title)) },
         text = { Text(stringResource(R.string.env_vars_delete_body, name)) },
@@ -364,7 +364,7 @@ private fun EnvVarDeleteDialog(
                 onClick = onConfirm,
                 modifier = Modifier.testTag("env-var-delete-confirm"),
             ) {
-                Text(stringResource(R.string.confirm_delete), color = MikaTheme.colors.bad)
+                Text(stringResource(R.string.confirm_delete), color = IYoungTheme.colors.bad)
             }
         },
         dismissButton = {

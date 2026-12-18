@@ -9,10 +9,10 @@ import java.io.File
 /**
  * 进程一起来就装上:全局没接住的异常写进 [CrashRecords](再交给原来的 handler,系统照常弹窗、结束进程);
  * Android 11+ 读系统记下的上次退出原因,把 ANR、native 崩溃、低内存被杀补进同一份记录;
- * 崩溃时顺带把环形日志([MikaLog])落盘。然后数一下最近是不是连着崩([crashLoop]),启动时据此跳过自动拉起的后台活。
+ * 崩溃时顺带把环形日志([IYoungLog])落盘。然后数一下最近是不是连着崩([crashLoop]),启动时据此跳过自动拉起的后台活。
  */
 object CrashGuard {
-    private const val TAG = "MikaCrash"
+    private const val TAG = "IYoungCrash"
     private const val TRACE_MAX = 64 * 1024
     private const val EXITS_MAX = 16
 
@@ -32,8 +32,8 @@ object CrashGuard {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching { store.recordUncaught(thread, error, process) }
-            runCatching { MikaLog.e(TAG, "uncaught exception on ${thread.name}", error) }
-            runCatching { MikaLog.flush() }
+            runCatching { IYoungLog.e(TAG, "uncaught exception on ${thread.name}", error) }
+            runCatching { IYoungLog.flush() }
             if (previous != null) previous.uncaughtException(thread, error)
             else {
                 android.os.Process.killProcess(android.os.Process.myPid())
@@ -41,10 +41,10 @@ object CrashGuard {
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            runCatching { store.importExits(exits(app)) }.onFailure { MikaLog.w(TAG, "could not read process exit reasons", it) }
+            runCatching { store.importExits(exits(app)) }.onFailure { IYoungLog.w(TAG, "could not read process exit reasons", it) }
         }
         crashLoop = store.inCrashLoop()
-        if (crashLoop) MikaLog.w(TAG, "crash loop: skipping background auto start this launch")
+        if (crashLoop) IYoungLog.w(TAG, "crash loop: skipping background auto start this launch")
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)

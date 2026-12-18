@@ -198,7 +198,7 @@ git commit -m "feat(mcp): connect presets through existing client paths"
 - Modify: `core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxPort.kt`
 - Modify: `app/src/main/java/com/wangzan101/mika/cap/sandbox/AndroidSandbox.kt`
 - Modify: `app/src/main/java/com/wangzan101/mika/cap/sandbox/ProcRunner.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/MikaApp.kt`
+- Modify: `app/src/main/java/com/wangzan101/mika/IYoungApp.kt`
 - Modify: `app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt`
 - Modify: `core/src/test/kotlin/com/wangzan101/mika/core/cap/mcp/StdioMcpClientTest.kt`
 - Modify: `app/src/test/java/com/wangzan101/mika/cap/sandbox/SandboxUsageConcurrencyTest.kt`
@@ -230,7 +230,7 @@ Expected: PASS。
 - [ ] **Step 5: Commit**
 
 ```bash
-git add core/src/main/kotlin/com/wangzan101/mika/core/cap/mcp/StdioMcpClient.kt core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxPort.kt app/src/main/java/com/wangzan101/mika/cap/sandbox/AndroidSandbox.kt app/src/main/java/com/wangzan101/mika/cap/sandbox/ProcRunner.kt app/src/main/java/com/wangzan101/mika/MikaApp.kt app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt core/src/test/kotlin/com/wangzan101/mika/core/cap/mcp/StdioMcpClientTest.kt app/src/test/java/com/wangzan101/mika/cap/sandbox/SandboxUsageConcurrencyTest.kt
+git add core/src/main/kotlin/com/wangzan101/mika/core/cap/mcp/StdioMcpClient.kt core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxPort.kt app/src/main/java/com/wangzan101/mika/cap/sandbox/AndroidSandbox.kt app/src/main/java/com/wangzan101/mika/cap/sandbox/ProcRunner.kt app/src/main/java/com/wangzan101/mika/IYoungApp.kt app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt core/src/test/kotlin/com/wangzan101/mika/core/cap/mcp/StdioMcpClientTest.kt app/src/test/java/com/wangzan101/mika/cap/sandbox/SandboxUsageConcurrencyTest.kt
 git commit -m "feat(mcp): pass explicit secrets to sandbox stdio"
 ```
 
@@ -239,7 +239,7 @@ git commit -m "feat(mcp): pass explicit secrets to sandbox stdio"
 **Files:**
 - Create: `app/src/main/java/com/wangzan101/mika/mcp/McpPackageManager.kt`
 - Create: `app/src/main/java/com/wangzan101/mika/mcp/McpPackageConsent.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/MikaApp.kt`
+- Modify: `app/src/main/java/com/wangzan101/mika/IYoungApp.kt`
 - Modify: `app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt`
 - Modify: `core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxPackages.kt`
 - Modify: `tools/sandbox/build-runtime.py`
@@ -277,7 +277,7 @@ Expected: PASS;生成资产的版本和包清单一致。
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/main/java/com/wangzan101/mika/mcp/McpPackageManager.kt app/src/main/java/com/wangzan101/mika/mcp/McpPackageConsent.kt app/src/main/java/com/wangzan101/mika/MikaApp.kt app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxPackages.kt tools/sandbox/build-runtime.py app/src/main/assets/runtime/rootfs.tar.xz app/src/main/assets/runtime/packages.json app/src/test/java/com/wangzan101/mika/mcp/McpPackageManagerTest.kt
+git add app/src/main/java/com/wangzan101/mika/mcp/McpPackageManager.kt app/src/main/java/com/wangzan101/mika/mcp/McpPackageConsent.kt app/src/main/java/com/wangzan101/mika/IYoungApp.kt app/src/main/java/com/wangzan101/mika/settings/McpServerStore.kt core/src/main/kotlin/com/wangzan101/mika/core/cap/sandbox/SandboxPackages.kt tools/sandbox/build-runtime.py app/src/main/assets/runtime/rootfs.tar.xz app/src/main/assets/runtime/packages.json app/src/test/java/com/wangzan101/mika/mcp/McpPackageManagerTest.kt
 git commit -m "feat(mcp): provision confirmed stdio packages in sandbox"
 ```
 
@@ -286,7 +286,7 @@ git commit -m "feat(mcp): provision confirmed stdio packages in sandbox"
 **Files:**
 - Create: `app/src/main/assets/mcp/catalog.json`
 - Create: `app/src/main/java/com/wangzan101/mika/settings/McpCatalogAssets.kt`
-- Modify: `app/src/main/java/com/wangzan101/mika/MikaApp.kt`
+- Modify: `app/src/main/java/com/wangzan101/mika/IYoungApp.kt`
 - Create: `app/src/test/java/com/wangzan101/mika/settings/McpCatalogAssetsTest.kt`
 - Create: `tools/mcp/check_catalog.py`
 - Create: `tools/mcp/tests/test_check_catalog.py`
@@ -309,7 +309,7 @@ Expected: FAIL, 正式目录和工具不存在。
 
 - [ ] **Step 3: Populate and validate the complete catalog**
 
-批量整理 200–300 条常见服务;远程端点只收官方,stdio 包核验发布者/来源和精确版本;文案全部自行编写并覆盖所有 UI 语言。使用通用类别和通用图标,不复制外部描述。`McpCatalogAssets` 加载资产,`MikaApp` 将目录注入 `McpServerStore`。核验工具只发无秘密协议请求,结果单独输出报告;未实际核验的条目标为未验证,不谎报。
+批量整理 200–300 条常见服务;远程端点只收官方,stdio 包核验发布者/来源和精确版本;文案全部自行编写并覆盖所有 UI 语言。使用通用类别和通用图标,不复制外部描述。`McpCatalogAssets` 加载资产,`IYoungApp` 将目录注入 `McpServerStore`。核验工具只发无秘密协议请求,结果单独输出报告;未实际核验的条目标为未验证,不谎报。
 
 - [ ] **Step 4: Run tests and the offline/online checks**
 
@@ -321,7 +321,7 @@ Expected: 报告逐项区分 verified/unreachable/unsupported;失败项有真实
 - [ ] **Step 5: Commit**
 
 ```bash
-git add app/src/main/assets/mcp/catalog.json app/src/main/java/com/wangzan101/mika/settings/McpCatalogAssets.kt app/src/main/java/com/wangzan101/mika/MikaApp.kt app/src/test/java/com/wangzan101/mika/settings/McpCatalogAssetsTest.kt tools/mcp/check_catalog.py tools/mcp/tests/test_check_catalog.py
+git add app/src/main/assets/mcp/catalog.json app/src/main/java/com/wangzan101/mika/settings/McpCatalogAssets.kt app/src/main/java/com/wangzan101/mika/IYoungApp.kt app/src/test/java/com/wangzan101/mika/settings/McpCatalogAssetsTest.kt tools/mcp/check_catalog.py tools/mcp/tests/test_check_catalog.py
 git commit -m "feat(mcp): bundle the complete guided service catalog"
 ```
 

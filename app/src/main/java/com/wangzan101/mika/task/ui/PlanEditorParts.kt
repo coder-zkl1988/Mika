@@ -37,11 +37,11 @@ import com.wangzan101.mika.core.trigger.PlanValidation
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -79,11 +79,11 @@ internal fun PickerTapTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         modifier
             .heightIn(min = 48.dp)
-            .clip(MikaShapes.Card)
+            .clip(IYoungShapes.Card)
             .background(c.fill)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -93,8 +93,8 @@ internal fun PickerTapTile(
         Icon(icon, null, Modifier.size(18.dp), tint = c.ink2)
         Spacer(Modifier.width(10.dp))
         Column {
-            Text(label, style = MikaType.Caption, color = c.ink3)
-            Text(value, style = MikaType.Body, fontWeight = FontWeight.Medium, color = c.ink)
+            Text(label, style = IYoungType.Caption, color = c.ink3)
+            Text(value, style = IYoungType.Body, fontWeight = FontWeight.Medium, color = c.ink)
         }
     }
 }
@@ -108,7 +108,7 @@ internal fun ChipRow(content: @Composable () -> Unit) {
 
 @Composable
 internal fun Chip(text: String, selected: Boolean = false, tag: String? = null, onClick: () -> Unit) {
-    MikaButton(
+    IYoungButton(
         text, onClick,
         modifier = Modifier.minimumInteractiveComponentSize().then(if (tag != null) Modifier.testTag(tag) else Modifier),
         kind = if (selected) ButtonKind.Primary else ButtonKind.Tonal,
@@ -158,14 +158,14 @@ internal fun ClockChips(
     onRemove: (Int) -> Unit,
     onAdd: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         entries.forEachIndexed { index, time ->
             Row(
-                Modifier.height(48.dp).clip(MikaShapes.Card).background(c.fill),
+                Modifier.height(48.dp).clip(IYoungShapes.Card).background(c.fill),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
@@ -173,19 +173,19 @@ internal fun ClockChips(
                         .padding(start = 14.dp, end = 4.dp).testTag("plan-editor-clock-$index"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(MikaIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
+                    Icon(IYoungIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
                     Spacer(Modifier.width(6.dp))
-                    Text(ClockFormat.formatTime(time, use24Hour, locale), style = MikaType.Body, color = c.ink2)
+                    Text(ClockFormat.formatTime(time, use24Hour, locale), style = IYoungType.Body, color = c.ink2)
                 }
                 Box(
                     Modifier.fillMaxHeight().width(48.dp).clickable(role = Role.Button) { onRemove(index) }
                         .testTag("plan-editor-clock-remove-$index"),
                     contentAlignment = Alignment.Center,
-                ) { Icon(MikaIcons.Close, tr(R.string.plans_remove_time), Modifier.size(14.dp), tint = c.ink3) }
+                ) { Icon(IYoungIcons.Close, tr(R.string.plans_remove_time), Modifier.size(14.dp), tint = c.ink3) }
             }
         }
         Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
-            MikaButton(
+            IYoungButton(
                 "＋ " + tr(R.string.plans_add_time),
                 onAdd,
                 modifier = Modifier.testTag("plan-editor-clock-add"),

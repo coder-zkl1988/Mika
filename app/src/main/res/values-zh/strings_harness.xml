@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">登录企业账号</string>
+    <string name="harness_scope">通过浏览器登录，使用企业分配的模型。新的企业对话会同步消息和附件原件，每个文件上限 200 MB。旧对话由你逐条选择。</string>
+    <string name="harness_server">企业服务地址</string>
+    <string name="harness_models">企业模型</string>
+    <string name="harness_no_models">当前账号还没有可用的企业模型。</string>
+    <string name="harness_vision">看图</string>
+    <string name="harness_no_tools">不支持工具</string>
+    <string name="harness_address_error">请输入不带路径的 HTTPS 服务地址。</string>
+    <string name="harness_version_error">当前服务未开放企业登录或版本不兼容。</string>
+    <string name="harness_denied">登录未通过，请重试。</string>
+    <string name="harness_storage">无法在本机保存账号数据。</string>
+    <string name="harness_unavailable">服务暂时不可用，请检查网络后重试。</string>
+    <string name="harness_logout_notice">退出后将隐藏企业模型和同步记录，原有本地对话会保留。</string>
+    <string name="harness_logout_unconfirmed">本机已退出，未能确认服务端注销。</string>
+</resources>

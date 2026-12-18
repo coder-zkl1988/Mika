@@ -2,7 +2,7 @@ package com.wangzan101.mika.task.ui
 
 import androidx.compose.runtime.setValue
 import com.wangzan101.mika.ui.components.LoadingNote
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.runtime.getValue
 import android.icu.text.TimeZoneNames
 import androidx.compose.foundation.layout.Box
@@ -33,9 +33,9 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -59,14 +59,14 @@ internal fun PlanTimezonePickerDialog(
     val zones = remember(index, query, currentZoneId) {
         index?.let { PlanTimeFormat.searchZones(it, query, currentZoneId) }
     }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr(R.string.plans_timezone)) },
         text = {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val listMaxHeight = maxHeight * 0.52f
                 Column(Modifier.fillMaxWidth()) {
-                    MikaTextField(
+                    IYoungTextField(
                         value = query,
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth().testTag("plan-zone-search"),
@@ -88,7 +88,7 @@ internal fun PlanTimezonePickerDialog(
                                     modifier = Modifier.testTag("plan-zone-${entry.id}"),
                                 ) {
                                     if (entry.id == currentZoneId) {
-                                        Icon(MikaIcons.Check, null, Modifier.size(18.dp), tint = MikaTheme.colors.accent)
+                                        Icon(IYoungIcons.Check, null, Modifier.size(18.dp), tint = IYoungTheme.colors.accent)
                                     }
                                 }
                             }

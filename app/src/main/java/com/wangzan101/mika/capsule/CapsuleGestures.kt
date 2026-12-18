@@ -1,6 +1,6 @@
 package com.wangzan101.mika.capsule
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Size
@@ -14,14 +14,14 @@ import com.wangzan101.mika.capsule.CapsuleController.Companion.TAG
 
 // 胶囊:点按、展开收起与卡片动作
 /**
- * 点一颗或胶囊(真实触摸和读屏的点按一样,不等双击):闪着一句时只处理那句(说要打开 Mika 就打开,否则收掉);
+ * 点一颗或胶囊(真实触摸和读屏的点按一样,不等双击):闪着一句时只处理那句(说要打开 iYoung 就打开,否则收掉);
  * 从扇形「说话」开始、还在听时马上发出;扇形开着时收起;能出扇形时马上展开扇形,有急事、App 已交到你手上时照旧直接展开卡片。
  */
 internal fun CapsuleController.tapCapsule() {
     val n = note
     clearNote()
     if (n != null) {
-        if (n.opensMika) open(null)
+        if (n.opensIYoung) open(null)
         return
     }
     // 正在截屏;点了扇形里去卡片的入口、卡片还没出来(胶囊让开着,读屏之类的途径才点得到):这一下不算
@@ -51,7 +51,7 @@ internal fun CapsuleController.expand(): Job? {
     pinned = null
     savedList = false
     savedFill = null
-    // 值得提醒:点开时把挑出来的几条通知写进今天的提醒对话(Mika 的一条消息,不调模型),那个对话成为当前对话;
+    // 值得提醒:点开时把挑出来的几条通知写进今天的提醒对话(iYoung 的一条消息,不调模型),那个对话成为当前对话;
     // 再和空闲时一样展开卡片,卡片接着的就是它。没写成(出了错)也照常展开。发送屏幕、长按说话和空闲时一样
     if (v.kind == CapsuleKind.Notice) {
         return scope.launch {
@@ -86,17 +86,17 @@ internal fun CapsuleController.open() {
     syncWindowVisibility()
 }
 
-/** 回到 Mika 的那个对话(和点通知同一个入口)。 */
+/** 回到 iYoung 的那个对话(和点通知同一个入口)。 */
 internal fun CapsuleController.open(conversationId: String?) {
     runCatching { context.startActivity(TaskService.openAppIntent(context, conversationId)) }
-        .onFailure { MikaLog.w(TAG, "could not open Mika from capsule", it) }
+        .onFailure { IYoungLog.w(TAG, "could not open iYoung from capsule", it) }
 }
 
-/** 打开 Mika 的「教 Mika」;[hint] 是带过去的目标(卡片输入框里没发出的字),没有时不带。 */
+/** 打开 iYoung 的「教 iYoung」;[hint] 是带过去的目标(卡片输入框里没发出的字),没有时不带。 */
 internal fun CapsuleController.openTeach(hint: String? = null) {
     val intent = TaskService.openAppIntent(context).putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_TEACH, true)
     if (hint != null) intent.putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_TEACH_GOAL, hint)
-    runCatching { context.startActivity(intent) }.onFailure { MikaLog.w(TAG, "could not open teaching from capsule", it) }
+    runCatching { context.startActivity(intent) }.onFailure { IYoungLog.w(TAG, "could not open teaching from capsule", it) }
 }
 
 /** 点在窗口外面:先关掉放大的画面,再收起卡片;正常显示的一颗收起贴边(和空闲到时同一条路)。 */

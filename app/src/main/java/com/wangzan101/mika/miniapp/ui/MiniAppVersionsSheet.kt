@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp.ui
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.widget.Toast
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,10 +24,10 @@ import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -72,7 +72,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
             // 数据来源的重排在 MiniApps.rollback 里、失败单独记日志：回退成了就报成了
             val result = withContext(Dispatchers.IO) {
                 runCatching { mini.rollback(appId, version, useSnapshot) }
-                    .onFailure { if (it is CancellationException) throw it; MikaLog.w(TAG, "rollback $appId to $version", it) }.getOrNull()
+                    .onFailure { if (it is CancellationException) throw it; IYoungLog.w(TAG, "rollback $appId to $version", it) }.getOrNull()
             }
             busy = false
             when (result) {
@@ -94,7 +94,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
                 first = i == 0, modifier = Modifier.testTag("miniapp-version-${info.version}"),
             ) {
                 if (info.version == v.current) RowValue(stringResource(R.string.miniapp_version_current))
-                else MikaButton(
+                else IYoungButton(
                     stringResource(R.string.miniapp_version_use), { use(info.version, useSnapshot = false) },
                     Modifier.testTag("miniapp-version-use-${info.version}"), kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy,
                 )
@@ -103,14 +103,14 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
     }
 
     ask?.let { a ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { ask = null },
             modifier = Modifier.testTag("miniapp-version-restore"),
             title = { Text(stringResource(R.string.miniapp_version_restore_title)) },
             text = { Text(stringResource(R.string.miniapp_version_restore_body, shortTime(a.atMs), a.newerRows)) },
             confirmButton = {
                 TextButton({ ask = null; use(a.version, useSnapshot = true) }, Modifier.testTag("miniapp-version-restore-yes")) {
-                    Text(stringResource(R.string.miniapp_version_restore_confirm), color = MikaTheme.colors.bad)
+                    Text(stringResource(R.string.miniapp_version_restore_confirm), color = IYoungTheme.colors.bad)
                 }
             },
             dismissButton = { TextButton({ ask = null }) { Text(stringResource(R.string.cancel)) } },

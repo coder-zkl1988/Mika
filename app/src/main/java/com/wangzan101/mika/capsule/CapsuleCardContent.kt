@@ -44,8 +44,8 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.core.screen.user.CapturedScreen
 import com.wangzan101.mika.chat.ui.FollowUpMode
 import androidx.compose.ui.graphics.ImageBitmap
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.HoldToTalk
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -99,7 +99,7 @@ interface CardActions {
     /** 同意,并且这次任务内同类的不再问;默认同 [approve]。 */
     fun approveForTask(runKey: String, requestKey: Int) = approve(runKey, requestKey)
     fun decline(runKey: String, requestKey: Int)
-    fun openMika(conversationId: String)
+    fun openIYoung(conversationId: String)
     fun zoom(on: Boolean)
     /** 点了底部的输入框:这时浮层才改成能接收键盘。 */
     fun openInput()
@@ -120,9 +120,9 @@ interface CardActions {
     fun closeKeptPage() {}
     /** 卡片最底下的「关闭悬浮胶囊」:设置里的开关改成关闭,胶囊和卡片当场收掉(任务照常跑、照常发通知)。 */
     fun hideCapsule() {}
-    /** 空闲卡片上的「教 Mika」。 */
+    /** 空闲卡片上的「教 iYoung」。 */
     fun teach() {}
-    /** 空闲卡片上的「语音聊天」:打开 Mika 直进通话页。 */
+    /** 空闲卡片上的「语音聊天」:打开 iYoung 直进通话页。 */
     fun voiceChat() {}
     /** 胶囊卡片里切换「引导 / 排队」。 */
     fun setFollowUpMode(mode: FollowUpMode) {}
@@ -177,7 +177,7 @@ fun CapsuleCard(
     onQueued: (() -> Unit)? = null,
 ) {
     val field = CapsuleCards.input(card)
-    // 任务还在进行(干活中、Mika 问你、等条件)时,停止和对话页一样放在输入框右边,不另占一个按钮
+    // 任务还在进行(干活中、iYoung 问你、等条件)时,停止和对话页一样放在输入框右边,不另占一个按钮
     val stopKey = CapsuleCards.stopKey(card)
     val h = if (height == Dp.Unspecified) (LocalConfiguration.current.screenHeightDp * CardDocking.SHARE).dp else height
     val report by rememberUpdatedState(onHandle)
@@ -212,7 +212,7 @@ fun OverlayMotion(
     instant: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val still = MikaTheme.reduceMotion || instant
+    val still = IYoungTheme.reduceMotion || instant
     val shown = remember { Animatable(if (still) 1f else 0f) }
     val closed by rememberUpdatedState(onClosed)
     val opened by rememberUpdatedState(onOpened)
@@ -230,7 +230,7 @@ fun OverlayMotion(
                     if (shown.value == 0f) repeat(SETTLE_FRAMES) { withFrameNanos { } }
                     openedCalled = true
                     opened()
-                    shown.animateTo(1f, tween(CARD_IN_MS, easing = MikaMotion.Decelerate))
+                    shown.animateTo(1f, tween(CARD_IN_MS, easing = IYoungMotion.Decelerate))
                     finished = true
                 }
                 // 帧停了(浮层收不到下一帧)时上面走不完:值归位、回调补上,卡片不留在半开的缩放上,窗口状态也不卡在 opening(#323)

@@ -11,8 +11,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 行尾的值占多宽:标题要得少时,值要多宽给多宽(「关于 Mika」旁边的「0.1.62 可更新」一个字都不省);
+ * 行尾的值占多宽:标题要得少时,值要多宽给多宽(「关于 iYoung」旁边的「0.1.62 可更新」一个字都不省);
  * 标题和值都长、一行放不下时,值退到比例上限,标题拿剩下的。
  */
 @RunWith(AndroidJUnit4::class)
@@ -31,14 +31,14 @@ class RowTrailingWidthTest {
 
     private fun row(title: String) {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column(Modifier.width(360.dp)) {
                     ListRow(null, title, modifier = Modifier.testTag("row")) {
                         RowValue(value, modifier = Modifier.testTag("value"))
                         RowChevron()
                     }
                     // 同样字号单独量一次:放得下时行里的值应当和它一样宽
-                    Text(value, Modifier.testTag("ruler"), style = MikaType.Value, maxLines = 1)
+                    Text(value, Modifier.testTag("ruler"), style = IYoungType.Value, maxLines = 1)
                 }
             }
         }
@@ -48,7 +48,7 @@ class RowTrailingWidthTest {
 
     @Test
     fun shortTitleLeavesTheValueAllTheRoomItNeeds() {
-        row("关于 Mika")
+        row("关于 iYoung")
         assertEquals("「$value」应该一个字都不省", width("ruler"), width("value"), 1f)
     }
 

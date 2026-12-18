@@ -25,7 +25,7 @@ import com.wangzan101.mika.capsule.ChatThread
 import com.wangzan101.mika.capsule.ThreadItem
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.task.TaskGate
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,8 +38,8 @@ import com.wangzan101.mika.chat.ui.ConversationRowContent
 import com.wangzan101.mika.chat.ui.DrawerConversation
 
 /**
- * 浏览器页上「问 Mika」那一块的几种样子:平时的输入条 → 干活中的半屏面板(光边、步骤、停止)→ 你在页面上动手后收成小卡片、
- * 顶上一条「继续」;Mika 问你时面板自己打开。不跑任务,直接给状态。
+ * 浏览器页上「问 iYoung」那一块的几种样子:平时的输入条 → 干活中的半屏面板(光边、步骤、停止)→ 你在页面上动手后收成小卡片、
+ * 顶上一条「继续」;iYoung 问你时面板自己打开。不跑任务,直接给状态。
  */
 @RunWith(AndroidJUnit4::class)
 class PageAskTest {
@@ -56,7 +56,7 @@ class PageAskTest {
 
     private fun start() {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 val scope = rememberCoroutineScope()
                 chat = remember { PageChat(ctx, UserBrowser.of(ctx), scope) }
                 Column(Modifier.fillMaxSize()) {
@@ -73,7 +73,7 @@ class PageAskTest {
         compose.onNodeWithTag("page-ask-bar").assertIsDisplayed()
         compose.onNodeWithText(PageAskCopy.HINT).assertIsDisplayed()
 
-        // 用户问了:面板打开,Mika 在干活,四周亮光边,输入框右边是停止键
+        // 用户问了:面板打开,iYoung 在干活,四周亮光边,输入框右边是停止键
         compose.runOnIdle {
             chat.show("conv-1", card(TaskState.Running(2, "", reason = "正在点「加入购物车」")), thread)
             chat.open = true
@@ -121,7 +121,7 @@ class PageAskTest {
     @Test
     fun drawerRowShowsTheWebTagAndSite() {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column {
                     ConversationRowContent(DrawerConversation("a", "挑一个降噪耳机", "", false, false, true, site = "shop.example.com"))
                     ConversationRowContent(DrawerConversation("b", "明早的闹钟", "", false, false, true))

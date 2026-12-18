@@ -8,7 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
@@ -221,7 +221,7 @@ class CallNotificationAction : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         val uri = intent.data ?: return
-        val app = context.applicationContext as? MikaApp ?: return
+        val app = context.applicationContext as? IYoungApp ?: return
         if (action == CallNotifications.ACTION_AUDIO_CHECK && uri.scheme == CallNotifications.AUDIO_CHECK_SCHEME) {
             app.calls.answerAudioCheck(ok = uri.schemeSpecificPart == CallNotifications.AUDIO_OK)
             return

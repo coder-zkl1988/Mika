@@ -3,7 +3,7 @@ package com.wangzan101.mika.settings.ui.models
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
 import com.wangzan101.mika.core.model.oauth.OpenRouterAuth
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.voice.SystemSpeech
 import com.wangzan101.mika.settings.ChatGptSignIns
 import com.wangzan101.mika.i18n.tr
@@ -55,14 +55,14 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.ProgressDots
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.settings.ui.JevSettingsScreen
 import com.wangzan101.mika.settings.ui.UsageCopy
 import com.wangzan101.mika.setup.ui.Onboarding
@@ -103,16 +103,16 @@ fun ModelSetupScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val vm = remember {
-        val signIns = (context.applicationContext as? MikaApp)?.chatGptSignIn ?: ChatGptSignIns(scope)
+        val signIns = (context.applicationContext as? IYoungApp)?.chatGptSignIn ?: ChatGptSignIns(scope)
         val voiceModels = com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(context.applicationContext)
         val voiceAccounts = voiceModels.credentialStore?.let {
             com.wangzan101.mika.voice.model.VoiceAccountManager(voiceModels.catalog, it)
         }
         ModelSetupViewModel(
             store, scope, browser = AndroidSignInBrowser(context.applicationContext), signIns = signIns,
-            speech = (context.applicationContext as? MikaApp)?.speech,
+            speech = (context.applicationContext as? IYoungApp)?.speech,
             systemSpeech = {
-                val silent = (context.applicationContext as? MikaApp)?.speech?.systemSilent?.value ?: false
+                val silent = (context.applicationContext as? IYoungApp)?.speech?.systemSilent?.value ?: false
                 SystemSpeech.capability(context.applicationContext, silent)
             },
             voiceAccounts = voiceAccounts,
@@ -597,7 +597,7 @@ fun ModelSetupContent(
     voiceChoice: VoiceChoice? = null, readAloudOn: Boolean = false,
     liveVoiceCatalog: VoiceCatalogSnapshot? = null, onBack: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     // 表单收起(测试通过存好了,或取消)后页面上没有要打字的地方,顺手收起键盘
     val focus = LocalFocusManager.current
     LaunchedEffect(ui.showForm) { if (!ui.showForm) focus.clearFocus() }
@@ -607,8 +607,9 @@ fun ModelSetupContent(
     }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, MikaIcons.Back, onBack, stringResource(R.string.back))
+            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, IYoungIcons.Back, onBack, stringResource(R.string.back))
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = 16.dp)) {
+                com.wangzan101.mika.enterprise.HarnessEntry()
                 if (onboarding) {
                     PageIntro(ModelSetupCopy.LEAD)
                 }
@@ -628,12 +629,12 @@ fun ModelSetupContent(
                     )
                     // 服务商和 Token 用量放一张卡;服务商数写在右边
                     GroupCard {
-                        ListRow(MikaIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders) {
+                        ListRow(IYoungIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders) {
                             RowValue(providerSubtitle)
                             RowChevron()
                         }
                         actions.openUsage?.let { openUsage ->
-                            ListRow(MikaIcons.Chart, UsageCopy.TITLE, onClick = openUsage) { RowChevron() }
+                            ListRow(IYoungIcons.Chart, UsageCopy.TITLE, onClick = openUsage) { RowChevron() }
                         }
                     }
                     // 存下服务商、推荐的模型没试通过时的说明和「选主模型」(上手时在服务商一组下面)
@@ -660,7 +661,7 @@ fun ModelSetupContent(
                     WebSearchSection(actions.openWebSearch)
                     // 不设也能正常用的调法(轻量模型、思考强度、上下文、备用模型、模型组、决策模型)收在一页里
                     GroupCard {
-                        ListRow(MikaIcons.Sliders, stringResource(R.string.models_advanced), stringResource(R.string.models_advanced_sub),
+                        ListRow(IYoungIcons.Sliders, stringResource(R.string.models_advanced), stringResource(R.string.models_advanced_sub),
                             first = true, onClick = actions.openAdvanced, modifier = Modifier.testTag("models-advanced")) { RowChevron() }
                     }
                 }
@@ -670,9 +671,9 @@ fun ModelSetupContent(
             if (onboarding && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
                     ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
-                    MikaButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
+                    IYoungButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
                     // 没有 Key、不想登录也能先进 App:和「下一步」一样往后走,和手机操作那一步的「稍后再说」一个样子
-                    MikaButton(
+                    IYoungButton(
                         stringResource(R.string.phone_later), actions.next, Modifier.fillMaxWidth().testTag("setup-later"),
                         kind = ButtonKind.Text, size = ButtonSize.Medium,
                     )

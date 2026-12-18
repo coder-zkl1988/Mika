@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.wangzan101.mika.BuildConfig
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.capsule.LaunchEntry
@@ -67,12 +67,12 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.MainActivity
 import com.wangzan101.mika.ui.components.ActionSheet
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.SheetAction
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.ui.theme.appearanceDark
 import com.wangzan101.mika.ui.theme.systemBarsFor
@@ -124,7 +124,7 @@ class MiniAppActivity : ComponentActivity() {
         setContent {
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            IYoungTheme(dark = dark, reduceMotion = animationsOff(this)) {
                 Screen(entry, dark)
             }
         }
@@ -161,7 +161,7 @@ class MiniAppActivity : ComponentActivity() {
             suggestion = entry.suggestions.firstOrNull(),
             menu = menuItems(entry),
             onBack = ::finish,
-            onAsk = { askMika(entry.name) },
+            onAsk = { askIYoung(entry.name) },
             onEdit = ::openIteration,
             onAccept = ::acceptSuggestion,
             onDismiss = { s -> dropSuggestion(s) { entry = it } },
@@ -180,8 +180,8 @@ class MiniAppActivity : ComponentActivity() {
                 getString(R.string.miniapp_menu_export),
                 listOf(
                     // 不带数据在前，是默认
-                    SheetAction(getString(R.string.miniapp_export_plain), MikaIcons.Share) { export(withData = false) },
-                    SheetAction(getString(R.string.miniapp_export_with_data), MikaIcons.Archive) { askExportData() },
+                    SheetAction(getString(R.string.miniapp_export_plain), IYoungIcons.Share) { export(withData = false) },
+                    SheetAction(getString(R.string.miniapp_export_with_data), IYoungIcons.Archive) { askExportData() },
                 ),
                 onDismiss = { if (manage == Manage.Export) manage = null },
             )
@@ -199,13 +199,13 @@ class MiniAppActivity : ComponentActivity() {
      * 顶栏菜单：数据来源、版本、变化记录（Task 23），导出（Task 25），放到桌面、钉到胶囊（Task 21），删除（Task 23）放最后。
      */
     private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = listOf(
-        MiniAppMenuItem(getString(R.string.miniapp_menu_feeds), MikaIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_versions), MikaIcons.Archive, "miniapp-menu-versions") { manage = Manage.Versions },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_log), MikaIcons.Lines, "miniapp-menu-log") { manage = Manage.Log },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_export), MikaIcons.Share, "miniapp-menu-export") { manage = Manage.Export },
-        MiniAppMenuItem(getString(R.string.miniapp_add_to_home), MikaIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
-        MiniAppMenuItem(getString(R.string.miniapp_pin_capsule), MikaIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_delete), MikaIcons.Trash, "miniapp-menu-delete", destructive = true) { manage = Manage.Delete },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_feeds), IYoungIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_versions), IYoungIcons.Archive, "miniapp-menu-versions") { manage = Manage.Versions },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_log), IYoungIcons.Lines, "miniapp-menu-log") { manage = Manage.Log },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_export), IYoungIcons.Share, "miniapp-menu-export") { manage = Manage.Export },
+        MiniAppMenuItem(getString(R.string.miniapp_add_to_home), IYoungIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
+        MiniAppMenuItem(getString(R.string.miniapp_pin_capsule), IYoungIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_delete), IYoungIcons.Trash, "miniapp-menu-delete", destructive = true) { manage = Manage.Delete },
     )
 
     // ---- 删除 ----
@@ -214,7 +214,7 @@ class MiniAppActivity : ComponentActivity() {
     @Composable
     private fun DeleteDialog(name: String) {
         var deleting by remember { mutableStateOf(false) }
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { if (!deleting) manage = null },
             modifier = Modifier.testTag("miniapp-delete"),
             title = { Text(getString(R.string.miniapp_delete_title, name)) },
@@ -223,7 +223,7 @@ class MiniAppActivity : ComponentActivity() {
                 TextButton(
                     { if (!deleting) { deleting = true; delete(name) } },
                     Modifier.testTag("miniapp-delete-yes"), enabled = !deleting,
-                ) { Text(getString(R.string.miniapp_menu_delete), color = MikaTheme.colors.bad) }
+                ) { Text(getString(R.string.miniapp_menu_delete), color = IYoungTheme.colors.bad) }
             },
             dismissButton = { TextButton({ manage = null }, enabled = !deleting) { Text(getString(R.string.cancel)) } },
         )
@@ -233,7 +233,7 @@ class MiniAppActivity : ComponentActivity() {
     private fun delete(name: String) {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
-                runCatching { mini.delete(appId) }.onFailure { MikaLog.w(TAG, "delete $appId", it) }.isSuccess
+                runCatching { mini.delete(appId) }.onFailure { IYoungLog.w(TAG, "delete $appId", it) }.isSuccess
             }
             manage = null
             if (!ok) {
@@ -257,7 +257,7 @@ class MiniAppActivity : ComponentActivity() {
         manage = null
         lifecycleScope.launch {
             val rows = withContext(Dispatchers.IO) {
-                runCatching { MiniAppTransfer.dataRows(this@MiniAppActivity, appId) }.onFailure { MikaLog.w(TAG, "count rows of $appId", it) }.getOrNull()
+                runCatching { MiniAppTransfer.dataRows(this@MiniAppActivity, appId) }.onFailure { IYoungLog.w(TAG, "count rows of $appId", it) }.getOrNull()
             }
             if (rows == null) Toast.makeText(this@MiniAppActivity, R.string.miniapp_export_failed, Toast.LENGTH_SHORT).show()
             else exportRows = rows
@@ -266,7 +266,7 @@ class MiniAppActivity : ComponentActivity() {
 
     @Composable
     private fun ExportDataDialog(rows: Int) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { exportRows = null },
             modifier = Modifier.testTag("miniapp-export-data"),
             title = { Text(getString(R.string.miniapp_export_data_title)) },
@@ -289,11 +289,11 @@ class MiniAppActivity : ComponentActivity() {
             val result = withContext(Dispatchers.IO) { runCatching { MiniAppTransfer.export(this@MiniAppActivity, appId, withData) } }
             exporting = false
             result.onSuccess { uri ->
-                // 分享面板里不列 Mika 自己的「添加小应用」：导出的文件在 Mika 自己的内容提供方里，那边按设计不收（防借刀）
+                // 分享面板里不列 iYoung 自己的「添加小应用」：导出的文件在 iYoung 自己的内容提供方里，那边按设计不收（防借刀）
                 val self = listOf(ComponentName(this@MiniAppActivity, MiniAppImportActivity::class.java))
                 FileViewer.share(this@MiniAppActivity, uri, uri.lastPathSegment.orEmpty(), exclude = self)
             }.onFailure { e ->
-                MikaLog.w(TAG, "export $appId", e)
+                IYoungLog.w(TAG, "export $appId", e)
                 val text = if (e is MiniAppTransfer.TooLarge) R.string.miniapp_export_too_large else R.string.miniapp_export_failed
                 Toast.makeText(this@MiniAppActivity, text, Toast.LENGTH_LONG).show()
             }
@@ -346,7 +346,7 @@ class MiniAppActivity : ComponentActivity() {
 
     /** 四格各自的名字:常用任务用标题、小应用用名字(都读盘,后台调);找不到时用入口的通用名字。 */
     private fun slotLabels(slots: List<LaunchSlot>): List<String> {
-        val app = applicationContext as? MikaApp
+        val app = applicationContext as? IYoungApp
         val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
         else app?.recommendedTasks?.run {
             ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(applicationContext) })
@@ -366,14 +366,14 @@ class MiniAppActivity : ComponentActivity() {
     /** 当前主题给页面的颜色、圆角、字体（`--mika-*`）与组件里的固定文字（`window.mikaStrings`）。 */
     @Composable
     private fun look(): MiniAppWebSetup.Look {
-        val c = MikaTheme.colors
+        val c = IYoungTheme.colors
         return remember(c.bg, c.ink, c.accent) {
             MiniAppWebSetup.Look(
                 vars = mapOf(
                     "--mika-bg" to css(c.bg),
                     "--mika-fg" to css(c.ink),
                     "--mika-accent" to css(c.accent),
-                    "--mika-radius" to "${MikaRadius.Chip.value.toInt()}px",
+                    "--mika-radius" to "${IYoungRadius.Chip.value.toInt()}px",
                     "--mika-font" to "system-ui, sans-serif",
                 ),
                 strings = STRINGS.mapValues { getString(it.value) },
@@ -384,14 +384,14 @@ class MiniAppActivity : ComponentActivity() {
     @Composable
     private fun Page(version: Int, dark: Boolean, look: MiniAppWebSetup.Look) {
         var generation by remember { mutableIntStateOf(0) }
-        val manifest = remember(version) { runCatching { mini.store.manifest(appId) }.onFailure { MikaLog.w(TAG, "manifest of $appId", it) }.getOrNull() }
+        val manifest = remember(version) { runCatching { mini.store.manifest(appId) }.onFailure { IYoungLog.w(TAG, "manifest of $appId", it) }.getOrNull() }
         if (manifest == null) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(getString(R.string.miniapp_ui_load_failed), style = MikaType.Body, color = MikaTheme.colors.ink2)
+                Text(getString(R.string.miniapp_ui_load_failed), style = IYoungType.Body, color = IYoungTheme.colors.ink2)
             }
             return
         }
-        val bg = MikaTheme.colors.bg
+        val bg = IYoungTheme.colors.bg
         key(version, look, generation) {
             AndroidView(
                 factory = { newPage(manifest, dark, look, bg) { generation++ } },
@@ -491,8 +491,8 @@ class MiniAppActivity : ComponentActivity() {
 
     // ---- 顶栏与建议条 ----
 
-    /** 「问 Mika」：主界面开一个新对话，输入框预填「关于<名字>：」。 */
-    private fun askMika(name: String) {
+    /** 「问 iYoung」：主界面开一个新对话，输入框预填「关于<名字>：」。 */
+    private fun askIYoung(name: String) {
         startActivity(
             Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_DRAFT_TEXT, getString(R.string.miniapp_ask_about, name)),
         )
@@ -685,7 +685,7 @@ class MiniAppActivity : ComponentActivity() {
         fun open(context: Context, appId: String) {
             val intent = intent(context, appId)
             if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { context.startActivity(intent) }.onFailure { MikaLog.w(TAG, "open $appId", it) }
+            runCatching { context.startActivity(intent) }.onFailure { IYoungLog.w(TAG, "open $appId", it) }
         }
 
         /** 颜色写成 CSS 能认的 `#rrggbb` 或 `rgba(…)`。 */

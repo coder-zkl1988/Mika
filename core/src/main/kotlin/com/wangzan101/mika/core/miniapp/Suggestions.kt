@@ -5,7 +5,7 @@ import com.wangzan101.mika.core.screen.observation.Untrusted
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Mika 主动提议改进（设计稿 §11.5）：用户在场的任务用到小应用、工具记下了信号（`rejected_params` 参数被拒、
+ * iYoung 主动提议改进（设计稿 §11.5）：用户在场的任务用到小应用、工具记下了信号（`rejected_params` 参数被拒、
  * `raw_sql` 用了只读 SQL）后，交出回答之后在后台用轻量模型起草一条建议。这里只管规则：
  * 哪些信号要起草、给模型的提示、回复怎么收、登记里留几条。
  */

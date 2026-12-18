@@ -25,12 +25,10 @@ class ChatCopyTest {
     }
 
     /** 空对话的推广:三条,第一条是 GitHub star,每条都有标题和提示词。 */
-    @Test fun promosStartWithGithubStar() {
-        val promos = ChatCopy.promos
-        assertEquals(3, promos.size)
-        assertEquals(ChatCopy.ExampleKind.Web, promos.first().kind)
-        assertTrue(promos.first().prompt.contains("https://github.com/wangzan101/mika"))
-        promos.forEach { assertTrue(it.title.isNotBlank() && it.prompt.isNotBlank()) }
+    @Test fun startersCoverWebFilesAndScheduling() {
+        val starters = ChatCopy.starters
+        assertEquals(listOf(ChatCopy.ExampleKind.News, ChatCopy.ExampleKind.Document, ChatCopy.ExampleKind.Schedule), starters.map { it.kind })
+        starters.forEach { assertTrue(it.title.isNotBlank() && it.prompt.isNotBlank()) }
     }
 
     @Test fun taskCostShowsTwoDecimalPlaces() {
@@ -259,6 +257,12 @@ class ChatCopyTest {
         assertEquals("夜深了", ChatCopy.greeting(23, turn = -7))
     }
 
+    @Test fun homeGreetingUsesOneSentenceAndKeepsLocalPunctuation() {
+        assertEquals("早上好，今天想做点什么？", ChatCopy.homeGreeting(ChatCopy.greeting(7), ChatCopy.EMPTY_PROMPT, "zh"))
+        assertEquals("Hello! What can I help with?", ChatCopy.homeGreeting("Hello!", "What can I help with?", "en"))
+        assertEquals("晚上好，今天想做點什麼？", ChatCopy.homeGreeting("晚上好", "今天想做點什麼？", "zh"))
+    }
+
     @Test fun greetingVariantsRotateByTurn() {
         assertEquals("A", ChatCopy.greetingVariant("A|B", 0))
         assertEquals("B", ChatCopy.greetingVariant("A|B", 1))
@@ -292,7 +296,7 @@ class ChatCopyTest {
     @Test fun placeholderFollowsTheComposer() {
         assertEquals(ChatCopy.EMPTY_PROMPT, ChatCopy.placeholder(ComposerMode.Idle, hasHistory = false))
         assertEquals("继续说点什么…", ChatCopy.placeholder(ComposerMode.Idle, hasHistory = true))
-        assertEquals("回答 Mika 的问题", ChatCopy.placeholder(ComposerMode.Answer, hasHistory = true))
+        assertEquals("回答 iYoung 的问题", ChatCopy.placeholder(ComposerMode.Answer, hasHistory = true))
         assertEquals("补充或改要求…", ChatCopy.placeholder(ComposerMode.Busy, hasHistory = true))
     }
 
@@ -324,12 +328,12 @@ class ChatCopyTest {
 
     @Test fun sandboxCopyMarksProjectWorkspacesDistinctly() {
         val projectWs = com.wangzan101.mika.cap.sandbox.WorkspaceUsage(
-            dirName = "p-proj1", conversationId = null, title = "Mika 开发", bytes = 1024L, busy = false, projectId = "proj1",
+            dirName = "p-proj1", conversationId = null, title = "iYoung 开发", bytes = 1024L, busy = false, projectId = "proj1",
         )
         val chatWs = com.wangzan101.mika.cap.sandbox.WorkspaceUsage(
             dirName = "c-chat1", conversationId = "chat1", title = "闲聊", bytes = 512L, busy = false, projectId = null,
         )
-        assertEquals("项目 · Mika 开发", SandboxCopy.workspaceTitle(projectWs))
+        assertEquals("项目 · iYoung 开发", SandboxCopy.workspaceTitle(projectWs))
         assertEquals("闲聊", SandboxCopy.workspaceTitle(chatWs))
     }
 }

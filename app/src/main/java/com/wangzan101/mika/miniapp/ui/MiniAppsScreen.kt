@@ -39,10 +39,10 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.PageScaffold
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -74,7 +74,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     val apps by produceState<List<MiniAppEntry>?>(null, changes, resumes) {
         value = withContext(Dispatchers.IO) { runCatching { recent(mini.store.list()) }.getOrDefault(emptyList()) }
     }
-    val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), MikaIcons.Plus, "miniapps-new", onNew)) + extraActions
+    val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), IYoungIcons.Plus, "miniapps-new", onNew)) + extraActions
 
     PageScaffold(stringResource(R.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
         // 先摆你的小应用,新建、导入、目录放在下面
@@ -100,13 +100,13 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
 @Composable
 private fun AppTile(e: MiniAppEntry, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.clip(MikaShapes.Chip).clickable(role = Role.Button, onClickLabel = e.name, onClick = onClick)
+        modifier.clip(IYoungShapes.Chip).clickable(role = Role.Button, onClickLabel = e.name, onClick = onClick)
             .testTag("miniapps-app-${e.id}").padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         MiniAppIcon(e.id, e.name, e.version, MiniAppIconSize)
-        Text(e.name, style = MikaType.Hint, color = MikaTheme.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        Text(e.name, style = IYoungType.Hint, color = IYoungTheme.colors.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp))
     }
 }

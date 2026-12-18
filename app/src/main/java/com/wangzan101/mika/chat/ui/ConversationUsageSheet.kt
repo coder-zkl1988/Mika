@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import androidx.activity.compose.BackHandler
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,9 +50,9 @@ import com.wangzan101.mika.settings.ui.rememberAllowanceQuery
 import com.wangzan101.mika.settings.ui.UsageCopy
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.RowChevron
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -68,9 +68,9 @@ internal fun ConversationUsageSheet(
     /** 本对话自己存的主模型选择(输入框上方的主模型入口);不传按全局主模型算。 */
     mainOverride: ModelChoice? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     BackHandler(onBack = onDismiss)
-    MikaSheet(onDismissRequest = onDismiss) {
+    IYoungSheet(onDismissRequest = onDismiss) {
         ConversationUsageContent(id, onDismiss, onOpenUsage, store, mainOverride)
     }
 }
@@ -80,7 +80,7 @@ internal fun ConversationUsageSheet(
 internal fun ConversationUsageContent(
     id: String?, onDismiss: () -> Unit, onOpenUsage: () -> Unit, store: ProviderStore?, mainOverride: ModelChoice? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val providers = remember(context, store) { store ?: ProviderStore.get(context) }
     val updates = remember(id, context) {
@@ -91,9 +91,9 @@ internal fun ConversationUsageContent(
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
         .padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("conversation-usage-sheet")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.chat_usage_title), Modifier.weight(1f), style = MikaType.Title, color = c.ink)
+            Text(stringResource(R.string.chat_usage_title), Modifier.weight(1f), style = IYoungType.Title, color = c.ink)
             IconButton(onClick = onDismiss, modifier = Modifier.testTag("close-conversation-usage")) {
-                Icon(MikaIcons.Close, stringResource(R.string.report_close), tint = c.ink2)
+                Icon(IYoungIcons.Close, stringResource(R.string.report_close), tint = c.ink2)
             }
         }
         val usage = result?.getOrNull()
@@ -113,15 +113,15 @@ internal fun ConversationUsageContent(
 
 @Composable
 private fun ConversationTokens(usage: ConversationUsage) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val total = "${UsageCopy.compactTokens(usage.input + usage.output)} ${UsageCopy.UNIT}"
     Text(stringResource(if (usage.partial) R.string.chat_conversation_tokens_partial else R.string.chat_conversation_tokens, total),
-        Modifier.padding(top = 16.dp), style = MikaType.BodyStrong, color = c.ink)
+        Modifier.padding(top = 16.dp), style = IYoungType.BodyStrong, color = c.ink)
     CountRow(stringResource(R.string.metrics_input_tokens), UsageCopy.compactTokens(usage.input))
     CountRow(stringResource(R.string.metrics_output_tokens), UsageCopy.compactTokens(usage.output))
     CountRow(stringResource(R.string.chat_cache_rate), usage.cacheRate?.let(UsageCopy::percent) ?: stringResource(R.string.trace_unknown))
     if (usage.cacheRate != null) Text(stringResource(R.string.chat_cache_coverage, UsageCopy.compactTokens(usage.cached),
-        UsageCopy.compactTokens(usage.cacheReportedInput)), style = MikaType.Hint, color = c.ink2)
+        UsageCopy.compactTokens(usage.cacheReportedInput)), style = IYoungType.Hint, color = c.ink2)
 }
 
 /** 本对话的主模型和它服务商的余额:面板打开时现查,不缓存旧值;没有可用的主模型时整个区不显示。 */
@@ -136,7 +136,7 @@ private fun CurrentModelSection(store: ProviderStore, mainOverride: ModelChoice?
     val current = remember(roles, configs, groups, providers, mainOverride) { currentModelAllowance(store, mainOverride) }
         ?: return
     GroupLabel(stringResource(R.string.chat_current_model), Modifier.padding(top = 12.dp))
-    Text(current.modelLabel, Modifier.padding(top = 2.dp), style = MikaType.BodyStrong, color = MikaTheme.colors.ink)
+    Text(current.modelLabel, Modifier.padding(top = 2.dp), style = IYoungType.BodyStrong, color = IYoungTheme.colors.ink)
     current.providers.forEach { provider ->
         AllowanceLine(provider, store, revisions[provider.id] ?: 0L)
     }
@@ -167,22 +167,22 @@ private fun UsageDetailLink(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.chat_usage_view_details), Modifier.weight(1f), style = MikaType.Caption, color = MikaTheme.colors.ink2)
+        Text(stringResource(R.string.chat_usage_view_details), Modifier.weight(1f), style = IYoungType.Caption, color = IYoungTheme.colors.ink2)
         RowChevron()
     }
 }
 
 @Composable
 private fun RequestContextDetails(usage: ConversationUsage) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     GroupLabel(stringResource(R.string.chat_request_context), Modifier.padding(top = 12.dp))
     val snapshot = usage.latest
     if (snapshot == null) {
-        Text(stringResource(R.string.chat_no_context), style = MikaType.Caption, color = c.ink2)
+        Text(stringResource(R.string.chat_no_context), style = IYoungType.Caption, color = c.ink2)
         return
     }
     Text(stringResource(R.string.chat_request_size, snapshot.model, snapshot.step, UsageCopy.compactTokens(snapshot.total),
-        UsageCopy.compactTokens(snapshot.window.toLong())), style = MikaType.Caption, color = c.ink2)
+        UsageCopy.compactTokens(snapshot.window.toLong())), style = IYoungType.Caption, color = c.ink2)
     val parts = listOf(R.string.chat_context_instructions to snapshot.instructions, R.string.chat_context_dialogue to snapshot.dialogue,
         R.string.chat_context_references to snapshot.references, R.string.chat_context_tools to snapshot.toolsAndMedia,
         R.string.chat_context_runtime to snapshot.runtime)
@@ -203,7 +203,7 @@ private fun CountRow(label: String, value: String, color: Color? = null) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (color != null) Spacer(Modifier.size(8.dp).background(color, CircleShape))
-        Text(label, Modifier.weight(1f), style = MikaType.Caption, color = MikaTheme.colors.ink2)
-        Text(value, style = MikaType.Label, color = MikaTheme.colors.ink)
+        Text(label, Modifier.weight(1f), style = IYoungType.Caption, color = IYoungTheme.colors.ink2)
+        Text(value, style = IYoungType.Label, color = IYoungTheme.colors.ink)
     }
 }

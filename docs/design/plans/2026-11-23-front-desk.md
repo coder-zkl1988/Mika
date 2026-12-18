@@ -50,7 +50,7 @@
   - `LlmBrain.SPOKEN_STYLE`、`LlmBrain.toolSpec(tool: JsonObject): ToolSpec`（不变）
 
 - [ ] **Step 1：写失败测试**（假的 `StreamingChatModel` 记录收到的 messages）
-  - `noticeIsAddedAsMikaNoteAndAnswered`：`notice("Task A finished: booked")` 之后，模型收到的最后一条 message 角色是 `Role.User`、作者是 `Author.Mika`，文本以 `[update] ` 开头；ctx 收到模型的回复文字。
+  - `noticeIsAddedAsIYoungNoteAndAnswered`：`notice("Task A finished: booked")` 之后，模型收到的最后一条 message 角色是 `Role.User`、作者是 `Author.Mika`，文本以 `[update] ` 开头；ctx 收到模型的回复文字。
   - `seedPutsPriorTurnsBeforeFirstReply`：`seed(listOf(Turn("订日料","好，我让后面去订","desk")))` 之后再 `reply("几点？")`，模型收到的 messages 依次是 用户「订日料」、助手「好，我让后面去订」、用户「几点？」。
   - `seedAfterHistoryIsIgnored`：已经 `reply` 过一轮再 `seed`，history 不变。
 - [ ] **Step 2：** `./gradlew :core:test --tests '*DeskBrainTest*'` → FAIL（类不存在）
@@ -155,7 +155,7 @@
 - Test: `core/src/test/.../agent/ContextBuilderTest.kt`（加用例）、`app/src/test/.../chat/ConversationStoreTest.kt`（加用例）、`app/src/test/.../task/TaskServiceBriefTest.kt`（新）
 
 - [ ] **Step 1：写失败测试**
-  - `deskNoteIsPinnedMikaPieceNotUserWords`：ContextBuilder 输出里有 `desk_note` 段，标签是 `Trust.Mika.label`；压缩后这段还在。
+  - `deskNoteIsPinnedIYoungPieceNotUserWords`：ContextBuilder 输出里有 `desk_note` 段，标签是 `Trust.Mika.label`；压缩后这段还在。
   - AgentLoop 层：带 deskNote 跑一轮以后，`utterances` 里只有 goal，没有 deskNote 的文字。
   - `turnTasksRoundTrip`：append 一个带 `deskTasks = listOf("c1","c2")` 的 Turn，重新读回来相等；没有这个字段的旧记录读成空列表。
   - `deskChildrenHiddenFromList`：`setDeskParent("c1","p")` 之后，会话列表不含 c1，`deskParent("c1") == "p"`。
@@ -163,7 +163,7 @@
 - [ ] **Step 2：** `./gradlew :core:test --tests '*ContextBuilderTest*' && ./gradlew :app:testDebugUnitTest --tests '*ConversationStoreTest*' --tests '*TaskServiceBriefTest*'` → FAIL
 - [ ] **Step 3：** 实现上面的改动。
 - [ ] **Step 4：** 再跑 → PASS
-- [ ] **Step 5：** 提交 `feat(task): carry front-desk brief as Mika note and link desk child conversations`
+- [ ] **Step 5：** 提交 `feat(task): carry front-desk brief as iYoung note and link desk child conversations`
 
 ---
 
@@ -203,13 +203,13 @@
 
 **Files:**
 - Create: `app/src/main/java/com/wangzan101/mika/frontdesk/AppDeskTaskPort.kt`、`AppDeskMemory.kt`、`DeskNotifier.kt`（实现 `DeskSink`）、`DeskRegistry.kt`
-- Modify: `app/.../MikaApp.kt`（持有 `val desks: DeskRegistry`）
+- Modify: `app/.../IYoungApp.kt`（持有 `val desks: DeskRegistry`）
 - Test: `app/src/test/java/com/wangzan101/mika/frontdesk/AppDeskTaskPortTest.kt`、`DeskNotifierTest.kt`、`DeskRegistryTest.kt`
 
 **Interfaces:**
 - Consumes：Task 3 的 `DeskTaskPort`，Task 3b 的 `DeskBackground`/`deskBackground`，Task 4 的 `FrontDesk`/`DeskSink`，Task 5 的 `TaskService.start(..., brief)`、`ConversationStore.setDeskParent`
 - Produces：
-  - `class DeskRegistry(app: MikaApp) { fun desk(conversationId: String): FrontDesk }`：按会话懒建，建的时候从 `ConversationStore.turns(id)` 里收集 `deskTasks` 并 `restore`。
+  - `class DeskRegistry(app: IYoungApp) { fun desk(conversationId: String): FrontDesk }`：按会话懒建，建的时候从 `ConversationStore.turns(id)` 里收集 `deskTasks` 并 `restore`。
   - `AppDeskTaskPort.dispatch`：`ConversationStore.newConversation()` → `setDeskParent(child, parent)` → `TaskService.start(context, words, child, brief = note)`；按 `ParallelCapability` 与 `TaskCenter` 判断是 Started 还是 Queued(position)。`state`、`steer`、`answer`、`cancel` 走 `app.taskState.run(child)` 和 `TaskService.answer/cancel`，steer 找到子会话正在跑的 `TaskRun` 调 `steerRemote(words)`（同 `RemoteTaskHub.steer` 的做法，非 Running 返回 false）。
   - `AppDeskMemory.recall(text)`：记忆总开关开着时，取 `MemoryIndex.search(text, 5)`（返回 `List<Pair<MemoryItem, Double>>`）的条目文字，总长不超过 1500 字；开关关着或没结果返回 null。没有联网搜索（Task 3b）。
   - `DeskRegistry.background(conversationId): DeskBackground` = `deskBackground({ desk(id).active.value }, AppDeskMemory::recall)`，给各入口建 brain 时用。
@@ -222,7 +222,7 @@
   - `sinkAppendsTurnAndNotifies`：record 之后会话尾部多一条 `status = "desk_report"` 的 Turn，通知被发出。
   - `registryRestoresFromTurns`：会话里已有 `deskTasks` 时，`desk(id).active` 里有这些任务。
 - [ ] **Step 2：** `./gradlew :app:testDebugUnitTest --tests '*frontdesk*'` → FAIL
-- [ ] **Step 3：** 实现，并在 `MikaApp` 里登记 `DeskRegistry`。
+- [ ] **Step 3：** 实现，并在 `IYoungApp` 里登记 `DeskRegistry`。
 - [ ] **Step 4：** 再跑 → PASS
 - [ ] **Step 5：** 提交 `feat(frontdesk): app task port, desk memory, notifier sink and per-conversation registry`
 
@@ -238,7 +238,7 @@
 - Test: `core/src/test/.../frontdesk/DeskPromptTest.kt`
 
 提示词要写清这些（用自己的话写，P0 身份层不提工具名）：
-- 你是 Mika 的前台，负责和人说话，回话要短、要快。
+- 你是 iYoung 的前台，负责和人说话，回话要短、要快。
 - 你只负责交流、不干活：凭上下文（对话记录、相关记忆、任务板）能答的自己答；要查资料、上网、打开 App、操作手机、发消息、改东西、花钱的，一律用派活工具交给后台。问进度就看任务板，不要猜。
 - 派活时 `words` 逐字照抄用户原话，背景和整理写进 `note`；同一件事不要重复派。
 - 用户补充或修改正在办的事时用 `add_to_task`，后台问的问题由用户回答后用 `answer_task` 交回。

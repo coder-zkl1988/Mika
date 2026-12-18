@@ -12,7 +12,7 @@ CLI（`companions/mika/scripts/mika_cli.py`，纯 Python 标准库）通过 `GET
 ## Decisions
 
 1. **单一辅助函数 `incompatible(info, capability, remedy)`** 统一构造四处错误，而不是各处内联拼接——保证「版本（已知时）+ 能力名 + 补救」三要素不漏。`server_version` 仅在它是非空字符串时写入文案与字段。
-2. **补救句按操作区分**：`--request-id` 场景写「可去掉该参数照常提交」（任务会跑，只是丢断线找回）；steer/export/files 无参数可去，只指「更新手机上的 Mika」。这来自 #314 报告人实际需要的两条出路。
+2. **补救句按操作区分**：`--request-id` 场景写「可去掉该参数照常提交」（任务会跑，只是丢断线找回）；steer/export/files 无参数可去，只指「更新手机上的 iYoung」。这来自 #314 报告人实际需要的两条出路。
 3. **结构化字段走 `CliError(details)`**（既有机制：`**exc.details` 并入 error 对象），桥接方零文本解析。字段名直接用 `capability` / `server_version`，与 API 广播字段同名。
 4. **`discover()` 的 404 与 api_version 不符两条路径不动**：彼时拿不到 server_version，现有文案（「install a build with CLI support」）已是正确指引，加了反而空。
 5. **测试断言用既有 fake server**（`api(respond)` + `DISCOVERY`，其 `server_version` 为 `"test"`）：断言文案包含能力名、`"test"`、关键补救词；断言 `error.capability` / `error.server_version` 字段值。不断言整句（避免脆文案测试）。

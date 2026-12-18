@@ -15,7 +15,7 @@ import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.core.remote.RelayState
 import com.wangzan101.mika.settings.RelayConfig
 import com.wangzan101.mika.ui.components.PageScaffold
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +32,7 @@ class RelaySectionTest {
     private var copied = 0
 
     private fun page() {
-        compose.setContent { MikaTheme {
+        compose.setContent { IYoungTheme {
             PageScaffold("远程", {}) {
                 RelayControls(config.value, state.value, false, failure.value,
                     { url, code -> paired = url to code }, changes::add, { unpaired++ }, { copied++ }, { copied++ })
@@ -76,7 +76,7 @@ class RelaySectionTest {
         compose.runOnIdle { state.value = RelayState.Unauthorized }
         compose.onNodeWithText("配对已失效或被撤销，请重新配对网关").assertIsDisplayed()
         compose.runOnIdle { state.value = RelayState.Incompatible }
-        compose.onNodeWithText("请将 Mika 与网关更新到匹配的版本").assertIsDisplayed()
+        compose.onNodeWithText("请将 iYoung 与网关更新到匹配的版本").assertIsDisplayed()
     }
 
     @Test fun rejectedPairingCodeAndOtherFailuresAreToldApart() {
@@ -102,7 +102,7 @@ class RelaySectionTest {
     @Test fun gatewayPageAsksToSignOutOfTailscaleBeforeSwitching() {
         val on = mutableStateOf(true)
         var switched = 0
-        compose.setContent { MikaTheme { PageScaffold("自建网关", {}) { UseGateway(on.value) { switched++ } } } }
+        compose.setContent { IYoungTheme { PageScaffold("自建网关", {}) { UseGateway(on.value) { switched++ } } } }
         compose.onNodeWithTag("remote-use-gateway").assertIsNotEnabled()
         compose.onNodeWithText("退出 Tailscale", substring = true).assertIsDisplayed()
         compose.runOnIdle { on.value = false }

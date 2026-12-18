@@ -46,10 +46,10 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.assistant.AssistantUi
 import com.wangzan101.mika.capsule.CapsuleTalk
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.HoldToTalk
 
 /** 按住话筒这么久才算按住说话;更短的是点一下(开始 / 结束听写)。 */
@@ -69,9 +69,9 @@ internal fun AssistantPanel(
     onHoldStart: () -> Unit,
     onHoldEnd: () -> Unit,
     onShareChoice: (Int) -> Unit,
-    onOpenMika: () -> Unit,
+    onOpenIYoung: () -> Unit,
 ) {
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val none = remember { MutableInteractionSource() }
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
@@ -87,24 +87,24 @@ internal fun AssistantPanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_name), style = MikaType.BodyStrong, color = colors.ink)
+                Text(stringResource(R.string.app_name), style = IYoungType.BodyStrong, color = colors.ink)
                 Spacer(Modifier.weight(1f))
                 Icon(
-                    MikaIcons.Close, stringResource(R.string.cancel), tint = colors.ink3,
+                    IYoungIcons.Close, stringResource(R.string.cancel), tint = colors.ink3,
                     modifier = Modifier.size(22.dp).clickable(onClick = onDismiss),
                 )
             }
             ScreenRow(ui, onShareChoice)
-            Heard(ui, talk, onOpenMika)
+            Heard(ui, talk, onOpenIYoung)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
-                    Modifier.weight(1f).clip(MikaShapes.Chip).background(colors.fill)
+                    Modifier.weight(1f).clip(IYoungShapes.Chip).background(colors.fill)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 ) {
-                    if (ui.draft.isEmpty()) Text(stringResource(R.string.assistant_hint), style = MikaType.Body, color = colors.ink3)
+                    if (ui.draft.isEmpty()) Text(stringResource(R.string.assistant_hint), style = IYoungType.Body, color = colors.ink3)
                     BasicTextField(
                         ui.draft, { ui.draft = it },
-                        textStyle = MikaType.Body.copy(color = colors.ink),
+                        textStyle = IYoungType.Body.copy(color = colors.ink),
                         cursorBrush = SolidColor(colors.accent),
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp).testTag("assistant-input"),
@@ -117,7 +117,7 @@ internal fun AssistantPanel(
                         .clickable(enabled = canSend, onClick = onSend).testTag("assistant-send"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MikaIcons.Up, stringResource(R.string.chat_send), tint = if (canSend) colors.onAccent else colors.ink3, modifier = Modifier.size(20.dp))
+                    Icon(IYoungIcons.Up, stringResource(R.string.chat_send), tint = if (canSend) colors.onAccent else colors.ink3, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -126,15 +126,15 @@ internal fun AssistantPanel(
 
 @Composable
 private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     if (ui.collecting) {
-        Text(stringResource(R.string.assistant_screen_reading), style = MikaType.Caption, color = colors.ink3)
+        Text(stringResource(R.string.assistant_screen_reading), style = IYoungType.Caption, color = colors.ink3)
         return
     }
     val screen = ui.screen ?: return
     val app = screen.shot.screen.app
     ui.shareBlocked?.let { (_, label) ->
-        Text(stringResource(R.string.assistant_share_blocked, label), style = MikaType.Caption, color = colors.ink2)
+        Text(stringResource(R.string.assistant_share_blocked, label), style = IYoungType.Caption, color = colors.ink2)
         Row {
             TextButton({ onShareChoice(1) }) { Text(stringResource(R.string.appaccess_share_allow)) }
             TextButton({ onShareChoice(2) }) { Text(stringResource(R.string.appaccess_share_unblock)) }
@@ -142,14 +142,14 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
         return
     }
     if (screen.shot.screen.blocked) {
-        Text(stringResource(R.string.assistant_screen_blocked, app), style = MikaType.Caption, color = colors.ink3)
+        Text(stringResource(R.string.assistant_screen_blocked, app), style = IYoungType.Caption, color = colors.ink3)
         return
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         screen.thumb?.let {
             Image(
                 it, null, contentScale = ContentScale.Crop,
-                modifier = Modifier.size(width = 36.dp, height = 64.dp).clip(MikaShapes.Micro)
+                modifier = Modifier.size(width = 36.dp, height = 64.dp).clip(IYoungShapes.Micro)
                     .background(colors.fill),
                 alpha = if (ui.attach) 1f else 0.35f,
             )
@@ -157,7 +157,7 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
         }
         Text(
             stringResource(if (ui.attach) R.string.assistant_screen_of else R.string.assistant_screen_dropped, app),
-            style = MikaType.Caption, color = if (ui.attach) colors.ink2 else colors.ink3,
+            style = IYoungType.Caption, color = if (ui.attach) colors.ink2 else colors.ink3,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         TextButton({ ui.attach = !ui.attach }) {
@@ -168,19 +168,19 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
 
 /** 在听时的字(按住说的、点一下听写的都显示在这里),或一句提示。 */
 @Composable
-private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenMika: () -> Unit) {
-    val colors = MikaTheme.colors
+private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenIYoung: () -> Unit) {
+    val colors = IYoungTheme.colors
     val state by talk.hold.state.collectAsState()
     when (val s = state) {
         is HoldToTalk.State.Listening -> Text(
             (s.stable + s.tail).ifBlank { stringResource(R.string.voice_listening) + "…" },
-            style = MikaType.Body, color = colors.ink, maxLines = 4, overflow = TextOverflow.Ellipsis,
+            style = IYoungType.Body, color = colors.ink, maxLines = 4, overflow = TextOverflow.Ellipsis,
         )
-        HoldToTalk.State.Converting -> Text(stringResource(R.string.voice_converting), style = MikaType.Caption, color = colors.ink3)
+        HoldToTalk.State.Converting -> Text(stringResource(R.string.voice_converting), style = IYoungType.Caption, color = colors.ink3)
         else -> ui.note?.let {
             Text(
-                it, style = MikaType.Caption, color = colors.warn,
-                modifier = if (ui.noteOpensMika) Modifier.clickable(onClick = onOpenMika) else Modifier,
+                it, style = IYoungType.Caption, color = colors.warn,
+                modifier = if (ui.noteOpensIYoung) Modifier.clickable(onClick = onOpenIYoung) else Modifier,
             )
         }
     }
@@ -189,7 +189,7 @@ private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenMika: () -> Unit) {
 /** 话筒:按住说话、松开发出;点一下开始听写、再点一下结束(字进输入框)。 */
 @Composable
 private fun MicButton(talk: CapsuleTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val listening = talk.active && !talk.released
     val desc = stringResource(R.string.assistant_mic)
     Box(
@@ -214,6 +214,6 @@ private fun MicButton(talk: CapsuleTalk, onTap: () -> Unit, onHoldStart: () -> U
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Mic, null, tint = if (listening) colors.onAccent else colors.ink2, modifier = Modifier.size(20.dp))
+        Icon(IYoungIcons.Mic, null, tint = if (listening) colors.onAccent else colors.ink2, modifier = Modifier.size(20.dp))
     }
 }

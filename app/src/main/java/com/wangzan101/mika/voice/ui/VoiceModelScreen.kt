@@ -32,10 +32,10 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
@@ -86,7 +86,7 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
         GroupCard {
             ListRow(
                 null, tr(R.string.voice_enable), note = tr(R.string.voice_enable_note), first = true,
-                trailing = { MikaSwitch(state.enabled, settings::setEnabled) },
+                trailing = { IYoungSwitch(state.enabled, settings::setEnabled) },
             )
         }
 
@@ -129,26 +129,26 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
         GroupCard {
             ListRow(
                 null, tr(R.string.voice_auto_read), first = true,
-                trailing = { MikaSwitch(state.autoRead, settings::setAutoRead) },
+                trailing = { IYoungSwitch(state.autoRead, settings::setAutoRead) },
             )
             ListRow(
                 null, tr(R.string.voice_speak_tool),
-                trailing = { MikaSwitch(state.speakTool, settings::setSpeakTool) },
+                trailing = { IYoungSwitch(state.speakTool, settings::setSpeakTool) },
             )
         }
 
         val isPlaying = playback is VoicePlayback.Loading || playback is VoicePlayback.Playing
-        MikaButton(
+        IYoungButton(
             if (isPlaying) tr(R.string.chat_audio_stop) else tr(R.string.voice_test),
             onClick = {
                 if (isPlaying) {
                     player.stop()
                     test = null
-                    return@MikaButton
+                    return@IYoungButton
                 }
-                val choice = choice ?: return@MikaButton
-                val caps = settings.capabilities() ?: return@MikaButton
-                val tts = store.ttsModel(choice, caps) ?: return@MikaButton
+                val choice = choice ?: return@IYoungButton
+                val caps = settings.capabilities() ?: return@IYoungButton
+                val tts = store.ttsModel(choice, caps) ?: return@IYoungButton
                 previewScope.launch {
                     test = tr(R.string.voice_testing)
                     try {
@@ -204,11 +204,11 @@ internal fun NumericSettingRow(
     }
     if (editing) {
         var draft by remember(value) { mutableStateOf(value) }
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { editing = false },
             title = { Text(label) },
             text = {
-                MikaTextField(
+                IYoungTextField(
                     draft,
                     { draft = it },
                     Modifier.fillMaxWidth(),

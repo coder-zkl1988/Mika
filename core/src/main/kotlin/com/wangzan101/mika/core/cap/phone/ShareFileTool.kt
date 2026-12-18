@@ -19,7 +19,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * 把工作区里的一个文件分享给一个 App(ACTION_SEND + EXTRA_STREAM),在 Mika 的屏上打开它的分享页:
+ * 把工作区里的一个文件分享给一个 App(ACTION_SEND + EXTRA_STREAM),在 iYoung 的屏上打开它的分享页:
  * 只打开,不发出;收件人和「发送」由模型在那一页上用屏幕工具完成,发送仍走现有的确认关卡。
  * 音频、图片、视频三个工具只差文件种类、文案和屏上的那一个调用。
  *

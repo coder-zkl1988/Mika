@@ -1,6 +1,6 @@
 package com.wangzan101.mika.media
 
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
@@ -11,7 +11,7 @@ import org.junit.Test
 
 class ChatMediaReadAloudTest {
     @Test fun applicationEntryPropagatesSynthesisFailureAndAllowsRetry() = runTest {
-        val media = ChatMedia(MikaApp())
+        val media = ChatMedia(IYoungApp())
         val failure = IOException("voice service offline")
         var attempts = 0
         val synthesize: suspend (String) -> Unit = {
@@ -29,7 +29,7 @@ class ChatMediaReadAloudTest {
     }
 
     @Test fun applicationEntryPreservesCancellation() = runTest {
-        val media = ChatMedia(MikaApp())
+        val media = ChatMedia(IYoungApp())
         val cancellation = CancellationException("stopped")
         try {
             media.speak("answer") { throw cancellation }

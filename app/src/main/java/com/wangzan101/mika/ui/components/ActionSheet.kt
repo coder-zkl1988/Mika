@@ -31,21 +31,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
- * App 内统一的底部面板:上面两个圆角([MikaShapes.SheetTop])、卡片底色、默认直接展开到内容高度。
+ * App 内统一的底部面板:上面两个圆角([IYoungShapes.SheetTop])、卡片底色、默认直接展开到内容高度。
  * 页面不直接用 Material 的 ModalBottomSheet;列表式的选项面板用 [ActionSheet],其余内容放进这里。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MikaSheet(
+fun IYoungSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    containerColor: Color = MikaTheme.colors.surface,
+    containerColor: Color = IYoungTheme.colors.surface,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     content: @Composable ColumnScope.() -> Unit,
@@ -55,7 +55,7 @@ fun MikaSheet(
         modifier = modifier,
         sheetState = sheetState,
         containerColor = containerColor,
-        shape = MikaShapes.SheetTop,
+        shape = IYoungShapes.SheetTop,
         dragHandle = dragHandle,
         scrimColor = scrimColor,
         content = content,
@@ -100,16 +100,16 @@ internal fun filterSheetActions(actions: List<SheetAction>, query: String): List
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActionSheet(title: String?, actions: List<SheetAction>, searchHint: String? = null, onDismiss: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val searching = searchHint != null && actions.size >= SHEET_SEARCH_MIN
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(actions, query, searching) { if (searching) filterSheetActions(actions, query) else actions }
-    MikaSheet(onDismissRequest = onDismiss) {
+    IYoungSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
             if (!title.isNullOrEmpty()) {
                 Text(
                     title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    style = MikaType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = IYoungType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (searching) {

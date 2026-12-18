@@ -3,7 +3,7 @@ package com.wangzan101.mika.terminal
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.sandbox.AndroidSandbox
 import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class TerminalDeviceTest {
-    private val app: MikaApp get() = ApplicationProvider.getApplicationContext()
+    private val app: IYoungApp get() = ApplicationProvider.getApplicationContext()
     private val output = StringBuilder()
     private var shell: com.wangzan101.mika.core.cap.sandbox.SandboxShell? = null
 

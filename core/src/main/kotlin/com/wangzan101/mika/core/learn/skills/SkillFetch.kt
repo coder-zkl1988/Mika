@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream
  * 把各种来源都变成一棵文件树([SkillTree]),交给 [SkillDiscovery]:
  * GitHub(`owner/repo`、`owner/repo@tag`、`github.com/o/r`、`/tree/<ref>/<路径>`、`/blob/<ref>/<路径>`、raw 链接)
  * 先问一次 API 拿 commit,再从 codeload 一次下整个仓库的 zip;任意 https 链接按内容认 zip(含 Claude 导出的 `.skill`)、tar.gz、单个 md;
- * 本地选的文件和粘贴的全文直接成树。网络走调用方给的 [http](带上 Mika 的网络代理设置)。
+ * 本地选的文件和粘贴的全文直接成树。网络走调用方给的 [http](带上 iYoung 的网络代理设置)。
  */
 class SkillFetch(private val http: OkHttpClient) {
     data class Fetched(val tree: Map<String, ByteArray>, val focus: String, val origin: SkillOrigin)
@@ -73,7 +73,7 @@ class SkillFetch(private val http: OkHttpClient) {
     private fun download(url: String, limit: Long): ByteArray = get(url, null, limit)
 
     private fun get(url: String, accept: String?, limit: Long): ByteArray {
-        val req = Request.Builder().url(url).header("User-Agent", "Mika").apply { accept?.let { header("Accept", it) } }.build()
+        val req = Request.Builder().url(url).header("User-Agent", "iYoung").apply { accept?.let { header("Accept", it) } }.build()
         return http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             val src = r.body?.source() ?: throw IOException("empty response")

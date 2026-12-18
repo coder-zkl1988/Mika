@@ -40,9 +40,9 @@ import com.wangzan101.mika.calls.templates.CallTemplate
 import com.wangzan101.mika.calls.templates.CallTemplateStore
 import com.wangzan101.mika.core.calls.PhoneCallScene
 import com.wangzan101.mika.ui.components.*
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,7 +75,7 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
     }
     val scene = draft.sceneKind
     ListRow(
-        MikaIcons.ListChecks, stringResource(R.string.calls_task_template),
+        IYoungIcons.ListChecks, stringResource(R.string.calls_task_template),
         detail = if (scene == null) stringResource(if (templates.isEmpty()) R.string.calls_task_template_new else R.string.calls_task_template_pick) else null,
         onClick = { if (templates.isEmpty()) onManage() else picking = true }.takeIf { enabled },
         modifier = Modifier.testTag("call-task-template"),
@@ -95,7 +95,7 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
                     add(SheetAction(parts.joinToString(" · ")) { pick(t) })
                 }
                 if (scene != null) add(SheetAction(noneLabel, searchable = false) { draft.scene = "" })
-                add(SheetAction(manageLabel, MikaIcons.Gear, searchable = false) { onManage() })
+                add(SheetAction(manageLabel, IYoungIcons.Gear, searchable = false) { onManage() })
             },
             searchHint = stringResource(R.string.calls_task_template_search),
             onDismiss = { picking = false },
@@ -112,7 +112,7 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
 private fun TemplateReplaceDialog(t: CallTemplate, draft: CallTaskDraft, onConfirm: (Boolean) -> Unit, onDismiss: () -> Unit) {
     val askNumber = draft.templateNumberConflict(t)
     var withNumber by remember(t.id) { mutableStateOf(true) }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("call-template-replace-dialog"),
         title = { Text(stringResource(R.string.calls_task_template_replace_title, t.name)) },
@@ -166,7 +166,7 @@ internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.call_templates_title), onBack, Modifier.testTag("call-templates").imePadding()) {
         PageIntro(stringResource(R.string.call_templates_intro))
         if (loadFailed) NoticeBanner(stringResource(R.string.call_templates_load_failed), Modifier.padding(bottom = 12.dp))
-        MikaButton(stringResource(R.string.call_templates_add), { editorError = null; draft = CallTemplate("", "", "") },
+        IYoungButton(stringResource(R.string.call_templates_add), { editorError = null; draft = CallTemplate("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-template-add"),
             enabled = !loadFailed && templates.size < CallTemplateStore.MAX_TEMPLATES)
         if (templates.isNotEmpty()) GroupCard(Modifier.testTag("call-template-list")) {
@@ -193,7 +193,7 @@ private fun TemplateEditor(
     row: CallTemplate, saving: Boolean, saveError: String?, onChange: () -> Unit,
     onDismiss: () -> Unit, onSave: (CallTemplate) -> Unit, onDelete: (() -> Unit)?,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var name by remember(row) { mutableStateOf(row.name) }
     var task by remember(row) { mutableStateOf(row.task) }
     var scene by remember(row) { mutableStateOf(row.sceneKind) }
@@ -213,26 +213,26 @@ private fun TemplateEditor(
     }
     val numberBad = number.isNotBlank() && com.wangzan101.mika.calls.CallPolicy.outgoingNumber(number) == null
     val taskTooLong = task.trim().length > CallTemplateStore.MAX_TASK_CHARS
-    MikaDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-template-editor"),
+    IYoungDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-template-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(stringResource(if (row.id.isBlank()) R.string.call_templates_add else R.string.call_templates_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                MikaTextField(name, { name = it.take(CallTemplateStore.MAX_NAME_CHARS); onChange() }, Modifier.testTag("call-template-name"),
+                IYoungTextField(name, { name = it.take(CallTemplateStore.MAX_NAME_CHARS); onChange() }, Modifier.testTag("call-template-name"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_templates_name)) }, singleLine = true)
-                MikaTextField(task, { task = it; onChange() }, Modifier.testTag("call-template-task"),
+                IYoungTextField(task, { task = it; onChange() }, Modifier.testTag("call-template-task"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_templates_task)) },
                     supportingText = { Text("${task.trim().length} / ${CallTemplateStore.MAX_TASK_CHARS}") },
                     isError = taskTooLong, minLines = 3, maxLines = 7)
-                Text(stringResource(R.string.call_templates_scene), style = MikaType.Label, color = c.ink2)
+                Text(stringResource(R.string.call_templates_scene), style = IYoungType.Label, color = c.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     (listOf<PhoneCallScene?>(null) + PhoneCallScene.entries).forEach { s ->
                         SelectChip(sceneLabel(s), scene == s, { scene = s; onChange() },
                             Modifier.testTag("call-template-scene-${s?.id ?: "none"}"), small = true, enabled = !saving)
                     }
                 }
-                if (scene != null) Text(stringResource(R.string.call_templates_scene_note), style = MikaType.Hint, color = c.ink3)
-                MikaTextField(number, { number = it.take(40); numberProblem = null; onChange() }, Modifier.testTag("call-template-number"),
+                if (scene != null) Text(stringResource(R.string.call_templates_scene_note), style = IYoungType.Hint, color = c.ink3)
+                IYoungTextField(number, { number = it.take(40); numberProblem = null; onChange() }, Modifier.testTag("call-template-number"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_templates_number)) }, singleLine = true,
                     isError = numberBad || numberProblem != null,
                     supportingText = {
@@ -245,10 +245,10 @@ private fun TemplateEditor(
                     },
                     trailingIcon = {
                         IconButton(pickContact, enabled = !saving, modifier = Modifier.testTag("call-template-pick-contact")) {
-                            Icon(MikaIcons.Person, stringResource(R.string.calls_pick_contact), tint = c.ink3)
+                            Icon(IYoungIcons.Person, stringResource(R.string.calls_pick_contact), tint = c.ink3)
                         }
                     })
-                saveError?.let { Text(it, style = MikaType.Hint, color = c.bad) }
+                saveError?.let { Text(it, style = IYoungType.Hint, color = c.bad) }
                 if (onDelete != null) TextButton({ confirmDelete = true }, Modifier.testTag("call-template-delete"), enabled = !saving) {
                     Text(stringResource(R.string.call_templates_delete), color = c.bad)
                 }
@@ -266,7 +266,7 @@ private fun TemplateEditor(
         dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } })
 
     if (confirmDelete && onDelete != null) {
-        MikaDialog(onDismissRequest = { confirmDelete = false },
+        IYoungDialog(onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.call_templates_delete_confirm, row.name)) },
             confirmButton = {
                 TextButton({ confirmDelete = false; onDelete() }, Modifier.testTag("call-template-delete-confirm")) {

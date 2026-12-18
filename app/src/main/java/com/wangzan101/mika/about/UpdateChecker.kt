@@ -63,8 +63,8 @@ class UpdateChecker(
     private val file: File,
     private val currentVersion: String,
     private val client: OkHttpClient = defaultClient(),
-    private val releaseApi: String = MikaLinks.LATEST_RELEASE_API,
-    private val releasesUrl: String = MikaLinks.RELEASES,
+    private val releaseApi: String = ReleaseSource.api.orEmpty(),
+    private val releasesUrl: String = ReleaseSource.page.orEmpty(),
     /** 当前的镜像设置;每次检查取一次,用户在检查途中改了顺序也不影响这一次。 */
     private val mirrorSettings: () -> MirrorSettings = { MirrorSettings.OFF },
     private val now: () -> Long = System::currentTimeMillis,
@@ -97,6 +97,7 @@ class UpdateChecker(
      * 不会再查一遍。
      */
     suspend fun autoCheck(): Boolean {
+        if (releaseApi.isBlank() || releasesUrl.isBlank()) return false
         val due = mutex.withLock {
             loadLocked()
             UpdateSchedule.due(lastAttempt, now()).also { if (it) lastAttempt = now() }
@@ -106,6 +107,7 @@ class UpdateChecker(
     }
 
     suspend fun check(manual: Boolean) {
+        if (releaseApi.isBlank() || releasesUrl.isBlank()) return
         mutex.withLock {
             loadLocked()
             if (manual) _state.update { it.copy(status = CheckStatus.Checking) }
@@ -163,7 +165,7 @@ class UpdateChecker(
             launch(Dispatchers.IO) {
                 val found = withTimeoutOrNull(PROBE_TIMEOUT_MS) {
                     try {
-                        UpdateProbe.fetch(client, source, releaseApi, releasesUrl, deviceAbis, "Mika/$currentVersion")
+                        UpdateProbe.fetch(client, source, releaseApi, releasesUrl, deviceAbis, "iYoung/$currentVersion")
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -225,7 +227,7 @@ class UpdateChecker(
         copy(latest = r, update = r?.takeIf { AppVersion.isNewer(it.version, currentVersion) })
 
     private fun loadLocked() {
-        if (loaded) return
+        if (loaded || releaseApi.isBlank() || releasesUrl.isBlank()) return
         loaded = true
         val o = runCatching { Json.parseToJsonElement(file.readText()).jsonObject }.getOrNull() ?: return
         lastAttempt = (o["lastAttempt"] as? JsonPrimitive)?.longOrNull

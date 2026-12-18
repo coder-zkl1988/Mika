@@ -14,7 +14,7 @@ import com.wangzan101.mika.core.miniapp.PackageException
 import com.wangzan101.mika.core.miniapp.PackageProblem
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.miniapp.ui.MiniAppImportScreen
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.ui.theme.appearanceDark
 import com.wangzan101.mika.ui.theme.systemBarsFor
@@ -46,7 +46,7 @@ class MiniAppImportActivity : ComponentActivity() {
         setContent {
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            IYoungTheme(dark = dark, reduceMotion = animationsOff(this)) {
                 MiniAppImportScreen(origin, load, onBack = ::finish) { id ->
                     MiniAppActivity.open(this, id)
                     finish()

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.model.Pcm16
 import android.annotation.SuppressLint
 import android.content.Context
@@ -29,7 +29,7 @@ internal class ShellSystemAudio(private val context: Context) {
         val secs = seconds.coerceIn(1, MAX_SECONDS)
         var source = "playback_capture"
         val record = runCatching { playbackCapture() }.getOrElse { e ->
-            MikaLog.w(TAG, "playback capture unavailable, trying submix", e)
+            IYoungLog.w(TAG, "playback capture unavailable, trying submix", e)
             source = "submix"
             submix()
         }
@@ -53,7 +53,7 @@ internal class ShellSystemAudio(private val context: Context) {
                     while (left > 0) { val n = minOf(buf.size, left); buf.fill(0, 0, n); out.write(buf, 0, n); left -= n }
                 }
             } catch (t: Throwable) {
-                MikaLog.w(TAG, "system audio capture stopped", t)
+                IYoungLog.w(TAG, "system audio capture stopped", t)
             } finally {
                 runCatching { record.stop() }
                 record.release()
@@ -109,7 +109,7 @@ internal class ShellSystemAudio(private val context: Context) {
     private fun header(dataBytes: Int): ByteArray = Pcm16.wavHeader(dataBytes, RATE, FRAME / 2)
 
     companion object {
-        private const val TAG = "MikaSystemAudio"
+        private const val TAG = "IYoungSystemAudio"
         const val RATE = 44_100
         const val FRAME = 4
         const val MAX_SECONDS = 600

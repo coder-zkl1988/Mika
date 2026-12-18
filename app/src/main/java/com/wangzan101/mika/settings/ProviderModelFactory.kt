@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.enterprise.HarnessChatModel
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.core.agent.GroupPool
 import com.wangzan101.mika.core.agent.PoolMember
 import com.wangzan101.mika.core.agent.RetryingChatModel
@@ -90,7 +92,7 @@ fun ProviderStore.untestedMainProvider(mainOverride: ModelChoice? = null): Provi
 
 /**
  * 这个用途用的模型,自带这个用途的备援链和重试:App 里建可调用模型的唯一入口(主动能力走 [proactiveModel])。
- * 一次性的调用(通话摘要、小应用、教 Mika、应用分类……)直接拿它用:一时的故障(限流、5xx、网络)先在同一个模型上重试,
+ * 一次性的调用(通话摘要、小应用、教 iYoung、应用分类……)直接拿它用:一时的故障(限流、5xx、网络)先在同一个模型上重试,
  * 放弃后换备援链上的下一个,规则和任务主循环同一套([RetryingChatModel])。没选、不用时为 null。
  * 自己管备援链和重试的(任务主循环、前台)用 [primaryModelFor],免得重试套两层。
  */
@@ -294,6 +296,7 @@ private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint
         ?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
         ?.let { seconds -> defaultHttp.newBuilder().readTimeout(seconds.toLong(), TimeUnit.SECONDS).build() }
         ?: defaultHttp
+    if (cfg.isHarness) return HarnessChatModel(enterprise, cfg, setup, http)
     val pool = keyRotation(cfg.providerId)
     val caps = cfg.capabilities.let { c ->
         if (c.maxOutputTokens != null) c

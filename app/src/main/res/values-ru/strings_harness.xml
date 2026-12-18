@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">Войти с рабочим аккаунтом</string>
+    <string name="harness_scope">Войдите через браузер для доступа к моделям компании. В новых рабочих чатах синхронизируются сообщения и оригиналы вложений до 200 МБ каждый. Старые чаты выбирайте по одному.</string>
+    <string name="harness_server">Сервер компании</string>
+    <string name="harness_models">Модели компании</string>
+    <string name="harness_no_models">Доступных моделей нет.</string>
+    <string name="harness_vision">Изображения</string>
+    <string name="harness_no_tools">Без инструментов</string>
+    <string name="harness_address_error">Введите адрес HTTPS без пути.</string>
+    <string name="harness_version_error">Сервер не поддерживает корпоративный вход.</string>
+    <string name="harness_denied">Не удалось войти. Повторите попытку.</string>
+    <string name="harness_storage">Не удалось сохранить данные аккаунта.</string>
+    <string name="harness_unavailable">Проверьте подключение и повторите попытку.</string>
+    <string name="harness_logout_notice">Модели компании и история синхронизации будут скрыты. Исходные локальные чаты сохранятся.</string>
+    <string name="harness_logout_unconfirmed">Вы вышли на этом устройстве. Выход на сервере не подтверждён.</string>
+</resources>

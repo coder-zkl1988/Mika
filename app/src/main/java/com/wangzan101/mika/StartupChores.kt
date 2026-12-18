@@ -3,7 +3,7 @@ package com.wangzan101.mika
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.ShareExporter
 import com.wangzan101.mika.cap.web.WebFiles
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.media.ChatMedia
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,7 +20,7 @@ internal fun runStartupChores(scope: CoroutineScope, chores: List<StartupChore>)
 }
 
 /** 启动时要跑的杂务;每件各自起一个协程。 */
-internal fun MikaApp.startupChores(): List<StartupChore> {
+internal fun IYoungApp.startupChores(): List<StartupChore> {
     val io = Dispatchers.IO
     val default = Dispatchers.Default
     return listOf(
@@ -30,10 +30,10 @@ internal fun MikaApp.startupChores(): List<StartupChore> {
             runCatching { sharedDrafts.cleanup() }
             // 个人助手已退役:它的长期主对话搬成侧栏里一条普通对话
             runCatching { com.wangzan101.mika.chat.PersonalHistoryImport.run(filesDir, conversations, getString(R.string.personal_history_title)) }
-                .onFailure { MikaLog.w("MikaImport", "Could not import personal assistant history", it) }
+                .onFailure { IYoungLog.w("IYoungImport", "Could not import personal assistant history", it) }
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this)) }
-                .onFailure { MikaLog.w("MikaImport", "Could not clean device import staging", it) }
+                .onFailure { IYoungLog.w("IYoungImport", "Could not clean device import staging", it) }
             // 离线语音包:上次没下完的 staging、旧版本、清单里已没有的包
             runCatching {
                 // 和语音目录用同一份存放和清单(见 VoiceModelEnvironment)
@@ -45,7 +45,7 @@ internal fun MikaApp.startupChores(): List<StartupChore> {
                     // 上次在提交和写进语音目录之间被杀:文件装着、目录里没有模型,补上
                     com.wangzan101.mika.voice.ondevice.VoicePackInstaller.restoreInstalled(catalog, packs, voice.catalog)
                 }
-            }.onFailure { MikaLog.w("MikaVoice", "Could not clean voice packs", it) }
+            }.onFailure { IYoungLog.w("IYoungVoice", "Could not clean voice packs", it) }
         },
         // 上次导出写到一半被杀留下的空壳条目
         StartupChore(default) { ShareExporter(this).cleanPending() },

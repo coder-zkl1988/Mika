@@ -94,11 +94,11 @@ object CapsuleLauncher {
     }
 
     /**
-     * 读屏念的「点一下胶囊做什么」:胶囊上闪着一句、点它打开 Mika 时是打开 Mika;出扇形的样子([opensArc])是展开入口;
+     * 读屏念的「点一下胶囊做什么」:胶囊上闪着一句、点它打开 iYoung 时是打开 iYoung;出扇形的样子([opensArc])是展开入口;
      * 急事、交到你手上时照旧是展开看这件事。
      */
-    fun tapLabel(kind: CapsuleKind, noteOpensMika: Boolean): String = when {
-        noteOpensMika -> tr(R.string.capsule_voice_open)
+    fun tapLabel(kind: CapsuleKind, noteOpensIYoung: Boolean): String = when {
+        noteOpensIYoung -> tr(R.string.capsule_voice_open)
         opensArc(kind) -> tr(R.string.capsule_arc_open_shortcuts)
         else -> tr(R.string.capsule_expand)
     }
@@ -204,7 +204,7 @@ object CapsuleLauncher {
     private val EXTRA = listOf(LaunchEntry.NewChat, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika).map { LaunchSlot(it) }
 
     /**
-     * 设置里点了一格时能换成什么:新对话、语音通话、教 Mika、打开 Mika、每条常用任务([saved])、默认四个里此刻不在四格的。
+     * 设置里点了一格时能换成什么:新对话、语音通话、教 iYoung、打开 iYoung、每条常用任务([saved])、默认四个里此刻不在四格的。
      * 已在四格里的(包括点的这一格自己)不列,换上去不会和别格撞。
      */
     fun candidates(slots: List<LaunchSlot>, saved: List<RecommendedTask>): List<LaunchSlot> =

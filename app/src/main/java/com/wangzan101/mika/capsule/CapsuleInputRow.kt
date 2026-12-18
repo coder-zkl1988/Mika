@@ -58,9 +58,9 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.chat.ui.FollowUpMode
 import com.wangzan101.mika.chat.ui.ScreenCopy
 import com.wangzan101.mika.chat.ui.ScreenThumb
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /**
  * 底部输入框:平时是一行提示(浮层不抢键盘),点了打开成能打字的框并弹出输入法;回车或右边的按钮发出。
@@ -88,12 +88,12 @@ internal fun InputRow(field: CardInput, ui: CardInputUi, actions: CardActions, s
  */
 @Composable
 private fun CameraKey(onClick: () -> Unit, onRegion: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val click = rememberUpdatedState(onClick)
     val region = rememberUpdatedState(onRegion)
     val view = LocalView.current
     Box(
-        Modifier.testTag("capsule-camera").size(38.dp).clip(MikaShapes.Pill).background(c.ink.copy(alpha = 0.05f))
+        Modifier.testTag("capsule-camera").size(38.dp).clip(IYoungShapes.Pill).background(c.ink.copy(alpha = 0.05f))
             .pressOrHold(view, onClick = { click.value() }, onLongPress = { region.value() })
             .semantics {
                 role = Role.Button
@@ -103,33 +103,33 @@ private fun CameraKey(onClick: () -> Unit, onRegion: () -> Unit) {
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Camera, null, Modifier.size(18.dp), tint = c.ink2)
+        Icon(IYoungIcons.Camera, null, Modifier.size(18.dp), tint = c.ink2)
     }
 }
 
 /** 输入框上面那一条:缩略图、「你此刻的屏幕」、App · 时刻,右边 × 不要它;不让截图的页面写「没截到」。 */
 @Composable
 private fun ScreenChip(p: PendingScreen, onRemove: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val s = p.shot.screen
     Row(
         Modifier.testTag("capsule-attachment").padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
             .background(c.ink.copy(alpha = 0.05f)).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (s.blocked) Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Icon(MikaIcons.Lock, null, Modifier.size(16.dp), tint = c.ink2) }
+        if (s.blocked) Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Icon(IYoungIcons.Lock, null, Modifier.size(16.dp), tint = c.ink2) }
         else ScreenThumb(p.thumb, 34.dp)
         Column(Modifier.weight(1f)) {
             Text(if (s.blocked) ScreenCopy.BLOCKED else ScreenCopy.TAG, style = Strong.copy(fontSize = 12.5.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(ScreenCopy.detail(s), style = Sub, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(
-            Modifier.testTag("capsule-attachment-remove").size(26.dp).clip(MikaShapes.Pill)
+            Modifier.testTag("capsule-attachment-remove").size(26.dp).clip(IYoungShapes.Pill)
                 .clickable(role = Role.Button, onClickLabel = ScreenCopy.REMOVE, onClick = onRemove)
                 .semantics { contentDescription = ScreenCopy.REMOVE },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Close, null, Modifier.size(15.dp), tint = c.ink3)
+            Icon(IYoungIcons.Close, null, Modifier.size(15.dp), tint = c.ink3)
         }
     }
 }
@@ -137,21 +137,21 @@ private fun ScreenChip(p: PendingScreen, onRemove: () -> Unit) {
 /** 发送键:有东西可发时是蓝底,否则灰的点不了。 */
 @Composable
 private fun SendKey(enabled: Boolean, onSend: () -> Unit, start: Dp = 0.dp) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
-        Modifier.testTag("capsule-send").padding(start = start).size(KeySize).clip(MikaShapes.Pill)
+        Modifier.testTag("capsule-send").padding(start = start).size(KeySize).clip(IYoungShapes.Pill)
             .background(if (enabled) c.accent else c.ink3.copy(alpha = 0.3f))
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = CardCopy.SEND, onClick = onSend)
             .semantics { contentDescription = CardCopy.SEND },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Up, null, Modifier.size(17.dp), tint = Color.White)
+        Icon(IYoungIcons.Up, null, Modifier.size(17.dp), tint = Color.White)
     }
 }
 
 @Composable
 private fun InputField(field: CardInput, ui: CardInputUi, actions: CardActions, stop: (() -> Unit)?) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val shape = RoundedCornerShape(14.dp)
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -204,7 +204,7 @@ private fun InputField(field: CardInput, ui: CardInputUi, actions: CardActions, 
 /** 胶囊卡片里的紧凑二选一:引导当前任务 / 排队下一件。 */
 @Composable
 private fun CapsuleFollowUpMode(mode: FollowUpMode, onMode: (FollowUpMode) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp).testTag("capsule-follow-up-mode"), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         CapsuleModePill(FollowUpMode.Steer, mode, onMode, tr(R.string.follow_up_steer), "capsule-follow-up-steer")
         CapsuleModePill(FollowUpMode.Queue, mode, onMode, tr(R.string.follow_up_queue), "capsule-follow-up-queue")
@@ -213,10 +213,10 @@ private fun CapsuleFollowUpMode(mode: FollowUpMode, onMode: (FollowUpMode) -> Un
 
 @Composable
 private fun CapsuleModePill(value: FollowUpMode, selected: FollowUpMode, onMode: (FollowUpMode) -> Unit, label: String, tag: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val on = value == selected
     Box(
-        Modifier.testTag(tag).heightIn(min = 26.dp).clip(MikaShapes.Pill)
+        Modifier.testTag(tag).heightIn(min = 26.dp).clip(IYoungShapes.Pill)
             .background(if (on) c.accent else c.fill)
             .clickable(role = Role.Tab, onClickLabel = label) { onMode(value) }
             .padding(horizontal = 10.dp),
@@ -230,15 +230,15 @@ private fun CapsuleModePill(value: FollowUpMode, selected: FollowUpMode, onMode:
 @Composable
 internal fun QueuedLine(count: Int, onClick: (() -> Unit)?) {
     if (count <= 0) return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(top = 6.dp).clip(MikaShapes.Pill).background(c.fill)
+        Modifier.fillMaxWidth().padding(top = 6.dp).clip(IYoungShapes.Pill).background(c.fill)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(horizontal = 10.dp, vertical = 5.dp).testTag("capsule-queued"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(MikaIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
+        Icon(IYoungIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
         Text(
             tr(R.string.follow_up_count, count) + " · " + tr(R.string.follow_up_queue_hint),
             Modifier.weight(1f), style = Sub, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -249,14 +249,14 @@ internal fun QueuedLine(count: Int, onClick: (() -> Unit)?) {
 /** 输入框右边的停止键:黑底圆钮里一个方块,同对话页输入栏。 */
 @Composable
 internal fun StopKey(onStop: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
-        Modifier.testTag("capsule-stop").size(KeySize).clip(MikaShapes.Pill).background(c.ink)
+        Modifier.testTag("capsule-stop").size(KeySize).clip(IYoungShapes.Pill).background(c.ink)
             .clickable(role = Role.Button, onClickLabel = CardCopy.STOP, onClick = onStop)
             .semantics { contentDescription = CardCopy.STOP },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Stop, null, Modifier.size(20.dp), tint = c.bg)
+        Icon(IYoungIcons.Stop, null, Modifier.size(20.dp), tint = c.bg)
     }
 }
 

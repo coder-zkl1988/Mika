@@ -11,9 +11,9 @@ import androidx.compose.ui.graphics.vector.addPathNodes
  * 自己画的线条图标:24 视窗、默认显示 22dp、线宽 1.7、圆头圆角。颜色由 Icon 的 tint 给。
  * 都是 object 里的常量,只建一次;个别要在小尺寸下看清的(勾、发送、箭头、关闭)线宽加粗一点。
  */
-object MikaIcons {
-    private fun stroke(name: String, vararg paths: String, width: Float = MikaSize.IconStroke): ImageVector =
-        ImageVector.Builder(name, MikaSize.Icon, MikaSize.Icon, 24f, 24f).apply {
+object IYoungIcons {
+    private fun stroke(name: String, vararg paths: String, width: Float = IYoungSize.IconStroke): ImageVector =
+        ImageVector.Builder(name, IYoungSize.Icon, IYoungSize.Icon, 24f, 24f).apply {
             paths.forEach {
                 addPath(
                     addPathNodes(it), stroke = SolidColor(Color.Black), strokeLineWidth = width,
@@ -23,7 +23,7 @@ object MikaIcons {
         }.build()
 
     private fun filled(name: String, vararg paths: String): ImageVector =
-        ImageVector.Builder(name, MikaSize.Icon, MikaSize.Icon, 24f, 24f).apply {
+        ImageVector.Builder(name, IYoungSize.Icon, IYoungSize.Icon, 24f, 24f).apply {
             paths.forEach { addPath(addPathNodes(it), fill = SolidColor(Color.Black)) }
         }.build()
 
@@ -54,7 +54,7 @@ object MikaIcons {
     val Trash = stroke("trash", "M4 7 h16 M9 7 V4.5 h6 V7", "M6.5 7 l1 13 h9 l1 -13")
     /** 语音转文字:一支话筒。 */
     val Mic = stroke("mic", "M9 6 a3 3 0 0 1 6 0 v5 a3 3 0 0 1 -6 0 z", "M5 11 a7 7 0 0 0 14 0", "M12 18 v3")
-    /** 声波:和 Mika 语音聊天(听筒留给 AI 电话)。 */
+    /** 声波:和 iYoung 语音聊天(听筒留给 AI 电话)。 */
     val Wave = stroke("wave", "M4 10 v4 M8 7 v10 M12 4 v16 M16 7 v10 M20 10 v4")
     /** 麦克风关了:话筒加一道斜线(通话静音)。 */
     val MicOff = stroke("mic-off", "M9 6 a3 3 0 0 1 6 0 v5 a3 3 0 0 1 -6 0 z", "M5 11 a7 7 0 0 0 14 0", "M12 18 v3", "M4 4 l16 16")
@@ -213,7 +213,7 @@ object MikaIcons {
     )
     val Info = stroke("info", "M3 12 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0", "M12 11 v5.5 M12 7.8 v0.2")
 
-    // 关于页:更新记录、反馈问题、聊天(联系作者)、X、说明文档
+    // 更新记录、诊断信息、会话和说明文档
     val Lines = stroke("lines", "M9 7 h11 M9 12 h11 M9 17 h11", "M4.5 7 h0.01 M4.5 12 h0.01 M4.5 17 h0.01", width = 2f)
     val Bug = stroke(
         "bug", "M8 9 h8 v6 a4 4 0 0 1 -8 0 z",
@@ -223,7 +223,6 @@ object MikaIcons {
         "chats", "M9.5 5 C5.9 5 3 7.4 3 10.4 c0 1.7 0.9 3.2 2.4 4.2 L5 17 l2.6 -1.4 c0.6 0.2 1.2 0.3 1.9 0.3",
         "M21 14.5 c0 -2.6 -2.5 -4.7 -5.6 -4.7 s-5.6 2.1 -5.6 4.7 s2.5 4.7 5.6 4.7 c0.6 0 1.2 -0.1 1.7 -0.2 L19.5 20 l-0.4 -2 c1.2 -0.9 1.9 -2.1 1.9 -3.5 z",
     )
-    val XMark = stroke("x-mark", "M4.5 4.5 l15 15 M19.5 4.5 l-6.2 6.9 M10.7 13.6 L4.5 19.5")
     val Book = stroke("book", "M5 4.5 h6 a2 2 0 0 1 2 2 V20 a1.5 1.5 0 0 0 -1.5 -1.5 H5 z", "M19 4.5 h-6 M19 4.5 v14 h-5.5")
     /** 回形针:附件。 */
     val Paperclip = stroke(

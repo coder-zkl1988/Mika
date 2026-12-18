@@ -34,7 +34,7 @@ zip 条目统一用 `/`，只包含 manifest、`skills/` 和（工具版的）`s
 ## 手动验证工具脚本
 
 ```bash
-echo '{"webhook":"https://open.feishu.cn/open-apis/bot/v2/hook/xxx","text":"来自 Mika 的测试"}' \
+echo '{"webhook":"https://open.feishu.cn/open-apis/bot/v2/hook/xxx","text":"来自 iYoung 的测试"}' \
   | python plugins/examples/com.example.feishu/scripts/send.py
 ```
 

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.backup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.chat.ProjectEnvStore
 import com.wangzan101.mika.core.workspace.AtomicFiles
 import com.wangzan101.mika.settings.KeyCipher
@@ -22,7 +22,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * A whole-data backup of Mika: a plain ZIP file, no password.
+ * A whole-data backup of iYoung: a plain ZIP file, no password.
  *
  * Why this exists: secrets are AES-GCM encrypted with AndroidKeyStore keys, and uninstall
  * invalidates those keys, so raw files cannot be carried to a differently signed install.
@@ -43,9 +43,9 @@ internal enum class BackupImportMode { UNCONFIRMED, OVERWRITE_MATCHING, REPLACE_
 internal class BackupReplaceRequiredException(val mode: BackupImportMode) :
     BackupException("Import would replace existing data and requires confirmation")
 
-/** 备份由比当前安装更新的 Mika 导出：旧版本不认识新版本的数据格式，界面提示先升级。 */
+/** 备份由比当前安装更新的 iYoung 导出：旧版本不认识新版本的数据格式，界面提示先升级。 */
 class BackupFromNewerAppException(val backupVersionCode: Long, val currentVersionCode: Long) :
-    BackupException("This backup comes from a newer Mika (version $backupVersionCode, this install is $currentVersionCode); update Mika before importing")
+    BackupException("This backup comes from a newer iYoung (version $backupVersionCode, this install is $currentVersionCode); update iYoung before importing")
 
 /**
  * 备份超过 [limitBytes]（导出时要写的内容，或导入时读到的 ZIP）：界面据此说明是大小上限，
@@ -200,7 +200,7 @@ class BackupEngine(
                     com.wangzan101.mika.task.TriggerRuntime.rearm(app)
                 },
                 onRestored = { manifest -> BackupRestoreGate.markRestored(manifest) },
-                onHookError = { MikaLog.w("BackupEngine", "mini app checkpoint before export failed", it) },
+                onHookError = { IYoungLog.w("BackupEngine", "mini app checkpoint before export failed", it) },
             )
         }
     }
@@ -416,7 +416,7 @@ class BackupEngine(
                 runCatching(afterImport)
             }
         }
-        // 盘上已是恢复回来的数据、进程里还是导入前那份：记下之后，界面只留「关闭 Mika」一个出口
+        // 盘上已是恢复回来的数据、进程里还是导入前那份：记下之后，界面只留「关闭 iYoung」一个出口
         onRestored(manifest)
         return manifest
     }

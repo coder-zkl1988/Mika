@@ -33,8 +33,8 @@ data class OwnerItem(val key: String, val value: String, val on: Boolean) {
 /**
  * 通话人设设置。只用于中文电话(提示词、人设卡都是中文);别的语言的电话照常,不受影响。
  * - [enabled]:按在用的人设卡和机主资料说话;关着即界面上选了「不用人设」。
- * 用人设时外拨带任务的标准通话先预备台词(没配决策服务时不起作用),标准通话只接明显是对 Mika 说、和这件事有关的话;
- * 这两样由 Mika 定,不放开关(旧数据里的 scripted / focus 不再读)。
+ * 用人设时外拨带任务的标准通话先预备台词(没配决策服务时不起作用),标准通话只接明显是对 iYoung 说、和这件事有关的话;
+ * 这两样由 iYoung 定,不放开关(旧数据里的 scripted / focus 不再读)。
  */
 @Serializable
 data class CallPersonaConfig(

@@ -70,12 +70,12 @@ import com.wangzan101.mika.core.agent.GeneratedPhoto
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.components.PermissionDenial
 import com.wangzan101.mika.ui.components.appDetailsIntent
-import com.wangzan101.mika.ui.theme.MikaColors
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungColors
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.MiniAppPackage
@@ -83,7 +83,7 @@ import com.wangzan101.mika.miniapp.MiniAppImportActivity
 import com.wangzan101.mika.miniapp.MiniAppTransfer
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.settings.ui.models.refresh
 
 /** 对话页附件的说法。 */
@@ -230,7 +230,7 @@ internal fun rememberAttachLaunchers(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RecentCell(photo: PendingAttachment, order: Int?, onClick: () -> Unit, onPreview: (() -> Unit)? = null) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val thumb = rememberAttachImage(AttachImage.Picked(photo.uri), RECENT_PX)
     val selectLabel = stringResource(if (order != null) R.string.attach_deselect else R.string.attach_select)
     val previewLabel = stringResource(R.string.attach_view_large)
@@ -283,7 +283,7 @@ internal fun PendingTray(
     modifier: Modifier = Modifier,
     onOpen: ((PendingAttachment) -> Unit)? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Row(
@@ -338,7 +338,7 @@ internal fun PendingTray(
                         .semantics { contentDescription = AttachCopy.remove(a.name) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(MikaIcons.Close, null, Modifier.size(12.dp), tint = Color.White)
+                    Icon(IYoungIcons.Close, null, Modifier.size(12.dp), tint = Color.White)
                 }
             }
         }
@@ -368,7 +368,7 @@ private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    MikaButton(
+    IYoungButton(
         stringResource(R.string.miniapp_import_card),
         {
             busy = true
@@ -404,7 +404,7 @@ private val OutputRefMaxWidth = 320.dp
 
 @Composable
 private fun SentPhotos(photos: List<AttachmentMessage.Item>, conversationId: String?, maxWidth: Dp, onOpen: (AttachmentMessage.Item) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val cols = PhotoGrid.columns(photos.size)
     if (cols == 1) {
         val p = photos.single()
@@ -439,7 +439,7 @@ private fun SentPhotos(photos: List<AttachmentMessage.Item>, conversationId: Str
 }
 
 /**
- * Mika 生成的照片:和用户附件一样的格子(1 张一大张,2 张并排,3 张起三列),点开在 App 的查看页看。
+ * iYoung 生成的照片:和用户附件一样的格子(1 张一大张,2 张并排,3 张起三列),点开在 App 的查看页看。
  * 路径来自工具结果,不解析回答文字;conversationId 为 null(旧记录没有对话)时不解码。
  */
 @Composable
@@ -447,7 +447,7 @@ internal fun GeneratedPhotos(photos: List<GeneratedPhoto>, conversationId: Strin
     if (conversationId == null || photos.isEmpty()) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val cols = PhotoGrid.columns(photos.size)
     val gap = 4.dp
     val cell = minOf(if (cols == 1) SingleWidth else if (cols == 2) 118.dp else 96.dp, maxWidth)
@@ -476,7 +476,7 @@ internal fun GeneratedPhotos(photos: List<GeneratedPhoto>, conversationId: Strin
 }
 
 @Composable
-private fun SentFileCard(f: AttachmentMessage.Item, maxWidth: Dp, onClick: () -> Unit) {    val c = MikaTheme.colors
+private fun SentFileCard(f: AttachmentMessage.Item, maxWidth: Dp, onClick: () -> Unit) {    val c = IYoungTheme.colors
     Row(
         Modifier.testTag("sent-file").widthIn(min = minOf(220.dp, maxWidth), max = maxWidth).cardSurface(c, FileCardShape).clip(FileCardShape)
             .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button, onClick = onClick)
@@ -495,13 +495,13 @@ private fun SentFileCard(f: AttachmentMessage.Item, maxWidth: Dp, onClick: () ->
 /** 文件类型角标:按扩展名配色,上面写扩展名。 */
 @Composable
 private fun TypeBadge(name: String, modifier: Modifier, small: Boolean) {
-    val shape = RoundedCornerShape(if (small) MikaRadius.Micro else MikaRadius.Tile)
-    Box(modifier.background(badgeColor(FileBadge.kind(name), MikaTheme.colors), shape), contentAlignment = Alignment.Center) {
+    val shape = RoundedCornerShape(if (small) IYoungRadius.Micro else IYoungRadius.Tile)
+    Box(modifier.background(badgeColor(FileBadge.kind(name), IYoungTheme.colors), shape), contentAlignment = Alignment.Center) {
         Text(FileBadge.text(name), style = if (small) BadgeSmall else BadgeLarge, color = Color.White, maxLines = 1)
     }
 }
 
-private fun badgeColor(kind: FileBadge.Kind, c: MikaColors): Color = when (kind) {
+private fun badgeColor(kind: FileBadge.Kind, c: IYoungColors): Color = when (kind) {
     FileBadge.Kind.Pdf -> c.bad
     FileBadge.Kind.Sheet -> c.ok
     FileBadge.Kind.Doc -> c.accent
@@ -516,13 +516,13 @@ private const val SINGLE_PX = 640
 
 private val SingleWidth = 200.dp
 private val NeutralBadge = Color(0xFF8E8E93)
-private val CellShape = RoundedCornerShape(MikaRadius.BubbleTail)
-private val ChipShape = MikaShapes.Chip
-private val GridPhotoShape = MikaShapes.Button
-private val FileCardShape = MikaShapes.Button
-private val BadgeText = MikaType.Hint.copy(fontWeight = FontWeight.SemiBold)
-private val BadgeSmall = MikaType.Micro.copy(fontWeight = FontWeight.Bold)
-private val BadgeLarge = MikaType.Micro.copy(fontWeight = FontWeight.Bold)
-private val ChipName = MikaType.Hint.copy(fontWeight = FontWeight.Medium)
-private val ChipMeta = MikaType.Micro
-private val FileCardName = MikaType.Body.copy(fontWeight = FontWeight.Medium)
+private val CellShape = RoundedCornerShape(IYoungRadius.BubbleTail)
+private val ChipShape = IYoungShapes.Chip
+private val GridPhotoShape = IYoungShapes.Button
+private val FileCardShape = IYoungShapes.Button
+private val BadgeText = IYoungType.Hint.copy(fontWeight = FontWeight.SemiBold)
+private val BadgeSmall = IYoungType.Micro.copy(fontWeight = FontWeight.Bold)
+private val BadgeLarge = IYoungType.Micro.copy(fontWeight = FontWeight.Bold)
+private val ChipName = IYoungType.Hint.copy(fontWeight = FontWeight.Medium)
+private val ChipMeta = IYoungType.Micro
+private val FileCardName = IYoungType.Body.copy(fontWeight = FontWeight.Medium)

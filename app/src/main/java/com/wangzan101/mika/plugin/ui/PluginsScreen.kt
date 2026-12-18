@@ -1,7 +1,7 @@
 package com.wangzan101.mika.plugin.ui
 
 import androidx.activity.compose.BackHandler
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
@@ -32,12 +32,12 @@ import com.wangzan101.mika.plugin.disclosure
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -92,14 +92,14 @@ fun PluginsScreen(
             // 风险只留一句;带脚本工具或会改写提示词的插件装好时另会弹出它能做什么
             GroupCard(note = stringResource(R.string.plugins_trust)) {
                 ListRow(
-                    MikaIcons.Plus,
+                    IYoungIcons.Plus,
                     if (installing) stringResource(R.string.plugins_installing) else stringResource(R.string.plugins_install),
                     if (installing) null else stringResource(R.string.plugins_install_sub),
                     first = true,
                     onClick = if (installing) null else ({ launcher.launch(arrayOf("application/zip")) }),
                 ) { if (!installing) RowChevron() }
                 envVarCount?.let { n ->
-                    ListRow(MikaIcons.Code, stringResource(R.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
+                    ListRow(IYoungIcons.Code, stringResource(R.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
                         RowValue(n.toString()); RowChevron()
                     }
                 }
@@ -109,14 +109,14 @@ fun PluginsScreen(
                 GroupCard {
                     plugins.forEachIndexed { i, record ->
                         ListRow(
-                            MikaIcons.Spark,
+                            IYoungIcons.Spark,
                             record.name,
                             subtitle = "${stringResource(R.string.plugins_version, record.version)} · " +
                                 trPlural(R.plurals.plugins_skill_count, record.skillNames.size),
                             first = i == 0,
                             onClick = { selectedId = record.id },
                         ) {
-                            MikaSwitch(record.enabled, null)
+                            IYoungSwitch(record.enabled, null)
                             RowChevron()
                         }
                     }
@@ -126,7 +126,7 @@ fun PluginsScreen(
     }
 
     failure?.let { e ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { failure = null },
             title = { Text(stringResource(R.string.plugins_title)) },
             text = { Text(installErrorText(e)) },
@@ -137,7 +137,7 @@ fun PluginsScreen(
     pendingDisclosure?.let { d ->
         val promptLine = stringResource(R.string.plugins_disclosure_prompt)
         val readsLine = stringResource(R.string.plugins_disclosure_reads)
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { pendingDisclosure = null },
             title = { Text(stringResource(R.string.plugins_disclosure_title)) },
             text = {
@@ -168,7 +168,7 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
                 first = true,
             )
             ListRow(null, stringResource(R.string.plugins_enabled)) {
-                MikaSwitch(record.enabled, { on ->
+                IYoungSwitch(record.enabled, { on ->
                     scope.launch(Dispatchers.IO) { registry.setEnabled(record.id, on) }
                 }, Modifier.testTag("plugin-enabled"))
             }
@@ -185,15 +185,15 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
                 ListRow(null, stringResource(R.string.plugins_no_skills), first = true)
             } else {
                 record.skillNames.forEachIndexed { i, name ->
-                    ListRow(MikaIcons.Doc, name, first = i == 0)
+                    ListRow(IYoungIcons.Doc, name, first = i == 0)
                 }
             }
         }
         if (hasRules) {
             GroupLabel(stringResource(R.string.plugins_rules))
             GroupCard {
-                ListRow(MikaIcons.Doc, stringResource(R.string.plugins_rules_view), first = true, onClick = { viewingRules = true })
-                ListRow(MikaIcons.Wrench, stringResource(R.string.plugins_rules_restore), onClick = {
+                ListRow(IYoungIcons.Doc, stringResource(R.string.plugins_rules_view), first = true, onClick = { viewingRules = true })
+                ListRow(IYoungIcons.Wrench, stringResource(R.string.plugins_rules_restore), onClick = {
                     scope.launch(Dispatchers.IO) {
                         registry.pluginDir(record.id)?.let { File(it, "persona.conf").writeText(DEFAULT_PERSONA_CONF) }
                     }
@@ -202,16 +202,16 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
         }
         GroupCard {
             ListRow(
-                MikaIcons.Trash,
+                IYoungIcons.Trash,
                 stringResource(R.string.plugins_uninstall),
-                titleColor = MikaTheme.colors.bad,
+                titleColor = IYoungTheme.colors.bad,
                 first = true,
                 onClick = { confirmUninstall = true },
             )
         }
     }
     if (confirmUninstall) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmUninstall = false },
             title = { Text(stringResource(R.string.plugins_uninstall)) },
             text = { Text(stringResource(R.string.plugins_uninstall_body)) },
@@ -232,7 +232,7 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
             val f = registry.pluginDir(record.id)?.let { File(it, "persona.conf") }
             if (f?.isFile == true) f.readText() else DEFAULT_PERSONA_CONF
         }
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { viewingRules = false },
             title = { Text(stringResource(R.string.plugins_rules)) },
             text = { Text(content) },

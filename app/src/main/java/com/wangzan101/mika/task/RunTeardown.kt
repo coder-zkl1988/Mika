@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.util.Log
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.chat.ConversationStore
@@ -120,7 +120,7 @@ internal class RunTeardown(
             k.runRecords?.append(runId, judged.event(System.currentTimeMillis()))
             if (BuildConfig.DEBUG) k.runRecords?.mirrorToExternal(runId)
             runCatching { conversations.updateTurn(conversationId, runId) { it.copy(result = judged.outcome.wire) } }
-                .onFailure { MikaLog.w(TAG, "could not save run outcome", it) }
+                .onFailure { IYoungLog.w(TAG, "could not save run outcome", it) }
         }
         k.agent.noteOutcome(judged.outcome)
         // 只有办成的才记成路线;从落盘的运行事件里取
@@ -164,7 +164,7 @@ internal class RunTeardown(
         withContext(Dispatchers.IO) {
             runCatching {
                 conversations.updateTurn(conversationId, runId) { it.copy(memoryNotes = notes.memoryNotes, usedMemory = notes.usedMemory, skillNotes = notes.skillNotes) }
-            }.onFailure { MikaLog.w(TAG, "could not save memory notes", it) }
+            }.onFailure { IYoungLog.w(TAG, "could not save memory notes", it) }
         }
     }
 
@@ -183,7 +183,7 @@ internal class RunTeardown(
         val task = NoticeRuns.summary(recorded, events, noticeTurnInContext = noticeTainted())
         withContext(Dispatchers.IO) {
             runCatching { memoryRuntime.taskMemory().add(task) }
-                .onFailure { MikaLog.w(TAG, "task memory not saved", it) }
+                .onFailure { IYoungLog.w(TAG, "task memory not saved", it) }
         }
     }
 
@@ -195,10 +195,10 @@ internal class RunTeardown(
                 runCatching { service.packageManager.getPackageInfo(p, 0).versionName }.getOrNull()?.let { p to it }
             }.toMap()
             routeStore.putReplacing(route.copy(appVersions = versions))
-        }.onFailure { MikaLog.w(TAG, "route not saved", it) }
+        }.onFailure { IYoungLog.w(TAG, "route not saved", it) }
     }
 
     private companion object {
-        const val TAG = "MikaTask"
+        const val TAG = "IYoungTask"
     }
 }

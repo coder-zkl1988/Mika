@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.miniapp.ActionResult
 import com.wangzan101.mika.core.miniapp.MiniAppMark
 import com.wangzan101.mika.core.miniapp.MiniAppPort
@@ -41,7 +41,7 @@ class MiniAppTaskPort(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "could not note a mini app result for the chat", e)
+            IYoungLog.w(TAG, "could not note a mini app result for the chat", e)
         }
     }
 

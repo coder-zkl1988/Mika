@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.chatgpt.signInWithChatGpt
 import com.wangzan101.mika.core.model.ApiKeyText
@@ -65,7 +66,7 @@ data class AccountSignInUi(
 )
 
 /**
- * 用账号登录要用到的系统能力:在浏览器里打开授权页、登录完回到 Mika、本机回调收到后浏览器里显示的网页。
+ * 用账号登录要用到的系统能力:在浏览器里打开授权页、登录完回到 iYoung、本机回调收到后浏览器里显示的网页。
  * 界面给出(要 Context);测试里不给,就不能登录。
  */
 interface SignInBrowser {
@@ -310,6 +311,7 @@ data class ModelSetupUi(
 
     /** 用账号登录的这一家已经退出了登录(ChatGPT、xAI 的令牌清了,OpenRouter 的 Key 删了)。 */
     fun signedOut(p: Provider): Boolean = when {
+        p.isHarness -> false
         p.kind == ProviderConfig.Kind.ChatGpt -> chatGptAccount?.signedIn != true
         p.kind == ProviderConfig.Kind.Xai -> xaiAccount?.signedIn != true
         p.signIn != null -> p.id !in keyed

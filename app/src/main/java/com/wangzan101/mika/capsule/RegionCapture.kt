@@ -1,10 +1,10 @@
 package com.wangzan101.mika.capsule
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.graphics.Bitmap
 import android.view.Gravity
 import android.widget.Toast
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.MainScreenCapture
 import com.wangzan101.mika.cap.phone.a11y.OverlayConceal
@@ -31,7 +31,7 @@ import com.wangzan101.mika.core.screen.user.UserScreen
 import com.wangzan101.mika.core.screen.user.UserScreenText
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.media.BitmapImageOps
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +67,7 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
         if (fresh != null) {
             conceal = fresh.conceal
             when (val shot = fresh.shot) {
-                is ScreenAccessibility.MainShot.Failed -> MikaLog.w(TAG, "region screenshot failed: ${shot.code}")
+                is ScreenAccessibility.MainShot.Failed -> IYoungLog.w(TAG, "region screenshot failed: ${shot.code}")
                 is ScreenAccessibility.MainShot.Secure -> {
                     pending = blockedScreen(fresh)
                     confirmed = true
@@ -90,7 +90,7 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
                         // 完成只挂上待发图,不调用发送,也不写入系统相册。
                         if (delivery == RegionDelivery.Restore || edit == null || crop == null) {
                             confirmed = false
-                        } else if (fresh.sources.any { !(context.applicationContext as MikaApp).appAccess.current().canShare(it) }) {
+                        } else if (fresh.sources.any { !(context.applicationContext as IYoungApp).appAccess.current().canShare(it) }) {
                             Toast.makeText(context, tr(R.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
                             confirmed = false
                         } else {
@@ -175,7 +175,7 @@ private suspend fun readOcr(copy: Bitmap): List<VisibleTextLine>? = try {
 } catch (e: CancellationException) {
     throw e
 } catch (e: Exception) {
-    MikaLog.w(TAG, "region text recognition failed", e)
+    IYoungLog.w(TAG, "region text recognition failed", e)
     null
 }
 
@@ -217,7 +217,7 @@ private suspend fun CapsuleController.editRegion(bitmap: Bitmap, insetTop: Int, 
             cont.resume(result)
         }
         val opened = host.open(OverlayPlacement(Gravity.TOP or Gravity.START), secure = true) {
-            MikaTheme(reduceMotion = animationsOff(context)) {
+            IYoungTheme(reduceMotion = animationsOff(context)) {
                 RegionCaptureOverlay(
                     bitmap = bitmap,
                     insetTopPx = insetTop,

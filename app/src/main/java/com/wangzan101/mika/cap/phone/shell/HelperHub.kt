@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -30,7 +30,7 @@ import java.io.IOException
 import com.wangzan101.mika.shell.IMikaShell
 
 /**
- * Mika 进程里内置助手 Binder 的落点。助手经 [HandoffProvider] 交来 Binder,在这里核对后收下;
+ * iYoung 进程里内置助手 Binder 的落点。助手经 [HandoffProvider] 交来 Binder,在这里核对后收下;
  * 由 [com.wangzan101.mika.cap.phone.PhoneServices] 建一份(助手只认一个进程里的一个落点),
  * [BuiltinShellConnection] 和看门狗都看它的 [shell]。
  */
@@ -46,7 +46,7 @@ class HelperHub internal constructor(
     val shell: StateFlow<IMikaShell?> = _shell.asStateFlow()
 
     private val _restores = MutableStateFlow<HelperRestoreReport?>(null)
-    /** 助手交接时报来的「Mika 被杀后由它拉起来」的记录(诊断信息用);没拉过为 null。 */
+    /** 助手交接时报来的「iYoung 被杀后由它拉起来」的记录(诊断信息用);没拉过为 null。 */
     val restores: StateFlow<HelperRestoreReport?> = _restores.asStateFlow()
 
     private val handoffDiagnostics = HandoffDiagnostics()
@@ -115,7 +115,7 @@ class HelperHub internal constructor(
     /** 成功时调用方须关闭返回的 fd。 */
     fun openFile(name: String): Bundle = deviceFileCall { it.openFile(name) }
 
-    /** 交给助手的本进程令牌:Mika 进程一死,助手就从它的死亡通知得知,撤掉 Mika 留下的改动。 */
+    /** 交给助手的本进程令牌:iYoung 进程一死,助手就从它的死亡通知得知,撤掉 iYoung 留下的改动。 */
     private val token = Binder()
     private val nonces: HandoffNonces by lazy { HandoffNonces(PrefsNonceStore(app), SystemClock::elapsedRealtime, System::currentTimeMillis) }
 
@@ -197,7 +197,7 @@ class HelperHub internal constructor(
         val shell = IMikaShell.Stub.asInterface(binder) ?: return null
         val ids = runCatching { shell.identity() }.getOrNull()
         if (ids == null || ids.size < 2 || (ids[0] != HelperHandoff.SHELL_UID && ids[0] != 0)) {
-            MikaLog.w(TAG, "shizuku helper identity rejected: ${ids?.contentToString()}")
+            IYoungLog.w(TAG, "shizuku helper identity rejected: ${ids?.contentToString()}")
             return null
         }
         try {
@@ -220,7 +220,7 @@ class HelperHub internal constructor(
         return shell
     }
 
-    /** Detach the Shizuku-backed helper and release any resources it held for Mika. */
+    /** Detach the Shizuku-backed helper and release any resources it held for iYoung. */
     fun detachShizuku(shell: IMikaShell? = null) {
         val target = synchronized(deviceFilesLock) {
             val current = _shell.value
@@ -238,7 +238,7 @@ class HelperHub internal constructor(
 
     private fun reject(callingUid: Int, why: HelperHandoff.Reject): Bundle {
         handoffDiagnostics.reject(why, callingUid)
-        MikaLog.w(TAG, "helper handoff rejected: ${handoffDiagnostics.lastRejection}")
+        IYoungLog.w(TAG, "helper handoff rejected: ${handoffDiagnostics.lastRejection}")
         return Bundle().apply {
             putBoolean(HelperHandoff.KEY_ACCEPTED, false)
             putString(HelperHandoff.KEY_REASON, why.name)
@@ -246,7 +246,7 @@ class HelperHub internal constructor(
     }
 
     private companion object {
-        const val TAG = "MikaHelperHub"
+        const val TAG = "IYoungHelperHub"
         const val PREFS = "builtin_helper"
     }
 
@@ -256,7 +256,7 @@ class HelperHub internal constructor(
             prefs.getString("resume", null), prefs.getString("launch", null), prefs.getLong("launchAt", 0),
             prefs.getString("usb", null), prefs.getLong("usbAt", 0),
         )
-        // 同步写:助手拿到新口令后 Mika 可能马上被杀,新进程要认得它
+        // 同步写:助手拿到新口令后 iYoung 可能马上被杀,新进程要认得它
         override fun save(slots: NonceSlots) {
             prefs.edit().putString("resume", slots.resume).putString("launch", slots.launch).putLong("launchAt", slots.launchAt)
                 .putString("usb", slots.usb).putLong("usbAt", slots.usbAt).commit()
@@ -268,7 +268,7 @@ class HelperHub internal constructor(
  * 内置助手交接 Binder 的入口。要对 shell 开放所以是 exported,清单里另要求 INTERACT_ACROSS_USERS_FULL
  * (shell 有,普通 App 没有),普通 App 连 provider 都拿不到;真正的把关在 [HelperHub.offer]。
  * 落点是 App 的那一份([PhoneServices.of]):App 对象在 provider 之前就构造好了,但交接调用可能早于或与 Application.onCreate 同时到达;
- * 安全靠 MikaApp.phone 与 [HelperHub] 里口令都是同步的 lazy(谁先到谁建、只建一次),[HelperHub.offer] 本身也加了锁,不依赖 onCreate 先跑完。
+ * 安全靠 IYoungApp.phone 与 [HelperHub] 里口令都是同步的 lazy(谁先到谁建、只建一次),[HelperHub.offer] 本身也加了锁,不依赖 onCreate 先跑完。
  */
 open class HandoffProvider : ContentProvider() {
     override fun onCreate() = true

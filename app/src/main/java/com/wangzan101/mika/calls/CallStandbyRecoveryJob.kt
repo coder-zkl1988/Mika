@@ -1,6 +1,6 @@
 package com.wangzan101.mika.calls
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.ActivityManager
 import android.app.job.JobInfo
 import android.app.job.JobParameters
@@ -10,7 +10,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 
 /**
  * Periodic backup for incoming standby when Android drops the sticky foreground-service restart
@@ -23,7 +23,7 @@ class CallStandbyRecoveryJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         // Runs on the main thread like the runtime. The service request is asynchronous, so
         // nothing is left for this job to hold on to.
-        (application as MikaApp).calls.restoreAuthorizedStandbyFromSystem()
+        (application as IYoungApp).calls.restoreAuthorizedStandbyFromSystem()
         return false
     }
 
@@ -35,7 +35,7 @@ class CallStandbyRecoveryJob : JobService() {
 
         /**
          * Keeps the job scheduled while the owner's grant stands. Battery and notification permission
-         * are checked when it runs, so a permission that comes back re-arms standby without opening Mika.
+         * are checked when it runs, so a permission that comes back re-arms standby without opening iYoung.
          */
         internal fun reconcile(context: Context, authorized: Boolean) {
             runCatching {
@@ -49,11 +49,11 @@ class CallStandbyRecoveryJob : JobService() {
                     .build()
                 // Scheduling the same id replaces a job left from an older build with other timing.
                 check(scheduler.schedule(info) == JobScheduler.RESULT_SUCCESS)
-            }.onFailure { MikaLog.w("CallStandby", "Could not configure the standby recovery job", it) }
+            }.onFailure { IYoungLog.w("CallStandby", "Could not configure the standby recovery job", it) }
         }
 
-        /** The owner opened Mika (and any full exit was lifted): the schedule follows the stored grant again. */
-        internal fun onOwnerOpenedApp(app: MikaApp) {
+        /** The owner opened iYoung (and any full exit was lifted): the schedule follows the stored grant again. */
+        internal fun onOwnerOpenedApp(app: IYoungApp) {
             // Only bring the call runtime up for owners who granted standby at some point.
             if (CallSettings.hasStoredStandbyAuthorization(app)) app.calls.refreshStandbyRecovery()
             else reconcile(app, authorized = false)

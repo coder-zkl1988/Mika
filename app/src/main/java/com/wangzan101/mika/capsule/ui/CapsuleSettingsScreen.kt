@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import com.wangzan101.mika.ui.components.Hairline
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.assistant.ui.AssistantRoleRow
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.R
@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.wangzan101.mika.settings.FeatureFlags
 import androidx.compose.foundation.layout.size
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,8 +40,8 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.settings.ui.SettingsFocusKey
 import com.wangzan101.mika.ui.components.focusHighlightTarget
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlin.math.roundToInt
 
 /** 设置 › 悬浮胶囊的文字。 */
@@ -102,10 +102,10 @@ fun CapsuleScreen(
                 )
             }
         }
-        // 胶囊关着时,样式和行为的设置都收起来,只留「不用胶囊也能叫出 Mika」
+        // 胶囊关着时,样式和行为的设置都收起来,只留「不用胶囊也能叫出 iYoung」
         if (mode != CapsuleMode.Off) {
             GroupCard {
-                ListRow(MikaIcons.More, stringResource(R.string.capsule_entries_title), first = true, onClick = onOpenEntries,
+                ListRow(IYoungIcons.More, stringResource(R.string.capsule_entries_title), first = true, onClick = onOpenEntries,
                     modifier = Modifier.testTag("capsule-entries")) { RowChevron() }
             }
             GroupLabel(stringResource(R.string.capsule_look_group))
@@ -125,20 +125,20 @@ fun CapsuleScreen(
                 )
             }
             GroupCard {
-                ListRow(MikaIcons.EyeOff, stringResource(R.string.capsule_hide_at_edge), first = true,
+                ListRow(IYoungIcons.EyeOff, stringResource(R.string.capsule_hide_at_edge), first = true,
                     onClick = { flags.setCapsuleHideAtEdge(!hideAtEdge) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HIDE_AT_EDGE)) {
-                    MikaSwitch(hideAtEdge, flags::setCapsuleHideAtEdge, Modifier.testTag("capsule-hide-at-edge"))
+                    IYoungSwitch(hideAtEdge, flags::setCapsuleHideAtEdge, Modifier.testTag("capsule-hide-at-edge"))
                 }
-                ListRow(MikaIcons.Screens, stringResource(R.string.capsule_hide_fullscreen),
+                ListRow(IYoungIcons.Screens, stringResource(R.string.capsule_hide_fullscreen),
                     onClick = { flags.setCapsuleHideFullscreen(!hideFullscreen) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN)) {
-                    MikaSwitch(hideFullscreen, flags::setCapsuleHideFullscreen, Modifier.testTag("capsule-hide-fullscreen"))
+                    IYoungSwitch(hideFullscreen, flags::setCapsuleHideFullscreen, Modifier.testTag("capsule-hide-fullscreen"))
                 }
-                ListRow(MikaIcons.Apps, stringResource(R.string.capsule_tile_enabled),
+                ListRow(IYoungIcons.Apps, stringResource(R.string.capsule_tile_enabled),
                     onClick = { setQuickSettings(!quickSettings) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_QUICK_SETTINGS)) {
-                    MikaSwitch(quickSettings, ::setQuickSettings, Modifier.testTag("capsule-quick-settings"))
+                    IYoungSwitch(quickSettings, ::setQuickSettings, Modifier.testTag("capsule-quick-settings"))
                 }
             }
         }
@@ -151,11 +151,11 @@ fun CapsuleScreen(
 /** 四档的滑块:名字和当前值在同一行,滑块在下面。 */
 @Composable
 private fun StepSlider(title: String, value: String, index: Int, onStep: (Int) -> Unit, modifier: Modifier, tag: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MikaType.Body, color = c.ink)
-            Text(value, style = MikaType.Value, color = c.ink3)
+            Text(title, Modifier.weight(1f), style = IYoungType.Body, color = c.ink)
+            Text(value, style = IYoungType.Value, color = c.ink3)
         }
         Slider(
             value = index.toFloat(),

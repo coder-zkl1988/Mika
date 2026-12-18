@@ -70,17 +70,17 @@ class AndroidScreen(
     internal val a11y: ScreenAccessibility,
     internal val shell: IMikaShell,
     internal val display: LazyAgentDisplay,
-    /** 剪贴板暂时换成 Mika 的文字时为 true,还原后为 false;任务服务据此记下,进程意外结束后下次启动还原。 */
+    /** 剪贴板暂时换成 iYoung 的文字时为 true,还原后为 false;任务服务据此记下,进程意外结束后下次启动还原。 */
     internal val clipHeld: (Boolean) -> Unit = {},
     /** 剪贴板是全局的:几个任务同时跑时粘贴兜底共用一把锁。 */
     internal val clipLock: Lock = ReentrantLock(),
-    /** 并行任务时为 true:打开 App 前先查它是不是正在 Mika 的另一块屏上给别的任务用。 */
+    /** 并行任务时为 true:打开 App 前先查它是不是正在 iYoung 的另一块屏上给别的任务用。 */
     internal val checkOtherTasks: Boolean = false,
     /** 并行任务时替本任务占下这个包;别的任务已占着(且还在用)时返回 false。 */
     internal val reserve: (String) -> Boolean = { true },
     /** 同 [reserve],占的是装在另一份用户(用户编号)里的那份:和本来那份分开占,两个任务能各用一份。 */
     internal val reserveCopy: (String, Int) -> Boolean = { _, _ -> true },
-    /** 换剪贴板成功后交出用户原来的文字和 Mika 放进去的文字,供加密留底(进程被杀后据此还原)。 */
+    /** 换剪贴板成功后交出用户原来的文字和 iYoung 放进去的文字,供加密留底(进程被杀后据此还原)。 */
     internal val clipSaved: (original: String, ours: String) -> Unit = { _, _ -> },
     /** App 此刻在用户手上(接管中):这时主屏上开出什么都是用户的事,不去挪。 */
     internal val handedOver: () -> Boolean = { false },
@@ -132,8 +132,8 @@ class AndroidScreen(
     @Volatile var agentActAt = 0L
 
     /**
-     * Mika 屏上最上面换成了 [t],是不是用户在主屏上点开的(点了通知、桌面图标):用户这一下点在任务上一个动作之后、就在刚才,
-     * 冒出来的又不是任务正在用的 App、不是从它那里挪回来的、也不是 Mika 自己。这种 App 该开在用户的主屏上(见 [sendToMain])。
+     * iYoung 屏上最上面换成了 [t],是不是用户在主屏上点开的(点了通知、桌面图标):用户这一下点在任务上一个动作之后、就在刚才,
+     * 冒出来的又不是任务正在用的 App、不是从它那里挪回来的、也不是 iYoung 自己。这种 App 该开在用户的主屏上(见 [sendToMain])。
      */
     fun openedByUser(t: TargetApp): Boolean {
         val tap = ScreenAccessibility.lastMainTapAt
@@ -144,7 +144,7 @@ class AndroidScreen(
             t.taskId != target?.taskId && t.taskId !in spill.adopted
     }
 
-    /** 把用户点开、却落在 Mika 屏上的 App 挪回用户主屏;挪成了返回 true。 */
+    /** 把用户点开、却落在 iYoung 屏上的 App 挪回用户主屏;挪成了返回 true。 */
     fun sendToMain(t: TargetApp): Boolean = t.taskId >= 0 && runCatching { shell.moveTask(t.taskId, Display.DEFAULT_DISPLAY) }.getOrDefault(false)
 
     /** 最近一次打开 App 时系统问「打开哪一个」的那个窗口所在的包:它在前台不算被切走。 */
@@ -363,7 +363,7 @@ class AndroidScreen(
 
     internal val systemPackages = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
-    /** 系统自带的包;Mika 自己看不到的包(安卓 11 起的包可见性)问内置助手。 */
+    /** 系统自带的包;iYoung 自己看不到的包(安卓 11 起的包可见性)问内置助手。 */
     internal fun isSystemPackage(pkg: String): Boolean = pkg in systemPickers || systemPackages.getOrPut(pkg) {
         val flags = runCatching { a11y.packageManager.getApplicationInfo(pkg, 0).flags }.getOrNull()
         if (flags != null) flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
@@ -454,8 +454,8 @@ class AndroidScreen(
 
     /**
      * 系统在用户主屏上问打开哪一个、等用户选的那一次:[taskId] 问的那个窗口的任务,[packageName] 它的包,[app] 问的是哪个 App,
-     * [topBefore] 它出来前主屏最上面的任务,[agentTop] 那时 Mika 屏上最上面的任务,[since] 它出来的时刻。
-     * 选择框从不挪:挪了屏它要按新屏重建,有的重建时自己关掉;Mika 也不替别的 App 重新打开它(打开的一方得是原来那个 App)。
+     * [topBefore] 它出来前主屏最上面的任务,[agentTop] 那时 iYoung 屏上最上面的任务,[since] 它出来的时刻。
+     * 选择框从不挪:挪了屏它要按新屏重建,有的重建时自己关掉;iYoung 也不替别的 App 重新打开它(打开的一方得是原来那个 App)。
      */
     class UserPick(val taskId: Int, val packageName: String, val app: String?, val topBefore: Int, val agentTop: Int, val since: Long)
 
@@ -472,13 +472,13 @@ class AndroidScreen(
     val userPick: StateFlow<UserPick?> get() = spill.userPick
 
     /**
-     * 任务在下一个改动屏幕的动作前调:等用户在主屏上选完(选之前一直盯着主屏)。选完后,开到主屏上的普通页面挪回 Mika 的屏
+     * 任务在下一个改动屏幕的动作前调:等用户在主屏上选完(选之前一直盯着主屏)。选完后,开到主屏上的普通页面挪回 iYoung 的屏
      * (只挪,打开它的仍是原来那个 App);要用户亲手处理的(要输密码、窗口读不到,像付款、指纹)留在主屏,返回 [PickResult.NeedsUser];
-     * 开在了 Mika 屏上的一并算进来;用户把问题关了就照实说。没在等时为 null。
+     * 开在了 iYoung 屏上的一并算进来;用户把问题关了就照实说。没在等时为 null。
      */
     suspend fun awaitUserPick(): PickResult? = spill.awaitUserPick()
 
-    /** 用户处理完([PickResult.NeedsUser])点了继续:它还在主屏上就挪回 Mika 的屏接着做,已经关了就照实说。 */
+    /** 用户处理完([PickResult.NeedsUser])点了继续:它还在主屏上就挪回 iYoung 的屏接着做,已经关了就照实说。 */
     suspend fun afterUserStep(r: PickResult.NeedsUser) = spill.afterUserStep(r)
 
     /** 等界面稳定后比对指纹(规则见 [ChangeWait]);确认变了立即返回 true。 */
@@ -559,7 +559,7 @@ class AndroidScreen(
     @Volatile internal var requestedUser: Int? = null
 
     /**
-     * 目标 App 装了两份(列出过另一份、要的就是另一份,或打开的就是另一份)时,此刻 Mika 屏上是哪一份:(inProfile, 所属用户)。
+     * 目标 App 装了两份(列出过另一份、要的就是另一份,或打开的就是另一份)时,此刻 iYoung 屏上是哪一份:(inProfile, 所属用户)。
      * 只装一份、最上面不是它或读不到为 null;只装一份的 App 不多问。
      */
     internal fun shownCopy(): Pair<String, Int>? {
@@ -664,10 +664,10 @@ class AndroidScreen(
     }
 
     internal companion object {
-        const val TAG = "MikaScreen"
+        const val TAG = "IYoungScreen"
         /** 动作开始后多久之内主屏冒出来的任务算这个动作开出来的。 */
         const val SPILL_WINDOW_MS = 6_000L
-        /** 用户在主屏上点了之后多久内 Mika 屏上冒出来的 App 算用户点开的。 */
+        /** 用户在主屏上点了之后多久内 iYoung 屏上冒出来的 App 算用户点开的。 */
         const val USER_OPEN_WINDOW_MS = 3_000L
         /**
          * 窗口的宽、高都至少有主屏的这么多才算整屏的页面;比这小的是对话框、底部弹层一类。
@@ -688,7 +688,7 @@ class AndroidScreen(
         const val NO_FOCUS = "no_focus"
         const val EDITOR_NOT_VISIBLE = "editor_not_visible"
         const val PER_USER_RANGE = 100_000
-        /** Mika 所在的用户:本来那份 App 在这里。 */
+        /** iYoung 所在的用户:本来那份 App 在这里。 */
         val myUser: Int get() = AppCopyReader.myUser
         const val COPY_NOT_FOUND = "copy_not_found"
         const val COPY_NOT_OPENED = "copy_not_opened"
@@ -747,7 +747,7 @@ class AndroidScreen(
             "but new text containing it appeared on the screen after typing (e.g. suggestions), so the app seems to have received it. Observe to check before submitting."
         const val HINT_SHARE_PICKER = "The system is asking which of the app's share screens to use (the screen lists them). " +
             "Tap the one the task needs (for a message, the one that sends to a contact or chat); do not share again."
-        const val HINT_COLD_IGNORED = "coldIgnored: app has a task outside Mika's screen, so it was not restarted (that would wipe the user's state there). It was opened as-is; navigate back to its start screen yourself if needed."
+        const val HINT_COLD_IGNORED = "coldIgnored: app has a task outside iYoung's screen, so it was not restarted (that would wipe the user's state there). It was opened as-is; navigate back to its start screen yourself if needed."
         const val MAX_ANCESTORS = 8
         const val MAX_DESCENDANTS = 500
 
@@ -760,7 +760,7 @@ class AndroidScreen(
     }
 }
 
-/** 桌面上能打开的 App(包名, 显示名),不含 Mika 自己;只用包管理器,不要内置助手和无障碍。 */
+/** 桌面上能打开的 App(包名, 显示名),不含 iYoung 自己;只用包管理器,不要内置助手和无障碍。 */
 fun launchableApps(pm: android.content.pm.PackageManager, ownPackage: String): List<Pair<String, String>> {
     val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
     return pm.queryIntentActivities(launcher, 0)

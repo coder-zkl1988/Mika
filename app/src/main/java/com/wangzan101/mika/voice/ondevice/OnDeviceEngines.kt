@@ -252,7 +252,7 @@ class OnDeviceEngines(
     companion object {
         const val IDLE_MS = 5 * 60_000L
 
-        /** App 里共用的一份;`MikaApp.onTrimMemory` 内存紧张时调 [release]。 */
+        /** App 里共用的一份;`IYoungApp.onTrimMemory` 内存紧张时调 [release]。 */
         val shared: OnDeviceEngines by lazy {
             OnDeviceEngines(OnDeviceBackends(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
         }

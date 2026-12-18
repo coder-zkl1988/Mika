@@ -13,7 +13,7 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.calls.instructions.CallInstructionStore
@@ -102,7 +102,7 @@ data class CallRuntimeState(
 /** Owns one AI attempt at a time; the default dialer continues to own all carrier calls. */
 @SuppressLint("MissingPermission")
 @Suppress("DEPRECATION")
-class CallRuntime(internal val app: MikaApp) {
+class CallRuntime(internal val app: IYoungApp) {
     val settings = CallSettings.create(app)
     val voiceProfiles = CallVoiceProfileStore.create(app)
     val instructions = CallInstructionStore.create(app)

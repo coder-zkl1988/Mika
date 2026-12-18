@@ -29,7 +29,7 @@ class ChannelGateway(
         when (input) {
             is ChannelInput.Stop -> route.stop(input.runId)
             is ChannelInput.Text -> {
-                // 停止指令不排在卡住的任务后面(#861);明确回复 Mika 提问的仍按回答处理
+                // 停止指令不排在卡住的任务后面(#861);明确回复 iYoung 提问的仍按回答处理
                 if (input.replyToAskId == null && ChannelCommands.isStop(input.text)) {
                     route.stopThread(input.peer, input.messageId, input.text)
                     channel.acknowledge(input.messageId)

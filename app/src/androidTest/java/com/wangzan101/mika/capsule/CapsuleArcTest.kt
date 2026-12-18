@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.settings.RecommendedTask
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -47,7 +47,7 @@ import kotlin.math.ceil
 
 /**
  * 扇形的样子:读屏下按从上到下读出每个入口,点空白处只收起,状态入口读出全文。只画 [ArcContent],不碰控制器。
- * 点了「常用任务」后卡片里的小列表([SavedCard]):每行写明点了会怎样,没有时给去 Mika 里添加的入口。
+ * 点了「常用任务」后卡片里的小列表([SavedCard]):每行写明点了会怎样,没有时给去 iYoung 里添加的入口。
  */
 @RunWith(AndroidJUnit4::class)
 class CapsuleArcTest {
@@ -74,9 +74,9 @@ class CapsuleArcTest {
             val keep = IntRect(cx - ball, cy - ball, cx + ball, cy + ball)
             frame = ArcFrame.of(spots, DockSide.Right, cx, cy, width, inner = px(12), half = ceil(ArcLayout.BUTTON_DP * density / 2).toInt(), pad = px(8), keep = keep)!!
             arcView = LocalView.current
-            MikaTheme(dark = false, reduceMotion = true) {
-                accent = MikaTheme.colors.accent
-                // MikaTheme 按系统语言定方向,换成从右往左要在它里面换
+            IYoungTheme(dark = false, reduceMotion = true) {
+                accent = IYoungTheme.colors.accent
+                // IYoungTheme 按系统语言定方向,换成从右往左要在它里面换
                 val direction = if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     Box(Modifier.background(backdrop)) {
@@ -186,7 +186,7 @@ class CapsuleArcTest {
             val f = ArcFrame.of(spots, DockSide.Right, cx, cy, width, inner = px(12), half = ceil(ArcLayout.BUTTON_DP * density / 2).toInt(), pad = px(8),
                 keep = IntRect(cx - ball, cy - ball, cx + ball, cy + ball))!!
             // 动效开着(收起要放一段)
-            MikaTheme(dark = false, reduceMotion = false) {
+            IYoungTheme(dark = false, reduceMotion = false) {
                 ArcContent(items, f, onItem = { picked += it }, onClose = { closed++ }, closing = closing, onClosed = { done++ })
             }
         }
@@ -215,7 +215,7 @@ class CapsuleArcTest {
         val tasks = listOf(RecommendedTask("a", "记一下这一屏", "记一下这一屏"), RecommendedTask("b", "查快递", "查快递 {{单号}}", fillIn = true))
         val chosen = mutableListOf<RecommendedTask>()
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) { SavedCard(tasks, onPick = { chosen += it }, onManage = {}, onClose = { closed++ }) }
+            IYoungTheme(dark = false, reduceMotion = true) { SavedCard(tasks, onPick = { chosen += it }, onManage = {}, onClose = { closed++ }) }
         }
         compose.waitForIdle()
         compose.onNodeWithText("直接发").assertExists()
@@ -230,7 +230,7 @@ class CapsuleArcTest {
         var fill by mutableStateOf(SavedFill(RecommendedTask("b", "寄东西", "把 {{物品}} 寄到 {{地址}}", fillIn = true)))
         val sent = mutableListOf<String>()
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) {
+            IYoungTheme(dark = false, reduceMotion = true) {
                 FillCard(
                     fill, focusable = false, onValue = { i, text -> fill = fill.with(i, text) }, onFocus = {},
                     onSend = { fill.text?.let { sent += it } }, onClose = { closed++ },
@@ -251,14 +251,14 @@ class CapsuleArcTest {
         assertEquals(1, closed)
     }
 
-    @Test fun emptySavedListLinksToMika() {
+    @Test fun emptySavedListLinksToIYoung() {
         var managed = 0
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) { SavedCard(emptyList(), onPick = {}, onManage = { managed++ }, onClose = {}) }
+            IYoungTheme(dark = false, reduceMotion = true) { SavedCard(emptyList(), onPick = {}, onManage = { managed++ }, onClose = {}) }
         }
         compose.waitForIdle()
         compose.onNodeWithText("还没有常用任务").assertExists()
-        compose.onNodeWithText("去 Mika 里添加").performClick()
+        compose.onNodeWithText("去 iYoung 里添加").performClick()
         assertEquals(1, managed)
     }
 }

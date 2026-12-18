@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.tool.HandoverActivity
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import android.content.Context
@@ -179,11 +179,11 @@ class WebStack private constructor(
      * 留在后台接着运行(显示就不关了);交不出(那一页已关、崩了)时照常全关。
      */
     fun close() {
-        runCatching { returnFromTakeover(loggedIn = false) }.onFailure { MikaLog.w(TAG, "takeover not returned cleanly", it) }
+        runCatching { returnFromTakeover(loggedIn = false) }.onFailure { IYoungLog.w(TAG, "takeover not returned cleanly", it) }
         // 先从池里拿出要留的那一页,别的标签关掉时就不会把别的页挂到显示上顶掉它
-        val kept = runCatching { pool.closeKeeping(taskId, screen.keepMark?.tabId) }.onFailure { MikaLog.w(TAG, "kept page not released", it) }.getOrNull()
+        val kept = runCatching { pool.closeKeeping(taskId, screen.keepMark?.tabId) }.onFailure { IYoungLog.w(TAG, "kept page not released", it) }.getOrNull()
         runCatching { pool.close() }
-        val handed = kept != null && runCatching { handOff(kept) }.onFailure { MikaLog.w(TAG, "kept page not handed off", it) }.getOrDefault(false)
+        val handed = kept != null && runCatching { handOff(kept) }.onFailure { IYoungLog.w(TAG, "kept page not handed off", it) }.getOrDefault(false)
         if (kept != null && !handed) runCatching { kept.destroy() }
         if (!handed) runCatching { host.close() }
         runCatching { files?.close() }
@@ -198,7 +198,7 @@ class WebStack private constructor(
     }
 
     companion object {
-        private const val TAG = "MikaWebStack"
+        private const val TAG = "IYoungWebStack"
 
         /** 并行子任务各用一套后台浏览器，第一次导航或读网址时才建，子任务结束即关。 */
         internal fun childPort(

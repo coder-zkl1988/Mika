@@ -52,12 +52,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaColors
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungColors
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.ui.theme.LocalSkinBackdrop
 import com.wangzan101.mika.ui.theme.SkinBackdrop
 import com.wangzan101.mika.ui.theme.rememberSkinBackdrop
@@ -77,7 +77,7 @@ fun PageBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
     val backdrop = rememberSkinBackdrop()
     // 有没有图都是同一个结构:图是异步读的,换结构会让里面的页面整个重建、丢掉状态
     Box(
-        modifier.fillMaxSize().background(MikaTheme.colors.bg).then(
+        modifier.fillMaxSize().background(IYoungTheme.colors.bg).then(
             if (backdrop == null) Modifier else Modifier
                 .onGloballyPositioned { backdrop.pageOrigin = it.positionInRoot(); backdrop.pageSize = it.size }
                 .drawBehind { backdrop.draw(this, backdrop.pageOrigin) },
@@ -94,7 +94,7 @@ fun PageBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
  */
 fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = composed {
     val backdrop = LocalSkinBackdrop.current
-    if (backdrop == null || color != MikaTheme.colors.bg) return@composed if (fade != null) background(fade) else background(color)
+    if (backdrop == null || color != IYoungTheme.colors.bg) return@composed if (fade != null) background(fade) else background(color)
     var origin by remember { mutableStateOf(Offset.Zero) }
     val placed = onGloballyPositioned { origin = it.positionInRoot() }
     if (fade == null) {
@@ -109,8 +109,8 @@ fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = compo
     }
 }
 
-/** 卡片的底:白底 + 黑 5% 描边 + 极淡阴影;深色下只有描边。 */
-fun Modifier.cardSurface(colors: MikaColors, shape: Shape = MikaShapes.Card): Modifier =
+/** 卡片的底:采用 Harness 分层背景和细描边。 */
+fun Modifier.cardSurface(colors: IYoungColors, shape: Shape = IYoungShapes.Card): Modifier =
     (if (colors.cardShadow.alpha > 0f) {
         shadow(6.dp, shape, clip = false, ambientColor = colors.cardShadow.copy(alpha = 0.45f), spotColor = colors.cardShadow.copy(alpha = 0.16f))
     } else this)
@@ -118,13 +118,13 @@ fun Modifier.cardSurface(colors: MikaColors, shape: Shape = MikaShapes.Card): Mo
         .border(0.5.dp, colors.edge, shape)
 
 /** 悬浮元素的阴影(输入栏、浮在内容上的按钮)。 */
-fun Modifier.floatShadow(colors: MikaColors, shape: Shape): Modifier =
-    shadow(14.dp, shape, clip = false, ambientColor = colors.floatShadow.copy(alpha = 0.3f), spotColor = colors.floatShadow.copy(alpha = 0.35f))
+fun Modifier.floatShadow(colors: IYoungColors, shape: Shape): Modifier =
+    shadow(8.dp, shape, clip = false, ambientColor = colors.floatShadow.copy(alpha = 0.16f), spotColor = colors.floatShadow.copy(alpha = 0.18f))
 
 /** 一张卡片,内容裁在圆角里(行的按压效果不出角)。 */
 @Composable
-fun MikaCard(modifier: Modifier = Modifier, shape: Shape = if (LocalPlainList.current) PlainCardShape else MikaShapes.Card, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().cardSurface(MikaTheme.colors, shape).clip(shape), content = content)
+fun IYoungCard(modifier: Modifier = Modifier, shape: Shape = if (LocalPlainList.current) PlainCardShape else IYoungShapes.Card, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().cardSurface(IYoungTheme.colors, shape).clip(shape), content = content)
 }
 
 /**
@@ -140,7 +140,7 @@ fun GroupCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!LocalPlainList.current) {
-        MikaCard(modifier.padding(bottom = 8.dp)) {
+        IYoungCard(modifier.padding(bottom = 8.dp)) {
             content()
             if (!note.isNullOrBlank()) AttachedCardNote(note, noteColor)
         }
@@ -149,7 +149,7 @@ fun GroupCard(
     // 简约列表:各行(ListRow / RadioRow)的说明收进 CardNotes,和 GroupCard 自己的 note 一起画在卡片底部。
     // 各行是在 SideEffect 里交的,组合到这里时这一帧的还没到:脚注放到测量时再组合,第一帧就在,卡片不会下一帧再长高。
     val notes = remember { CardNotes() }
-    MikaCard(modifier.padding(bottom = 8.dp)) {
+    IYoungCard(modifier.padding(bottom = 8.dp)) {
         CompositionLocalProvider(LocalCardNotes provides notes) {
             content()
         }
@@ -182,14 +182,14 @@ private fun ComposedAfterRows(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun AttachedCardNote(note: String, color: Color = Color.Unspecified) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
     Box(
         Modifier.fillMaxWidth()
             .background(c.fill)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Text(note, style = MikaType.Hint, color = color.takeOrElse { c.ink3 })
+        Text(note, style = IYoungType.Hint, color = color.takeOrElse { c.ink3 })
     }
 }
 
@@ -247,8 +247,8 @@ fun StateCard(
     modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    val c = MikaTheme.colors
-    MikaCard(modifier.padding(bottom = 12.dp)) {
+    val c = IYoungTheme.colors
+    IYoungCard(modifier.padding(bottom = 12.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -263,8 +263,8 @@ fun StateCard(
                 Icon(icon, null, Modifier.size(20.dp), tint = fg)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = MikaType.BodyStrong, color = c.ink)
-                if (!subtitle.isNullOrEmpty()) Text(subtitle, style = MikaType.Caption, color = c.ink3)
+                Text(title, style = IYoungType.BodyStrong, color = c.ink)
+                if (!subtitle.isNullOrEmpty()) Text(subtitle, style = IYoungType.Caption, color = c.ink3)
             }
             trailing()
         }
@@ -280,8 +280,8 @@ fun PageIntro(
     Text(
         text,
         modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
-        style = MikaType.Caption,
-        color = MikaTheme.colors.ink3,
+        style = IYoungType.Caption,
+        color = IYoungTheme.colors.ink3,
     )
 }
 
@@ -295,10 +295,10 @@ fun NoticeBanner(
     text: String,
     modifier: Modifier = Modifier,
     tone: TileTone = TileTone.Bad,
-    icon: ImageVector = if (tone == TileTone.Ok) MikaIcons.Check else MikaIcons.Exclaim,
+    icon: ImageVector = if (tone == TileTone.Ok) IYoungIcons.Check else IYoungIcons.Exclaim,
 ) {
-    val (bg, fg) = tone.colors(MikaTheme.colors)
-    val shape = if (LocalPlainList.current) PlainCardShape else MikaShapes.Card
+    val (bg, fg) = tone.colors(IYoungTheme.colors)
+    val shape = if (LocalPlainList.current) PlainCardShape else IYoungShapes.Card
     Row(
         modifier
             .fillMaxWidth()
@@ -310,7 +310,7 @@ fun NoticeBanner(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(icon, null, Modifier.padding(top = 1.dp).size(16.dp), tint = fg)
-        Text(text, Modifier.weight(1f), style = MikaType.Caption, color = fg)
+        Text(text, Modifier.weight(1f), style = IYoungType.Caption, color = fg)
     }
 }
 
@@ -352,10 +352,10 @@ private val GlassBlur = BlurEffect(30f, 30f, TileMode.Clamp)
 fun GlassBar(
     modifier: Modifier = Modifier,
     backdrop: GlassBackdrop? = null,
-    shape: Shape = MikaShapes.Composer,
+    shape: Shape = IYoungShapes.Composer,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var origin by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier.floatShadow(c, shape).clip(shape)
@@ -373,8 +373,8 @@ fun GlassBar(
         }
         Row(
             Modifier.fillMaxWidth().background(if (backdrop != null) c.glass else c.surface)
-                .border(0.5.dp, c.glassEdge, shape)
-                .heightIn(min = MikaSize.Composer).padding(6.dp),
+                .border(1.dp, c.glassEdge, shape)
+                .heightIn(min = IYoungSize.Composer).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             content = content,
@@ -390,10 +390,10 @@ fun GlassBar(
 fun GlassSurface(
     modifier: Modifier = Modifier,
     backdrop: GlassBackdrop? = null,
-    shape: Shape = MikaShapes.Pill,
+    shape: Shape = IYoungShapes.Pill,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var origin by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier.floatShadow(c, shape).clip(shape)
@@ -420,15 +420,15 @@ fun GlassSurface(
 val LocalPlainList = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** 简约列表里分组卡片的圆角。 */
-val PlainCardShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+val PlainCardShape = IYoungShapes.Card
 
 /** 设置、AI 电话这类列表页:换成简约列表的配色和样式。 */
 @Composable
 fun PlainListTheme(content: @Composable () -> Unit) {
-    val base = MikaTheme.colors
+    val base = IYoungTheme.colors
     val colors = androidx.compose.runtime.remember(base) { base.forPlainList() }
     androidx.compose.runtime.CompositionLocalProvider(
-        com.wangzan101.mika.ui.theme.LocalMikaColors provides colors,
+        com.wangzan101.mika.ui.theme.LocalIYoungColors provides colors,
         LocalPlainList provides true,
         content = content,
     )

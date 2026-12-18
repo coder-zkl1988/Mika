@@ -82,13 +82,13 @@ class McpRpcTest {
         assertTrue(result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content.contains("file_id"))
     }
 
-    @Test fun aRefusalFromMikaIsAToolError() {
-        desk.refuse = "Mika 还没设置模型"
+    @Test fun aRefusalFromIYoungIsAToolError() {
+        desk.refuse = "iYoung 还没设置模型"
         val r = post("""{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"mika_send","arguments":{"text":"approve"}}}""")
         assertEquals(200, r.status)
         val result = r.json()["result"]!!.jsonObject
         assertTrue(result["isError"]!!.jsonPrimitive.boolean)
-        assertEquals("Mika 还没设置模型", result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+        assertEquals("iYoung 还没设置模型", result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
         assertTrue(desk.sent.isEmpty())
     }
 

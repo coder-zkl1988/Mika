@@ -15,7 +15,7 @@ import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ui.AppPaceScreen
 import com.wangzan101.mika.ui.components.PlainListTheme
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -50,7 +50,7 @@ class AppPaceScreenTest {
 
     private fun show(flags: FeatureFlags, loadApps: suspend () -> List<Pair<String, String>>) {
         compose.setContent {
-            MikaTheme { PlainListTheme { AppPaceScreen(OperatingPace.FAST, onGlobal = { globalPicked += it }, flags, onBack = {}, loadApps = loadApps) } }
+            IYoungTheme { PlainListTheme { AppPaceScreen(OperatingPace.FAST, onGlobal = { globalPicked += it }, flags, onBack = {}, loadApps = loadApps) } }
         }
     }
 

@@ -1,7 +1,7 @@
 package com.wangzan101.mika.task.ui
 
 import android.content.ClipData
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
@@ -31,10 +31,10 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -93,8 +93,8 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             val uri = withContext(Dispatchers.IO) {
                 try {
                     val dir = File(context.cacheDir, "report-share").apply { mkdirs() }
-                    var file = File(dir, "Mika-$runId.${format.extension}")
-                    if (file.exists()) file = File(dir, "Mika-$runId-${System.currentTimeMillis()}.${format.extension}")
+                    var file = File(dir, "iYoung-$runId.${format.extension}")
+                    if (file.exists()) file = File(dir, "iYoung-$runId-${System.currentTimeMillis()}.${format.extension}")
                     file.outputStream().use { TaskReportExport.write(r, format, it) }
                     FileProvider.getUriForFile(context, "${context.packageName}.reportfiles", file)
                 } catch (e: CancellationException) { throw e }
@@ -120,7 +120,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
     val word = rememberLauncherForActivityResult(CreateDocument(TaskReportExport.Format.Word.mime)) { save(it, TaskReportExport.Format.Word) }
     val txt = rememberLauncherForActivityResult(CreateDocument(TaskReportExport.Format.Text.mime)) { save(it, TaskReportExport.Format.Text) }
     Box {
-        TextButton({ open = true }, enabled = report != null && !saving && !sharing) { Text(stringResource(R.string.report_export), style = MikaType.Caption) }
+        TextButton({ open = true }, enabled = report != null && !saving && !sharing) { Text(stringResource(R.string.report_export), style = IYoungType.Caption) }
         DropdownMenu(open, { open = false }) {
             DropdownMenuItem(text = { Text(stringResource(R.string.report_copy_markdown)) }, onClick = {
                 open = false
@@ -139,13 +139,13 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
                 DropdownMenuItem(text = { Text(label) }, onClick = {
                     open = false
                     val format = TaskReportExport.Format.entries[index]
-                    val name = "Mika-${runId}.${format.extension}"
+                    val name = "iYoung-${runId}.${format.extension}"
                     when (index) { 0 -> md.launch(name); 1 -> word.launch(name); else -> txt.launch(name) }
                 })
             }
         }
     }
-    if (choosingShare) MikaDialog(
+    if (choosingShare) IYoungDialog(
         onDismissRequest = { choosingShare = false },
         title = { Text(stringResource(R.string.report_share)) },
         text = {
@@ -176,8 +176,8 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
 private fun ShareChoice(label: Int, tag: String, onClick: () -> Unit) {
     Text(
         stringResource(label),
-        Modifier.fillMaxWidth().testTag(tag).clip(MikaShapes.Chip)
+        Modifier.fillMaxWidth().testTag(tag).clip(IYoungShapes.Chip)
             .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 14.dp),
-        style = MikaType.Body, color = MikaTheme.colors.ink,
+        style = IYoungType.Body, color = IYoungTheme.colors.ink,
     )
 }

@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat
 
 import android.content.Context
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import java.util.concurrent.ConcurrentHashMap
 
@@ -33,7 +33,7 @@ class WorkspaceResolver(
 
     companion object {
         fun resolveFor(context: Context, conversationId: String): WorkspaceKey =
-            (context.applicationContext as? MikaApp)?.workspaceResolver?.resolve(conversationId)
+            (context.applicationContext as? IYoungApp)?.workspaceResolver?.resolve(conversationId)
                 ?: WorkspaceKey.Conversation(conversationId)
 
         fun resolver(context: Context): (String) -> WorkspaceKey = { id -> resolveFor(context, id) }

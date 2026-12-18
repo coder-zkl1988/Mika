@@ -11,12 +11,12 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.calls.CallActionResult
 import com.wangzan101.mika.calls.CallDirection
 import com.wangzan101.mika.calls.CallRecord
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,7 +30,7 @@ class CallHistoryClearDeviceTest {
         startedAtMs = 1, endedAtMs = 2, result = "fixture result", transcript = emptyList(),
     )
     private val row get() = compose.onNodeWithTag("call-history-item-one")
-    private val app get() = ApplicationProvider.getApplicationContext<MikaApp>()
+    private val app get() = ApplicationProvider.getApplicationContext<IYoungApp>()
 
     @Test fun cancelDoesNotClearHistory() {
         var calls = 0
@@ -47,7 +47,7 @@ class CallHistoryClearDeviceTest {
         var calls = 0
         var history by mutableStateOf(listOf(record))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     CallHistorySection(history, false, { _, _ -> CallActionResult(true, "ok") },
                         { CallActionResult(true, "ok") }, onRetrySummary = { CallActionResult(true, "ok") }, onClear = {
@@ -124,7 +124,7 @@ class CallHistoryClearDeviceTest {
     @Test fun unreadableEmptyHistoryStillOffersClear() {
         var calls = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     CallHistorySection(emptyList(), true, { _, _ -> CallActionResult(true, "ok") },
                         { CallActionResult(true, "ok") }, onRetrySummary = { CallActionResult(true, "ok") }, onClear = {
@@ -141,7 +141,7 @@ class CallHistoryClearDeviceTest {
 
     private fun showHistory(history: List<CallRecord>, onClear: suspend () -> CallActionResult) {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     CallHistorySection(history, false, { _, _ -> CallActionResult(true, "ok") },
                         { CallActionResult(true, "ok") }, onRetrySummary = { CallActionResult(true, "ok") }, onClear = onClear)

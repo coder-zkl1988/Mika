@@ -103,7 +103,7 @@ class VoicePackInstallerTest {
         upstream = "https://huggingface.co/o/r/resolve/$commitA/",
     )
 
-    private val release = "https://github.com/wangzan101/Mika/releases/download/voice-models-v1/"
+    private val release = "https://github.com/example-org/models/releases/download/voice-models-v1/"
     private fun catalog(e: VoicePackEntry = entry()) = VoicePackCatalog(release, listOf(e))
 
     private fun data(f: VoicePackFile) = when (f.name) {
@@ -115,7 +115,7 @@ class VoicePackInstallerTest {
     /** 每个文件的 Release 地址都回正确内容。 */
     private fun serveRelease(e: VoicePackEntry = entry()) {
         e.files.forEach { f ->
-            val path = "github.com/wangzan101/Mika/releases/download/voice-models-v1/${e.id}--${f.name}"
+            val path = "github.com/example-org/models/releases/download/voice-models-v1/${e.id}--${f.name}"
             routes[path] = { MockResponse().setBody(okio.Buffer().write(data(f))) }
         }
     }
@@ -140,8 +140,9 @@ class VoicePackInstallerTest {
         scope: CoroutineScope,
         e: VoicePackEntry = entry(),
         engines: OnDeviceEngines = OnDeviceEngines(backends(), scope),
+        distribution: String? = release,
     ) = VoicePackInstaller(
-        catalog = catalog(e),
+        catalog = VoicePackCatalog(distribution, listOf(e)),
         store = store,
         download = VerifiedDownload(http, scope),
         mirrors = { mirrors },
@@ -150,6 +151,15 @@ class VoicePackInstallerTest {
         engines = engines,
         backends = backends(),
     )
+
+    @Test fun noDistributionUsesPinnedUpstreamEvenWithMirrorsEnabled() = runTest {
+        mirrors = MirrorSettings(true, listOf(UpdateMirror("m", "Mirror", "https://mirror.example/")))
+        val e = entry()
+        val i = installer(this, e, distribution = null)
+        e.files.forEach { file ->
+            assertEquals(listOf(file.url ?: (e.upstream + file.name)), i.sources(e, file))
+        }
+    }
 
     private fun hasModel() = voiceCatalog.state.value.models.any { it.serviceId == OnDeviceCatalog.SERVICE_ID && it.id == "pk" }
     private fun stagingOf(e: VoicePackEntry) = File(root, ".staging/${e.id}-${e.version}")
@@ -239,10 +249,26 @@ class VoicePackInstallerTest {
         assertTrue(requested.all { it.startsWith(release) })
     }
 
+    @Test fun directDownloadsVerifyAndRegisterAllFilesWithoutARelease() = runTest {
+        val e = entry()
+        val urls = e.files.map { f ->
+            val url = f.url ?: (e.upstream + f.name)
+            routes[url.removePrefix("https://")] = { MockResponse().setBody(okio.Buffer().write(data(f))) }
+            url
+        }
+        val i = installer(this, e, distribution = null)
+        assertTrue(i.download(e))
+        advanceUntilIdle()
+        assertEquals(DownloadPhase.Ready, i.progress(e).value.phase)
+        assertEquals(urls.toSet(), requested.toSet())
+        assertNotNull(store.installed(e))
+        assertTrue(hasModel())
+    }
+
     @Test fun releaseFailureFallsBackToUpstream() = runTest {
         val e = entry()
         serveRelease(e)
-        routes.remove("github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--model.onnx")
+        routes.remove("github.com/example-org/models/releases/download/voice-models-v1/pk--model.onnx")
         routes["huggingface.co/o/r/resolve/$commitA/model.onnx"] = { MockResponse().setBody(okio.Buffer().write(modelData)) }
         val i = installer(this)
         i.download(e)
@@ -308,7 +334,7 @@ class VoicePackInstallerTest {
 
     private fun serveSlowModel(e: VoicePackEntry) {
         serveRelease(e)
-        routes["github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--model.onnx"] = {
+        routes["github.com/example-org/models/releases/download/voice-models-v1/pk--model.onnx"] = {
             MockResponse().setBody(okio.Buffer().write(modelData)).throttleBody(1, 1, TimeUnit.SECONDS)
         }
     }
@@ -447,7 +473,7 @@ class VoicePackInstallerTest {
         val e = entry(2)
         serveRelease(e)
         val stagingRoot = File(root, ".staging")
-        val last = "github.com/wangzan101/Mika/releases/download/voice-models-v1/pk--LICENSE"
+        val last = "github.com/example-org/models/releases/download/voice-models-v1/pk--LICENSE"
         // 最后一个文件开始下时把 .staging 设成只读:文件照样写进 staging 自己的目录,但 staging 改名不出去
         routes[last] = {
             stagingRoot.setWritable(false)

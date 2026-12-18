@@ -15,6 +15,18 @@ class AccentPaletteTest {
         assertSame(DarkColors, palette(dark = true, accent = ThemeAccent.Blue))
     }
 
+    @Test fun harnessChatAndSettingsRespectBothSchemes() {
+        for (base in listOf(LightColors, DarkColors)) {
+            val chat = base.forChat()
+            val settings = base.forPlainList()
+            assertEquals(if (base.isDark) Color(0xFF151517) else Color.White, chat.bg)
+            assertEquals(if (base.isDark) Color(0xFF2C2C2E) else Color(0xFFEDF3FE), chat.userBubble)
+            assertTrue(contrast(chat.ink, chat.userBubble) >= 4.5)
+            assertTrue(contrast(settings.ink2, settings.surface) >= 4.5)
+            assertTrue(settings.edge.alpha > 0f)
+        }
+    }
+
     @Test fun otherAccentsOnlyReplaceAccentColors() {
         for (dark in listOf(false, true)) {
             val base = if (dark) DarkColors else LightColors

@@ -1,7 +1,8 @@
 package com.wangzan101.mika.chat
 
+import com.wangzan101.mika.settings.mainProviderId
 import android.net.Uri
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.sandbox.AndroidSandbox
 import com.wangzan101.mika.cap.sandbox.Attachments
@@ -12,7 +13,7 @@ import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.chat.ui.ChatViewModel
 import com.wangzan101.mika.chat.ui.TaskActions
 import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.memory.AppLearningActions
@@ -27,9 +28,9 @@ import kotlinx.coroutines.flow.stateIn
 
 /**
  * 对话页 [ChatViewModel] 的装配:把任务中心、对话记录、语音、附件、前台(含它的 brain 和起标题)等接上。
- * 由 [MikaApp.chat] 建一份,跟进程走。
+ * 由 [IYoungApp.chat] 建一份,跟进程走。
  */
-internal fun chatViewModel(app: MikaApp): ChatViewModel = with(app) {
+internal fun chatViewModel(app: IYoungApp): ChatViewModel = with(app) {
         ChatViewModel(
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
             taskState.state,
@@ -61,6 +62,9 @@ internal fun chatViewModel(app: MikaApp): ChatViewModel = with(app) {
             },
             conversations,
             mainModels = com.wangzan101.mika.chat.ui.ProviderMainModelCatalog(providers),
+            onAcceptedChat = { id, fresh, choice, paths ->
+                history.sent(id, fresh, providers.mainProviderId(choice), paths)
+            },
             // 通话里在等主人回话时,这个对话里的下一句就是回话
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
             followUps = followUpQueue.changes,

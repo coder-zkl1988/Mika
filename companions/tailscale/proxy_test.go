@@ -57,7 +57,7 @@ func TestProxyAddsSecretAndCallerAndDropsSpoofedHeaders(t *testing.T) {
 	}
 }
 
-func TestProxyAnswers502WhenMikaIsDown(t *testing.T) {
+func TestProxyAnswers502WhenIYoungIsDown(t *testing.T) {
 	l, _ := net.Listen("tcp", "127.0.0.1:0")
 	addr := l.Addr().String()
 	l.Close()

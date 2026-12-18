@@ -1,7 +1,7 @@
 package com.wangzan101.mika.miniapp.ui
 
 import androidx.compose.foundation.background
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -36,13 +36,13 @@ import com.wangzan101.mika.core.miniapp.Suggestion
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 小应用页菜单里的一项。版本、数据来源、变化记录、导出、放到桌面、钉到胶囊、删除（设计稿 §8.1）
@@ -58,8 +58,8 @@ data class MiniAppMenuItem(
 )
 
 /**
- * 小应用页的外框（设计稿 §8.1、§11.5）：顶栏是名字、「问 Mika」「改一改」和菜单；
- * 有待看的改进建议时一条「Mika 建议：…」带「好的」「不用」；下面是页面。
+ * 小应用页的外框（设计稿 §8.1、§11.5）：顶栏是名字、「问 iYoung」「改一改」和菜单；
+ * 有待看的改进建议时一条「iYoung 建议：…」带「好的」「不用」；下面是页面。
  */
 @Composable
 fun MiniAppScaffold(
@@ -73,16 +73,16 @@ fun MiniAppScaffold(
     onDismiss: (Suggestion) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxSize().background(c.bg)) {
         TopBar(
             title = title,
-            left = MikaIcons.Back,
+            left = IYoungIcons.Back,
             onLeft = onBack,
             leftLabel = stringResource(R.string.back),
             right = {
-                BarIconButton(MikaIcons.Message, stringResource(R.string.miniapp_ask_mika), onAsk)
-                BarIconButton(MikaIcons.Edit, stringResource(R.string.miniapp_edit), onEdit)
+                BarIconButton(IYoungIcons.Message, stringResource(R.string.miniapp_ask_mika), onAsk)
+                BarIconButton(IYoungIcons.Edit, stringResource(R.string.miniapp_edit), onEdit)
                 if (menu.isNotEmpty()) MoreMenu(menu)
             },
         )
@@ -93,15 +93,15 @@ fun MiniAppScaffold(
 
 @Composable
 private fun SuggestionStrip(s: Suggestion, onAccept: (Suggestion) -> Unit, onDismiss: (Suggestion) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().background(c.accentSoft).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp).testTag("miniapp-suggestion"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.miniapp_suggestion, s.text), Modifier.weight(1f), style = MikaType.Caption, color = c.ink, maxLines = 3)
-        MikaButton(stringResource(R.string.miniapp_suggestion_no), { onDismiss(s) }, kind = ButtonKind.Text, size = ButtonSize.Small)
-        MikaButton(stringResource(R.string.miniapp_suggestion_yes), { onAccept(s) }, size = ButtonSize.Small)
+        Text(stringResource(R.string.miniapp_suggestion, s.text), Modifier.weight(1f), style = IYoungType.Caption, color = c.ink, maxLines = 3)
+        IYoungButton(stringResource(R.string.miniapp_suggestion_no), { onDismiss(s) }, kind = ButtonKind.Text, size = ButtonSize.Small)
+        IYoungButton(stringResource(R.string.miniapp_suggestion_yes), { onAccept(s) }, size = ButtonSize.Small)
     }
 }
 
@@ -109,14 +109,14 @@ private fun SuggestionStrip(s: Suggestion, onAccept: (Suggestion) -> Unit, onDis
 private fun MoreMenu(items: List<MiniAppMenuItem>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        BarIconButton(MikaIcons.More, stringResource(R.string.more), { open = true })
+        BarIconButton(IYoungIcons.More, stringResource(R.string.more), { open = true })
         DropdownMenu(open, { open = false }) {
             items.forEach { item ->
-                val tint = if (item.destructive) MikaTheme.colors.bad else MikaTheme.colors.ink
+                val tint = if (item.destructive) IYoungTheme.colors.bad else IYoungTheme.colors.ink
                 DropdownMenuItem(
-                    text = { Text(item.label, style = MikaType.Body, color = tint) },
+                    text = { Text(item.label, style = IYoungType.Body, color = tint) },
                     onClick = { open = false; item.onClick() },
-                    leadingIcon = { Icon(item.icon, null, Modifier.size(MikaSize.Icon), tint = tint) },
+                    leadingIcon = { Icon(item.icon, null, Modifier.size(IYoungSize.Icon), tint = tint) },
                     modifier = Modifier.testTag(item.tag),
                 )
             }
@@ -131,12 +131,12 @@ private fun MoreMenu(items: List<MiniAppMenuItem>) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MiniAppSheet(title: String, tag: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag(tag)) {
-            Text(title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Title, color = c.ink)
+            Text(title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = IYoungType.Title, color = c.ink)
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
         }
     }

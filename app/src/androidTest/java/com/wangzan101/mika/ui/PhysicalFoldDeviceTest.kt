@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport
 import java.io.File
@@ -97,7 +97,7 @@ class PhysicalFoldDeviceTest {
 
     @Test fun physicalCloseHalfOpenAndReopenKeepDraftAndAvoidHinge() {
         waitPhysical("OPENED")
-        compose.runOnUiThread { (context.applicationContext as MikaApp).chat.newConversation() }
+        compose.runOnUiThread { (context.applicationContext as IYoungApp).chat.newConversation() }
         compose.onNodeWithTag("composer-field").performTextReplacement(draft)
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
         record("opened-before")

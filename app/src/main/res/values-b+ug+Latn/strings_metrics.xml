@@ -6,8 +6,8 @@
     <string name="metrics_other">Bashqa (kütüsh, qayta sinash)</string>
     <string name="metrics_title">Ijra statistikisi</string>
     <string name="metrics_sub">Yëqinqi bir qanche qëtimliq ijraning waqti, bërip-këlish qëtim sani we Token</string>
-    <string name="metrics_empty">Tëxi ijra statistikisi yoq. Mukagha bir ish buyrusingiz, bu yerge xatirilinidu.</string>
-    <string name="metrics_note">Peqet bu tëlëfondiki yëqinqi %1$d qëtimliq ijrala statistika qilinidu; waqit Muka bir terep qilishni bashlighandin tartip hësablinidu, tunji inkas — uning nëme qiliwatqanliqi tunji qëtim körün\'gen waqit.</string>
+    <string name="metrics_empty">Tëxi ijra statistikisi yoq. iYoung gha bir ish buyrusingiz, bu yerge xatirilinidu.</string>
+    <string name="metrics_note">Peqet bu tëlëfondiki yëqinqi %1$d qëtimliq ijrala statistika qilinidu; waqit iYoung bir terep qilishni bashlighandin tartip hësablinidu, tunji inkas — uning nëme qiliwatqanliqi tunji qëtim körün\'gen waqit.</string>
     <string name="metrics_copy">JSON ni köchürüsh</string>
     <string name="metrics_share">JSON ni hembehirlesh</string>
     <string name="metrics_last_10">Yëqinqi 10 qëtim</string>

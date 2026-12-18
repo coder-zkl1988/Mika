@@ -27,7 +27,7 @@ internal object BlockedApps {
     fun admits(r: NoticeRecord, allowed: Set<String>, gate: AppGate): Boolean =
         NoticeFilter.decide(r, allowed, gate.blocked) == NoticeDecision.Keep
 
-    /** 这个 App 现在能不能归纳:勾选了、没在「应用访问」里禁用、不是 Mika 自己。 */
+    /** 这个 App 现在能不能归纳:勾选了、没在「应用访问」里禁用、不是 iYoung 自己。 */
     fun learnEligible(pkg: String, allowed: Set<String>, blocked: Set<String>): Boolean =
         pkg in allowed && pkg !in blocked && !NoticeFilter.isSelf(pkg)
 

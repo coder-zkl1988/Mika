@@ -23,9 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 internal val LocalOperationScreenDocked = staticCompositionLocalOf { false }
 
@@ -34,7 +34,7 @@ internal val LocalOperationScreenDocked = staticCompositionLocalOf { false }
 internal fun OperationScreenPane(frame: Bitmap?, mode: PipMode, onConversations: () -> Unit, onClose: () -> Unit,
     modifier: Modifier = Modifier, imageModifier: Modifier = Modifier, controls: (@Composable () -> Unit)? = null,
     titleModifier: Modifier = Modifier, statusText: String? = null, onViewport: (Int, Int) -> Unit = { _, _ -> }) {
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val status = when (mode) {
         PipMode.Running -> R.string.task_running
         PipMode.NeedsYou -> R.string.screens_needs_you
@@ -43,12 +43,12 @@ internal fun OperationScreenPane(frame: Bitmap?, mode: PipMode, onConversations:
     Column(modifier.fillMaxSize().background(colors.bg).imePadding().testTag("operation-screen-pane")) {
         TopBar(
             stringResource(R.string.pip_screen),
-            left = MikaIcons.Menu, leftLabel = stringResource(R.string.chat_menu), onLeft = onConversations,
+            left = IYoungIcons.Menu, leftLabel = stringResource(R.string.chat_menu), onLeft = onConversations,
             subtitle = statusText ?: stringResource(status),
             titleModifier = titleModifier,
             subtitleColor = if (mode == PipMode.NeedsYou) colors.warn else colors.ok,
             right = {
-                BarIconButton(MikaIcons.EyeOff, stringResource(R.string.screens_hide_preview), onClose)
+                BarIconButton(IYoungIcons.EyeOff, stringResource(R.string.screens_hide_preview), onClose)
             },
         )
         Box(Modifier.weight(1f).fillMaxSize().padding(4.dp).onSizeChanged { onViewport(it.width, it.height) }.testTag("operation-screen-viewport"), contentAlignment = Alignment.Center) {
@@ -57,7 +57,7 @@ internal fun OperationScreenPane(frame: Bitmap?, mode: PipMode, onConversations:
                 Image(image, stringResource(R.string.pip_screen), Modifier.fillMaxSize().then(imageModifier).testTag("operation-screen-frame"),
                     contentScale = ContentScale.Fit)
             } else {
-                Text(stringResource(R.string.screens_waiting), style = MikaType.Hint, color = colors.ink3)
+                Text(stringResource(R.string.screens_waiting), style = IYoungType.Hint, color = colors.ink3)
             }
         }
         controls?.invoke()

@@ -220,7 +220,7 @@ fun drawerSections(
 }
 
 /** 一条对话在侧栏里的样子:侧栏列表和搜索结果共用，免得两处规则走岔。 */
-/** 对话从哪来的那几个字(「经 Claude」「电脑交来」);在 Mika 里开的为 null。 */
+/** 对话从哪来的那几个字(「经 Claude」「电脑交来」);在 iYoung 里开的为 null。 */
 internal fun originLabel(origin: ConversationSummary.Origin?): String? = when (origin) {
     is ConversationSummary.Origin.Via -> tr(R.string.chat_source_via, origin.name)
     ConversationSummary.Origin.Computer -> tr(R.string.chat_source_mcp)
@@ -303,7 +303,7 @@ fun archivedAgo(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): Str
     else trPlural(R.plurals.drawer_archived_days_ago, days, days)
 }
 
-/** 侧栏顶上 Mika 名字下面那行状态,和它是不是好的(绿点)还是要处理(橙点)。 */
+/** 侧栏顶上 iYoung 名字下面那行状态,和它是不是好的(绿点)还是要处理(橙点)。 */
 fun readiness(check: Prerequisites.Check): Pair<String, Boolean> = when {
     !check.canStartTask -> tr(R.string.chat_cannot_start) to false
     !check.phoneReady -> tr(R.string.drawer_phone_not_ready) to false

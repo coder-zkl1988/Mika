@@ -12,7 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.backup.StorageEntry
 import com.wangzan101.mika.backup.StorageItem
@@ -29,9 +29,9 @@ import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.record.DetailedTraces
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,7 +43,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun StorageSection() {
     val context = LocalContext.current
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     val scope = rememberCoroutineScope()
     val workspaces = remember {
         SandboxUsageReader(
@@ -67,7 +67,7 @@ fun StorageSection() {
             runCatching {
                 when (item) {
                     StorageItem.WORKSPACES -> workspaces.clearAll()
-                    StorageItem.RUNS -> withContext(Dispatchers.IO) { (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords.clearScreens() }
+                    StorageItem.RUNS -> withContext(Dispatchers.IO) { (context.applicationContext as com.wangzan101.mika.IYoungApp).runRecords.clearScreens() }
                     StorageItem.WEBVIEW -> UserBrowser.of(context).clearBrowsingData(history = false, siteData = true, cache = true)
                     else -> Unit
                 }
@@ -89,7 +89,7 @@ fun StorageSection() {
                     // 大小写在右边,和别的设置页一样;能清的在大小后面跟一个按钮
                     RowValue(SandboxCopy.size(e.bytes))
                     if (action != null) {
-                        TextButton({ confirm = e.item }) { Text(stringResource(action), style = MikaType.Caption, color = MikaTheme.colors.ink) }
+                        TextButton({ confirm = e.item }) { Text(stringResource(action), style = IYoungType.Caption, color = IYoungTheme.colors.ink) }
                     }
                 }
             }
@@ -98,12 +98,12 @@ fun StorageSection() {
 
     confirm?.let { item ->
         val (title, body) = confirmCopy(item)
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(title)) },
             text = { Text(stringResource(body)) },
             confirmButton = {
-                TextButton({ confirm = null; clear(item) }) { Text(stringResource(R.string.sandbox_usage_clear), color = MikaTheme.colors.bad) }
+                TextButton({ confirm = null; clear(item) }) { Text(stringResource(R.string.sandbox_usage_clear), color = IYoungTheme.colors.bad) }
             },
             dismissButton = { TextButton({ confirm = null }) { Text(stringResource(R.string.cancel)) } },
         )

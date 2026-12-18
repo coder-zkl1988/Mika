@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.util.Log
 import android.view.Display
@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 
 /**
- * 配对时借 Mika 的无障碍服务读出系统配对窗口上的配对码,读到就直接配对,用户不用去通知里填。
+ * 配对时借 iYoung 的无障碍服务读出系统配对窗口上的配对码,读到就直接配对,用户不用去通知里填。
  * 只在 [PairingCoordinator] 开着的这段时间里跑,只看系统设置的窗口;读到的码不写日志。
  * 无障碍没开就什么也不做,配对照样走通知。
  */
@@ -31,11 +31,11 @@ internal object PairingCodeReader {
     /** 窗口内容常常分几次刷出来,等它稳一下再读。 */
     private const val SETTLE_MS = 300L
     private const val MAX_NODES = 400
-    private const val TAG = "MikaPairing"
+    private const val TAG = "IYoungPairing"
 
     suspend fun run(context: Context, control: BuiltinShellControl, coordinator: PairingCoordinator) {
         val settings = SystemPickers.settingsPackage(context.packageManager) ?: run {
-            MikaLog.w(TAG, "no system settings app found; not reading the code")
+            IYoungLog.w(TAG, "no system settings app found; not reading the code")
             return
         }
         val tried = mutableSetOf<String>()

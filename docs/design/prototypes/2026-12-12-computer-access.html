@@ -177,7 +177,7 @@ ${note('默认关闭。凭据加密保存在本机，不发送给模型或电脑
 document.getElementById('before').innerHTML=col('现在 · MCP + USB，展开高级设置','两组选项共 6 种组合，各一套步骤；高级设置展开后约三屏长',phone('连接电脑',before));
 
 /* ---------- 改后 ---------- */
-const intro='电脑上的 AI 工具（Claude Code、Codex 这类）可以把事情交给手机上的 Mika 去办，查进度、拿结果。';
+const intro='电脑上的 AI 工具（Claude Code、Codex 这类）可以把事情交给手机上的 iYoung 去办，查进度、拿结果。';
 const allow=(o)=>lab('允许电脑')+card([
   row('usb','经 USB 连接',{sub:'数据线连着、开了 USB 调试的电脑',toggle:true}),
   row('wifi','经 Wi-Fi 连接',{sub:o.wifi?'同一 Wi-Fi 或私有 VPN 里的电脑，要带令牌':'同一 Wi-Fi 或私有 VPN 里的电脑',toggle:o.wifi}),
@@ -212,7 +212,7 @@ const radio=(t,sub,on,fn)=>`<div class="r ${on?'sel':''}" style="cursor:pointer"
 function stepsFor(){
   const cli=S.use===0;
   if(S.via===2) return card(`<div class="step" style="padding-bottom:6px"><b><i>1</i>在网关网页生成配对码</b><p>网关要你自己在公网服务器上部署，它把电脑的请求转到手机上。</p></div>`+
-    `<div class="field"><span>网关地址</span><em>https://mika.example.com</em></div><div class="field"><span>配对码</span><em>网关生成的一次性配对码</em></div>`+acts(btn('配对网关','sm'))+
+    `<div class="field"><span>网关地址</span><em>https://relay.example.com</em></div><div class="field"><span>配对码</span><em>网关生成的一次性配对码</em></div>`+acts(btn('配对网关','sm'))+
     `<div class="step"><b><i>2</i>${cli?'在电脑上连接':'添加到 MCP 客户端'}</b><p>配对成功后这里出现${cli?'连接命令和令牌':'「复制配置」'}。</p></div>`);
   if(S.via===1&&!S.wifi) return card(step(1,'打开「经 Wi-Fi 连接」','电脑和手机要在同一个 Wi-Fi 或私有 VPN 里。连接不加密，只在家里、自己的热点这类网络里开。',acts(`<span class="btn sm" onclick="S.wifi=true;draw()">打开</span>`))+
     `<div class="step" style="opacity:.4"><b><i>2</i>选电脑能访问的地址</b><p></p></div><div class="step" style="opacity:.4"><b><i>3</i>${cli?'在电脑上连接':'添加到 MCP 客户端'}</b><p></p></div>`);
@@ -248,6 +248,6 @@ document.getElementById('variants').innerHTML=
  hero('check','ok','已连上电脑','上次请求 14:03 · 经 USB')+
  hero('off','','电脑访问已关闭','下面「允许电脑」里的连接方式都关着，电脑连不上。打开其中一个就行。')+
  hero('warn','bad','没能开启','端口 8765 被手机上别的服务占着。',`<span class="btn sm" style="margin-top:12px">换个端口</span>`)+
- hero('cloud','','正在重连远程网关','连接断开了，Mika 会自己重连。');
+ hero('cloud','','正在重连远程网关','连接断开了，iYoung 会自己重连。');
 </script>
 </body></html>

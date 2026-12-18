@@ -189,7 +189,7 @@ fun rememberSkinBackdrop(): SkinBackdrop? {
     val image by produceState(SkinImage.cachedFor(spec.version, spec.blur), spec.version, spec.blur) {
         value = withContext(Dispatchers.IO) { SkinImage.load(context, spec.version, spec.blur) }
     }
-    val bg = MikaTheme.colors.bg
+    val bg = IYoungTheme.colors.bg
     val img = image ?: return null
     val backdrop = remember { SkinBackdrop(img) }
     // 这几个值只在画的时候读,组合时直接换上

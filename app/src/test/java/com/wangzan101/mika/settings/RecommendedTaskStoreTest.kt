@@ -122,6 +122,14 @@ class RecommendedTaskStoreTest {
         assertEquals(RecommendedTaskError.SaveFailed, tasks.add("新的", "新的提示词"))
         assertEquals(listOf("原来"), tasks.tasks.value.map { it.title })
     }
+    @Test fun legacyDefaultsMatchBothTitleAndPromptExactly() {
+        val title = "Summarize a group chat"
+        val prompt = "Open WhatsApp and summarize today\'s unread messages, highlighting anything that needs my reply."
+        assertTrue(RetiredRecommendations.matches(title, prompt))
+        assertFalse(RetiredRecommendations.matches("My task", prompt))
+        assertFalse(RetiredRecommendations.matches(title, "My prompt"))
+    }
+
     @Test fun retiredSeedIsRemovedOnlyWhenUntouched() {
         val file = File(tmp.root, "recommended-tasks.json")
         file.writeText(

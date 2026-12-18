@@ -41,15 +41,15 @@ internal class ToolConfig(
     val userScreens: com.wangzan101.mika.core.screen.user.UserScreenSource? = null,
     /** 用户的个人技能;给了(且有技能目录、用户本次说的话)才提供 skill_save。 */
     val personalSkills: com.wangzan101.mika.core.learn.skills.PersonalSkills? = null,
-    /** 改 Mika 自己设置的白名单入口;为空时不提供 settings_list、settings_set。 */
+    /** 改 iYoung 自己设置的白名单入口;为空时不提供 settings_list、settings_set。 */
     val selfConfig: com.wangzan101.mika.core.self.SelfConfig? = null,
     /** 存下的运行记录;给了、而这个对话之前有记过运行的轮次时提供 history_read。 */
     val runRecords: com.wangzan101.mika.core.run.record.RunRecords? = null,
     /** 用户配置并启用的网页搜索;为空时不提供 web_search。 */
     val webSearch: com.wangzan101.mika.core.search.WebSearch? = null,
-    /** 读 Mika 自己的状态;只对手机上、有用户的 UI 主任务给。 */
+    /** 读 iYoung 自己的状态;只对手机上、有用户的 UI 主任务给。 */
     val self: com.wangzan101.mika.core.self.SelfPort? = null,
-    /** 操作 Mika 自己的界面/文件/通知/剪贴板;和 [self] 一样只对手机上、有用户的 UI 主任务给。 */
+    /** 操作 iYoung 自己的界面/文件/通知/剪贴板;和 [self] 一样只对手机上、有用户的 UI 主任务给。 */
     val selfOperate: com.wangzan101.mika.core.self.SelfPort? = null,
     /** Save a captured PNG in this task's workspace; screen tools do not depend on the sandbox capability. */
     val saveScreenshot: (suspend (String, ByteArray) -> String)? = null,
@@ -57,7 +57,7 @@ internal class ToolConfig(
     val taskMemory: com.wangzan101.mika.core.learn.memory.TaskMemoryStore? = null,
     /** 这两天的通知原文和存着的各天、各周、各月的归纳(主动能力攒下的);给了才提供 notices_read。 */
     val notices: com.wangzan101.mika.core.proactive.NoticeSource? = null,
-    /** 下载别人分享的技能(带 Mika 的网络代理);给了才提供 skill_import。 */
+    /** 下载别人分享的技能(带 iYoung 的网络代理);给了才提供 skill_import。 */
     val skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,
     /** 不开浏览器把一页取成文字;为空时不提供 web_fetch,只能用浏览器读页面。 */
     val webFetch: com.wangzan101.mika.core.search.WebFetch? = null,

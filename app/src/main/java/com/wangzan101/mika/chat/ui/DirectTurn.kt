@@ -19,8 +19,8 @@ import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.takeover.Takeover
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 没经过前台、直接交给任务服务的一轮(电脑交来、渠道发来、定时任务、胶囊、浏览器页面提问、小应用……)在对话里的画法,

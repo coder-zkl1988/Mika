@@ -1,6 +1,6 @@
 package com.wangzan101.mika.proactive
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -72,7 +72,7 @@ class ProactiveRuntime(
     private val access: () -> AppGate,
     /** 「应用访问」变了就发一次(收集时先给现在的):禁用之后,已经收下的一并去掉。 */
     private val accessChanges: Flow<AppGate>,
-    /** 「由 Mika 助手授权」用的 shell 命令通道;只在用户点了按钮时才取,功能关着时不碰手机能力。 */
+    /** 「由 iYoung 助手授权」用的 shell 命令通道;只在用户点了按钮时才取,功能关着时不碰手机能力。 */
     private val shellRunner: () -> ShellCommandRunner,
     /** 判定要用的模型、用量和「有任务在跑」;判定关着时不碰。 */
     private val triageHooks: TriageHooks,
@@ -105,7 +105,7 @@ class ProactiveRuntime(
 
     /** 开着就发给模型页里选好的那一家那个模型(有轻量模型用轻量模型),不另外问;关着什么都不发。 */
     private fun consentNow(): TriageConsent? = if (_enabled.value) triageHooks.target()?.let(TriageConsent::of) else null
-    /** 主动能力每天的 Token 上限:Mika 内部定,不给用户调。 */
+    /** 主动能力每天的 Token 上限:iYoung 内部定,不给用户调。 */
     val triageLimit: StateFlow<Long> = MutableStateFlow(ProactiveBudget.DEFAULT_DAILY_LIMIT).asStateFlow()
     /** 判定和归纳共用:主动能力的后台请求一次只发一个。 */
     private val requests = RequestSlot()
@@ -173,7 +173,7 @@ class ProactiveRuntime(
     /** 总开关:入口在设置首页,每个版本都看得到、关得掉。 */
     private fun wanted(): Boolean = flags.proactive()
 
-    /** 功能开着时,进程起来时调一次(MikaApp 只在开关开着时调)。 */
+    /** 功能开着时,进程起来时调一次(IYoungApp 只在开关开着时调)。 */
     fun start() {
         val on = wanted()
         _enabled.value = on
@@ -182,7 +182,7 @@ class ProactiveRuntime(
     }
 
     /**
-     * 导入备份后关闭 Mika 时调([com.wangzan101.mika.MikaRestart]):停下看守并请系统解绑,开关和白名单都不动。
+     * 导入备份后关闭 iYoung 时调([com.wangzan101.mika.IYoungRestart]):停下看守并请系统解绑,开关和白名单都不动。
      */
     fun pause() {
         scope.launch {
@@ -223,7 +223,7 @@ class ProactiveRuntime(
     }
 
     /**
-     * 系统设置里有没有给 Mika 通知使用权。问通知服务本身,不读 `enabled_notification_listeners` 那个设置项:
+     * 系统设置里有没有给 iYoung 通知使用权。问通知服务本身,不读 `enabled_notification_listeners` 那个设置项:
      * 真机上使用权被收回后那个设置项里还留着旧值。
      */
     fun authorized(): Boolean = runCatching {
@@ -233,7 +233,7 @@ class ProactiveRuntime(
     private val granting = Mutex()
 
     /**
-     * 用户在主动能力页点「由 Mika 助手授权」并确认后调:经内置助手(或已配对的连接)以 shell 身份给监听开通知使用权。
+     * 用户在主动能力页点「由 iYoung 助手授权」并确认后调:经内置助手(或已配对的连接)以 shell 身份给监听开通知使用权。
      * 只由用户操作触发,不在后台自动调;用户离开页面也跑完(授权生效了要重绑)。同一时间只跑一次(后来的排队,轮到时已授权就直接算成功)。
      * 生效后照解锁的路子请系统重绑,不用离开页面。日志里只记结果类别和截短的命令输出,没有通知内容。
      */
@@ -449,7 +449,7 @@ class ProactiveRuntime(
 
     /**
      * 请过重绑之后过一会儿再看:还是没连上,多半是系统自己没绑上(见 [ListenerReconnect]),那个请求对它无效,
-     * 换成先按组件名解绑、再重绑。每次请重绑只补这一次;再不行等下一次解锁或打开 Mika。
+     * 换成先按组件名解绑、再重绑。每次请重绑只补这一次;再不行等下一次解锁或打开 iYoung。
      */
     private fun reconnectLater() {
         reconnecting?.cancel()
@@ -511,7 +511,7 @@ class ProactiveRuntime(
         }
     }
 
-    /** 包名这一关在读通知内容之前:不在白名单里(或是 Mika 自己、或被应用访问禁用)的连内容都不读。 */
+    /** 包名这一关在读通知内容之前:不在白名单里(或是 iYoung 自己、或被应用访问禁用)的连内容都不读。 */
     private fun gatedRecord(sbn: StatusBarNotification): NoticeRecord? {
         val pkg = sbn.packageName ?: return null
         autoPick(sbn, pkg)
@@ -545,12 +545,12 @@ class ProactiveRuntime(
     }
 
     /**
-     * 清单里监听组件默认是停用的(没用过这个功能的人,系统「通知使用权」列表里没有 Mika);第一次打开功能时启用,
+     * 清单里监听组件默认是停用的(没用过这个功能的人,系统「通知使用权」列表里没有 iYoung);第一次打开功能时启用,
      * 之后不再停用(停用会让系统收回使用权,见 [setEnabled])。和小应用的通知数据来源共用 [ListenerComponent]。
      */
     private fun enableComponent() = ListenerComponent.enable(app)
 
-    // ---- 值得提醒(见 [NoticeHints]):只在内存里,胶囊上只给条数;点开时才写成对话里 Mika 的一条消息(见 [NoticeTalks]) ----
+    // ---- 值得提醒(见 [NoticeHints]):只在内存里,胶囊上只给条数;点开时才写成对话里 iYoung 的一条消息(见 [NoticeTalks]) ----
 
     private val hintBoard = NoticeHints()
     /** 判为值得提醒、还在收件箱里的几条,和还没看过的条数。 */
@@ -559,7 +559,7 @@ class ProactiveRuntime(
     private val talks = NoticeTalks(com.wangzan101.mika.chat.ConversationStore.shared(app), prefs)
 
     /**
-     * 用户点开了提醒(悬浮窗上的数字,或主动能力页那一行):把还没看的几条写成 Mika 的一条消息,放进今天的提醒对话,
+     * 用户点开了提醒(悬浮窗上的数字,或主动能力页那一行):把还没看的几条写成 iYoung 的一条消息,放进今天的提醒对话,
      * 设为当前对话,这几条记为看过(见 [NoticeTalks.open])。返回那个对话的 id;没有可开的、写不进去为 null。不调模型。
      */
     suspend fun openHintTalk(): String? {
@@ -576,7 +576,7 @@ class ProactiveRuntime(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "could not open the notice talk: ${e.javaClass.simpleName}")
+            IYoungLog.w(TAG, "could not open the notice talk: ${e.javaClass.simpleName}")
             null
         }
     }
@@ -607,7 +607,7 @@ class ProactiveRuntime(
         /** 任务读通知时最多等多久(读文件、解密在主动能力那条协程上)。 */
         private const val NOTICES_WAIT_MS = 5_000L
 
-        private const val TAG = "MikaProactive"
+        private const val TAG = "IYoungProactive"
         private const val CATCH_UP_SLACK_MS = 5_000L
 
         fun create(

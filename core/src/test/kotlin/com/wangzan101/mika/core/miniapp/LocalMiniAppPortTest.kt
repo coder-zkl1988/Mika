@@ -58,7 +58,7 @@ class LocalMiniAppPortTest {
         val scriptRuns = mutableListOf<Pair<File, String>>()
 
         override fun scriptsAvailable() = scripts
-        override suspend fun askMika(appId: String, goal: String): String = "started".also { asked += goal }
+        override suspend fun askIYoung(appId: String, goal: String): String = "started".also { asked += goal }
         override suspend fun ai(appId: String, prompt: String): String {
             prompts += prompt
             if (aiProgressEveryMs > 0) {
@@ -79,7 +79,7 @@ class LocalMiniAppPortTest {
         }
     }
 
-    /** 账本加上改分类、脚本归类、AI 记账、AI 总结、派 Mika 去办这几个动作。 */
+    /** 账本加上改分类、脚本归类、AI 记账、AI 总结、派 iYoung 去办这几个动作。 */
     private val ledger = parseManifest(LEDGER_JSON).getOrThrow().let { m ->
         m.copy(
             uses = setOf("ai", "task", "script"),
@@ -203,7 +203,7 @@ class LocalMiniAppPortTest {
         val id = create()
         val params = obj("""{"what":"牛奶"}""")
         assertEquals(
-            ActionResult.Rejected("ask_from_mika", "you are Mika; do the task yourself"),
+            ActionResult.Rejected("ask_from_mika", "you are iYoung; do the task yourself"),
             port.run(id, "look_up", params, "mika:run-1", allowAsk = false),
         )
         assertTrue(host.asked.isEmpty())
@@ -262,7 +262,7 @@ class LocalMiniAppPortTest {
 
     /**
      * 页面发起的 ai 同一个小应用同时只跑一个（页面开着就能循环调，花的是用户的额度）：第二个回 busy；
-     * 跑完了就能再调。别的小应用、不是页面发起的（Mika、MCP、数据来源）不受这条限制。ai 不要求点按（打开就总结是正当用法）。
+     * 跑完了就能再调。别的小应用、不是页面发起的（iYoung、MCP、数据来源）不受这条限制。ai 不要求点按（打开就总结是正当用法）。
      */
     @Test fun pageAiRunsOneAtATimePerApp() = runTest {
         val id = create()
@@ -277,10 +277,10 @@ class LocalMiniAppPortTest {
         val busy = port.run(id, "sum_up", text, "user", true, Touches()) as ActionResult.Rejected
         assertEquals("busy", busy.code)
         val otherApp = async { port.run(other, "sum_up", text, "user", true, page) }
-        val fromMika = async { port.run(id, "sum_up", text, "mika:run-1", false) }
+        val fromIYoung = async { port.run(id, "sum_up", text, "mika:run-1", false) }
         runCurrent()
         gate.complete(Unit)
-        listOf(first, otherApp, fromMika).forEach { assertEquals(textRows("好"), it.await()) }
+        listOf(first, otherApp, fromIYoung).forEach { assertEquals(textRows("好"), it.await()) }
         assertEquals(3, host.prompts.size)
         // 跑完放开：再调照常
         assertEquals(textRows("好"), port.run(id, "sum_up", text, "user", true, page))

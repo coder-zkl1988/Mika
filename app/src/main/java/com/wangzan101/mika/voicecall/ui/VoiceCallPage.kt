@@ -91,13 +91,13 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.ui.MarkdownModel
 import com.wangzan101.mika.ui.MarkdownText
-import com.wangzan101.mika.ui.theme.MikaColors
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaSpace
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungColors
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungSpace
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voicecall.RouteDevice
 import com.wangzan101.mika.voicecall.VoiceCallFeedItem
 import com.wangzan101.mika.voicecall.VoiceCallState
@@ -111,8 +111,8 @@ import kotlin.math.sin
 /**
  * 语音通话页:只放这一通(整条对话在聊天页里,通话里说的一句句也排在那里)。页面栈里的一页,跟随 App 的浅/深色与强调色。
  *
- * 顶栏:收起 ⌄ + 小点阵球(形态随状态)+「和 Mika 通话中」与一句状态(在听你说 / 在想 / Mika 在说 /
- * 正在办事 / 已静音;终态是结束或出错文案)。中间是对话流:你说的、Mika 说的实时成气泡(说到一半的半透明),
+ * 顶栏:收起 ⌄ + 小点阵球(形态随状态)+「和 iYoung 通话中」与一句状态(在听你说 / 在想 / iYoung 在说 /
+ * 正在办事 / 已静音;终态是结束或出错文案)。中间是对话流:你说的、iYoung 说的实时成气泡(说到一半的半透明),
  * 办事是步骤卡,出错是带「重试」的卡,还没人开口时居中放一颗大球。底部控制台:声波条 + 静音 / 打字 /
  * 挂断(带计时)/ 免提;结束后控制台换成「回到聊天」。通话记录和通话设置从聊天页右上角的 ⋯ 进。
  *
@@ -156,7 +156,7 @@ fun VoiceCallPage(
             level > VOICE_WAVE_LEVEL -> VoiceCallShape.Wave
             else -> VoiceCallShape.Globe
         }
-        val c = MikaTheme.colors
+        val c = IYoungTheme.colors
         val ballColors = ballColors(c, failed = state is VoiceCallState.Failed)
         CallPage(
             onCollapse = onCollapse,
@@ -224,7 +224,7 @@ private fun statusLine(state: VoiceCallState, turn: VoiceCallTurn, muted: Boolea
 }
 
 /** 点阵球的近/远色:强调色系,近处亮、远处融进底色;出错换成错误色。 */
-private fun ballColors(c: MikaColors, failed: Boolean): Pair<Color, Color> {
+private fun ballColors(c: IYoungColors, failed: Boolean): Pair<Color, Color> {
     val tone = if (failed) c.bad else c.accent
     return if (c.isDark) lerp(tone, Color.White, 0.45f) to lerp(c.bg, tone, 0.35f)
     else tone to lerp(c.bg, tone, 0.22f)
@@ -265,8 +265,8 @@ private fun CallDialog(content: @Composable () -> Unit) {
             decorFitsSystemWindows = false,
         ),
     ) {
-        val dark = MikaTheme.colors.isDark
-        val bg = MikaTheme.colors.bg
+        val dark = IYoungTheme.colors.isDark
+        val bg = IYoungTheme.colors.bg
         val view = LocalView.current
         SideEffect {
             val window = view.dialogWindow() ?: return@SideEffect
@@ -306,28 +306,28 @@ private fun CallPage(
     statusColor: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxSize().background(c.bg)) {
         Row(
-            Modifier.fillMaxWidth().statusBarsPadding().height(MikaSize.TopBar).padding(horizontal = MikaSpace.S8),
+            Modifier.fillMaxWidth().statusBarsPadding().height(IYoungSize.TopBar).padding(horizontal = IYoungSpace.S8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(MikaSize.IconButton).clip(CircleShape)
+                Modifier.size(IYoungSize.IconButton).clip(CircleShape)
                     .clickable(onClickLabel = stringResource(R.string.voicecall_collapse), onClick = onCollapse)
                     .testTag("voicecall-collapse"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MikaIcons.Chevron, stringResource(R.string.voicecall_collapse), Modifier.size(MikaSize.Icon).graphicsLayer { rotationZ = 90f }, tint = c.ink2)
+                Icon(IYoungIcons.Chevron, stringResource(R.string.voicecall_collapse), Modifier.size(IYoungSize.Icon).graphicsLayer { rotationZ = 90f }, tint = c.ink2)
             }
-            Box(Modifier.padding(start = MikaSpace.S4).size(40.dp).background(c.fill, CircleShape), contentAlignment = Alignment.Center) { header() }
-            Column(Modifier.weight(1f).padding(start = MikaSpace.S12)) {
-                Text(stringResource(R.string.voicecall_title), style = MikaType.BodyStrong, color = c.ink, maxLines = 1)
+            Box(Modifier.padding(start = IYoungSpace.S4).size(40.dp).background(c.fill, CircleShape), contentAlignment = Alignment.Center) { header() }
+            Column(Modifier.weight(1f).padding(start = IYoungSpace.S12)) {
+                Text(stringResource(R.string.voicecall_title), style = IYoungType.BodyStrong, color = c.ink, maxLines = 1)
                 if (status != null) {
                     Row(Modifier.testTag("voicecall-status"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(7.dp).background(statusColor, CircleShape))
                         Text(
-                            status, style = MikaType.Caption,
+                            status, style = IYoungType.Caption,
                             color = if (statusColor == c.bad) c.bad else c.ink2,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
@@ -366,8 +366,8 @@ private fun CallFeed(
         LazyColumn(
             Modifier.fillMaxSize().testTag("voicecall-feed"),
             state = list,
-            contentPadding = PaddingValues(horizontal = MikaSpace.Page, vertical = MikaSpace.S12),
-            verticalArrangement = Arrangement.spacedBy(MikaSpace.S8),
+            contentPadding = PaddingValues(horizontal = IYoungSpace.Page, vertical = IYoungSpace.S12),
+            verticalArrangement = Arrangement.spacedBy(IYoungSpace.S8),
         ) {
             // 只这一通:「已接通」那行往下;之前的在聊天页和「通话记录」里
             if (lastCall != null) item("last-call") { LastCallLink(lastCall.first, lastCall.second) }
@@ -389,47 +389,47 @@ private fun CallFeed(
 /** 页顶一行浅色小字「上次通话 · 9:20 ›」,点了到聊天里那一段。 */
 @Composable
 private fun LastCallLink(text: String, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
             "$text ›",
-            Modifier.clip(MikaShapes.Chip).clickable(role = Role.Button, onClick = onClick)
+            Modifier.clip(IYoungShapes.Chip).clickable(role = Role.Button, onClick = onClick)
                 .padding(horizontal = 10.dp, vertical = 4.dp).testTag("voicecall-last-call"),
-            style = MikaType.Hint, color = c.accent,
+            style = IYoungType.Hint, color = c.accent,
         )
     }
 }
 
 @Composable
 private fun SystemPill(text: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Text(
-            text, Modifier.background(c.fill, MikaShapes.Chip).padding(horizontal = 10.dp, vertical = 4.dp),
-            style = MikaType.Hint, color = c.ink3,
+            text, Modifier.background(c.fill, IYoungShapes.Chip).padding(horizontal = 10.dp, vertical = 4.dp),
+            style = IYoungType.Hint, color = c.ink3,
         )
     }
 }
 
-/** 一句话的气泡:你说的靠右淡强调色底(同聊天里你的气泡),Mika 说的靠左卡片底;说到一半的半透明。 */
+/** 一句话的气泡:你说的靠右淡强调色底(同聊天里你的气泡),iYoung 说的靠左卡片底;说到一半的半透明。 */
 @Composable
 private fun SaidBubble(item: VoiceCallFeedItem.Said, max: androidx.compose.ui.unit.Dp) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val mine = item.speaker == VoiceCallFeedItem.Speaker.User
     Box(Modifier.fillMaxWidth(), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
-        val shape = if (mine) MikaShapes.UserBubble else MikaShapes.AnswerBubble
+        val shape = if (mine) IYoungShapes.UserBubble else IYoungShapes.AnswerBubble
         val base = Modifier.widthIn(max = max).alpha(if (item.partial) PARTIAL_ALPHA else 1f).animateContentSize()
         if (mine) {
             // 你说的/打的照原样显示
             Text(
                 if (item.partial) item.text + "…" else item.text,
                 base.background(c.accent.copy(alpha = 0.14f), shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("voicecall-said-user"),
-                style = MikaType.Body, color = c.ink,
+                style = IYoungType.Body, color = c.ink,
             )
         } else {
-            // Mika 的回答可能带 Markdown(打字请求的结果就是任务的书面答复),和聊天里一样渲染,别露出星号
+            // iYoung 的回答可能带 Markdown(打字请求的结果就是任务的书面答复),和聊天里一样渲染,别露出星号
             MarkdownText(
-                item.text, MikaType.Body.copy(color = c.ink),
+                item.text, IYoungType.Body.copy(color = c.ink),
                 base.background(c.surface, shape).border(1.dp, c.hair, shape).padding(horizontal = 14.dp, vertical = 10.dp).testTag("voicecall-said-mika"),
                 streaming = item.partial,
             )
@@ -444,36 +444,36 @@ private fun SaidBubble(item: VoiceCallFeedItem.Said, max: androidx.compose.ui.un
  */
 @Composable
 private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: () -> Unit, onWatch: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
-        Modifier.fillMaxWidth().clip(MikaShapes.Card)
-            .background(c.surface, MikaShapes.Card).border(1.dp, c.hair, MikaShapes.Card)
+        Modifier.fillMaxWidth().clip(IYoungShapes.Card)
+            .background(c.surface, IYoungShapes.Card).border(1.dp, c.hair, IYoungShapes.Card)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.voicecall_task_open), onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 12.dp).animateContentSize().testTag("voicecall-task"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    item.title, style = MikaType.Label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    item.title, style = IYoungType.Label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
-                    stringResource(phaseText(item.phase)), style = MikaType.Label, color = c.ink2,
+                    stringResource(phaseText(item.phase)), style = IYoungType.Label, color = c.ink2,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
             if (hasScreen) {
                 Row(
-                    Modifier.padding(start = 8.dp).clip(MikaShapes.Chip).background(c.accent.copy(alpha = 0.12f), MikaShapes.Chip)
+                    Modifier.padding(start = 8.dp).clip(IYoungShapes.Chip).background(c.accent.copy(alpha = 0.12f), IYoungShapes.Chip)
                         .clickable(role = Role.Button, onClick = onWatch)
                         .padding(horizontal = 8.dp, vertical = 3.dp).testTag("voicecall-task-screen"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(MikaIcons.Screens, null, Modifier.size(13.dp), tint = c.accent)
-                    Text(stringResource(R.string.voicecall_task_screen), Modifier.padding(start = 4.dp), style = MikaType.Hint, color = c.accent)
+                    Icon(IYoungIcons.Screens, null, Modifier.size(13.dp), tint = c.accent)
+                    Text(stringResource(R.string.voicecall_task_screen), Modifier.padding(start = 4.dp), style = IYoungType.Hint, color = c.accent)
                 }
             }
-            Icon(MikaIcons.Chevron, null, Modifier.padding(start = 6.dp).size(14.dp), tint = c.ink3)
+            Icon(IYoungIcons.Chevron, null, Modifier.padding(start = 6.dp).size(14.dp), tint = c.ink3)
         }
         TaskSteps(item)
     }
@@ -482,7 +482,7 @@ private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: (
 /** 卡片里的步骤:超过 [VISIBLE_STEPS] 条时窗口只有最新几条那么高,里面能滑;新进展来了滚到最底。 */
 @Composable
 private fun TaskSteps(item: VoiceCallFeedItem.Task) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val steps = item.steps
     if (steps.isEmpty()) return
     val scroll = rememberScrollState()
@@ -506,14 +506,14 @@ private fun TaskSteps(item: VoiceCallFeedItem.Task) {
                         CircularProgressIndicator(Modifier.size(14.dp), color = c.accent, strokeWidth = 2.dp)
                     } else {
                         Box(Modifier.size(16.dp).background(c.okSoft, CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(MikaIcons.Check, null, Modifier.size(11.dp), tint = c.ok)
+                            Icon(IYoungIcons.Check, null, Modifier.size(11.dp), tint = c.ok)
                         }
                     }
                 }
                 // 步骤行可能是任务答复的开头,带 Markdown;一行小字里不排版,去掉符号、并成一行
                 val plain = remember(step) { MarkdownModel.toPlainText(step).replace(LINE_BREAKS, " ") }
                 Text(
-                    plain, Modifier.padding(start = 10.dp), style = MikaType.Body,
+                    plain, Modifier.padding(start = 10.dp), style = IYoungType.Body,
                     color = if (running) c.ink else c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -523,23 +523,23 @@ private fun TaskSteps(item: VoiceCallFeedItem.Task) {
 
 @Composable
 private fun FailedCard(text: String, onRetry: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
-        Modifier.fillMaxWidth().background(c.badSoft, MikaShapes.Card).padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().background(c.badSoft, IYoungShapes.Card).padding(start = 14.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, Modifier.weight(1f), style = MikaType.Body, color = c.bad)
+        Text(text, Modifier.weight(1f), style = IYoungType.Body, color = c.bad)
         Box(
-            Modifier.clip(MikaShapes.Button).background(c.bad).clickable(onClick = onRetry)
+            Modifier.clip(IYoungShapes.Button).background(c.bad).clickable(onClick = onRetry)
                 .padding(horizontal = 16.dp, vertical = 8.dp).testTag("voicecall-retry"),
         ) {
-            Text(stringResource(R.string.voicecall_retry), style = MikaType.Label, color = Color.White)
+            Text(stringResource(R.string.voicecall_retry), style = IYoungType.Label, color = Color.White)
         }
     }
 }
 
 /**
- * 底部控制台:声波条(你说话是强调色,Mika 说话是次级墨色,静音时平躺)、可展开的打字行,
+ * 底部控制台:声波条(你说话是强调色,iYoung 说话是次级墨色,静音时平躺)、可展开的打字行,
  * 一排按钮:静音、打字、挂断(带计时)、免提。没接通前静音与打字不可用。
  */
 @Composable
@@ -555,25 +555,25 @@ private fun CallDock(
     onSend: (String) -> Unit,
     onHangup: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var typing by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().navigationBarsPadding().imePadding()
-            .padding(horizontal = MikaSpace.S12, vertical = MikaSpace.S8)
-            .background(c.surface, MikaShapes.Sheet).border(1.dp, c.hair, MikaShapes.Sheet)
-            .padding(MikaSpace.S12),
+            .padding(horizontal = IYoungSpace.S12, vertical = IYoungSpace.S8)
+            .background(c.surface, IYoungShapes.Sheet).border(1.dp, c.hair, IYoungShapes.Sheet)
+            .padding(IYoungSpace.S12),
     ) {
         LevelBars(level, color = if (mikaSpeaking) c.ink2 else if (muted) c.ink3 else c.accent, Modifier.fillMaxWidth().height(30.dp))
-        if (typing && active) TypeLine(onSend, Modifier.padding(top = MikaSpace.S8))
-        Row(Modifier.fillMaxWidth().padding(top = MikaSpace.S8), verticalAlignment = Alignment.CenterVertically) {
+        if (typing && active) TypeLine(onSend, Modifier.padding(top = IYoungSpace.S8))
+        Row(Modifier.fillMaxWidth().padding(top = IYoungSpace.S8), verticalAlignment = Alignment.CenterVertically) {
             RoundToggle(
-                if (muted) MikaIcons.MicOff else MikaIcons.Mic,
+                if (muted) IYoungIcons.MicOff else IYoungIcons.Mic,
                 stringResource(if (muted) R.string.voicecall_unmute else R.string.voicecall_mute),
                 on = muted, enabled = active, tag = "voicecall-mute", onClick = onMute,
             )
-            Spacer(Modifier.size(MikaSpace.S8))
+            Spacer(Modifier.size(IYoungSpace.S8))
             RoundToggle(
-                MikaIcons.Keyboard, stringResource(R.string.voicecall_keyboard),
+                IYoungIcons.Keyboard, stringResource(R.string.voicecall_keyboard),
                 on = typing && active, enabled = active, tag = "voicecall-keyboard",
             ) { typing = !typing }
             Spacer(Modifier.weight(1f))
@@ -583,12 +583,12 @@ private fun CallDock(
                     .padding(horizontal = 20.dp).testTag("voicecall-hangup"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(MikaIcons.HangUp, stringResource(R.string.voicecall_hangup), Modifier.size(22.dp), tint = Color.White)
-                Text(clock, Modifier.padding(start = 6.dp).testTag("voicecall-clock"), style = MikaType.BodyStrong, color = Color.White)
+                Icon(IYoungIcons.HangUp, stringResource(R.string.voicecall_hangup), Modifier.size(22.dp), tint = Color.White)
+                Text(clock, Modifier.padding(start = 6.dp).testTag("voicecall-clock"), style = IYoungType.BodyStrong, color = Color.White)
             }
             Spacer(Modifier.weight(1f))
-            Spacer(Modifier.size(48.dp + MikaSpace.S8))
-            RoundToggle(MikaIcons.Sound, stringResource(R.string.voicecall_speaker), on = speakerOn, enabled = true, tag = "voicecall-speaker", onClick = onSpeaker)
+            Spacer(Modifier.size(48.dp + IYoungSpace.S8))
+            RoundToggle(IYoungIcons.Sound, stringResource(R.string.voicecall_speaker), on = speakerOn, enabled = true, tag = "voicecall-speaker", onClick = onSpeaker)
         }
     }
 }
@@ -603,7 +603,7 @@ private fun RoundToggle(
     tag: String,
     onClick: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
         Modifier.size(48.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape)
             .background(if (on) c.ink else c.fill)
@@ -611,24 +611,24 @@ private fun RoundToggle(
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, label, Modifier.size(MikaSize.Icon), tint = if (on) c.bg else c.ink)
+        Icon(icon, label, Modifier.size(IYoungSize.Icon), tint = if (on) c.bg else c.ink)
     }
 }
 
 /** 打字行:打字与说话同路,发出去和说的一样进对话流。 */
 @Composable
 private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var text by remember { mutableStateOf("") }
     Row(
-        modifier.fillMaxWidth().background(c.fill, MikaShapes.Composer).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        modifier.fillMaxWidth().background(c.fill, IYoungShapes.Composer).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
-            if (text.isEmpty()) Text(stringResource(R.string.voicecall_input_hint), style = MikaType.Body, color = c.ink3, maxLines = 1)
+            if (text.isEmpty()) Text(stringResource(R.string.voicecall_input_hint), style = IYoungType.Body, color = c.ink3, maxLines = 1)
             BasicTextField(
                 text, { text = it }, Modifier.fillMaxWidth().testTag("voicecall-input"),
-                textStyle = MikaType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent), maxLines = 3,
+                textStyle = IYoungType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent), maxLines = 3,
             )
         }
         val canSend = text.isNotBlank()
@@ -641,7 +641,7 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
                 .testTag("voicecall-send"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Up, stringResource(R.string.chat_send), Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
+            Icon(IYoungIcons.Up, stringResource(R.string.chat_send), Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
         }
     }
 }
@@ -649,7 +649,7 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
 /** 声波条:一排竖条,中间高两边低,高度随 [level] 起伏;系统关动画时只随电平变,不自己摆。 */
 @Composable
 private fun LevelBars(level: Float, color: Color, modifier: Modifier = Modifier) {
-    val reduceMotion = MikaTheme.reduceMotion
+    val reduceMotion = IYoungTheme.reduceMotion
     var timeNanos by remember { mutableLongStateOf(0L) }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, reduceMotion) {
@@ -685,12 +685,12 @@ private val LINE_BREAKS = Regex("\\s*\\n+\\s*")
 
 @Composable
 private fun PillButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
-        modifier.clip(MikaShapes.Button).background(c.accent).clickable(onClick = onClick)
+        modifier.clip(IYoungShapes.Button).background(c.accent).clickable(onClick = onClick)
             .padding(horizontal = 28.dp, vertical = 12.dp),
     ) {
-        Text(label, style = MikaType.BodyStrong, color = c.onAccent)
+        Text(label, style = IYoungType.BodyStrong, color = c.onAccent)
     }
 }
 
@@ -713,7 +713,7 @@ fun VoiceCallGate(
     onCollapse: () -> Unit,
 ) {
     CallDialog {
-        val c = MikaTheme.colors
+        val c = IYoungTheme.colors
         val ballColors = ballColors(c, failed = false)
         CallPage(
             onCollapse = onCollapse,
@@ -763,9 +763,9 @@ fun VoiceCallGate(
                 verticalArrangement = Arrangement.Center,
             ) {
                 VoiceCallBall(VoiceCallShape.Globe, 0f, Modifier.size(160.dp).alpha(0.7f), near = ballColors.first, far = ballColors.second)
-                Text(title, Modifier.padding(top = MikaSpace.S24), style = MikaType.Title, color = c.ink, textAlign = TextAlign.Center)
-                Text(body, Modifier.padding(top = 10.dp), style = MikaType.Body, color = c.ink2, textAlign = TextAlign.Center)
-                PillButton(action, Modifier.padding(top = MikaSpace.S20).testTag("voicecall-gate-action"), go)
+                Text(title, Modifier.padding(top = IYoungSpace.S24), style = IYoungType.Title, color = c.ink, textAlign = TextAlign.Center)
+                Text(body, Modifier.padding(top = 10.dp), style = IYoungType.Body, color = c.ink2, textAlign = TextAlign.Center)
+                PillButton(action, Modifier.padding(top = IYoungSpace.S20).testTag("voicecall-gate-action"), go)
             }
         }
     }
@@ -808,33 +808,33 @@ private fun WatchedScreen(call: VoiceCallHolder, items: List<VoiceCallFeedItem>,
         }
     }
     if (source == null) return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val title = items.filterIsInstance<VoiceCallFeedItem.Task>().firstOrNull { it.taskId == watching }?.title.orEmpty()
     val frames = remember(source) { source.filterNotNull().previewFrames(same = ::sameFrame) }
     val frame by frames.collectAsState(initial = null)
     Column(
-        Modifier.fillMaxWidth().padding(start = MikaSpace.Page, end = MikaSpace.Page, top = MikaSpace.S8)
-            .clip(MikaShapes.Card).background(c.surface, MikaShapes.Card).border(1.dp, c.hair, MikaShapes.Card)
+        Modifier.fillMaxWidth().padding(start = IYoungSpace.Page, end = IYoungSpace.Page, top = IYoungSpace.S8)
+            .clip(IYoungShapes.Card).background(c.surface, IYoungShapes.Card).border(1.dp, c.hair, IYoungShapes.Card)
             .testTag("voicecall-screen-panel"),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(MikaIcons.Screens, null, Modifier.size(14.dp), tint = c.accent)
+            Icon(IYoungIcons.Screens, null, Modifier.size(14.dp), tint = c.accent)
             Text(
-                title, Modifier.weight(1f).padding(start = 6.dp), style = MikaType.Label, color = c.ink,
+                title, Modifier.weight(1f).padding(start = 6.dp), style = IYoungType.Label, color = c.ink,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Box(
-                Modifier.size(MikaSize.IconButton).clip(CircleShape)
+                Modifier.size(IYoungSize.IconButton).clip(CircleShape)
                     .clickable(onClickLabel = stringResource(R.string.voicecall_screen_close)) { call.watching = null }
                     .testTag("voicecall-screen-close"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MikaIcons.Close, stringResource(R.string.voicecall_screen_close), Modifier.size(16.dp), tint = c.ink2)
+                Icon(IYoungIcons.Close, stringResource(R.string.voicecall_screen_close), Modifier.size(16.dp), tint = c.ink2)
             }
         }
         Box(
             Modifier.fillMaxWidth().height(SCREEN_PANEL_HEIGHT).padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
-                .clip(MikaShapes.Tile).background(c.fill),
+                .clip(IYoungShapes.Tile).background(c.fill),
             contentAlignment = Alignment.Center,
         ) {
             val bmp = frame

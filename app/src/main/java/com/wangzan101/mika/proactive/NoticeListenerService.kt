@@ -2,7 +2,7 @@ package com.wangzan101.mika.proactive
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.miniapp.NoticeFeedDispatcher
 import com.wangzan101.mika.miniapp.NoticeFeedListener
 import com.wangzan101.mika.settings.FeatureFlags
@@ -11,12 +11,12 @@ import kotlinx.coroutines.launch
 
 /**
  * 主动能力和小应用通知数据来源共用的通知监听。组件默认是停用的,主动能力打开、或开了通知类数据来源时才启用
- * (见 [ListenerComponent];系统「通知使用权」列表里才有 Mika)。
+ * (见 [ListenerComponent];系统「通知使用权」列表里才有 iYoung)。
  * 这里只把系统回调转给 [ProactiveRuntime];新到的通知先交一份给小应用的数据来源分发(不看主动能力开没开)。
  * 主动能力关着、它的运行时又还没建过时不为这些回调把它建起来(见 [runtimeOrNull])。
  */
 class NoticeListenerService : NotificationListenerService() {
-    private val app get() = application as MikaApp
+    private val app get() = application as IYoungApp
 
     /** 主动能力开着,或运行时已经建过(开过又关了)时给它;否则 null——这时它本来也什么都不读。 */
     private fun runtimeOrNull(): ProactiveRuntime? =
@@ -72,7 +72,7 @@ class NoticeListenerService : NotificationListenerService() {
 
         /**
          * 此刻连着的那一个(连上时记、断开时清)。主动能力的运行时晚于连上才建时从这里接过来;
-         * 关闭 Mika 时没有运行时也能经它请系统解绑。
+         * 关闭 iYoung 时没有运行时也能经它请系统解绑。
          */
         @Volatile var current: NoticeListenerService? = null
             private set

@@ -23,8 +23,8 @@ import com.wangzan101.mika.core.workspace.DeviceFileSearchQuery
 import com.wangzan101.mika.core.workspace.DeviceFileSearchResult
 import com.wangzan101.mika.core.cap.devicefiles.DeviceFilesPort
 import com.wangzan101.mika.task.DeviceImportRecord
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -80,11 +80,11 @@ class DeviceFileBrowserUiTest {
         val files = FakeDeviceFiles().apply { granted = false }
         var closed = false
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 DeviceFileBrowserDialog(
                     files = files,
                     manageFolders = { back ->
-                        MikaButton("切换授权", onClick = {
+                        IYoungButton("切换授权", onClick = {
                             files.granted = !files.granted
                             back()
                         })
@@ -134,7 +134,7 @@ class DeviceFileBrowserUiTest {
             ),
         )
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 DeviceFileBrowserDialog(
                     files = FakeDeviceFiles(),
                     records = records,

@@ -1,7 +1,7 @@
 package com.wangzan101.mika.voice.ui
 
 import android.Manifest
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -93,13 +93,13 @@ import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.GlassBackdrop
 import com.wangzan101.mika.ui.components.GlassBar
 import com.wangzan101.mika.ui.components.GlassBlurSupported
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.floatShadow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.voice.model.VoiceModelError
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.SpeechEngineSpec
@@ -161,7 +161,7 @@ internal sealed interface VoiceSheet {
     /** 已经允许录音,识别服务仍说没有权限或录音出错:说明系统的麦克风总开关和权限管理,或被别的应用占用。 */
     data object MicBlocked : VoiceSheet
     data class Unavailable(val why: SpeechEngineSpec.Why) : VoiceSheet
-    /** 缺录音权限的是识别服务(另一个应用),不是 Mika:说明这一点,「去设置」打开的是它的设置页。 */
+    /** 缺录音权限的是识别服务(另一个应用),不是 iYoung:说明这一点,「去设置」打开的是它的设置页。 */
     data class ServicePermission(val service: com.wangzan101.mika.voice.SpeechServiceTarget) : VoiceSheet
 }
 
@@ -171,7 +171,7 @@ internal sealed interface VoiceSheet {
  */
 @Composable
 internal fun HeardText(stable: String, tail: String, style: androidx.compose.ui.text.TextStyle, maxLines: Int, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
         val width = constraints.maxWidth
@@ -419,7 +419,7 @@ internal fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, on
                     is SpeechFailure.Unavailable -> vh.sheet = VoiceSheet.Unavailable(why.why)
                     // 录音权限还没给:照旧弹系统框或「去设置」。已经给了仍报没有权限,或识别服务报录音出错:
                     // 另弹说明(系统的麦克风总开关、权限管理)。麦克风起不来的其他情况照旧提示可能被占用
-                    // 查得出来是识别服务自己没有录音权限:说明是它,带用户去它的设置页(去 Mika 的权限页是指错了地方)
+                    // 查得出来是识别服务自己没有录音权限:说明是它,带用户去它的设置页(去 iYoung 的权限页是指错了地方)
                     is SpeechFailure.ServiceNoPermission -> vh.sheet = VoiceSheet.ServicePermission(why.service)
                     SpeechFailure.NoPermission -> if (vh.ensureMic()) vh.sheet = VoiceSheet.MicBlocked
                     SpeechFailure.AudioError -> vh.sheet = VoiceSheet.MicBlocked
@@ -527,7 +527,7 @@ internal fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
 internal fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion: Boolean, modifier: Modifier = Modifier) {
     val s = state as? HoldToTalk.State.Listening
     if (!vh.holding || s == null) return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val label = when {
         s.cancelArmed -> stringResource(R.string.voice_release_cancel)
         s.sendArmed -> stringResource(R.string.voice_release_send)
@@ -556,7 +556,7 @@ internal fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color
             val peak = 8f + kotlin.math.abs(kotlin.math.sin(k * 1.7f)) * 14f
             val swing = if (reduceMotion) 1f else 0.55f + 0.45f * kotlin.math.sin(phase + k * 0.9f)
             val h = if (flat) 4f else 5f + (peak - 5f) * (0.25f + 0.75f * loud) * swing
-            Box(Modifier.width(3.dp).height(h.dp).background(color, MikaShapes.Micro))
+            Box(Modifier.width(3.dp).height(h.dp).background(color, IYoungShapes.Micro))
         }
     }
 }
@@ -603,8 +603,8 @@ internal fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, b
 /** 「上滑 发送/取消」的小胶囊:往上滑进卡片是发送、再滑过卡片到这里是取消;滑到这里变红写「松开 取消」。 */
 @Composable
 private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
-    val shape = MikaShapes.Card
+    val c = IYoungTheme.colors
+    val shape = IYoungShapes.Card
     Row(
         modifier.floatShadow(c, shape).background(if (armed) c.bad else c.surface, shape)
             .padding(horizontal = 14.dp, vertical = 7.dp).testTag("voice-cancel-hint"),
@@ -612,7 +612,7 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val fg = if (armed) c.onAccent else c.ink2
-        Icon(MikaIcons.Up, null, Modifier.size(15.dp), tint = fg)
+        Icon(IYoungIcons.Up, null, Modifier.size(15.dp), tint = fg)
         Text(stringResource(if (armed) R.string.voice_release_cancel else R.string.voice_slide_send_cancel), style = HintText, color = fg)
     }
 }
@@ -626,8 +626,8 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
 private fun ListenCard(
     s: HoldToTalk.State.Listening, title: String, engine: String, backdrop: GlassBackdrop?, onPlaced: (Rect) -> Unit,
 ) {
-    val c = MikaTheme.colors
-    val shape = RoundedCornerShape(MikaRadius.Bubble)
+    val c = IYoungTheme.colors
+    val shape = RoundedCornerShape(IYoungRadius.Bubble)
     GlassBar(
         Modifier.fillMaxWidth().testTag("voice-listen").onGloballyPositioned { onPlaced(it.boundsInRoot()) }
             .then(if (s.cancelArmed || s.sendArmed) Modifier.border(1.5.dp, aimTone(s, c.accent), shape) else Modifier),
@@ -639,7 +639,7 @@ private fun ListenCard(
                 Text(title, Modifier.weight(1f, fill = false), style = HeadText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (engine.isNotEmpty()) {
                     Text(
-                        engine, Modifier.background(c.fill, MikaShapes.Tile).padding(horizontal = 8.dp, vertical = 2.dp),
+                        engine, Modifier.background(c.fill, IYoungShapes.Tile).padding(horizontal = 8.dp, vertical = 2.dp),
                         style = ChipText, color = c.ink2, maxLines = 1,
                     )
                 }
@@ -671,8 +671,8 @@ private fun ListenCard(
 /** 卡片顶上那个点:在录时蓝色一圈一圈往外;要取消时变红、要直接发送时变绿,都不动。 */
 @Composable
 private fun RecDot(s: HoldToTalk.State.Listening) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val armed = s.cancelArmed || s.sendArmed
     val halo = if (armed || reduce) 0f else rememberInfiniteTransition(label = "rec").animateFloat(
         0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "rec-halo",
@@ -690,7 +690,7 @@ private fun RecDot(s: HoldToTalk.State.Listening) {
 /** 落点的颜色:取消红、直接发送绿,其余 [idle]。输入栏、卡片边框和卡片上的点共用,和取消一个样式。 */
 @Composable
 private fun aimTone(s: HoldToTalk.State.Listening, idle: Color): Color {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     return when {
         s.cancelArmed -> c.bad
         s.sendArmed -> c.ok
@@ -701,10 +701,10 @@ private fun aimTone(s: HoldToTalk.State.Listening, idle: Color): Color {
 /** 输入栏上方的一句轻提示(没听清、识别服务忙……),一会儿自己消失。 */
 @Composable
 private fun VoiceToast(text: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Text(
         text,
-        Modifier.background(c.ink.copy(alpha = 0.88f), MikaShapes.Card).padding(horizontal = 16.dp, vertical = 9.dp).testTag("voice-toast"),
+        Modifier.background(c.ink.copy(alpha = 0.88f), IYoungShapes.Card).padding(horizontal = 16.dp, vertical = 9.dp).testTag("voice-toast"),
         style = ToastText, color = c.bg, maxLines = 2,
     )
 }
@@ -712,19 +712,19 @@ private fun VoiceToast(text: String) {
 /** 服务商松开后在转:输入框里转圈加「转文字…」。 */
 @Composable
 internal fun VoiceConverting(modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(modifier.testTag("voice-converting"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Spinner(Modifier.size(13.dp), spinning = !MikaTheme.reduceMotion, track = c.accentSoft, head = c.accent)
-        Text(stringResource(R.string.voice_converting), style = MikaType.Body, color = c.ink2, maxLines = 1)
+        Spinner(Modifier.size(13.dp), spinning = !IYoungTheme.reduceMotion, track = c.accentSoft, head = c.accent)
+        Text(stringResource(R.string.voice_converting), style = IYoungType.Body, color = c.ink2, maxLines = 1)
     }
 }
 
 /** 能按住说话时的灰字：左对齐,和光标位置一致(这行第一身份是文本框)。 */
 @Composable
 internal fun VoicePlaceholder(mode: ComposerMode, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(modifier.fillMaxWidth()) {
-        Text(ChatCopy.voicePlaceholder(mode), style = MikaType.Body, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(ChatCopy.voicePlaceholder(mode), style = IYoungType.Body, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -742,7 +742,7 @@ internal fun Modifier.voiceDim(on: Boolean, reduceMotion: Boolean): Modifier {
     }
 }
 
-/** 「还不能语音输入」(「去选」到设置里选转文字)和录音权限的说明(「去设置」到系统里 Mika 的权限页)。 */
+/** 「还不能语音输入」(「去选」到设置里选转文字)和录音权限的说明(「去设置」到系统里 iYoung 的权限页)。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun VoiceSheetHost(
@@ -753,7 +753,7 @@ internal fun VoiceSheetHost(
     voicePacksAvailable: (() -> Boolean)? = null,
 ) {
     val sheet = vh.sheet ?: return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val packsHere = remember(sheet) {
         (sheet as? VoiceSheet.Unavailable)?.let { VoiceCopy.offersVoicePacks(it.why) } == true &&
@@ -777,7 +777,7 @@ internal fun VoiceSheetHost(
             title = stringResource(R.string.voice_service_permission_title)
             body = stringResource(R.string.voice_service_permission_body, service.label)
             action = stringResource(R.string.voice_permission_open)
-            // Mika 不能替别的应用申请权限,只能带用户到它的设置页。回来之后不自己重新录音:下次按住时再试。
+            // iYoung 不能替别的应用申请权限,只能带用户到它的设置页。回来之后不自己重新录音:下次按住时再试。
             // 这一页打不开时(有的系统不让看某些应用的详情)告诉用户到哪里找
             go = {
                 try {
@@ -800,18 +800,18 @@ internal fun VoiceSheetHost(
             }
         }
     }
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = { vh.sheet = null },
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 18.dp).testTag("voice-sheet")) {
-            Text(title, style = MikaType.Title, color = c.ink)
+            Text(title, style = IYoungType.Title, color = c.ink)
             Text(body, Modifier.padding(top = 8.dp), style = SheetBody, color = c.ink2)
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MikaButton(stringResource(R.string.ok_got_it), { vh.sheet = null }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
-                MikaButton(action, { vh.sheet = null; go() }, Modifier.weight(1f), size = ButtonSize.Medium)
+                IYoungButton(stringResource(R.string.ok_got_it), { vh.sheet = null }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+                IYoungButton(action, { vh.sheet = null; go() }, Modifier.weight(1f), size = ButtonSize.Medium)
             }
             if (packsHere && !packFirst) {
-                MikaButton(
+                IYoungButton(
                     stringResource(R.string.voice_go_voice_packs),
                     { vh.sheet = null; onOpenVoicePacks() },
                     Modifier.fillMaxWidth().padding(top = 10.dp).testTag("voice-sheet-voice-packs"),
@@ -823,12 +823,12 @@ internal fun VoiceSheetHost(
     }
 }
 
-private val BarLabel = MikaType.Value.copy(fontWeight = FontWeight.Medium)
-private val HintText = MikaType.Label
-private val HeadText = MikaType.Hint
-private val ChipText = MikaType.Micro
-private val TimeText = MikaType.Hint.copy(fontFeatureSettings = "tnum")
-private val ListenText = MikaType.Title
-private val FootText = MikaType.Hint
-private val ToastText = MikaType.Caption
-private val SheetBody = MikaType.Body
+private val BarLabel = IYoungType.Value.copy(fontWeight = FontWeight.Medium)
+private val HintText = IYoungType.Label
+private val HeadText = IYoungType.Hint
+private val ChipText = IYoungType.Micro
+private val TimeText = IYoungType.Hint.copy(fontFeatureSettings = "tnum")
+private val ListenText = IYoungType.Title
+private val FootText = IYoungType.Hint
+private val ToastText = IYoungType.Caption
+private val SheetBody = IYoungType.Body

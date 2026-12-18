@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from mika_feishu.api import ApiError, MikaApi
+from mika_feishu.api import ApiError, IYoungApi
 from mika_feishu.bridge import Bridge, ReplyError, normalize
 from mika_feishu.store import Store
 
@@ -41,7 +41,7 @@ class FakeApi:
         self.writes.append((action, text))
         return {"accepted": True}
 
-    safe_id = staticmethod(MikaApi.safe_id)
+    safe_id = staticmethod(IYoungApi.safe_id)
 
 
 class BridgeTests(unittest.TestCase):
@@ -541,7 +541,7 @@ class ContractTests(unittest.TestCase):
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
-        self.api = MikaApi(f"http://127.0.0.1:{self.server.server_port}", "test-token")
+        self.api = IYoungApi(f"http://127.0.0.1:{self.server.server_port}", "test-token")
 
     def tearDown(self):
         self.server.shutdown()
@@ -593,7 +593,7 @@ class ContractTests(unittest.TestCase):
             return connect(sock, ("127.0.0.1", port))
 
         with patch.object(socket, "getaddrinfo", changing_dns), patch.object(socket.socket, "connect", observe_connection):
-            MikaApi(f"http://{host}:{port}", "test-token").check()
+            IYoungApi(f"http://{host}:{port}", "test-token").check()
         self.assertEqual(attempted, ["127.0.0.1"])
         self.assertEqual(self.calls[0][3], "Bearer test-token")
         self.assertEqual(self.hosts, [f"{host}:{port}"])
@@ -618,7 +618,7 @@ class ContractTests(unittest.TestCase):
             return resolve(next(answers, "203.0.113.9") if name == host else name, port, *args, **kwargs)
 
         with patch.object(socket, "getaddrinfo", side_effect=changing_dns):
-            api = MikaApi(f"https://{host}:{port}", "test-token")  # setup resolves a private address
+            api = IYoungApi(f"https://{host}:{port}", "test-token")  # setup resolves a private address
         public = [(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP, "", ("203.0.113.9", port))]
         with patch.object(socket, "getaddrinfo", return_value=public), \
                 patch.object(socket.socket, "connect") as connect:
@@ -640,7 +640,7 @@ class ContractTests(unittest.TestCase):
 
         with patch.object(socket, "getaddrinfo", side_effect=lambda name, port, **kw: resolve("127.0.0.1", port, **kw)):
             with patch.object(ssl.SSLContext, "wrap_socket", wrap):
-                MikaApi(f"https://{host}:{port}", "test-token").check()
+                IYoungApi(f"https://{host}:{port}", "test-token").check()
         self.assertEqual(handshakes, [(True, ssl.CERT_REQUIRED, host)])
         self.assertEqual(self.hosts, [f"{host}:{port}"])
 

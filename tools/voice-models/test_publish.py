@@ -174,7 +174,7 @@ class CatalogTest(unittest.TestCase):
     def test_catalog_shape(self):
         catalog = publish.render_catalog([sample_pack()])
         self.assertEqual(catalog["schema"], 1)
-        self.assertEqual(catalog["release"], "https://github.com/wangzan101/Mika/releases/download/voice-models-v1/")
+        self.assertNotIn("release", catalog)
         pack = catalog["packs"][0]
         self.assertEqual(
             list(pack),
@@ -248,7 +248,13 @@ class FakeGh:
         return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
 
 
+@mock.patch.dict(publish.os.environ, {"HIYOUNG_VOICE_REPOSITORY": "example-org/models"})
 class UploadTest(unittest.TestCase):
+    def test_requires_explicit_repository(self):
+        with mock.patch.dict(publish.os.environ, {"HIYOUNG_VOICE_REPOSITORY": ""}):
+            with self.assertRaises(publish.RefuseUpload):
+                publish.upload_args("voice-models-v1")
+
     def test_upload_refuses_latest(self):
         argv = publish.upload_args("voice-models-v1")
         self.assertEqual(argv[:4], ["gh", "release", "create", "voice-models-v1"])

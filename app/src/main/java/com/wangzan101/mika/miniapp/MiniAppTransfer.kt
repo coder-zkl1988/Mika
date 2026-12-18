@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
@@ -115,8 +115,8 @@ object MiniAppTransfer {
     // ---- 导入：拿到包 ----
 
     /**
-     * 外面给的地址只收 content://，而且不能是 Mika 自己的内容提供方（[ownPackage] 或以它开头的授权）：
-     * 不然别的 App 能借导入页让 Mika 读自己的附件、小应用文件（借刀）。
+     * 外面给的地址只收 content://，而且不能是 iYoung 自己的内容提供方（[ownPackage] 或以它开头的授权）：
+     * 不然别的 App 能借导入页让 iYoung 读自己的附件、小应用文件（借刀）。
      */
     internal fun acceptsUri(scheme: String?, authority: String?, ownPackage: String): Boolean =
         scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true) && !authority.isNullOrEmpty() &&
@@ -183,7 +183,7 @@ object MiniAppTransfer {
     suspend fun preview(context: Context, bytes: ByteArray): Result<Preview> = withContext(Dispatchers.IO) {
         previewOf(bytes) { d, m -> withDataFile(context, d) { ImportedData.check(it, m, AndroidSqlOpener) } }.onSuccess { p ->
             // 界面只说原因的大类，英文细节留在日志里
-            (p.data as? DataCheck.Unusable)?.let { MikaLog.w(TAG, "data not usable (${it.problem}): ${it.detail}") }
+            (p.data as? DataCheck.Unusable)?.let { IYoungLog.w(TAG, "data not usable (${it.problem}): ${it.detail}") }
         }
     }
 
@@ -204,7 +204,7 @@ object MiniAppTransfer {
      */
     suspend fun install(context: Context, content: PackageContent, origin: AppOrigin): InstallResult = withContext(Dispatchers.IO) {
         val mini = MiniApps.get(context)
-        installWith(content, origin, mini::install, onDataError = { id, e -> MikaLog.w(TAG, "data of $id not imported", e) }) { id, data ->
+        installWith(content, origin, mini::install, onDataError = { id, e -> IYoungLog.w(TAG, "data of $id not imported", e) }) { id, data ->
             withDataFile(context, data) { mini.store.importData(id, it) }
         }
     }

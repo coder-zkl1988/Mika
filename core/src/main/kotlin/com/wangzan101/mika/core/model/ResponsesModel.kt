@@ -44,7 +44,7 @@ enum class OpenAiServiceTier(val requestValue: String) {
 /**
  * OpenAI Responses 接口(`POST {base}/responses`),一律流式、不在服务端存对话(`store:false`):每次把要用的上下文都放在
  * `input` 数组里发,系统提示词放 `instructions`,对话里的系统消息改成 developer 消息(system 消息条目有的服务端不收)。
- * 工具是 function 工具(`strict:false`,Mika 的参数 schema 不按严格模式写);结果按 `function_call_output` 回给模型。
+ * 工具是 function 工具(`strict:false`,iYoung 的参数 schema 不按严格模式写);结果按 `function_call_output` 回给模型。
  * 思考强度和速度仅在用户选择时分别发 `reasoning.effort`、`service_tier`。温度不发;回复上限(`max_output_tokens`)
  * 只在模型资料写明了上限时发([OutputLimit.known]),ChatGPT 套餐那条路不收,不发。
  *

@@ -23,8 +23,8 @@ interface MiniAppHost {
     /** 这台手机能不能跑脚本动作（沙箱装好、是 arm64）。 */
     fun scriptsAvailable(): Boolean
 
-    /** 把 [goal] 派给 Mika 当一个用户在场的任务；返回「已派出」的说明。 */
-    suspend fun askMika(appId: String, goal: String): String
+    /** 把 [goal] 派给 iYoung 当一个用户在场的任务；返回「已派出」的说明。 */
+    suspend fun askIYoung(appId: String, goal: String): String
 
     /** 调一次轻量模型（没配用主模型）；返回模型原文。 */
     suspend fun ai(appId: String, prompt: String): String
@@ -80,7 +80,7 @@ interface MiniAppPort {
 
     /**
      * 跑一个声明的动作；写入的来源记 [source]。ask_mika、ai、script 也在这里办完；
-     * [allowAsk] 为 false（调用方就是 Mika）时 ask_mika 被拒。
+     * [allowAsk] 为 false（调用方就是 iYoung）时 ask_mika 被拒。
      * [page] 不为 null 表示是页面发起的（界面的桥）：ask_mika 要用户刚点过页面（不然 `needs_gesture`），
      * ai 同一个小应用同时只跑一个（不然 `busy`）。别的调用方给 null。
      */

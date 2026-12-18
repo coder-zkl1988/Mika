@@ -1,12 +1,12 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import com.wangzan101.mika.BuildConfig
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.cap.phone.PhoneServices
@@ -240,7 +240,7 @@ class TaskRun(
     internal val chipStages = TaskStages {
         try { service.refreshNotifications(this) } catch (e: RuntimeException) {
             // The action already ran. A notification failure must never turn it into a failed tool call.
-            MikaLog.w(TAG, "could not refresh stage notification", e)
+            IYoungLog.w(TAG, "could not refresh stage notification", e)
         }
     }
     internal var provenance = RunProvenance()
@@ -270,13 +270,13 @@ class TaskRun(
     internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: PageValues.plain(goal)
     internal var triggerThreadId: String? = null
     internal var mcpExternalId: String? = null
-    /** 前台派活时附的补充说明;进任务上下文时是 Mika 的说明,不是用户原话。没有为 null。 */
+    /** 前台派活时附的补充说明;进任务上下文时是 iYoung 的说明,不是用户原话。没有为 null。 */
     internal var brief: String? = null
     internal var channelPeer: ChannelPeer? = null
     /** 这个任务向机主提问时发到的渠道对话(渠道任务就是它的对话;定时任务是机主绑定的私聊);在手机上问为 null。 */
     @Volatile internal var askThread: String? = null
     /**
-     * 群里不是主人的人 @Mika、主人又没让别人用手机的一轮(见 ChannelRuntime.allowsPhoneTasks):只聊天。
+     * 群里不是主人的人 @iYoung、主人又没让别人用手机的一轮(见 ChannelRuntime.allowsPhoneTasks):只聊天。
      * 不装手机、浏览器、沙箱这些能力,不给碰主人数据的工具(RunSpec.guest),提示词里不放主人的记忆、资料卡、
      * 个人技能和知识笔记,也不从这一轮学东西、记任务摘要。开跑时定下,中途不变。
      */
@@ -665,7 +665,7 @@ class TaskRun(
         com.wangzan101.mika.media.AndroidAudioPort(
             service, conversationId, model, caps, onSaved = ::addSavedAudio,
             onGenerated = ::addAudio, defaultVoice = defaultVoice.ifBlank { null }, defaultSpeed = defaultSpeed,
-            onSpeak = { response -> (service.application as com.wangzan101.mika.MikaApp).voicePlayer.play(response.bytes, response.mime) },
+            onSpeak = { response -> (service.application as com.wangzan101.mika.IYoungApp).voicePlayer.play(response.bytes, response.mime) },
             resolveWorkspace = { workspaceKey },
         )
 
@@ -727,7 +727,7 @@ class TaskRun(
         withContext(Dispatchers.IO + NonCancellable) {
             // 前面哪步抛错,屏和网页显示也照放(按建的反序)
             try {
-                // 先定 Mika 屏上 App 的去留(留下的挪到主屏后面、正在出声的关掉)并释放屏,再还原静音:留下的不会突然出声
+                // 先定 iYoung 屏上 App 的去留(留下的挪到主屏后面、正在出声的关掉)并释放屏,再还原静音:留下的不会突然出声
                 val apps = phone?.takeIf { !shellDied }?.let { p ->
                     p.display.current?.let { d -> AppsAfterTaskEnd.finish(p.shell, d.displayId, c.afterTask) }
                 }
@@ -771,15 +771,15 @@ class TaskRun(
     suspend fun execute(priorTurns: List<Turn>): TaskState {
         noticeTainted = NoticeTurn.tainted(priorTurns)
         guest = channelPeer?.let { peer ->
-            peer.group != null && (service.application as MikaApp).channels.runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) != true
+            peer.group != null && (service.application as IYoungApp).channels.runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) != true
         } ?: false
         phone = null
         val a = RunAssembly(
-            traces = (service.application as MikaApp).detailedTraces,
+            traces = (service.application as IYoungApp).detailedTraces,
             // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +
-                    CoroutineExceptionHandler { _, e -> MikaLog.w(TAG, "task side job failed", e) },
+                    CoroutineExceptionHandler { _, e -> IYoungLog.w(TAG, "task side job failed", e) },
             ),
         )
         sideScope = a.side
@@ -902,6 +902,6 @@ class TaskRun(
         val NO_PHONE_HELPER: String get() = tr(R.string.task_no_phone_helper)
         val NO_PHONE_HELPER_USB: String get() = tr(R.string.task_no_phone_helper_usb)
         val NO_PHONE_HELPER_SHIZUKU: String get() = tr(R.string.task_no_phone_helper_shizuku)
-        const val TAG = "MikaTask"
+        const val TAG = "IYoungTask"
     }
 }

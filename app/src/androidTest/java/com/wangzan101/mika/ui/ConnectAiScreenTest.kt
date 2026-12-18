@@ -28,14 +28,14 @@ import com.wangzan101.mika.mcp.ui.ConnectActions
 import com.wangzan101.mika.mcp.ui.ConnectAiPage
 import com.wangzan101.mika.mcp.ui.ConnectAiUi
 import com.wangzan101.mika.mcp.ui.ConnectPage
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 「让 AI 用 Mika」各页:一层一页,主页顶上远程连接一行,下面接新的、对话、已接入的 AI;按钮只回调,不碰真的连法。 */
+/** 「让 AI 用 iYoung」各页:一层一页,主页顶上远程连接一行,下面接新的、对话、已接入的 AI;按钮只回调,不碰真的连法。 */
 @RunWith(AndroidJUnit4::class)
 class ConnectAiScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -75,14 +75,14 @@ class ConnectAiScreenTest {
             startTailscale = { started++ }, logoutTailscale = { loggedOut++ }, usb = { usb += it }, wifi = { wifi += it },
             fixPort = { fixPort++ }, copyConfig = { config++ }, issue = { issued += it }, newCode = { newCode++ },
             openAi = { openedAis += it }, removeAi = { removed += it }, openDocs = { docs++ })
-        compose.setContent { MikaTheme { ConnectAiPage(page.value, ui.value, actions, onBack = {}) } }
+        compose.setContent { IYoungTheme { ConnectAiPage(page.value, ui.value, actions, onBack = {}) } }
     }
 
     private fun tag(t: String) = compose.onNodeWithTag(t).performScrollTo()
 
     @Test fun firstVisitHasOnlySignIn() {
         show(off)
-        compose.onNodeWithText("让 AI 用 Mika").assertIsDisplayed()
+        compose.onNodeWithText("让 AI 用 iYoung").assertIsDisplayed()
         compose.onNodeWithText("接上你在用的 AI").assertIsDisplayed()
         tag("ts-start").performClick()
         assertEquals(1, started)

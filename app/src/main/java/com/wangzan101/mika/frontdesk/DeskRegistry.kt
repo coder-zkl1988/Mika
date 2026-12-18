@@ -1,6 +1,6 @@
 package com.wangzan101.mika.frontdesk
 
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.AndroidBranchWorkspace
 import com.wangzan101.mika.chat.ConversationStore
@@ -55,9 +55,9 @@ class DeskRegistry(
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
 ) {
-    constructor(app: MikaApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    constructor(app: IYoungApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
 
-    private constructor(app: MikaApp, scope: CoroutineScope) : this(
+    private constructor(app: IYoungApp, scope: CoroutineScope) : this(
         app.conversations,
         AppDeskTaskPort(
             app.conversations,
@@ -177,7 +177,7 @@ internal fun steerLocally(words: String, steer: (text: String, messageId: String
 }
 
 /** 任务服务里的一件任务,给前台端口用。 */
-private class TaskRunDesk(private val app: MikaApp, private val run: TaskRun) : DeskRun {
+private class TaskRunDesk(private val app: IYoungApp, private val run: TaskRun) : DeskRun {
     override val conversationId: String get() = run.conversationId
     override val key: String get() = run.key
     override val state: StateFlow<TaskState> get() = run.state

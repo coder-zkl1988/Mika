@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch, describe and publish Mika's offline voice-recognition packs.
+"""Fetch, describe and publish iYoung's offline voice-recognition packs.
 
 packs.json (next to this script) is the hand-edited source of truth: which model files, pinned to
 which HuggingFace commit, with their expected size and SHA-256. From it this script:
@@ -30,9 +30,7 @@ CATALOG_FILE = REPO_ROOT / "app" / "src" / "main" / "assets" / "voice-models" / 
 DEFAULT_CACHE = Path.home() / ".cache" / "mika-voice-models"
 
 SCHEMA = 1
-GITHUB_REPO = "wangzan101/Mika"
 RELEASE_TAG = "voice-models-v1"
-RELEASE_URL = f"https://github.com/{GITHUB_REPO}/releases/download/{RELEASE_TAG}/"
 TAG_PATTERN = re.compile(r"voice-models-v[0-9]+")
 USER_AGENT = "mika-voice-models-publish"
 CHUNK = 1 << 20
@@ -216,7 +214,11 @@ def render_catalog(packs):
         item["license"] = {key: pack["license"][key] for key in ("name", "file", "attribution")}
         item["upstream"] = upstream
         out.append(item)
-    return {"schema": SCHEMA, "release": RELEASE_URL, "packs": out}
+    catalog = {"schema": SCHEMA}
+    if os.environ.get("HIYOUNG_VOICE_REPOSITORY", "").strip():
+        catalog["release"] = f"https://github.com/{voice_repository()}/releases/download/{RELEASE_TAG}/"
+    catalog["packs"] = out
+    return catalog
 
 
 def verify_cache(packs, cache):
@@ -256,17 +258,24 @@ def dump_json(value):
     return emit(value, 0) + "\n"
 
 
+def voice_repository():
+    repo = os.environ.get("HIYOUNG_VOICE_REPOSITORY", "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*", repo):
+        raise RefuseUpload("Set HIYOUNG_VOICE_REPOSITORY to the distribution owner/repository")
+    return repo
+
+
 def upload_args(tag):
     """gh command that creates the release: always a pre-release, never marked latest."""
     if not isinstance(tag, str) or not TAG_PATTERN.fullmatch(tag):
         raise ValueError(f"not a voice-models tag: {tag!r}")
     argv = [
         "gh", "release", "create", tag,
-        "--repo", GITHUB_REPO,
+        "--repo", voice_repository(),
         "--prerelease",
         "--latest=false",
         "--title", f"Voice models ({tag})",
-        "--notes", "Offline speech-recognition model files for Mika. Not an app release; "
+        "--notes", "Offline speech-recognition model files for iYoung. Not an app release; "
         "the app downloads these by the hashes in its bundled catalog.json.",
     ]
     return argv
@@ -275,7 +284,7 @@ def upload_args(tag):
 def asset_upload_args(tag, paths, clobber=False):
     if not TAG_PATTERN.fullmatch(tag):
         raise ValueError(f"not a voice-models tag: {tag!r}")
-    argv = ["gh", "release", "upload", tag, "--repo", GITHUB_REPO]
+    argv = ["gh", "release", "upload", tag, "--repo", voice_repository()]
     if clobber:
         argv.append("--clobber")
     return argv + [str(p) for p in paths]
@@ -284,7 +293,7 @@ def asset_upload_args(tag, paths, clobber=False):
 def release_state(tag, run):
     """None if the release does not exist yet, else gh's JSON view of it."""
     view = run(
-        ["gh", "release", "view", tag, "--repo", GITHUB_REPO, "--json", "isPrerelease,tagName"],
+        ["gh", "release", "view", tag, "--repo", voice_repository(), "--json", "isPrerelease,tagName"],
         capture_output=True,
         text=True,
     )
@@ -297,7 +306,7 @@ def release_state(tag, run):
 
 def upload(packs, cache, tag, run=subprocess.run, clobber=False, log=lambda line: None):
     """Upload verified cached files as <packId>--<name> to the tag's pre-release."""
-    expected_tag = RELEASE_URL.rstrip("/").rsplit("/", 1)[-1]
+    expected_tag = RELEASE_TAG
     if tag != expected_tag:
         raise RefuseUpload(f"catalog.json points at {expected_tag}, not {tag}")
     create = upload_args(tag)

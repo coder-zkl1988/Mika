@@ -40,15 +40,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import androidx.compose.ui.semantics.Role
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.keepsKeyboard
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 搜索时按归档状态筛选:[All] 全部(归档的带上标记)、[Active] 只看未归档、[Archived] 只看已归档。 */
 enum class SearchArchiveFilter { All, Active, Archived }
@@ -72,7 +73,7 @@ internal fun DrawerSearchField(
     onFocusChange: (Boolean) -> Unit = {},
     interactionSource: MutableInteractionSource? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val clear = stringResource(R.string.drawer_search_clear)
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
@@ -83,17 +84,17 @@ internal fun DrawerSearchField(
             .keepsKeyboard()
             // 点胶囊任何地方(图标、空白)都进输入框
             .clickable(interactionSource = source, indication = null) { requester.requestFocus() }
-            // 搜索框从 12 起:放大镜落在图标列,提示字落在第二条线
+            // 搜索提示与导航文字对齐，窄屏时优先为输入留空间。
             .padding(start = DrawerRowInner, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DrawerIconGap),
+        horizontalArrangement = Arrangement.spacedBy(if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 10.dp else DrawerIconGap),
     ) {
         Box(Modifier.size(DrawerIconColumn), contentAlignment = Alignment.Center) {
-            Icon(MikaIcons.Search, null, Modifier.size(18.dp), tint = c.ink2)
+            Icon(IYoungIcons.Search, null, Modifier.size(18.dp), tint = c.ink2)
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) {
-                Text(stringResource(R.string.drawer_search_hint), style = SearchText, color = c.ink3, maxLines = 1)
+                Text(stringResource(R.string.drawer_search_hint), style = SearchText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             BasicTextField(
                 query, onQueryChange,
@@ -113,7 +114,7 @@ internal fun DrawerSearchField(
                     .clickable(role = Role.Button, onClickLabel = clear) { onQueryChange("") }
                     .testTag("drawer-search-clear"),
                 contentAlignment = Alignment.Center,
-            ) { Icon(MikaIcons.Close, clear, Modifier.size(16.dp), tint = c.ink3) }
+            ) { Icon(IYoungIcons.Close, clear, Modifier.size(16.dp), tint = c.ink3) }
         }
     }
 }
@@ -139,26 +140,26 @@ internal fun SearchArchiveFilterRow(selected: SearchArchiveFilter, onSelect: (Se
 internal fun SearchHint(text: String) {
     Text(
         text, Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 6.dp, bottom = 4.dp),
-        style = MikaType.Hint, color = MikaTheme.colors.ink3,
+        style = IYoungType.Hint, color = IYoungTheme.colors.ink3,
     )
 }
 
 /** 一个对话都没搜到:说清楚搜了哪儿,别让人以为是功能坏了。 */
 @Composable
 internal fun SearchEmpty(query: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(MikaIcons.Search, null, Modifier.size(22.dp), tint = c.ink3)
+        Icon(IYoungIcons.Search, null, Modifier.size(22.dp), tint = c.ink3)
         Text(
-            stringResource(R.string.drawer_search_empty, query), style = MikaType.Body, color = c.ink2,
+            stringResource(R.string.drawer_search_empty, query), style = IYoungType.Body, color = c.ink2,
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.drawer_search_empty_hint), style = MikaType.Hint, color = c.ink3,
+            stringResource(R.string.drawer_search_empty_hint), style = IYoungType.Hint, color = c.ink3,
             textAlign = TextAlign.Center,
         )
     }
@@ -202,4 +203,4 @@ internal fun matchRanges(text: String, terms: List<String>): List<IntRange> {
     return merged
 }
 
-private val SearchText = ConversationTitle
+private val SearchText = ConversationTitle.copy(fontSize = 14.sp)

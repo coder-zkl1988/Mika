@@ -111,15 +111,15 @@ data class Exchange(
     val usedMemory: List<String> = emptyList(),
     /** 结果卡片下的技能提示(学会了 / 最近不灵先停用了)。 */
     val skillNotes: List<SkillNote> = emptyList(),
-    /** 这一轮导出到「下载/Mika」的文件,显示成文件卡片。 */
+    /** 这一轮导出到「下载/iYoung」的文件,显示成文件卡片。 */
     val files: List<SharedFile> = emptyList(),
-    /** 这一轮 Mika 生成并留在工作区里的音频,显示成音频卡片。 */
+    /** 这一轮 iYoung 生成并留在工作区里的音频,显示成音频卡片。 */
     val audios: List<com.wangzan101.mika.core.agent.GeneratedAudio> = emptyList(),
-    /** 这一轮 Mika 生成并留在工作区里的图,显示成照片格子。 */
+    /** 这一轮 iYoung 生成并留在工作区里的图,显示成照片格子。 */
     val photos: List<com.wangzan101.mika.core.agent.GeneratedPhoto> = emptyList(),
-    /** 这一轮 Mika 生成并留在工作区里的视频,显示成视频卡片。 */
+    /** 这一轮 iYoung 生成并留在工作区里的视频,显示成视频卡片。 */
     val videos: List<com.wangzan101.mika.core.agent.GeneratedVideo> = emptyList(),
-    /** 这一轮 Mika 存的小应用、往小应用里写的几批,显示成小应用卡片和「已记进…」那一行。 */
+    /** 这一轮 iYoung 存的小应用、往小应用里写的几批,显示成小应用卡片和「已记进…」那一行。 */
     val miniapps: List<com.wangzan101.mika.core.miniapp.MiniAppMark> = emptyList(),
     /** 这次打开 App 后开始跟的时刻(毫秒);不知道时为 0。 */
     val startedAt: Long = 0L,
@@ -154,12 +154,12 @@ data class Exchange(
     val callId: String? = null,
     /** 存下这一轮的时刻;还没存的(正在进行的)为 null。没说话的通话按它排进对话里。 */
     val atMs: Long? = null,
-    /** 这一轮的话是经哪个 AI 说的([com.wangzan101.mika.core.agent.Turn.via]);在 Mika 里打的为 null。 */
+    /** 这一轮的话是经哪个 AI 说的([com.wangzan101.mika.core.agent.Turn.via]);在 iYoung 里打的为 null。 */
     val via: String? = null,
 )
 
 /**
- * 有运行记录可看的那次运行。通知提醒那一轮([NoticeTurn])是 Mika 直接写进对话的,没跑过任务,它的编号只是用来认它的:
+ * 有运行记录可看的那次运行。通知提醒那一轮([NoticeTurn])是 iYoung 直接写进对话的,没跑过任务,它的编号只是用来认它的:
  * 界面上「查看过程」、来源、重新开始都按这个给,那一轮就都没有(不然点进去只会说「记录已过期」)。
  * 认轮次、和存下的那份对上([ChatViewModel] 里按 [Exchange.runId])照旧用原来的编号。
  */

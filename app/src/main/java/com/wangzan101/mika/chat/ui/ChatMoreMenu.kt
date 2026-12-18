@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import androidx.compose.foundation.clickable
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,11 +35,11 @@ import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.ui.components.GlassBackdrop
 import com.wangzan101.mika.ui.components.GlassSurface
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 聊天页右上角 ⋯:通话记录、这个对话里的事、通话设置、导出对话(对话里有消息时才有)。新对话在顶栏的笔和侧栏里,这里不重复。 */
 @Composable
@@ -52,26 +52,26 @@ internal fun ChatMoreMenu(
     /** 放在顶栏共用的玻璃块里:只画图标,不自带底。 */
     bare: Boolean = false,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.more)
     Box {
         if (bare) {
-            TopBarIcon(MikaIcons.More, label, "chat-more") { open = true }
-        } else GlassSurface(modifier = Modifier.size(MikaSize.IconButton), backdrop = backdrop, shape = CircleShape) {
+            TopBarIcon(IYoungIcons.More, label, "chat-more") { open = true }
+        } else GlassSurface(modifier = Modifier.size(IYoungSize.IconButton), backdrop = backdrop, shape = CircleShape) {
             Box(
                 Modifier.fillMaxSize().clip(CircleShape).clickable(onClickLabel = label) { open = true }.testTag("chat-more"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MikaIcons.More, label, Modifier.size(MikaSize.Icon), tint = c.ink)
+                Icon(IYoungIcons.More, label, Modifier.size(IYoungSize.Icon), tint = c.ink)
             }
         }
         // 圆角跟着顶栏那几块按钮走(TopBarShape,14dp),不再用卡片那档 16dp
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
-            MenuRow(R.string.voicecall_records, MikaIcons.Clock, "chat-menu-records") { open = false; onRecords() }
-            MenuRow(R.string.chat_menu_tasks, MikaIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
-            MenuRow(R.string.voicecall_settings, MikaIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }
-            onExport?.let { export -> MenuRow(R.string.export_conversation, MikaIcons.Share, "chat-menu-export") { open = false; export() } }
+            MenuRow(R.string.voicecall_records, IYoungIcons.Clock, "chat-menu-records") { open = false; onRecords() }
+            MenuRow(R.string.chat_menu_tasks, IYoungIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
+            MenuRow(R.string.voicecall_settings, IYoungIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }
+            onExport?.let { export -> MenuRow(R.string.export_conversation, IYoungIcons.Share, "chat-menu-export") { open = false; export() } }
         }
     }
 }
@@ -88,14 +88,14 @@ internal fun TopBarIcon(
     badge: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
-        Modifier.size(width = 44.dp, height = MikaSize.IconButton + 4.dp).clip(TopBarShape)
+        Modifier.size(width = 44.dp, height = IYoungSize.IconButton + 4.dp).clip(TopBarShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, label, Modifier.size(MikaSize.Icon), tint = c.ink)
+        Icon(icon, label, Modifier.size(IYoungSize.Icon), tint = c.ink)
         if (badge) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(8.dp)
@@ -137,16 +137,16 @@ internal fun deskTaskItems(exchanges: List<Exchange>, active: List<DeskTaskView>
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DeskTasksSheet(items: List<DeskTaskItem>, titles: Map<String, String>, onPick: (DeskTaskItem) -> Unit, onDismiss: () -> Unit) {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("desk-tasks-sheet")) {
-            Text(stringResource(R.string.chat_menu_tasks), Modifier.padding(horizontal = 16.dp), style = MikaType.BodyStrong, color = c.ink)
+            Text(stringResource(R.string.chat_menu_tasks), Modifier.padding(horizontal = 16.dp), style = IYoungType.BodyStrong, color = c.ink)
             if (items.isEmpty()) {
                 Text(
                     stringResource(R.string.desk_tasks_empty),
-                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Caption, color = c.ink3,
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = IYoungType.Caption, color = c.ink3,
                 )
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {
@@ -154,7 +154,7 @@ internal fun DeskTasksSheet(items: List<DeskTaskItem>, titles: Map<String, Strin
                     val title = item.view?.title?.takeIf(String::isNotBlank) ?: titles[item.taskId] ?: item.goal
                     val phase = item.view?.let { deskPhaseStyle(it) }
                     ListRow(
-                        MikaIcons.ListChecks, title,
+                        IYoungIcons.ListChecks, title,
                         subtitle = item.goal.takeIf { it.isNotBlank() && it != title },
                         first = i == 0,
                         detail = phase?.label,

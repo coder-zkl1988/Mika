@@ -4,7 +4,7 @@ import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** AI 最长通话时长由 Mika 定,不放出来:不管以前存过什么,读出来都是默认的 600 秒。 */
+/** AI 最长通话时长由 iYoung 定,不放出来:不管以前存过什么,读出来都是默认的 600 秒。 */
 class CallSettingsDurationTest {
     @Test fun durationIsAlwaysTheDefault() {
         for (stored in listOf(0, 5, 120, 9_999)) {

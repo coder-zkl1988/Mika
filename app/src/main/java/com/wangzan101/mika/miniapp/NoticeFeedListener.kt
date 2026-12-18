@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.os.Build
 import android.service.notification.NotificationListenerService
@@ -56,11 +56,11 @@ object NoticeFeedListener {
                 runCatching { NotificationListenerService.requestUnbind(ListenerComponent.of(app)) }
                     .onFailure { Log.i(TAG, "unbind refused: ${it.javaClass.simpleName}") }
             }
-        }.onFailure { MikaLog.w(TAG, "could not sync the notification listener", it) }
+        }.onFailure { IYoungLog.w(TAG, "could not sync the notification listener", it) }
     }
 
     /**
-     * 导入备份后关闭 Mika 时调（[com.wangzan101.mika.MikaRestart]）：主动能力关着、监听又为数据来源连着时请系统解绑——
+     * 导入备份后关闭 iYoung 时调（[com.wangzan101.mika.IYoungRestart]）：主动能力关着、监听又为数据来源连着时请系统解绑——
      * 主动能力开着时由它自己解绑。不读盘；什么错都不往外抛。下次启动时 [sync] 照常重新绑上。
      */
     @Synchronized
@@ -73,7 +73,7 @@ object NoticeFeedListener {
                 runCatching { NotificationListenerService.requestUnbind(ListenerComponent.of(app)) }
                     .onFailure { Log.i(TAG, "unbind refused: ${it.javaClass.simpleName}") }
             }
-        }.onFailure { MikaLog.w(TAG, "could not release the notification listener", it) }
+        }.onFailure { IYoungLog.w(TAG, "could not release the notification listener", it) }
     }
 
     private fun recompute(app: Context): Boolean =

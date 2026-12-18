@@ -23,7 +23,7 @@ class AppAutoPickTest {
         assertFalse(AppAutoPick.isMessage(null, null))
     }
 
-    // 自动选着时只加发消息的、还没选的 App;Mika 自己不加;用户改过(不再自动)就不加
+    // 自动选着时只加发消息的、还没选的 App;iYoung 自己不加;用户改过(不再自动)就不加
     @Test fun onlyMessagingAppsAreAddedWhileAuto() {
         assertTrue(AppAutoPick.adds(auto = true, pkg = "com.chat", allowed = emptySet(), message = true))
         assertFalse(AppAutoPick.adds(auto = true, pkg = "com.shop", allowed = emptySet(), message = false))

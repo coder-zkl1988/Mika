@@ -36,7 +36,7 @@ class McpDeskToolsTest {
 
     private fun JsonObject.text() = this["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
 
-    // 对方只拿到「Mika 是什么、怎么用」:交用户要什么、不写怎么做;不给后台工具清单,不列 Mika 的内部规矩
+    // 对方只拿到「iYoung 是什么、怎么用」:交用户要什么、不写怎么做;不给后台工具清单,不列 iYoung 的内部规矩
     @Test fun onlyThreeToolsAndInstructionsThatHandOverWhatNotHow() {
         val tools = McpDeskTools(desk)
         assertEquals(listOf("mika_send", "mika_read", "mika_file"), tools.definitions().map { it.jsonObject["name"]!!.jsonPrimitive.content })
@@ -59,7 +59,7 @@ class McpDeskToolsTest {
         assertEquals(emptyList<String>(), attachments)
         // 等多久由手机定,不由对方填
         assertEquals(ClientHolds.START_MS, waitMs)
-        assertTrue(r.text().startsWith("User (via claude-ai): 帮我比较三款扫地机器人\nMika: 好的,我去查。"))
+        assertTrue(r.text().startsWith("User (via claude-ai): 帮我比较三款扫地机器人\niYoung: 好的,我去查。"))
         assertTrue(r.text().endsWith("conversation: c1 · cursor: cur1"))
         assertEquals("cur1", r["structuredContent"]!!.jsonObject["cursor"]!!.jsonPrimitive.content)
     }
@@ -76,7 +76,7 @@ class McpDeskToolsTest {
         assertEquals(listOf(ExternalDesk.Caller("mcp:claude-ai", "claude-ai"), "c1", "cur1", ClientHolds.START_MS), desk.reads.single())
         assertTrue(r.text().startsWith("(nothing new)"))
         val list = call("mika_read", "{}").text()
-        assertEquals("- c1 · 比较扫地机器人 · via Claude · in progress: - task_id t1 · 比较 · running\n- c2 · 早上的闹钟 · in Mika", list)
+        assertEquals("- c1 · 比较扫地机器人 · via Claude · in progress: - task_id t1 · 比较 · running\n- c2 · 早上的闹钟 · in iYoung", list)
     }
 
     @Test fun imagesComeBackAsImagesOtherFilesAsChunks() {
@@ -98,10 +98,10 @@ class McpDeskToolsTest {
     }
 
     @Test fun aRefusalIsOneSentenceForTheUser() {
-        desk.refuse = "Mika 还没设置模型,请在手机上打开 Mika 设置。"
+        desk.refuse = "iYoung 还没设置模型,请在手机上打开 iYoung 设置。"
         val r = call("mika_send", """{"text":"hi"}""")
         assertTrue(r["isError"]!!.jsonPrimitive.boolean)
-        assertEquals("Mika 还没设置模型,请在手机上打开 Mika 设置。", r.text())
+        assertEquals("iYoung 还没设置模型,请在手机上打开 iYoung 设置。", r.text())
     }
 
     // 对方不能自己定等多久:没有这个参数,填了算错参数

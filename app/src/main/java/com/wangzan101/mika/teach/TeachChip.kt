@@ -25,14 +25,14 @@ import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
 import com.wangzan101.mika.cap.phone.a11y.OverlayWindow
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.core.learn.teach.TeachPhase
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * 采集和暂停时贴在屏幕上方的一条。用的是无障碍浮层，和悬浮胶囊同一类窗口，不申请通知权限，也不申请「显示在其他应用上层」。
- * 加不上就返回 false。这条属于 Mika 自己的界面，轨迹里会丢掉。
+ * 加不上就返回 false。这条属于 iYoung 自己的界面，轨迹里会丢掉。
  */
 class TeachChip(
     private val onPause: () -> Unit,
@@ -82,16 +82,16 @@ private fun TeachChipBar(
 ) {
     val current by phase.collectAsState()
     val recording = current == TeachPhase.Recording
-    MikaTheme {
-        val c = MikaTheme.colors
+    IYoungTheme {
+        val c = IYoungTheme.colors
         Row(
-            Modifier.testTag("teach-chip").clip(RoundedCornerShape(MikaRadius.Bubble)).background(c.ink).padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.testTag("teach-chip").clip(RoundedCornerShape(IYoungRadius.Bubble)).background(c.ink).padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 stringResource(if (recording) R.string.teach_learning else R.string.teach_paused),
-                style = MikaType.Body,
+                style = IYoungType.Body,
                 color = c.bg,
             )
             ChipAction(stringResource(if (recording) R.string.teach_pause else R.string.teach_resume)) {
@@ -107,7 +107,7 @@ private fun ChipAction(label: String, onClick: () -> Unit) {
     Text(
         label,
         Modifier.clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp),
-        style = MikaType.Body,
-        color = MikaTheme.colors.bg,
+        style = IYoungType.Body,
+        color = IYoungTheme.colors.bg,
     )
 }

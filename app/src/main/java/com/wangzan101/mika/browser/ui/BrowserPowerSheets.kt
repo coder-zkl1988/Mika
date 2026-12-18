@@ -1,7 +1,7 @@
 package com.wangzan101.mika.browser.ui
 
 import androidx.compose.foundation.background
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import com.wangzan101.mika.ui.components.EmptyNote
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,30 +51,30 @@ import com.wangzan101.mika.browser.StartPageModel
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.delay
 
 /** 起点页右上角的菜单:标签页、历史记录、清除浏览数据。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowserMenuSheet(tabsCount: Int, onDismiss: () -> Unit, onTabs: () -> Unit, onHistory: () -> Unit, onClearData: () -> Unit) {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-menu")) {
             fun act(f: () -> Unit): () -> Unit = { onDismiss(); f() }
             ListRow(
-                MikaIcons.Apps, tr(R.string.browser_tabs), detail = tabsCount.takeIf { it > 0 }?.toString(),
+                IYoungIcons.Apps, tr(R.string.browser_tabs), detail = tabsCount.takeIf { it > 0 }?.toString(),
                 first = true, onClick = act(onTabs),
             )
-            ListRow(MikaIcons.Clock, tr(R.string.browser_history), onClick = act(onHistory))
-            ListRow(MikaIcons.Trash, tr(R.string.browser_clear_data), onClick = act(onClearData))
+            ListRow(IYoungIcons.Clock, tr(R.string.browser_history), onClick = act(onHistory))
+            ListRow(IYoungIcons.Trash, tr(R.string.browser_clear_data), onClick = act(onClearData))
         }
     }
 }
@@ -89,8 +89,8 @@ fun TabsSheet(
     onClose: (String) -> Unit,
     onNew: () -> Unit,
 ) {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-tabs")) {
@@ -98,11 +98,11 @@ fun TabsSheet(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr(R.string.browser_tabs), Modifier.weight(1f), style = MikaType.Title, color = c.ink)
+                Text(tr(R.string.browser_tabs), Modifier.weight(1f), style = IYoungType.Title, color = c.ink)
                 Text(
                     tr(R.string.browser_new_tab),
-                    Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button, onClick = onNew).padding(horizontal = 10.dp, vertical = 8.dp),
-                    style = MikaType.BodyStrong, color = c.accent,
+                    Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button, onClick = onNew).padding(horizontal = 10.dp, vertical = 8.dp),
+                    style = IYoungType.BodyStrong, color = c.accent,
                 )
             }
             if (tabs.isEmpty()) {
@@ -112,7 +112,7 @@ fun TabsSheet(
                 tabs.forEachIndexed { i, t ->
                     if (i > 0) Hairline(start = 56.dp)
                     ListRow(
-                        MikaIcons.Globe,
+                        IYoungIcons.Globe,
                         t.title.ifBlank { tr(R.string.browser_new_tab) },
                         subtitle = t.host ?: t.url,
                         first = true,
@@ -123,7 +123,7 @@ fun TabsSheet(
                             Box(
                                 Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = close) { onClose(t.id) },
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(MikaIcons.Close, close, Modifier.size(16.dp), tint = c.ink3) }
+                            ) { Icon(IYoungIcons.Close, close, Modifier.size(16.dp), tint = c.ink3) }
                         },
                     )
                 }
@@ -143,10 +143,10 @@ fun HistorySheet(
     onRemove: (RecentItem) -> Unit,
     onClear: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var editing by rememberSaveable { mutableStateOf(false) }
     var clearing by remember { mutableStateOf(false) }
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-history")) {
@@ -154,26 +154,26 @@ fun HistorySheet(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr(R.string.browser_history), Modifier.weight(1f), style = MikaType.Title, color = c.ink)
+                Text(tr(R.string.browser_history), Modifier.weight(1f), style = IYoungType.Title, color = c.ink)
                 if (pages.isNotEmpty()) {
                     Text(
                         if (editing) tr(R.string.done) else tr(R.string.browser_edit),
-                        Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
-                        style = MikaType.BodyStrong, color = c.accent,
+                        Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
+                        style = IYoungType.BodyStrong, color = c.accent,
                     )
                 }
             }
             if (pages.isEmpty()) {
                 Text(
                     tr(R.string.browser_no_recent), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    style = MikaType.Body, color = c.ink3,
+                    style = IYoungType.Body, color = c.ink3,
                 )
             }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
                 pages.forEachIndexed { i, r ->
                     if (i > 0) Hairline(start = 56.dp)
                     ListRow(
-                        if (r.search) MikaIcons.Search else MikaIcons.Globe,
+                        if (r.search) IYoungIcons.Search else IYoungIcons.Globe,
                         r.title, subtitle = r.subtitle, detail = StartPageModel.relativeTime(r.openedAtMs, now),
                         first = true,
                         onClick = { if (!editing) onOpen(r) },
@@ -183,7 +183,7 @@ fun HistorySheet(
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = remove) { onRemove(r) },
                                     contentAlignment = Alignment.Center,
-                                ) { Icon(MikaIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
+                                ) { Icon(IYoungIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
                             }
                         },
                     )
@@ -197,7 +197,7 @@ fun HistorySheet(
         }
     }
     if (clearing) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { clearing = false },
             title = { Text(tr(R.string.browser_clear_history_q)) },
             confirmButton = {
@@ -212,24 +212,24 @@ fun HistorySheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: Boolean, cache: Boolean) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var history by rememberSaveable { mutableStateOf(true) }
     var siteData by rememberSaveable { mutableStateOf(true) }
     var cache by rememberSaveable { mutableStateOf(true) }
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-clear-data")) {
             Text(
                 tr(R.string.browser_clear_data), Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
-                style = MikaType.Title, color = c.ink,
+                style = IYoungType.Title, color = c.ink,
             )
-            ListRow(MikaIcons.Clock, tr(R.string.browser_history), first = true, trailing = { MikaSwitch(history, { history = it }) })
+            ListRow(IYoungIcons.Clock, tr(R.string.browser_history), first = true, trailing = { IYoungSwitch(history, { history = it }) })
             ListRow(
-                MikaIcons.Globe, tr(R.string.browser_clear_site_data), note = tr(R.string.browser_clear_site_data_sub),
-                trailing = { MikaSwitch(siteData, { siteData = it }) },
+                IYoungIcons.Globe, tr(R.string.browser_clear_site_data), note = tr(R.string.browser_clear_site_data_sub),
+                trailing = { IYoungSwitch(siteData, { siteData = it }) },
             )
-            ListRow(MikaIcons.Refresh, tr(R.string.browser_clear_cache), trailing = { MikaSwitch(cache, { cache = it }) })
+            ListRow(IYoungIcons.Refresh, tr(R.string.browser_clear_cache), trailing = { IYoungSwitch(cache, { cache = it }) })
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(tr(R.string.cancel)) }
                 TextButton(
@@ -245,7 +245,7 @@ fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: 
 /** 页内查找条:输入后自动搜,显示第几处/共几处,上一个、下一个、关闭。 */
 @Composable
 fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onClose: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var text by remember(find.active) { mutableStateOf(find.query) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -259,15 +259,15 @@ fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Uni
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            Modifier.weight(1f).height(40.dp).background(c.fill, MikaShapes.Pill).padding(horizontal = 12.dp),
+            Modifier.weight(1f).height(40.dp).background(c.fill, IYoungShapes.Pill).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(MikaIcons.Search, null, Modifier.size(16.dp), tint = c.ink3)
+            Icon(IYoungIcons.Search, null, Modifier.size(16.dp), tint = c.ink3)
             BasicTextField(
                 text, { text = it },
                 Modifier.weight(1f).padding(horizontal = 8.dp).focusRequester(focus).testTag("browser-find-input"),
                 singleLine = true,
-                textStyle = MikaType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                textStyle = IYoungType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             )
@@ -278,11 +278,11 @@ fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Uni
             else -> "${find.index}/${find.matches}"
         }
         if (count.isNotEmpty()) {
-            Text(count, style = MikaType.Hint, color = c.ink3, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
+            Text(count, style = IYoungType.Hint, color = c.ink3, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
         }
-        FindAction(MikaIcons.Back, tr(R.string.browser_find_prev), onPrev)
-        FindAction(MikaIcons.Forward, tr(R.string.browser_find_next), onNext)
-        FindAction(MikaIcons.Close, tr(R.string.browser_find_close), onClose)
+        FindAction(IYoungIcons.Back, tr(R.string.browser_find_prev), onPrev)
+        FindAction(IYoungIcons.Forward, tr(R.string.browser_find_next), onNext)
+        FindAction(IYoungIcons.Close, tr(R.string.browser_find_close), onClose)
     }
 }
 
@@ -291,5 +291,5 @@ private fun FindAction(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     Box(
         Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, Modifier.size(17.dp), tint = MikaTheme.colors.ink3) }
+    ) { Icon(icon, label, Modifier.size(17.dp), tint = IYoungTheme.colors.ink3) }
 }

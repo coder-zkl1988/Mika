@@ -98,7 +98,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         // 标准通话:所属任务的状态每轮作为尾随附注给电话前台,系统提示保持字节不变
         val languageTag = callLanguageTag()
         val ownerBackground = w.ownerTask?.let { PhoneDesk.background(it, languageTag = languageTag) }
-        // 通话人设(AI 电话 › 通话人设):只用于中文电话,读不出或选了「不用人设」时不用。外拨带任务的标准通话预备台词、选句,只接对 Mika 说的话
+        // 通话人设(AI 电话 › 通话人设):只用于中文电话,读不出或选了「不用人设」时不用。外拨带任务的标准通话预备台词、选句,只接对 iYoung 说的话
         val persona = if (CallPolicy.isChineseLanguage(languageTag)) withContext(Dispatchers.IO) { personas.snapshot() }?.takeIf { it.enabled } else null
         val planner = if (standard && persona != null && w.direction == CallDirection.OUTGOING) {
             w.task?.let { withContext(Dispatchers.IO) { PersonaCalls.planner(app, persona, it) } }
@@ -306,7 +306,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                     else CallMsg.FAREWELL_UNCONFIRMED())
             }
             val reason = w.stopReason.value ?: CallMsg.AI_EXITED()
-            if (BuildConfig.DEBUG) w.mediaCounters.playbackDiagnostic()?.let { Log.d("MikaCallMedia", "playback $it") }
+            if (BuildConfig.DEBUG) w.mediaCounters.playbackDiagnostic()?.let { Log.d("IYoungCallMedia", "playback $it") }
             w.track?.let {
                 if (w.telecomActionIssued) {
                     val answeredByAi = w.aiActive && w.direction == CallDirection.INCOMING
@@ -345,7 +345,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
 /** Only a pending AI attempt or active call can hold a timed partial wake lock. */
 internal fun CallRuntime.acquireCallWakeLock(w: Work, timeoutMs: Long = CallStandbyPolicy.activeWakeBudgetMs(w.config.maxCallSeconds)) {
     releaseCallWakeLock(w)
-    runCatching { w.wakeLock = app.timedPartialWakeLock("Mika:ActiveCall", timeoutMs) }
+    runCatching { w.wakeLock = app.timedPartialWakeLock("iYoung:ActiveCall", timeoutMs) }
         .onFailure { debugMediaException(w, it) }
 }
 

@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.settings.Ability
 import com.wangzan101.mika.settings.Vendors
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -24,7 +24,7 @@ class VendorDirectoryTest {
 
     private fun show(filter: VendorFilter, picked: MutableList<String>) {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     VendorDirectoryContent(
                         AddedVendors(emptyList(), null, null), filter,

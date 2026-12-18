@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,23 +47,23 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.InputRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.SelectChip
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.ui.openInBrowser
 
 /** 自定义接口的「接口类型」一行:四种接口,一行放不下时折到下一行。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(ModelSetupCopy.KIND, Modifier.padding(end = 12.dp), style = MikaType.Body, color = c.ink)
+        Text(ModelSetupCopy.KIND, Modifier.padding(end = 12.dp), style = IYoungType.Body, color = c.ink)
         FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ProviderConfig.Kind.withApiKey.forEach { k -> SelectChip(ModelsCopy.kindLabel(k), f.kind == k, { setKind(k) }, small = true) }
         }
@@ -73,19 +73,19 @@ internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
 /** Cloudflare 的 Account ID:地址里要带它,所以填它代替填地址。 */
 @Composable
 internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp)) {
-        Text(stringResource(R.string.model_setup_account_id), style = MikaType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
-        Box(Modifier.fillMaxWidth().background(c.fill, MikaShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Text(stringResource(R.string.model_setup_account_id), style = IYoungType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
+        Box(Modifier.fillMaxWidth().background(c.fill, IYoungShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp)) {
             if (f.accountId.isEmpty()) {
-                Text(stringResource(R.string.model_setup_account_id_placeholder), style = MikaType.Body, color = c.ink3)
+                Text(stringResource(R.string.model_setup_account_id_placeholder), style = IYoungType.Body, color = c.ink3)
             }
             androidx.compose.foundation.text.BasicTextField(
                 value = f.accountId,
                 onValueChange = setAccountId,
                 modifier = Modifier.fillMaxWidth().testTag("setup-account-id"),
                 singleLine = true,
-                textStyle = MikaType.Body.copy(color = c.ink, fontFamily = FontFamily.Monospace),
+                textStyle = IYoungType.Body.copy(color = c.ink, fontFamily = FontFamily.Monospace),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
             )
@@ -96,7 +96,7 @@ internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
 /** API Key 一栏:多行大框(多把 Key 换行或逗号分开),显示 / 隐藏,下面是识别结果;[keySite] 时再给这家申请 Key 的链接。 */
 @Composable
 internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: Boolean, keySite: Boolean = true) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var showKey by remember { mutableStateOf(false) }
     val parsedKeys = remember(f.apiKey) { com.wangzan101.mika.core.model.KeyPoolManager.shared.parseKeys(f.apiKey) }
     val poolActive = parsedKeys.size > 1
@@ -113,7 +113,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
         ) {
             Text(
                 ModelSetupCopy.API_KEY,
-                style = MikaType.Body, color = c.ink,
+                style = IYoungType.Body, color = c.ink,
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -126,14 +126,14 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(c.fill, MikaShapes.Button)
+                .background(c.fill, IYoungShapes.Button)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             if (f.apiKey.isEmpty()) {
                 Text(
                     if (f.keyRequired) ModelSetupCopy.KEY_POOL_HINT
                     else ModelSetupCopy.KEY_OPTIONAL,
-                    style = MikaType.Body, color = c.ink3, lineHeight = 20.sp,
+                    style = IYoungType.Body, color = c.ink3, lineHeight = 20.sp,
                 )
             }
             androidx.compose.foundation.text.BasicTextField(
@@ -145,7 +145,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 modifier = Modifier.fillMaxWidth().testTag("setup-api-key"),
                 minLines = 2,
                 maxLines = 5,
-                textStyle = MikaType.Body.copy(
+                textStyle = IYoungType.Body.copy(
                     color = c.ink,
                     fontFamily = if (!showKey) null else androidx.compose.ui.text.font.FontFamily.Monospace,
                 ),
@@ -159,22 +159,22 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
             poolActive -> Text(
                 KeyPoolCopy.detectedSetup(parsedKeys.size),
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
-                style = MikaType.Caption, color = c.ok,
+                style = IYoungType.Caption, color = c.ok,
             )
             f.keyNotice == com.wangzan101.mika.core.model.ApiKeyText.Notice.IllegalCharacters -> Text(
                 ModelSetupCopy.KEY_ILLEGAL,
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice-illegal"),
-                style = MikaType.Caption, color = c.bad,
+                style = IYoungType.Caption, color = c.bad,
             )
             f.keyNotice == com.wangzan101.mika.core.model.ApiKeyText.Notice.InvisibleRemoved -> Text(
                 ModelSetupCopy.KEY_INVISIBLE_REMOVED,
                 Modifier.padding(top = 6.dp).testTag("setup-key-notice"),
-                style = MikaType.Caption, color = c.ink2,
+                style = IYoungType.Caption, color = c.ink2,
             )
             f.apiKey.isNotBlank() -> Text(
                 stringResource(R.string.model_key_one_ready),
                 Modifier.padding(top = 6.dp),
-                style = MikaType.Caption, color = c.ok,
+                style = IYoungType.Caption, color = c.ok,
             )
         }
         // 按地址认得出服务商时,给官方 Key 申请页的直达链接;认不出不显示
@@ -183,7 +183,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
             Text(
                 ModelSetupCopy.KEY_WEBSITE,
                 Modifier.padding(top = 6.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
-                style = MikaType.Caption, color = c.ink,
+                style = IYoungType.Caption, color = c.ink,
             )
         }
         Spacer(Modifier.height(10.dp))
@@ -196,7 +196,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
  */
 @Composable
 internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-key-notice") {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     when (notice) {
         ApiKeyText.Notice.None -> Unit
         ApiKeyText.Notice.InvisibleRemoved ->
@@ -209,11 +209,11 @@ internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-ke
 /** 自定义填的是某家的官方地址:建议改用那家的预设(不拦着),接口类型对不上时一并说;点一下就换过去,Key 留着。 */
 @Composable
 internal fun PresetSuggestion(f: AddForm, label: String, onUse: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     FooterNote(ModelSetupCopy.presetSuggestion(f), Modifier.padding(top = 2.dp).testTag("setup-preset-hint"), color = c.warn)
     Text(
         ModelSetupCopy.usePreset(label),
         Modifier.padding(start = 16.dp, bottom = 12.dp).clickable(onClick = onUse).testTag("setup-use-preset").padding(vertical = 4.dp),
-        style = MikaType.Label, color = c.ink,
+        style = IYoungType.Label, color = c.ink,
     )
 }

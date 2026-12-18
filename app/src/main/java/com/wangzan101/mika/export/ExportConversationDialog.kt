@@ -80,19 +80,19 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.CapabilityTag
 import com.wangzan101.mika.ui.components.Hairline
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.NoticeBanner
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -104,7 +104,7 @@ import java.util.Locale
 
 /** "pdf" 不是单独的渲染格式:按 HTML 导出,再交给系统打印另存为 PDF([ExportPdf])。 */
 private val EXPORT_FORMATS = listOf("markdown", "json", "html", "pdf")
-private val MonoPreviewStyle = MikaType.Hint.copy(fontFamily = FontFamily.Monospace)
+private val MonoPreviewStyle = IYoungType.Hint.copy(fontFamily = FontFamily.Monospace)
 
 private data class ExportCandidate(val id: ExportBlockId, val title: String, val preview: String)
 
@@ -273,7 +273,7 @@ internal fun ExportConversationDialog(
     val html = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/html"), ::start)
     val zip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip"), ::start)
     val suggested = suggestedName(title, bundle, format, context.getString(R.string.export_filename_fallback), pii)
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val maxBodyHeight = minOf(screenHeight * 0.56f, screenHeight - 320.dp).coerceIn(160.dp, 500.dp)
     val canExport = selected.isNotEmpty() && all.isNotEmpty() && pending == null
@@ -325,7 +325,7 @@ internal fun ExportConversationDialog(
         }
     }
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = ::dismiss,
         modifier = Modifier.safeDrawingPadding(),
         title = { Text(stringResource(R.string.export_title)) },
@@ -333,23 +333,23 @@ internal fun ExportConversationDialog(
             when {
                 running -> {
                     Row(
-                        Modifier.fillMaxWidth().background(c.fill, MikaShapes.Card).padding(horizontal = 14.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().background(c.fill, IYoungShapes.Card).padding(horizontal = 14.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.hair)
-                        Text(progressText(progress), style = MikaType.Body, color = c.ink)
+                        Text(progressText(progress), style = IYoungType.Body, color = c.ink)
                     }
                 }
                 outcome != null -> {
                     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
-                            Modifier.fillMaxWidth().background(c.okSoft, MikaShapes.Card).padding(horizontal = 14.dp, vertical = 12.dp),
+                            Modifier.fillMaxWidth().background(c.okSoft, IYoungShapes.Card).padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(MikaIcons.Check, null, Modifier.size(18.dp), tint = c.ok)
-                            Text(stringResource(R.string.export_done), style = MikaType.BodyStrong, color = c.ok)
+                            Icon(IYoungIcons.Check, null, Modifier.size(18.dp), tint = c.ok)
+                            Text(stringResource(R.string.export_done), style = IYoungType.BodyStrong, color = c.ok)
                         }
                         outcome?.takeIf { it.warnings.isNotEmpty() }?.let {
                             NoticeBanner(stringResource(R.string.export_warnings, it.warnings.size), tone = TileTone.Warn)
@@ -364,7 +364,7 @@ internal fun ExportConversationDialog(
                 else -> {
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxBodyHeight).testTag("export-config-list")) {
                         item(key = "format") {
-                            Text(stringResource(R.string.export_format), style = MikaType.Label, color = c.ink3)
+                            Text(stringResource(R.string.export_format), style = IYoungType.Label, color = c.ink3)
                             Spacer(Modifier.height(6.dp))
                             SegmentedControl(
                                 options = EXPORT_FORMATS.map { exportFormatLabel(it) },
@@ -374,28 +374,28 @@ internal fun ExportConversationDialog(
                             )
                             if (pdf) {
                                 Spacer(Modifier.height(6.dp))
-                                Text(stringResource(R.string.export_pdf_note), Modifier.testTag("export-pdf-note"), style = MikaType.Hint, color = c.ink3)
+                                Text(stringResource(R.string.export_pdf_note), Modifier.testTag("export-pdf-note"), style = IYoungType.Hint, color = c.ink3)
                             }
                         }
                         item(key = "options") {
                             Spacer(Modifier.height(14.dp))
-                            Column(Modifier.fillMaxWidth().clip(MikaShapes.Card).background(c.fill)) {
-                                ListRow(null, stringResource(R.string.export_include_tool_steps), first = true, onClick = { toolSteps = !toolSteps }) { MikaSwitch(toolSteps, { toolSteps = it }) }
-                                ListRow(null, stringResource(R.string.export_include_attachments), first = false, onClick = { attachments = !attachments }) { MikaSwitch(attachments, { attachments = it }) }
-                                ListRow(null, stringResource(R.string.export_include_screens), first = false, onClick = { screens = !screens }) { MikaSwitch(screens, { screens = it }) }
-                                ListRow(null, stringResource(R.string.export_include_timestamps), first = false, onClick = { timestamps = !timestamps }) { MikaSwitch(timestamps, { timestamps = it }) }
-                                ListRow(null, stringResource(R.string.export_include_model), first = false, onClick = { model = !model }) { MikaSwitch(model, { model = it }) }
-                                ListRow(null, stringResource(R.string.export_redact_pii), first = false, onClick = { pii = !pii }) { MikaSwitch(pii, { pii = it }) }
+                            Column(Modifier.fillMaxWidth().clip(IYoungShapes.Card).background(c.fill)) {
+                                ListRow(null, stringResource(R.string.export_include_tool_steps), first = true, onClick = { toolSteps = !toolSteps }) { IYoungSwitch(toolSteps, { toolSteps = it }) }
+                                ListRow(null, stringResource(R.string.export_include_attachments), first = false, onClick = { attachments = !attachments }) { IYoungSwitch(attachments, { attachments = it }) }
+                                ListRow(null, stringResource(R.string.export_include_screens), first = false, onClick = { screens = !screens }) { IYoungSwitch(screens, { screens = it }) }
+                                ListRow(null, stringResource(R.string.export_include_timestamps), first = false, onClick = { timestamps = !timestamps }) { IYoungSwitch(timestamps, { timestamps = it }) }
+                                ListRow(null, stringResource(R.string.export_include_model), first = false, onClick = { model = !model }) { IYoungSwitch(model, { model = it }) }
+                                ListRow(null, stringResource(R.string.export_redact_pii), first = false, onClick = { pii = !pii }) { IYoungSwitch(pii, { pii = it }) }
                             }
                             if (bundle) {
                                 Spacer(Modifier.height(8.dp))
                                 Row(
-                                    Modifier.fillMaxWidth().background(c.accentSoft, MikaShapes.Chip).padding(horizontal = 12.dp, vertical = 8.dp),
+                                    Modifier.fillMaxWidth().background(c.accentSoft, IYoungShapes.Chip).padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
-                                    Icon(MikaIcons.Info, null, Modifier.size(16.dp), tint = c.accent)
-                                    Text(stringResource(R.string.export_bundle_note), style = MikaType.Hint, color = c.ink2)
+                                    Icon(IYoungIcons.Info, null, Modifier.size(16.dp), tint = c.accent)
+                                    Text(stringResource(R.string.export_bundle_note), style = IYoungType.Hint, color = c.ink2)
                                 }
                             }
                         }
@@ -407,14 +407,14 @@ internal fun ExportConversationDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(stringResource(R.string.export_messages), style = MikaType.Label, color = c.ink3)
+                                    Text(stringResource(R.string.export_messages), style = IYoungType.Label, color = c.ink3)
                                     if (all.isNotEmpty()) {
-                                        Text(stringResource(R.string.export_selected_count, selected.size, all.size), style = MikaType.Hint, color = c.ink3)
+                                        Text(stringResource(R.string.export_selected_count, selected.size, all.size), style = IYoungType.Hint, color = c.ink3)
                                     }
                                 }
                                 if (all.isNotEmpty()) {
                                     Box(
-                                        Modifier.clip(MikaShapes.Chip)
+                                        Modifier.clip(IYoungShapes.Chip)
                                             .clickable(role = Role.Button) {
                                                 selected = if (selected.size == all.size) emptySet() else all.map { it.id }.toSet()
                                             }
@@ -425,7 +425,7 @@ internal fun ExportConversationDialog(
                                     ) {
                                         Text(
                                             stringResource(R.string.export_select_all),
-                                            style = MikaType.Caption.copy(fontWeight = FontWeight.SemiBold),
+                                            style = IYoungType.Caption.copy(fontWeight = FontWeight.SemiBold),
                                             color = c.accent,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -438,20 +438,20 @@ internal fun ExportConversationDialog(
                         when {
                             exportPreview == null -> item(key = "loading") {
                                 Row(
-                                    Modifier.fillMaxWidth().background(c.fill, MikaShapes.Card).padding(horizontal = 12.dp, vertical = 14.dp),
+                                    Modifier.fillMaxWidth().background(c.fill, IYoungShapes.Card).padding(horizontal = 12.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.hair)
-                                    Text(stringResource(R.string.export_preparing), style = MikaType.Caption, color = c.ink2)
+                                    Text(stringResource(R.string.export_preparing), style = IYoungType.Caption, color = c.ink2)
                                 }
                             }
                             all.isEmpty() -> item(key = "empty") {
                                 Box(
-                                    Modifier.fillMaxWidth().background(c.fill, MikaShapes.Card).padding(horizontal = 14.dp, vertical = 16.dp),
+                                    Modifier.fillMaxWidth().background(c.fill, IYoungShapes.Card).padding(horizontal = 14.dp, vertical = 16.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(stringResource(R.string.export_no_messages), style = MikaType.Body, color = c.ink3)
+                                    Text(stringResource(R.string.export_no_messages), style = IYoungType.Body, color = c.ink3)
                                 }
                             }
                             else -> itemsIndexed(all, key = { _, item -> item.id.value }) { index, item ->
@@ -483,14 +483,14 @@ internal fun ExportConversationDialog(
                 {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
-                            Modifier.fillMaxWidth().background(c.fill, MikaShapes.Card).padding(horizontal = 14.dp, vertical = 14.dp),
+                            Modifier.fillMaxWidth().background(c.fill, IYoungShapes.Card).padding(horizontal = 14.dp, vertical = 14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.hair)
-                            Text(progressText(progress), style = MikaType.Body, color = c.ink)
+                            Text(progressText(progress), style = IYoungType.Body, color = c.ink)
                         }
-                        MikaButton(
+                        IYoungButton(
                             text = stringResource(R.string.export_cancel),
                             onClick = { previewJob?.cancel() },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("export-preview-cancel"),
@@ -508,7 +508,7 @@ internal fun ExportConversationDialog(
                             Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            MikaButton(
+                            IYoungButton(
                                 text = stringResource(R.string.export_preview),
                                 onClick = ::startPreview,
                                 modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).testTag("export-preview"),
@@ -517,7 +517,7 @@ internal fun ExportConversationDialog(
                                 enabled = canExport,
                                 maxLines = 2,
                             )
-                            MikaButton(
+                            IYoungButton(
                                 text = stringResource(R.string.export_button),
                                 onClick = ::launchExport,
                                 modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).testTag("export-confirm"),
@@ -529,7 +529,7 @@ internal fun ExportConversationDialog(
                         }
                         Box(
                             Modifier.fillMaxWidth()
-                                .clip(MikaShapes.Chip)
+                                .clip(IYoungShapes.Chip)
                                 .clickable(role = Role.Button, onClick = ::dismiss)
                                 .heightIn(min = 40.dp)
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
@@ -538,7 +538,7 @@ internal fun ExportConversationDialog(
                         ) {
                             Text(
                                 stringResource(R.string.export_cancel),
-                                style = MikaType.Body,
+                                style = IYoungType.Body,
                                 color = c.ink2,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -587,13 +587,13 @@ internal fun ExportPreviewDialog(
     },
     onDismiss: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val formatLabel = exportFormatLabel(formatId)
     ActivitySizedDialog(onDismiss = onDismiss, dismissOnClickOutside = false) { safeArea ->
         Column(Modifier.fillMaxSize().background(c.bg).then(safeArea)) {
             Row(
                 Modifier.fillMaxWidth()
-                    .heightIn(min = MikaSize.TopBar)
+                    .heightIn(min = IYoungSize.TopBar)
                     .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -606,14 +606,14 @@ internal fun ExportPreviewDialog(
                     Text(
                         stringResource(R.string.export_preview),
                         modifier = Modifier.weight(1f, fill = false),
-                        style = MikaType.Title,
+                        style = IYoungType.Title,
                         color = c.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     CapabilityTag(formatLabel)
                 }
-                MikaButton(
+                IYoungButton(
                     text = stringResource(R.string.export_close),
                     onClick = onDismiss,
                     modifier = Modifier.minimumInteractiveComponentSize().testTag("export-preview-close"),
@@ -629,15 +629,15 @@ internal fun ExportPreviewDialog(
                 Row(
                     Modifier.fillMaxWidth()
                         .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (isTruncated) 0.dp else 4.dp)
-                        .background(c.warnSoft, MikaShapes.Chip)
+                        .background(c.warnSoft, IYoungShapes.Chip)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(MikaIcons.Exclaim, null, Modifier.size(16.dp), tint = c.warn)
+                    Icon(IYoungIcons.Exclaim, null, Modifier.size(16.dp), tint = c.warn)
                     Text(
                         stringResource(R.string.export_warnings, preview.warnings.size),
-                        style = MikaType.Caption,
+                        style = IYoungType.Caption,
                         color = c.warn,
                     )
                 }
@@ -646,15 +646,15 @@ internal fun ExportPreviewDialog(
                 Row(
                     Modifier.fillMaxWidth()
                         .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
-                        .background(c.fill, MikaShapes.Chip)
+                        .background(c.fill, IYoungShapes.Chip)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(MikaIcons.Info, null, Modifier.size(16.dp), tint = c.ink2)
+                    Icon(IYoungIcons.Info, null, Modifier.size(16.dp), tint = c.ink2)
                     Text(
                         stringResource(R.string.export_preview_truncated),
-                        style = MikaType.Caption,
+                        style = IYoungType.Caption,
                         color = c.ink2,
                     )
                 }
@@ -687,11 +687,11 @@ private fun ExportMessageRow(
     last: Boolean,
     onToggle: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val shape = when {
-        first && last -> MikaShapes.Card
-        first -> RoundedCornerShape(topStart = MikaRadius.Card, topEnd = MikaRadius.Card)
-        last -> RoundedCornerShape(bottomStart = MikaRadius.Card, bottomEnd = MikaRadius.Card)
+        first && last -> IYoungShapes.Card
+        first -> RoundedCornerShape(topStart = IYoungRadius.Card, topEnd = IYoungRadius.Card)
+        last -> RoundedCornerShape(bottomStart = IYoungRadius.Card, bottomEnd = IYoungRadius.Card)
         else -> RectangleShape
     }
     Column(Modifier.fillMaxWidth().clip(shape).background(c.fill)) {
@@ -708,7 +708,7 @@ private fun ExportMessageRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     item.title,
-                    style = MikaType.Label,
+                    style = IYoungType.Label,
                     color = if (selected) c.ink else c.ink2,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -716,7 +716,7 @@ private fun ExportMessageRow(
                 if (item.preview.isNotBlank()) {
                     Text(
                         item.preview,
-                        style = MikaType.Caption,
+                        style = IYoungType.Caption,
                         color = if (selected) c.ink2 else c.ink3,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -729,7 +729,7 @@ private fun ExportMessageRow(
 
 @Composable
 private fun ExportCheckMark(selected: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
         Modifier.size(20.dp)
             .clip(CircleShape)
@@ -739,7 +739,7 @@ private fun ExportCheckMark(selected: Boolean) {
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) Icon(MikaIcons.Check, null, Modifier.size(13.dp), tint = c.onAccent)
+        if (selected) Icon(IYoungIcons.Check, null, Modifier.size(13.dp), tint = c.onAccent)
     }
 }
 

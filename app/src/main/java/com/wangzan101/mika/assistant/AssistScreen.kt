@@ -1,6 +1,6 @@
 package com.wangzan101.mika.assistant
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.assist.AssistStructure
 import android.content.Context
 import android.content.Intent
@@ -26,10 +26,10 @@ import java.io.ByteArrayOutputStream
 /**
  * 默认数字助理被叫出来时,系统交来的前台界面结构([AssistState],一个 Activity 一份)和截图,整理成和胶囊截屏同一种 [CapturedScreen]:
  * 画面编成 JPEG,屏上的字从界面结构里读(密码框不收,位置换成 0–999 的中心点);结构里没字时退回无障碍读树、认字。
- * 截图为 null(页面防截屏、用户在系统里关了「使用屏幕截图」)时只记下是哪个 App、截不到。认不出前台 App、前台是 Mika 自己时为 null。
+ * 截图为 null(页面防截屏、用户在系统里关了「使用屏幕截图」)时只记下是哪个 App、截不到。认不出前台 App、前台是 iYoung 自己时为 null。
  */
 internal object AssistScreen {
-    private const val TAG = "MikaAssistScreen"
+    private const val TAG = "IYoungAssistScreen"
     private const val JPEG_QUALITY = 88
     private const val OCR_WAIT_MS = 4_000L
 
@@ -104,7 +104,7 @@ internal object AssistScreen {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        MikaLog.w(TAG, "text recognition failed", e)
+        IYoungLog.w(TAG, "text recognition failed", e)
         null
     }
 }

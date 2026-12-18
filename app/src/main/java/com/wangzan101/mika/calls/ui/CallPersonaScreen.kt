@@ -35,19 +35,19 @@ import com.wangzan101.mika.ui.components.ActionSheet
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.NoticeBanner
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SheetAction
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,7 +105,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
         }
 
         GroupCard {
-            ListRow(MikaIcons.Person, stringResource(R.string.call_persona_owner_name), first = true,
+            ListRow(IYoungIcons.Person, stringResource(R.string.call_persona_owner_name), first = true,
                 detail = cfg.ownerName.ifBlank { stringResource(R.string.call_persona_owner_name_empty) },
                 onClick = if (editable) ({ error = null; editingName = true }) else null,
                 modifier = Modifier.testTag("call-persona-owner-name")) { RowChevron() }
@@ -126,13 +126,13 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
                         modifier = Modifier.testTag("call-persona-card-${card.id}")) {
                         IconButton(onClick = { error = null; cardActions = card }, enabled = editable,
                             modifier = Modifier.testTag("call-persona-card-edit-${card.id}")) {
-                            Icon(MikaIcons.Edit, stringResource(R.string.call_persona_card_edit), tint = MikaTheme.colors.ink3)
+                            Icon(IYoungIcons.Edit, stringResource(R.string.call_persona_card_edit), tint = IYoungTheme.colors.ink3)
                         }
                     }
                 }
             }
         }
-        MikaButton(stringResource(R.string.call_persona_card_add),
+        IYoungButton(stringResource(R.string.call_persona_card_add),
             { error = null; editingCard = PersonaCard("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-card-add"),
             enabled = editable && cfg.personas.size < CallPersonaStore.MAX_CARDS)
@@ -143,11 +143,11 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
                 ListRow(null, item.key, item.value.ifBlank { stringResource(R.string.call_persona_profile_empty) }, first = i == 0,
                     titleMaxLines = 1, onClick = if (editable) ({ error = null; editingOwner = i to item }) else null,
                     modifier = Modifier.testTag("call-persona-profile-$i")) {
-                    MikaSwitch(item.on, { on -> run { store.saveOwner(i, item.copy(on = on)) } }, enabled = editable)
+                    IYoungSwitch(item.on, { on -> run { store.saveOwner(i, item.copy(on = on)) } }, enabled = editable)
                 }
             }
         }
-        MikaButton(stringResource(R.string.call_persona_profile_add),
+        IYoungButton(stringResource(R.string.call_persona_profile_add),
             { error = null; editingOwner = null to OwnerItem("", "", true) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-profile-add"),
             enabled = editable && cfg.owner.size < CallPersonaStore.MAX_OWNER_ITEMS)
@@ -155,8 +155,8 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
 
     cardActions?.let { card ->
         val actions = buildList {
-            add(SheetAction(stringResource(R.string.call_persona_card_edit), MikaIcons.Edit) { cardActions = null; editingCard = card })
-            if (cfg.personas.size > 1) add(SheetAction(stringResource(R.string.call_persona_card_delete), MikaIcons.Trash, destructive = true) {
+            add(SheetAction(stringResource(R.string.call_persona_card_edit), IYoungIcons.Edit) { cardActions = null; editingCard = card })
+            if (cfg.personas.size > 1) add(SheetAction(stringResource(R.string.call_persona_card_delete), IYoungIcons.Trash, destructive = true) {
                 cardActions = null
                 run { store.deleteCard(card.id) }
             })
@@ -183,7 +183,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
 private fun CardEditor(
     card: PersonaCard, saving: Boolean, saveError: String?, onChange: () -> Unit, onDismiss: () -> Unit, onSave: (PersonaCard) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var name by remember(card) { mutableStateOf(card.name) }
     var who by remember(card) { mutableStateOf(card.who) }
     var examples by remember(card) { mutableStateOf(card.examples) }
@@ -192,26 +192,26 @@ private fun CardEditor(
     var whoami by remember(card) { mutableStateOf(card.whoami) }
     var thinking by remember(card) { mutableStateOf(card.thinking) }
     var okay by remember(card) { mutableStateOf(card.okay) }
-    MikaDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-card-editor"),
+    IYoungDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-card-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(stringResource(if (card.id.isBlank()) R.string.call_persona_card_add else R.string.call_persona_card_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.call_persona_card_note), style = MikaType.Hint, color = c.ink3)
+                Text(stringResource(R.string.call_persona_card_note), style = IYoungType.Hint, color = c.ink3)
                 @Composable fun field(value: String, set: (String) -> Unit, label: Int, max: Int, tag: String, lines: Int = 1) =
-                    MikaTextField(value, { set(it.take(max)); onChange() }, Modifier.testTag("call-persona-card-$tag"),
+                    IYoungTextField(value, { set(it.take(max)); onChange() }, Modifier.testTag("call-persona-card-$tag"),
                         enabled = !saving, label = { Text(stringResource(label)) },
                         singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else lines + 4)
                 field(name, { name = it }, R.string.call_persona_card_name, CallPersonaStore.MAX_NAME_CHARS, "name")
                 field(who, { who = it }, R.string.call_persona_card_who, CallPersonaStore.MAX_WHO_CHARS, "who", lines = 3)
                 field(examples, { examples = it }, R.string.call_persona_card_examples, CallPersonaStore.MAX_EXAMPLES_CHARS, "examples", lines = 4)
-                Text(stringResource(R.string.call_persona_card_lines), style = MikaType.Label, color = c.ink2)
+                Text(stringResource(R.string.call_persona_card_lines), style = IYoungType.Label, color = c.ink2)
                 field(hear, { hear = it }, R.string.call_persona_card_hear, CallPersonaStore.MAX_LINE_CHARS, "hear")
                 field(wait, { wait = it }, R.string.call_persona_card_wait, CallPersonaStore.MAX_LINE_CHARS, "wait")
                 field(whoami, { whoami = it }, R.string.call_persona_card_whoami, CallPersonaStore.MAX_LINE_CHARS, "whoami")
                 field(thinking, { thinking = it }, R.string.call_persona_card_thinking, CallPersonaStore.MAX_LINE_CHARS, "thinking")
                 field(okay, { okay = it }, R.string.call_persona_card_okay, CallPersonaStore.MAX_LINE_CHARS, "okay")
-                saveError?.let { Text(it, style = MikaType.Hint, color = c.bad) }
+                saveError?.let { Text(it, style = IYoungType.Hint, color = c.bad) }
             }
         },
         confirmButton = {
@@ -230,20 +230,20 @@ private fun OwnerEditor(
     item: OwnerItem, isNew: Boolean, saving: Boolean, saveError: String?, onChange: () -> Unit,
     onDismiss: () -> Unit, onSave: (OwnerItem) -> Unit, onDelete: (() -> Unit)?,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var key by remember(item) { mutableStateOf(item.key) }
     var value by remember(item) { mutableStateOf(item.value) }
-    MikaDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-profile-editor"),
+    IYoungDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-profile-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(stringResource(if (isNew) R.string.call_persona_profile_add else R.string.call_persona_profile_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                MikaTextField(key, { key = it.take(CallPersonaStore.MAX_KEY_CHARS); onChange() }, Modifier.testTag("call-persona-profile-key"),
+                IYoungTextField(key, { key = it.take(CallPersonaStore.MAX_KEY_CHARS); onChange() }, Modifier.testTag("call-persona-profile-key"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_persona_profile_key)) }, singleLine = true)
-                MikaTextField(value, { value = it.take(CallPersonaStore.MAX_VALUE_CHARS); onChange() },
+                IYoungTextField(value, { value = it.take(CallPersonaStore.MAX_VALUE_CHARS); onChange() },
                     Modifier.testTag("call-persona-profile-value"), enabled = !saving,
                     label = { Text(stringResource(R.string.call_persona_profile_value)) }, minLines = 1, maxLines = 4)
-                saveError?.let { Text(it, style = MikaType.Hint, color = c.bad) }
+                saveError?.let { Text(it, style = IYoungType.Hint, color = c.bad) }
                 if (onDelete != null) TextButton(onDelete, Modifier.testTag("call-persona-profile-delete"), enabled = !saving) {
                     Text(stringResource(R.string.call_persona_profile_delete), color = c.bad)
                 }
@@ -261,16 +261,16 @@ private fun OwnerEditor(
 private fun OwnerNameEditor(
     current: String, saving: Boolean, saveError: String?, onChange: () -> Unit, onDismiss: () -> Unit, onSave: (String) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var name by remember(current) { mutableStateOf(current) }
-    MikaDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-owner-name-editor"),
+    IYoungDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-owner-name-editor"),
         title = { Text(stringResource(R.string.call_persona_owner_name)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.call_persona_owner_name_note), style = MikaType.Hint, color = c.ink3)
-                MikaTextField(name, { name = it.take(CallPersonaStore.MAX_NAME_CHARS); onChange() },
+                Text(stringResource(R.string.call_persona_owner_name_note), style = IYoungType.Hint, color = c.ink3)
+                IYoungTextField(name, { name = it.take(CallPersonaStore.MAX_NAME_CHARS); onChange() },
                     Modifier.testTag("call-persona-owner-name-field"), enabled = !saving, singleLine = true)
-                saveError?.let { Text(it, style = MikaType.Hint, color = c.bad) }
+                saveError?.let { Text(it, style = IYoungType.Hint, color = c.bad) }
             }
         },
         confirmButton = {

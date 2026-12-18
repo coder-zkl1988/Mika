@@ -17,7 +17,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport.pollUntil
 import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.core.model.ChatModel
@@ -51,7 +51,7 @@ class SteerEditingDeviceTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val app get() = context.applicationContext as MikaApp
+    private val app get() = context.applicationContext as IYoungApp
     private val vm get() = app.chat
     private val script = ScriptedModel()
     private val release = CompletableDeferred<Unit>()

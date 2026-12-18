@@ -6,7 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.wangzan101.mika.ui.openInBrowser
 import com.wangzan101.mika.settings.Vendor
 import com.wangzan101.mika.settings.Vendors
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -44,18 +44,18 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CancellationException
 
 /**
  * 设置 › 模型 › 视频模型:和图片模型页一个样子。已接服务商里能生成视频的([VideoProviders.compatible])一家一组,
  * 模型直接单选([VideoBackend.models]),选中的那一行右边「试生成」;以前在这页单独加的视频服务照旧列成一组,能选、能删。
- * 时长、比例、清晰度由 Mika 每次按用户的话定,不在这里设。存着的选择对不上现在的服务商时说明原因,任务里也不会用它。
+ * 时长、比例、清晰度由 iYoung 每次按用户的话定,不在这里设。存着的选择对不上现在的服务商时说明原因,任务里也不会用它。
  * 和语音转写、声音模型一样不在 [com.wangzan101.mika.core.model.ModelRole] 里。
  */
 @Composable
@@ -89,7 +89,7 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
     val state by settings.state.collectAsState()
     val providers by store.providers.collectAsState()
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val trials = remember(scope) { MediaTrials<VideoChoice>(scope) }
     val tests by trials.states.collectAsState()
     val compatible = VideoProviders.compatible(providers)
@@ -168,7 +168,7 @@ internal fun ownVideoKeyPage(v: Vendor): Boolean =
 /** 只做视频的一家的填 Key 页:地址是这家官方的,填 Key 保存,存好选中它的第一个模型,回到视频模型页。 */
 @Composable
 private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val backend = vendor.video.firstNotNullOfOrNull { VideoBackends.of(it) } ?: return
     val url = backend.defaultBaseUrl ?: return
@@ -177,7 +177,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
         GroupCard(Modifier.padding(top = 8.dp)) {
             // 地址是这家官方的,只显示不让改
             androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(tr(R.string.models_url), style = MikaType.Body, color = c.ink)
+                Text(tr(R.string.models_url), style = IYoungType.Body, color = c.ink)
                 Text(url, Modifier.padding(top = 4.dp), fontSize = 13.5.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.ink2)
             }
             InputRow("API Key", key, onChange = { key = it }, placeholder = "sk-…", secret = true, first = false, modifier = Modifier.testTag("video-vendor-key"))
@@ -186,11 +186,11 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
             Text(
                 ModelSetupCopy.KEY_WEBSITE + " ↗",
                 Modifier.padding(start = 16.dp, top = 8.dp).clickable { openInBrowser(context, site) },
-                style = MikaType.Caption, color = c.ink,
+                style = IYoungType.Caption, color = c.ink,
             )
         }
         FooterNote(tr(R.string.models_key_note))
-        MikaButton(
+        IYoungButton(
             tr(R.string.save),
             onClick = { settings.addService(vendor.name, url, key.trim(), backend.id, backend.models.first()); onDone() },
             enabled = key.isNotBlank(),

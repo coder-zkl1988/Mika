@@ -21,10 +21,10 @@ import com.wangzan101.mika.calls.CallActionResult
 import com.wangzan101.mika.calls.CallHistory
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -45,7 +45,7 @@ internal fun CallFollowUpDraft(
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
 
     if (draft != null) {
         Column(
@@ -64,7 +64,7 @@ internal fun CallFollowUpDraft(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                MikaButton(
+                IYoungButton(
                     text = stringResource(R.string.calls_draft_copy),
                     onClick = {
                         context.getSystemService(ClipboardManager::class.java)?.let { clipboard ->
@@ -77,7 +77,7 @@ internal fun CallFollowUpDraft(
                     modifier = Modifier.testTag("call-draft-copy"),
                 )
                 if (onSave != null) {
-                    MikaButton(
+                    IYoungButton(
                         text = stringResource(R.string.calls_draft_edit),
                         onClick = { text = draft; error = false; editing = true },
                         kind = ButtonKind.Text,
@@ -88,7 +88,7 @@ internal fun CallFollowUpDraft(
             }
         }
     } else if (onSave != null) {
-        MikaButton(
+        IYoungButton(
             text = stringResource(R.string.calls_draft_create),
             onClick = { text = ""; error = false; editing = true },
             kind = ButtonKind.Tonal,
@@ -97,12 +97,12 @@ internal fun CallFollowUpDraft(
         )
     }
 
-    if (editing && onSave != null) MikaDialog(
+    if (editing && onSave != null) IYoungDialog(
         onDismissRequest = { if (!saving) editing = false },
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MikaTextField(
+                IYoungTextField(
                     value = text,
                     onValueChange = { if (it.length <= CallHistory.MAX_DRAFT_LENGTH) { text = it; error = false } },
                     enabled = !saving,

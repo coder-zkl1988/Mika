@@ -32,7 +32,7 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
 
     override fun scriptsAvailable(): Boolean = SandboxState.get(app).status.value !is SandboxStatus.Unsupported
 
-    override suspend fun askMika(appId: String, goal: String): String {
+    override suspend fun askIYoung(appId: String, goal: String): String {
         val conversation = MiniApps.get(app).conversationFor(appId) ?: error("no mini app $appId")
         TaskService.startFromPage(app, goal, conversation)
         return "started"

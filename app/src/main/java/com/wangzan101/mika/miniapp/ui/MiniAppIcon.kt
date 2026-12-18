@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.miniapp.MiniAppShortcuts
 import com.wangzan101.mika.miniapp.MiniApps
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -37,7 +37,7 @@ fun MiniAppIcon(id: String, name: String, version: Int, size: Dp, modifier: Modi
     val image by produceState<ImageBitmap?>(null, id, version) {
         value = withContext(Dispatchers.IO) { MiniAppShortcuts.icon(MiniApps.get(context).store, id)?.asImageBitmap() }
     }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val shape = RoundedCornerShape(size * 0.28f)
     Box(modifier.size(size).clip(shape).background(c.ink), contentAlignment = Alignment.Center) {
         val img = image

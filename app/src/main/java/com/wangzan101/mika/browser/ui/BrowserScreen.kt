@@ -29,10 +29,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.wangzan101.mika.browser.PageAskMode
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -70,14 +70,14 @@ import com.wangzan101.mika.browser.AppLinkAsk
 import com.wangzan101.mika.core.cap.web.WebUrlPolicy
 import com.wangzan101.mika.core.screen.uistate.PageDialog
 import com.wangzan101.mika.ui.components.PageBackground
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 浏览器页(侧栏「浏览器」):没有打开的网页时是起始页([BrowserStart]:搜索框、常用网站、最近打开),
  * 打开了是网页([BrowserPageBar] + 网页 + [BrowserToolbar],「更多」是 [BrowserMoreSheet])。
- * 网页底下是「问问 Mika」([PageAskBar]):对着这一页问,这一页借给那个任务当它的当前网页标签;干活时网页下半截盖一块对话面板
- * ([PagePanel]),页面四周亮一圈光边([PageGlow]);你一摸页面 Mika 就暂停,面板收成小卡片([PageCard]),顶上一条「继续」([PausedBanner])。
- * 选中网页上的文字时,文字选择菜单里多一项「问 Mika」,选中的字带进去。状态在 [PageChat]。
+ * 网页底下是「问问 iYoung」([PageAskBar]):对着这一页问,这一页借给那个任务当它的当前网页标签;干活时网页下半截盖一块对话面板
+ * ([PagePanel]),页面四周亮一圈光边([PageGlow]);你一摸页面 iYoung 就暂停,面板收成小卡片([PageCard]),顶上一条「继续」([PausedBanner])。
+ * 选中网页上的文字时,文字选择菜单里多一项「问 iYoung」,选中的字带进去。状态在 [PageChat]。
  * 系统返回键先在网页里后退,退不了回到起始页,起始页上再按回到进来的地方。
  * 网页视图放在进程里([UserBrowser]),转屏时接着用;离开这一页(不是转屏、也没有别处的浏览器页)时关掉。
  */
@@ -232,7 +232,7 @@ fun BrowserScreen(
                 if (loginBanner) LoginBanner(desktop = p.desktop, onDone = browser::confirmLogin)
                 val mode = chat.mode
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    // 网页视图由 UserBrowser 放进这个容器(换了标签也放进同一个);手指按下告诉借着页面的任务,选中文字时菜单里有「问 Mika」
+                    // 网页视图由 UserBrowser 放进这个容器(换了标签也放进同一个);手指按下告诉借着页面的任务,选中文字时菜单里有「问 iYoung」
                     AndroidView(
                         factory = { ctx ->
                             PageFrame(ctx, onTouch = chat::touched, onAsk = { done ->
@@ -436,13 +436,13 @@ private fun chooserMimeTypes(params: WebChromeClient.FileChooserParams): Array<S
 
 @Composable
 private fun WebPermissionDialog(site: String, what: String, onAllow: () -> Unit, onDeny: () -> Unit) {
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDeny,
         title = { Text(site) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(tr(R.string.browser_permission_ask))
-                Text(what, style = MikaType.BodyStrong)
+                Text(what, style = IYoungType.BodyStrong)
             }
         },
         confirmButton = { TextButton(onClick = onAllow) { Text(tr(R.string.browser_permission_allow)) } },
@@ -453,7 +453,7 @@ private fun WebPermissionDialog(site: String, what: String, onAllow: () -> Unit,
 /** 网页想打开 App:说清是哪个 App(或去应用商店),用户点「打开」才交给系统。 */
 @Composable
 private fun AppLinkDialog(ask: AppLinkAsk, onOpen: () -> Unit, onCancel: () -> Unit) {
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onCancel,
         title = { Text(ask.appName?.let { tr(R.string.browser_app_link_ask_named, it) } ?: tr(R.string.browser_app_link_ask_any)) },
         text = { Text(tr(if (ask.store) R.string.browser_app_link_store_body else R.string.browser_app_link_body)) },
@@ -487,14 +487,14 @@ private fun openOutside(context: Context, url: String): String? = try {
 private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
     var input by remember(d) { mutableStateOf(d.defaultText.orEmpty()) }
     val leave = d.kind == PageDialog.BEFORE_UNLOAD
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = { answer(false, null) },
         title = { Text(if (leave) tr(R.string.browser_leave_q) else tr(R.string.browser_page_says)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (d.message.isNotBlank()) Text(d.message)
                 if (leave && d.message.isBlank()) Text(tr(R.string.browser_leave_body))
-                if (d.kind == PageDialog.PROMPT) MikaTextField(input, { input = it }, singleLine = true)
+                if (d.kind == PageDialog.PROMPT) IYoungTextField(input, { input = it }, singleLine = true)
             }
         },
         confirmButton = {

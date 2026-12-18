@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">Enterprise sign-in</string>
+    <string name="harness_scope">Your browser signs you in to company models. New enterprise chats sync messages and original attachments up to 200 MB each. Choose older chats individually.</string>
+    <string name="harness_server">Enterprise server</string>
+    <string name="harness_models">Enterprise models</string>
+    <string name="harness_no_models">No models have been assigned to this account.</string>
+    <string name="harness_vision">Vision</string>
+    <string name="harness_no_tools">No tools</string>
+    <string name="harness_address_error">Enter an HTTPS server address without a path.</string>
+    <string name="harness_version_error">This server does not support enterprise sign-in.</string>
+    <string name="harness_denied">Sign-in failed or was declined. Try again.</string>
+    <string name="harness_storage">Could not save account data on this device.</string>
+    <string name="harness_unavailable">Service unavailable. Check your network and try again.</string>
+    <string name="harness_logout_notice">Enterprise models and synced history will be hidden. Your original local chats will stay on this device.</string>
+    <string name="harness_logout_unconfirmed">Signed out on this phone. Server sign-out could not be confirmed.</string>
+</resources>

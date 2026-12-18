@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -53,7 +53,7 @@ fun VoiceCallBall(
     near: Color = NearColor,
     far: Color = FarColor,
 ) {
-    val reduceMotion = MikaTheme.reduceMotion
+    val reduceMotion = IYoungTheme.reduceMotion
     val ball = remember(dotCount) { DotBall(dotCount) }
     var timeNanos by remember { mutableLongStateOf(0L) }
     val lifecycleOwner = LocalLifecycleOwner.current

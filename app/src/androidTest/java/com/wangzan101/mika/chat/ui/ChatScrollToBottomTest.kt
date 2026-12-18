@@ -20,7 +20,7 @@ import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.RecommendedTaskStore
 import com.wangzan101.mika.takeover.Takeover
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,7 +79,7 @@ class ChatScrollToBottomTest {
 
     private fun show(vm: ChatViewModel, reduceMotion: Boolean = false) {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ChatScreen(
                     vm,
                     Prerequisites.Check(emptyList()),

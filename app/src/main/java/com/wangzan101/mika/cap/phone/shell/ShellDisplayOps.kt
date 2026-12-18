@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.annotation.SuppressLint
 import android.content.pm.ActivityInfo
 import android.os.Build
@@ -31,7 +31,7 @@ internal fun ShellService.pokeDisplay(displayId: Int): Boolean {
         method.invoke(power, displayId, SystemClock.uptimeMillis(), DisplayAwake.EVENT_TOUCH, 0)
         true
     } catch (t: Throwable) {
-        MikaLog.w(TAG, "userActivity failed, display keep-awake off", t)
+        IYoungLog.w(TAG, "userActivity failed, display keep-awake off", t)
         false
     }
 }
@@ -49,7 +49,7 @@ internal fun ShellService.ownDisplay(displayId: Int): Boolean = synchronized(dis
 
 /**
  * STEAL_TOP_FOCUS_DISABLED 保住主屏焦点,但有的系统因此不再采纳后台 Activity 的转屏请求。
- * 有 Mika 的屏时开一个方向监听,只纠正自己这块屏的方向,保留原来的焦点隔离。
+ * 有 iYoung 的屏时开一个方向监听,只纠正自己这块屏的方向,保留原来的焦点隔离。
  * 监听在锁外建(注册要走 binder);两次建屏同时进来时只留一个,多出来的关掉。
  */
 internal fun ShellService.ensureOrientationWatch() {
@@ -62,7 +62,7 @@ internal fun ShellService.ensureOrientationWatch() {
             onTaskRemoved = { taskId -> requestedOrientations.remove(taskId) },
             sync = ::syncDisplayOrientations,
         )
-    }.onFailure { MikaLog.w(TAG, "display orientation watcher unavailable", it) }.getOrNull() ?: return
+    }.onFailure { IYoungLog.w(TAG, "display orientation watcher unavailable", it) }.getOrNull() ?: return
     val spare = synchronized(displays) {
         if (orientationWatch == null && displays.isNotEmpty()) { orientationWatch = watch; null } else watch
     }
@@ -101,11 +101,11 @@ internal fun ShellService.syncDisplayOrientations() {
             if (method.parameterTypes.size == 3) method.invoke(wm, id, rotation, "mika") else method.invoke(wm, id, rotation)
         }.isSuccess
         if (!ok) exec("wm", "user-rotation", "-d", "$id", "lock", "$rotation")
-    }.onFailure { MikaLog.w(TAG, "orientation sync failed on display $id", it) }
+    }.onFailure { IYoungLog.w(TAG, "orientation sync failed on display $id", it) }
 }
 
 /**
- * 只设置刚建好的 Mika 屏,不改主屏。有的系统会把新建的外接/虚拟屏默认设成 freeform,
+ * 只设置刚建好的 iYoung 屏,不改主屏。有的系统会把新建的外接/虚拟屏默认设成 freeform,
  * App 因此缩成小窗,无障碍坐标还会受窗口缩放影响。建屏后、启动任何页面前明确使用全屏模式,
  * 后续的 App 启动、页面跳转和从主屏挪回来的任务都沿用这块屏的策略。
  */
@@ -116,9 +116,9 @@ internal fun ShellService.setFullscreenWindowingMode(displayId: Int) {
         // WindowConfiguration.WINDOWING_MODE_FULLSCREEN = 1 (隐藏常量)
         wm.javaClass.getMethod("setWindowingMode", Int::class.java, Int::class.java).invoke(wm, displayId, 1)
     }.onFailure {
-        MikaLog.w(TAG, "setWindowingMode failed, falling back to wm", it)
+        IYoungLog.w(TAG, "setWindowingMode failed, falling back to wm", it)
         if (exec("wm", "set-display-windowing-mode", "-d", "$displayId", "1") != 0) {
-            MikaLog.w(TAG, "could not set fullscreen windowing mode on display $displayId")
+            IYoungLog.w(TAG, "could not set fullscreen windowing mode on display $displayId")
         }
     }
 }
@@ -129,5 +129,5 @@ internal fun ShellService.setImePolicy(displayId: Int) {
     runCatching {
         val wm = Class.forName("android.view.WindowManagerGlobal").getMethod("getWindowManagerService").invoke(null)!!
         wm.javaClass.getMethod("setDisplayImePolicy", Int::class.java, Int::class.java).invoke(wm, displayId, IME_POLICY)
-    }.onFailure { MikaLog.w(TAG, "setDisplayImePolicy failed", it) }
+    }.onFailure { IYoungLog.w(TAG, "setDisplayImePolicy failed", it) }
 }

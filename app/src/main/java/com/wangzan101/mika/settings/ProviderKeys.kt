@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.core.model.KeyLedger
 import com.wangzan101.mika.core.model.KeyPoolManager
 import kotlinx.coroutines.flow.StateFlow
@@ -90,6 +91,7 @@ val ProviderStore.rejectedProviderKeys: StateFlow<Map<String, Set<String>>> get(
 fun ProviderStore.reactivateProviderKeys(providerId: String) = KeyPoolManager.shared.reactivate(providerId)
 
 internal fun ProviderStore.setKey(providerId: String, apiKey: String) {
+    if (provider(providerId)?.isHarness == true) return
     keys = if (apiKey.isEmpty()) keys - providerId else keys + (providerId to encode(cipher.encrypt(apiKey.toByteArray())))
     writeAtomically(keyFile, keysJson())
     val revisions = _providerKeyRevisions.value

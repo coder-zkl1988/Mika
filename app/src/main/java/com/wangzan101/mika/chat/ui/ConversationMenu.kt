@@ -47,11 +47,11 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.Project
 import com.wangzan101.mika.ui.components.GlassBlurSupported
 import com.wangzan101.mika.ui.components.floatShadow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -92,21 +92,21 @@ internal fun ConversationMenu(
     onSelect: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     LongPressMenu(
         bounds, progress, pane = stringResource(R.string.drawer_actions), tag = "drawer-menu",
         entries = listOfNotNull(
-            MenuEntry(stringResource(R.string.drawer_select), MikaIcons.ListChecks, "drawer-menu-select", onClick = onSelect),
-            if (item.archived) null else MenuEntry(stringResource(if (item.pinned) R.string.unpin else R.string.pin), MikaIcons.Pin, "drawer-menu-pin", onClick = onPin),
+            MenuEntry(stringResource(R.string.drawer_select), IYoungIcons.ListChecks, "drawer-menu-select", onClick = onSelect),
+            if (item.archived) null else MenuEntry(stringResource(if (item.pinned) R.string.unpin else R.string.pin), IYoungIcons.Pin, "drawer-menu-pin", onClick = onPin),
             when {
-                item.archived -> MenuEntry(stringResource(R.string.drawer_unarchive), MikaIcons.Archive, "drawer-menu-unarchive", onClick = onUnarchive)
-                item.saved && !item.running -> MenuEntry(stringResource(R.string.drawer_archive), MikaIcons.Archive, "drawer-menu-archive", onClick = onArchive)
+                item.archived -> MenuEntry(stringResource(R.string.drawer_unarchive), IYoungIcons.Archive, "drawer-menu-unarchive", onClick = onUnarchive)
+                item.saved && !item.running -> MenuEntry(stringResource(R.string.drawer_archive), IYoungIcons.Archive, "drawer-menu-archive", onClick = onArchive)
                 else -> null
             },
-            MenuEntry(stringResource(R.string.drawer_rename), MikaIcons.Edit, "drawer-menu-rename", onClick = onRename),
-            MenuEntry(stringResource(R.string.terminal_open), MikaIcons.Terminal, "drawer-menu-terminal", onClick = onTerminal),
-            MenuEntry(stringResource(R.string.export_conversation), MikaIcons.Share, "drawer-menu-export", onClick = onExport),
-            MenuEntry(stringResource(R.string.confirm_delete), MikaIcons.Trash, "drawer-menu-delete", c.bad, onDelete),
+            MenuEntry(stringResource(R.string.drawer_rename), IYoungIcons.Edit, "drawer-menu-rename", onClick = onRename),
+            MenuEntry(stringResource(R.string.terminal_open), IYoungIcons.Terminal, "drawer-menu-terminal", onClick = onTerminal),
+            MenuEntry(stringResource(R.string.export_conversation), IYoungIcons.Share, "drawer-menu-export", onClick = onExport),
+            MenuEntry(stringResource(R.string.confirm_delete), IYoungIcons.Trash, "drawer-menu-delete", c.bad, onDelete),
         ),
         onDismiss = onDismiss,
     ) { LiftedRow(item) }
@@ -125,15 +125,15 @@ internal fun ProjectMenu(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     LongPressMenu(
         bounds, progress, pane = stringResource(R.string.drawer_project_actions), tag = "drawer-project-menu",
         entries = listOf(
-            MenuEntry(stringResource(R.string.drawer_project_new_chat), MikaIcons.New, "project-menu-new-chat", onClick = onNewChat),
-            MenuEntry(stringResource(R.string.drawer_project_rename_title), MikaIcons.Edit, "project-menu-rename", onClick = onRename),
-            MenuEntry(stringResource(R.string.drawer_project_env), MikaIcons.Key, "project-menu-env", onClick = onEnv),
-            MenuEntry(stringResource(R.string.terminal_open), MikaIcons.Terminal, "project-menu-terminal", onClick = onTerminal),
-            MenuEntry(stringResource(R.string.confirm_delete), MikaIcons.Trash, "project-menu-delete", c.bad, onDelete),
+            MenuEntry(stringResource(R.string.drawer_project_new_chat), IYoungIcons.New, "project-menu-new-chat", onClick = onNewChat),
+            MenuEntry(stringResource(R.string.drawer_project_rename_title), IYoungIcons.Edit, "project-menu-rename", onClick = onRename),
+            MenuEntry(stringResource(R.string.drawer_project_env), IYoungIcons.Key, "project-menu-env", onClick = onEnv),
+            MenuEntry(stringResource(R.string.terminal_open), IYoungIcons.Terminal, "project-menu-terminal", onClick = onTerminal),
+            MenuEntry(stringResource(R.string.confirm_delete), IYoungIcons.Trash, "project-menu-delete", c.bad, onDelete),
         ),
         onDismiss = onDismiss,
     ) {
@@ -145,8 +145,8 @@ internal fun ProjectMenu(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-                Icon(MikaIcons.Folder, null, Modifier.size(16.dp), tint = c.ink2)
-                Text(project.name, style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(IYoungIcons.Folder, null, Modifier.size(16.dp), tint = c.ink2)
+                Text(project.name, style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -173,7 +173,7 @@ internal fun LongPressMenu(
     alignEnd: Boolean = false,
     lifted: @Composable () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val insets = WindowInsets.safeDrawing
     val view = LocalView.current
     val close = stringResource(R.string.collapse)
@@ -232,7 +232,7 @@ internal fun LongPressMenu(
 /** 抬起的那一行:和侧栏里那一行一样的内容,换成白底圆角、带阴影。 */
 @Composable
 private fun LiftedRow(item: DrawerConversation) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
         Modifier
             .floatShadow(c, NavShape)
@@ -246,11 +246,11 @@ private fun LiftedRow(item: DrawerConversation) {
 
 @Composable
 private fun MenuCard(content: @Composable () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
-        Modifier.floatShadow(c, MikaShapes.Card).clip(MikaShapes.Card)
+        Modifier.floatShadow(c, IYoungShapes.Card).clip(IYoungShapes.Card)
             .background(c.surface)
-            .border(0.5.dp, c.edge, MikaShapes.Card)
+            .border(0.5.dp, c.edge, IYoungShapes.Card)
             .semantics { popup() },
     ) { content() }
 }
@@ -264,8 +264,8 @@ private fun MenuItem(text: String, icon: ImageVector, tag: String, color: Color,
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, Modifier.weight(1f), style = MikaType.Body, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Icon(icon, null, Modifier.padding(start = 12.dp).size(MikaSize.Icon), tint = color)
+        Text(text, Modifier.weight(1f), style = IYoungType.Body, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, null, Modifier.padding(start = 12.dp).size(IYoungSize.Icon), tint = color)
     }
 }
 

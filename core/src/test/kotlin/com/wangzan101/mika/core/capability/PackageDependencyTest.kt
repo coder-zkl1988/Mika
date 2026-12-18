@@ -85,7 +85,7 @@ class PackageDependencyTest {
 
     /** App 能力层(cap/)可以用的包:core、能力自己、资源与构建信息、App 本身、日志、语言、媒体、设置、设备,以及留给清单组件的入口包。 */
     private val capAllowed = setOf(
-        "cap", "core", "R", "BuildConfig", "MikaApp", "diag", "i18n", "media", "settings", "device", "shell",
+        "cap", "core", "R", "BuildConfig", "IYoungApp", "diag", "i18n", "media", "settings", "device", "shell",
         "a11y", "assist", "sandbox", "setup", "web", "ui.theme",
     )
     private val appRef = Regex("""com\.wangzan101\.mika\.([A-Za-z_][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)""")

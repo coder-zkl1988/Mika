@@ -23,10 +23,10 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaCard
+import com.wangzan101.mika.ui.components.IYoungCard
 import com.wangzan101.mika.ui.components.SubPage
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.settings.ui.models.use
 
 /** 许可证页上第三方组件的数据;与仓库 licenses/THIRD_PARTY_NOTICES.md 的条目一一对应(LicensesTest 核对)。 */
@@ -49,7 +49,7 @@ object Licenses {
     private const val ASF_2002 = "Copyright 2002-2025 The Apache Software Foundation."
 
     val ENTRIES: List<Entry> get() = listOf(
-        Entry("Mika", "Apache-2.0", tr(R.string.licenses_note_mika)),
+        Entry("iYoung", "Apache-2.0", tr(R.string.licenses_note_app)),
         Entry("PRoot", "GPL-2.0-or-later", tr(R.string.licenses_note_proot, "5.4.0", GPL_SOURCE_OFFER)),
         Entry("talloc", "LGPL-3.0-or-later", tr(R.string.licenses_note_talloc, "2.4.3")),
         Entry("Apache Commons Compress", "Apache-2.0", tr(R.string.licenses_note_commons_compress, ASF_2002)),
@@ -75,7 +75,6 @@ object Licenses {
         Entry("commonmark-java", "BSD-2-Clause", tr(R.string.licenses_note_commonmark, "0.30.1",
             "Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java")),
         Entry("jsoup", "MIT", tr(R.string.licenses_note_jsoup, "1.18.3", "Copyright (c) 2009-2025 Jonathan Hedley. https://jsoup.org/")),
-        Entry("Haze", "Apache-2.0", tr(R.string.licenses_note_haze, "1.2.2", "https://github.com/chrisbanes/haze")),
         Entry("xterm.js", "MIT", tr(R.string.licenses_note_xterm, "5.5.0", "@xterm/addon-fit 0.10.0", "https://github.com/xtermjs/xterm.js")),
         Entry("Shizuku API", "Apache-2.0", tr(R.string.licenses_note_shizuku, "13.1.5", "https://github.com/RikkaApps/Shizuku-API")),
         Entry("MCP 服务品牌 logo（mcp/mcp-logos.json）", "CC0 1.0", tr(R.string.licenses_note_mcp_logos)),
@@ -97,37 +96,39 @@ object Licenses {
 }
 
 /**
- * 许可证页(关于页底部「Apache-2.0 开源许可」进来):先是许可证原文(assets/licenses/Apache-2.0.txt),
- * 下面列出随 Mika 发布的第三方组件,一个组件一行(名称、许可证),说明在行下面;页脚指向完整文本。
+ * 许可与声明页显示随包 NOTICE 和 Apache-2.0 许可原文，
+ * 下面列出随 iYoung 发布的第三方组件,一个组件一行(名称、许可证),说明在行下面。
  */
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val licenseText = remember {
-        runCatching { context.assets.open(LICENSE_ASSET).use { it.readBytes().decodeToString() } }.getOrDefault("")
+        listOf("legal/NOTICE", LICENSE_ASSET).mapNotNull { path ->
+            runCatching { context.assets.open(path).bufferedReader().use { it.readText().trimEnd() } }.getOrNull()
+        }.joinToString("\n\n")
     }
     val runtime = remember {
         runCatching { context.assets.open("runtime/packages.json").use { Licenses.runtimePackages(it.readBytes().decodeToString()) } }
             .getOrDefault(emptyList())
     }
-    val thirdParty = Licenses.ENTRIES.filter { it.name != "Mika" } + runtime
+    val thirdParty = Licenses.ENTRIES.filter { it.name != "iYoung" } + runtime
     SubPage(AboutCopy.LICENSE_TITLE, onBack) {
         if (licenseText.isNotEmpty()) {
-            MikaCard(Modifier.padding(bottom = 12.dp).testTag("license-text")) {
+            IYoungCard(Modifier.padding(bottom = 12.dp).testTag("license-text")) {
                 Text(
                     licenseText.trimEnd(), Modifier.padding(16.dp),
-                    style = MikaType.Micro.copy(fontFamily = FontFamily.Monospace),
-                    color = MikaTheme.colors.ink2,
+                    style = IYoungType.Micro.copy(fontFamily = FontFamily.Monospace),
+                    color = IYoungTheme.colors.ink2,
                 )
             }
         }
         GroupLabel(stringResource(R.string.licenses_third_party, thirdParty.size))
-        GroupCard(note = stringResource(R.string.licenses_footer)) {
+        GroupCard {
             thirdParty.forEachIndexed { i, e ->
                 Column {
                     ListRow(null, e.name, e.license, first = i == 0)
-                    Text(e.note, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), style = MikaType.Hint, color = MikaTheme.colors.ink2)
+                    Text(e.note, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink2)
                 }
             }
         }

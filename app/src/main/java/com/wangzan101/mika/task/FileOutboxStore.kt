@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.workspace.AtomicFiles
 import com.wangzan101.mika.i18n.tr
@@ -53,7 +53,7 @@ class FileOutboxStore(
                 records[id] = DeliveryRecord(peer, delivery, DeliveryState.valueOf(o.getValue("state").jsonPrimitive.content))
             }
         }.onFailure {
-            MikaLog.e("MikaOutbox", "outbox could not be read; preserving damaged file", it)
+            IYoungLog.e("IYoungOutbox", "outbox could not be read; preserving damaged file", it)
             AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt)
             records.clear()
         }

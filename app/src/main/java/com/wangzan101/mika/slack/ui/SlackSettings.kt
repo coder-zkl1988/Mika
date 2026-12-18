@@ -2,7 +2,7 @@ package com.wangzan101.mika.slack.ui
 
 import android.content.Intent
 import com.wangzan101.mika.core.run.ChannelPairing
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -52,15 +52,15 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -88,7 +88,7 @@ fun SlackSettingsScreen(
     runtime: SlackRuntime,
     onBack: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -169,12 +169,12 @@ fun SlackSettingsScreen(
                         Toast.makeText(context, context.getString(R.string.slack_manifest_copied), Toast.LENGTH_SHORT).show()
                     }
                     ListRow(
-                        icon = MikaIcons.Copy,
+                        icon = IYoungIcons.Copy,
                         title = stringResource(R.string.slack_step1_item1_title),
                         first = true,
                         onClick = copyManifest,
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.chat_copy),
                             onClick = copyManifest,
                             kind = ButtonKind.Tonal,
@@ -182,12 +182,12 @@ fun SlackSettingsScreen(
                         )
                     }
                     ListRow(
-                        icon = MikaIcons.External,
+                        icon = IYoungIcons.External,
                         title = stringResource(R.string.slack_step1_item2_title),
                         subtitle = stringResource(R.string.slack_step1_item2_sub),
                         onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.slack_open_short),
                             onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
                             kind = ButtonKind.Tonal,
@@ -195,7 +195,7 @@ fun SlackSettingsScreen(
                         )
                     }
                     ListRow(
-                        icon = MikaIcons.Key,
+                        icon = IYoungIcons.Key,
                         title = stringResource(R.string.slack_step1_item3_title),
                         subtitle = stringResource(R.string.slack_step1_item3_sub),
                     )
@@ -207,7 +207,7 @@ fun SlackSettingsScreen(
                         Modifier.fillMaxWidth().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        MikaTextField(
+                        IYoungTextField(
                             value = rawBotToken,
                             onValueChange = {
                                 rawBotToken = it
@@ -232,7 +232,7 @@ fun SlackSettingsScreen(
                                 }
                             },
                         )
-                        MikaTextField(
+                        IYoungTextField(
                             value = rawAppToken,
                             onValueChange = {
                                 rawAppToken = it
@@ -258,12 +258,12 @@ fun SlackSettingsScreen(
                             },
                         )
                         verifyError?.let { err ->
-                            Text(err, style = MikaType.Caption, color = c.bad)
+                            Text(err, style = IYoungType.Caption, color = c.bad)
                         }
                         pairingError?.let { err ->
-                            Text(err, style = MikaType.Caption, color = c.bad)
+                            Text(err, style = IYoungType.Caption, color = c.bad)
                         }
-                        MikaButton(
+                        IYoungButton(
                             text = stringResource(if (verifying) R.string.slack_verifying else R.string.slack_verify_tokens),
                             enabled = !verifying && rawBotToken.isNotBlank() && rawAppToken.isNotBlank(),
                             onClick = {
@@ -271,11 +271,11 @@ fun SlackSettingsScreen(
                                 val app = SlackApi.sanitizeToken(rawAppToken)
                                 if (!SlackApi.isValidBotTokenFormat(bot)) {
                                     verifyError = context.getString(R.string.slack_error_bot_token_format)
-                                    return@MikaButton
+                                    return@IYoungButton
                                 }
                                 if (!SlackApi.isValidAppTokenFormat(app)) {
                                     verifyError = context.getString(R.string.slack_error_app_token_format)
-                                    return@MikaButton
+                                    return@IYoungButton
                                 }
                                 verifying = true
                                 verifyError = null
@@ -309,8 +309,8 @@ fun SlackSettingsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            stringResource(R.string.slack_bot_verified, bot.user.ifBlank { "Mika" }, bot.team),
-                            style = MikaType.Body,
+                            stringResource(R.string.slack_bot_verified, bot.user.ifBlank { "iYoung" }, bot.team),
+                            style = IYoungType.Body,
                             color = c.ink,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -321,7 +321,7 @@ fun SlackSettingsScreen(
                         )
                         Text(
                             ChannelPairing.command(session.code),
-                            style = MikaType.Title.copy(fontFamily = FontFamily.Monospace),
+                            style = IYoungType.Title.copy(fontFamily = FontFamily.Monospace),
                             color = c.ink,
                         )
                     }
@@ -331,13 +331,13 @@ fun SlackSettingsScreen(
                         Toast.makeText(context, context.getString(R.string.slack_code_copied), Toast.LENGTH_SHORT).show()
                     }
                     ListRow(
-                        icon = MikaIcons.Copy,
+                        icon = IYoungIcons.Copy,
                         title = stringResource(R.string.slack_pair_step1_title),
                         subtitle = ChannelPairing.command(session.code),
                         first = true,
                         onClick = copyPair,
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.chat_copy),
                             onClick = copyPair,
                             kind = ButtonKind.Tonal,
@@ -345,7 +345,7 @@ fun SlackSettingsScreen(
                         )
                     }
                     ListRow(
-                        icon = MikaIcons.Message,
+                        icon = IYoungIcons.Message,
                         title = stringResource(R.string.slack_pair_step2_title),
                         subtitle = stringResource(R.string.slack_pair_step2_sub),
                         onClick = {
@@ -353,7 +353,7 @@ fun SlackSettingsScreen(
                             openUrl(session.dmUrl)
                         },
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.slack_open_dm_short),
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
@@ -375,7 +375,7 @@ fun SlackSettingsScreen(
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             Text(
                                 stringResource(R.string.slack_waiting_pair),
-                                style = MikaType.Caption,
+                                style = IYoungType.Caption,
                                 color = c.ink3,
                             )
                         }
@@ -427,31 +427,31 @@ fun SlackSettingsScreen(
             }
 
             StateCard(
-                icon = if (current is ChannelConnectionState.Connected) MikaIcons.Check else MikaIcons.Exclaim,
+                icon = if (current is ChannelConnectionState.Connected) IYoungIcons.Check else IYoungIcons.Exclaim,
                 title = statusTitle,
                 subtitle = statusBody,
                 tone = statusTone,
             )
 
             if (socketDisabled || current is ChannelConnectionState.NeedsBinding) {
-                MikaButton(stringResource(R.string.slack_open_portal), { openUrl(SlackApi.APPS_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
+                IYoungButton(stringResource(R.string.slack_open_portal), { openUrl(SlackApi.APPS_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
             }
 
             GroupLabel(stringResource(R.string.slack_account_section))
             GroupCard {
                 ListRow(
-                    icon = MikaIcons.Spark,
+                    icon = IYoungIcons.Spark,
                     title = stringResource(R.string.slack_workspace_label),
                     detail = bound.teamName.ifBlank { bound.teamId },
                     first = true,
                 )
                 ListRow(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(R.string.slack_owner_label),
                     detail = bound.ownerUserId,
                 )
                 ListRow(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(R.string.slack_receive_title),
                     onClick = {
                         val target = !bound.enabled
@@ -460,7 +460,7 @@ fun SlackSettingsScreen(
                         }
                     },
                 ) {
-                    MikaSwitch(
+                    IYoungSwitch(
                         checked = bound.enabled,
                         onCheckedChange = { target ->
                             scope.launch {
@@ -474,7 +474,7 @@ fun SlackSettingsScreen(
             GroupLabel(stringResource(R.string.slack_actions_section))
             GroupCard {
                 ListRow(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(if (sendingTest) R.string.slack_sending_test else R.string.slack_send_test),
                     first = true,
                     onClick = if (!sendingTest && bound.enabled) ({
@@ -497,12 +497,12 @@ fun SlackSettingsScreen(
                     }) else null,
                 )
                 ListRow(
-                    icon = MikaIcons.Refresh,
+                    icon = IYoungIcons.Refresh,
                     title = stringResource(R.string.slack_open_bot_dm),
                     onClick = { openUrl(SlackApi.dmDeepLink(bound.teamId, bound.botUserId)) },
                 )
                 ListRow(
-                    icon = MikaIcons.Exclaim,
+                    icon = IYoungIcons.Exclaim,
                     title = stringResource(R.string.slack_unbind),
                     titleColor = c.bad,
                     onClick = { confirmUnbind = true },
@@ -532,7 +532,7 @@ fun SlackSettingsScreen(
     }
 
     if (confirmUnbind) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmUnbind = false },
             title = { Text(stringResource(R.string.slack_unbind)) },
             text = { Text(stringResource(R.string.slack_unbind_confirm)) },

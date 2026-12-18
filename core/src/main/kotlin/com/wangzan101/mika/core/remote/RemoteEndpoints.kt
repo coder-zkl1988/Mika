@@ -41,7 +41,7 @@ class RemoteEndpoints(
     private val protocol: ProtocolEndpoint? = null,
     /** 别的 AI 经 MCP 交来的话进对话前台;为 null 时 MCP 是旧的任务工具。 */
     private val desk: ExternalDesk? = null,
-    /** 凭访问令牌连进来的 AI 记在这(让 AI 用 Mika 页列出来);为 null 时不记。 */
+    /** 凭访问令牌连进来的 AI 记在这(让 AI 用 iYoung 页列出来);为 null 时不记。 */
     private val tokenClients: TokenClients? = null,
 ) {
     private val companionApi = companion?.let(::CompanionApi)

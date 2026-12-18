@@ -36,13 +36,13 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SegmentedControl
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -134,14 +134,14 @@ object RunMetricsCopy {
 /** 「查看过程」顶上的一行小结;点一下展开时间去向、token 和步数。 */
 @Composable
 fun RunMetricsSummary(m: RunMetrics) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var open by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.testTag("run-metrics-summary")
             .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
     ) {
-        Text(RunMetricsCopy.summaryLine(m), style = MikaType.Caption, color = c.ink2)
-        Text(if (open) tr(R.string.collapse) else tr(R.string.metrics_where_time), Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.accent)
+        Text(RunMetricsCopy.summaryLine(m), style = IYoungType.Caption, color = c.ink2)
+        Text(if (open) tr(R.string.collapse) else tr(R.string.metrics_where_time), Modifier.padding(top = 2.dp), style = IYoungType.Hint, color = c.accent)
     }
     if (open) RunMetricsCopy.breakdown(m).forEach { (k, v) -> ListRow(null, k) { RowValue(v) } }
 }
@@ -188,8 +188,8 @@ fun RunStatsContent(
         GroupCard(note = RunMetricsCopy.STATS_NOTE) {
             ListRow(null, trPlural(R.plurals.metrics_summary_of, stats.runs), note = tr(R.string.metrics_summary_sub), first = true)
             RowActions {
-                MikaButton(RunMetricsCopy.COPY, onCopy, Modifier.testTag("run-stats-copy"), size = ButtonSize.Small)
-                MikaButton(RunMetricsCopy.SHARE, onShare, Modifier.testTag("run-stats-share"), kind = ButtonKind.Tonal, size = ButtonSize.Small)
+                IYoungButton(RunMetricsCopy.COPY, onCopy, Modifier.testTag("run-stats-copy"), size = ButtonSize.Small)
+                IYoungButton(RunMetricsCopy.SHARE, onShare, Modifier.testTag("run-stats-share"), kind = ButtonKind.Tonal, size = ButtonSize.Small)
             }
         }
     }

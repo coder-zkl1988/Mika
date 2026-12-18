@@ -1,6 +1,6 @@
 package com.wangzan101.mika.discord
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelLinkRuntime
@@ -94,7 +94,7 @@ class DiscordRuntime(
                     channel.replayPending()
                     // 补收离线期间的消息;补不到不挡实时收件
                     try { channel.catchUp() } catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { MikaLog.w(tag, "Discord catch-up failed", e) }
+                    catch (e: Exception) { IYoungLog.w(tag, "Discord catch-up failed", e) }
                 }
                 is DiscordGateway.Event.Message -> channel.handleIncoming(event.message)
             }
@@ -168,7 +168,7 @@ class DiscordRuntime(
     }
 
     companion object {
-        private const val TAG = "MikaDiscord"
+        private const val TAG = "IYoungDiscord"
         private const val SESSION_RESTART_MS = 1_000L
     }
 }

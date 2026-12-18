@@ -18,7 +18,7 @@ enum class AppOrigin { Own, Imported, Directory }
 @Serializable
 data class FeedState(val enabled: Boolean = false, val apps: List<String> = emptyList(), val triggerId: String? = null)
 
-/** Mika 起草的一条改进建议（设计稿 §11.5）：[text] 给人看，[goal] 可直接当迭代目标，[signal] 是起因。 */
+/** iYoung 起草的一条改进建议（设计稿 §11.5）：[text] 给人看，[goal] 可直接当迭代目标，[signal] 是起因。 */
 @Serializable
 data class Suggestion(val id: String, val text: String, val goal: String, val signal: String, val atMs: Long)
 

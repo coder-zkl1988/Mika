@@ -9,7 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.ExperimentalFoundationApi
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import com.wangzan101.mika.chat.Project
@@ -51,20 +51,20 @@ import androidx.compose.ui.unit.toSize
 import com.wangzan101.mika.ui.components.keepsKeyboard
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 侧栏「项目」段头(有项目时才出现)和它右边的「新建」。 */
 @Composable
 internal fun ProjectsHeader(onNewProject: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth().padding(end = SectionActionEnd), verticalAlignment = Alignment.Bottom) {
         Box(Modifier.weight(1f)) { SectionLabel(stringResource(R.string.drawer_projects)) }
         Row(
@@ -73,8 +73,8 @@ internal fun ProjectsHeader(onNewProject: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            Icon(MikaIcons.Plus, null, Modifier.size(12.dp), tint = c.ink2)
-            Text(stringResource(R.string.drawer_project_new_short), style = MikaType.Hint, color = c.ink2)
+            Icon(IYoungIcons.Plus, null, Modifier.size(12.dp), tint = c.ink2)
+            Text(stringResource(R.string.drawer_project_new_short), style = IYoungType.Hint, color = c.ink2)
         }
     }
 }
@@ -90,7 +90,7 @@ internal fun ProjectGroupHeader(
     onNewChat: () -> Unit,
     onActions: (Rect) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val haptic = LocalHapticFeedback.current
     val bounds = remember { mutableStateOf(Rect.Zero) }
     Row(
@@ -110,14 +110,14 @@ internal fun ProjectGroupHeader(
     ) {
         // 文件夹放进图标列,项目名落在第二条线上,比下面的对话略重,像组标题
         Box(Modifier.size(DrawerIconColumn), contentAlignment = Alignment.Center) {
-            Icon(MikaIcons.Folder, null, Modifier.size(16.dp), tint = c.ink)
+            Icon(IYoungIcons.Folder, null, Modifier.size(16.dp), tint = c.ink)
         }
         Spacer(Modifier.width(DrawerIconGap))
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(project.name, Modifier.weight(1f, fill = false).testTag("project-name"), style = ConversationTitleCurrent, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(MikaIcons.Chevron, null, Modifier.size(12.dp).rotate(if (collapsed) 0f else 90f), tint = c.ink3)
+            Icon(IYoungIcons.Chevron, null, Modifier.size(12.dp).rotate(if (collapsed) 0f else 90f), tint = c.ink3)
             // 展开时下面一眼能数清,只在收起时写有几条
-            if (collapsed && count > 0) Text("$count", style = MikaType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
+            if (collapsed && count > 0) Text("$count", style = IYoungType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
         }
         Box(
             Modifier.size(ProjectAddTarget).clip(CircleShape)
@@ -125,7 +125,7 @@ internal fun ProjectGroupHeader(
                 .testTag("project-new-chat"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Plus, stringResource(R.string.drawer_project_new_chat), Modifier.size(16.dp), tint = c.ink2)
+            Icon(IYoungIcons.Plus, stringResource(R.string.drawer_project_new_chat), Modifier.size(16.dp), tint = c.ink2)
         }
     }
 }
@@ -151,14 +151,14 @@ internal fun ProjectNameDialog(
     // 超长名字存不进去(ProjectStore 会拒绝),这里提前说明并禁用保存,别让弹窗关掉后什么都没发生。
     val tooLong = trimmed.length > ProjectStore.MAX_NAME
     val ok = trimmed.isNotEmpty() && !tooLong
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             KeyboardDismissArea {
                 Column {
-                description?.let { Text(it, Modifier.padding(bottom = 14.dp), style = MikaType.Body, color = MikaTheme.colors.ink2) }
-                MikaTextField(
+                description?.let { Text(it, Modifier.padding(bottom = 14.dp), style = IYoungType.Body, color = IYoungTheme.colors.ink2) }
+                IYoungTextField(
                     value, { value = it },
                     Modifier.fillMaxWidth().focusRequester(focus).keepsKeyboard().testTag("project-name-field"),
                     placeholder = { Text(placeholder) },
@@ -188,12 +188,12 @@ internal fun ProjectNameDialog(
 internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismiss: () -> Unit) {
     var value by remember(project.id) { mutableStateOf(TextFieldValue(ProjectEnvStore.format(store.get(project.id)))) }
     var badLine by remember(project.id) { mutableStateOf<String?>(null) }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.drawer_project_env_title, project.name)) },
         text = {
             KeyboardDismissArea {
-                MikaTextField(
+                IYoungTextField(
                     value, { value = it; badLine = null },
                     Modifier.fillMaxWidth().keepsKeyboard().testTag("project-env-field"),
                     placeholder = { Text("API_KEY=...") },
@@ -233,13 +233,13 @@ internal fun DeleteProjectDialog(
         if (impact.schedules > 0) trPlural(R.plurals.drawer_delete_many_schedules, impact.schedules, impact.schedules) else null,
         if (impact.keptChildren > 0) trPlural(R.plurals.drawer_delete_many_children, impact.keptChildren, impact.keptChildren) else null,
     ).joinToString("\n")
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.drawer_project_delete_title)) },
         text = { Text(body, Modifier.testTag("delete-project-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-project")) {
-                Text(stringResource(R.string.confirm_delete), color = MikaTheme.colors.bad)
+                Text(stringResource(R.string.confirm_delete), color = IYoungTheme.colors.bad)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

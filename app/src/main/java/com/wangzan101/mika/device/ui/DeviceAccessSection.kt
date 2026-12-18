@@ -37,18 +37,18 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.settings.ui.SettingsFocusKey
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.focusHighlightTarget
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -102,7 +102,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
         else -> null
     }
     ListRow(
-        MikaIcons.Lock, stringResource(R.string.device_local_title),
+        IYoungIcons.Lock, stringResource(R.string.device_local_title),
         subtitle = stringResource(sub ?: R.string.device_local_sub),
         first = true,
         tone = when {
@@ -116,25 +116,25 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
             // 从搜索找「锁屏凭据」也落到这一行
             .focusHighlightTarget(SettingsFocusKey.LOCK_SCREEN_CREDENTIAL),
     ) {
-        MikaSwitch(on, { v -> change({ settings.setEnabled(v) }) }, Modifier.testTag("device-access-enabled"), enabled = !busy)
+        IYoungSwitch(on, { v -> change({ settings.setEnabled(v) }) }, Modifier.testTag("device-access-enabled"), enabled = !busy)
     }
     ListRow(
-        MikaIcons.Screens, stringResource(R.string.device_virtual_display_title),
+        IYoungIcons.Screens, stringResource(R.string.device_virtual_display_title),
         subtitle = stringResource(R.string.device_virtual_display_sub),
         tone = TileTone.Neutral,
         modifier = Modifier.testTag("device-virtual-display-locked"),
     ) {
-        MikaSwitch(config.virtualDisplayWhileLocked, { v -> change({ settings.setVirtualDisplayWhileLocked(v) }) },
+        IYoungSwitch(config.virtualDisplayWhileLocked, { v -> change({ settings.setVirtualDisplayWhileLocked(v) }) },
             Modifier.testTag("device-access-virtual-display-enabled"), enabled = !busy)
     }
     if (on && config.kind != null) RowActions {
-        MikaButton(stringResource(R.string.device_access_clear), { change({ settings.clearCredential() }) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
+        IYoungButton(stringResource(R.string.device_access_clear), { change({ settings.clearCredential() }) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
     }
     if (failed && !editing) FooterNote(stringResource(R.string.device_access_save_failed))
     if (editing) {
         val keyboard = if (kind == CredentialKind.Pin) KeyboardType.NumberPassword else KeyboardType.Password
         val mismatch = repeat.isNotEmpty() && value != repeat
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { if (!busy) closeEditor() },
             title = { Text(stringResource(R.string.device_access_credential)) },
             text = {
@@ -151,7 +151,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
                         },
                         Modifier.fillMaxWidth(),
                     )
-                    MikaTextField(
+                    IYoungTextField(
                         value = value,
                         onValueChange = { if (!busy) value = it.take(64) },
                         modifier = Modifier.fillMaxWidth().testTag("device-access-credential"),
@@ -162,7 +162,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
                         keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
                         singleLine = true,
                     )
-                    MikaTextField(
+                    IYoungTextField(
                         value = repeat,
                         onValueChange = { if (!busy) repeat = it.take(64) },
                         modifier = Modifier.fillMaxWidth().testTag("device-access-repeat"),
@@ -176,14 +176,14 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
                     )
                     Text(
                         stringResource(if (kind == CredentialKind.Pin) R.string.device_access_pin_hint else R.string.device_access_password_hint),
-                        style = MikaType.Hint,
-                        color = MikaTheme.colors.ink3,
+                        style = IYoungType.Hint,
+                        color = IYoungTheme.colors.ink3,
                     )
                     if (failed) {
                         Text(
                             stringResource(R.string.device_access_save_failed),
-                            style = MikaType.Hint,
-                            color = MikaTheme.colors.bad,
+                            style = IYoungType.Hint,
+                            color = IYoungTheme.colors.bad,
                         )
                     }
                 }

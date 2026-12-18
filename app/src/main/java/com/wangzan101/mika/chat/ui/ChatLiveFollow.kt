@@ -59,7 +59,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
         val key = ex.runId ?: "${ex.startedAt}-${status.answer.hashCode()}"
         if (key == autoReadKey) return
         autoReadKey = key
-        vm.speak(status.answer)
+        vm.speak(MobileCards.read(status.answer).plain)
     }
 
     /** 把屏上这个对话正在跟的那一问一答停到一边(换到别的对话之前调用)。 */

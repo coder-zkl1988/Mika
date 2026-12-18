@@ -42,7 +42,7 @@
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
     <!-- 按住说话时录音，转成文字；用户浏览器里的网页要麦克风时也用它。 -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- 用户浏览器里的网页要摄像头（Mika 自己拍照走系统相机，不用这个权限）；网页请求时先弹框问用户。 -->
+    <!-- 用户浏览器里的网页要摄像头（iYoung 自己拍照走系统相机，不用这个权限）；网页请求时先弹框问用户。 -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- 用户浏览器里的网页要定位；网页请求时先弹框问用户。 -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -89,7 +89,7 @@
         tools:ignore="ProtectedPermissions" />
 
     <!-- 对话页附件可以拍照(走系统相机),声明用到相机、但不是必需:没有相机的设备照常安装。
-         有的系统按 APK 特征给应用分类,不声明时 Mika 可能被当成游戏、限制刷新率;这条声明要留着 -->
+         有的系统按 APK 特征给应用分类,不声明时 iYoung 可能被当成游戏、限制刷新率;这条声明要留着 -->
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
@@ -162,7 +162,7 @@
     </queries>
 
     <application
-        android:name=".MikaApp"
+        android:name=".IYoungApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -179,13 +179,13 @@
             android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Mika"
+            android:theme="@style/Theme.IYoung"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- 覆盖磁贴长按的系统默认应用详情页，直接回到 Mika。 -->
+            <!-- 覆盖磁贴长按的系统默认应用详情页，直接回到 iYoung。 -->
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -200,6 +200,22 @@
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- The browser return button only reopens iYoung. Authorization still uses the bound loopback listener. -->
+        <activity
+            android:name=".enterprise.ReturnToAppActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="sign-in" android:path="/return" />
             </intent-filter>
         </activity>
 
@@ -237,7 +253,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Mika" />
+            android:theme="@style/Theme.IYoung" />
 
         <!-- 小应用:只从 App 内进(侧栏、卡片、桌面快捷方式都经 App 自己的 intent),不导出。每个小应用在最近任务里各占一格:
              intent 按小应用 id 区分(setIdentifier),documentLaunchMode 让同一个小应用回到已有的那一格;转屏、深浅色不重建 -->
@@ -247,18 +263,18 @@
             android:documentLaunchMode="intoExisting"
             android:exported="false"
             android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Mika"
+            android:theme="@style/Theme.IYoung"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- 添加小应用(设计稿 §12.2):别的 App「打开方式」「分享」来的 .mikaapp,也接应用内的导入、目录下载、对话附件。
-             只收 content:// 地址(代码里再拒掉 file:// 和 Mika 自己的内容提供方);先给人看、点了添加才装 -->
+             只收 content:// 地址(代码里再拒掉 file:// 和 iYoung 自己的内容提供方);先给人看、点了添加才装 -->
         <activity
             android:name=".miniapp.MiniAppImportActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="true"
             android:label="@string/miniapp_import_title"
             android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Mika">
+            android:theme="@style/Theme.IYoung">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -284,7 +300,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Mika" />
+            android:theme="@style/Theme.IYoung" />
 
         <!-- 网页接管:把后台的网页标签(同一个 WebView)拿到主屏给用户处理 -->
         <activity
@@ -296,7 +312,7 @@
             android:taskAffinity=""
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- 兼容性自检在 Mika 虚拟屏上操作的测试页。对外开放只为让内置助手(shell)按组件名把它开到 Mika 的屏上:
+        <!-- 兼容性自检在 iYoung 虚拟屏上操作的测试页。对外开放只为让内置助手(shell)按组件名把它开到 iYoung 的屏上:
              调用方必须持有 INTERACT_ACROSS_USERS_FULL,shell 有,普通 App 没有;没有 intent-filter。单独一个任务,不进最近任务 -->
         <activity
             android:name=".selfcheck.SelfCheckTargetActivity"
@@ -566,7 +582,7 @@
                 android:resource="@xml/miniapp_files" />
         </provider>
 
-        <!-- 走网络代理时 Mika 自己下的更新安装包:只读交给系统安装器,不对外导出,安装时临时授权 -->
+        <!-- 走网络代理时 iYoung 自己下的更新安装包:只读交给系统安装器,不对外导出,安装时临时授权 -->
         <provider
             android:name=".about.UpdateFilesProvider"
             android:authorities="${applicationId}.updatefiles"

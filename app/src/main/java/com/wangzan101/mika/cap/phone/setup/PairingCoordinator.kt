@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.RemoteInput
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -36,7 +36,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 一次配对的全过程:找配对窗口、无障碍开着时自己读配对码([PairingCodeReader])、
  * 读不到就弹带输入框的通知、把码交给内置助手 [control]、显示结果。
- * 跟着进程走,不跟界面(用户在系统设置里看配对码时 Mika 的界面已经不在前台):由 [com.wangzan101.mika.cap.phone.PhoneServices] 建一份。
+ * 跟着进程走,不跟界面(用户在系统设置里看配对码时 iYoung 的界面已经不在前台):由 [com.wangzan101.mika.cap.phone.PhoneServices] 建一份。
  */
 class PairingCoordinator(context: Context, private val control: BuiltinShellControl) {
     private val app = context.applicationContext
@@ -133,7 +133,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         if (!DeveloperOptionsNavigator.awaitSettingsAfterPairing(service)) return@withContext
         runCatching {
             service.startActivity(Intent().setClassName(service, SystemIntents.MAIN_PAGE_CLASS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.onFailure { MikaLog.w(TAG, "could not return to Mika after pairing", it) }
+        }.onFailure { IYoungLog.w(TAG, "could not return to iYoung after pairing", it) }
     }
 
     /** 发出 [notice];没人理就隔一阵再弹,次数有上限。 */
@@ -188,14 +188,14 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
     }
 
     private companion object {
-        const val TAG = "MikaPairing"
+        const val TAG = "IYoungPairing"
         /** 配对窗口开着的时间有限;从最后一次 [begin] 起超过这么久没配上就不再找,下次 [begin] 再开始。 */
         const val WINDOW_MS = 10 * 60_000L
     }
 }
 
 /**
- * 通知输入框的落点。系统可能冻结后台的 Mika:收到广播时先解冻它,广播一结束又可能马上冻住,
+ * 通知输入框的落点。系统可能冻结后台的 iYoung:收到广播时先解冻它,广播一结束又可能马上冻住,
  * 配对停在半路。所以等配对做完(或最多 [HOLD_MS])再结束广播,这段时间进程算在处理广播,不会被当成后台冻住。
  */
 open class PairingCodeInput : BroadcastReceiver() {

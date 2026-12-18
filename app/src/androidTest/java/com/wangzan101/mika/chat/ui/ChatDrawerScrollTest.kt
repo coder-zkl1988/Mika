@@ -22,14 +22,17 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.click
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
@@ -39,7 +42,7 @@ import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.takeover.Takeover
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,6 +51,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Before
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -114,13 +118,13 @@ class ChatDrawerScrollTest {
         return active + archived
     }
 
-    /**
-     * 滚到最底下的「已归档」入口并点开。滚动只保证它进了列表的可见范围,可能正好停在悬浮的玻璃底栏下面,
-     * 按坐标点会点到底栏;这里像读屏一样直接触发它的点击。
-     */
+    /** The list must end above the pinned footer, so the final entry can be tapped directly. */
     private fun openArchiveEntry() {
         drawerList().performScrollToNode(hasTestTag("drawer-archive"))
-        compose.onNodeWithTag("drawer-archive").performSemanticsAction(SemanticsActions.OnClick)
+        val archive = compose.onNodeWithTag("drawer-archive").performScrollTo()
+        val bar = compose.onNodeWithTag("drawer-bottom").fetchSemanticsNode().boundsInRoot
+        assertTrue(archive.fetchSemanticsNode().boundsInRoot.bottom <= bar.top + 1f)
+        archive.performTouchInput { click() }
     }
 
     private fun drawerList() = compose.onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("drawer")))
@@ -134,7 +138,7 @@ class ChatDrawerScrollTest {
         )
         var resetKey by mutableIntStateOf(0)
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Box(Modifier.width(360.dp).height(640.dp)) {
                     ChatWithDrawer(
                         vm, Prerequisites.Check(emptyList()), reduceMotion = true,
@@ -159,8 +163,7 @@ class ChatDrawerScrollTest {
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertDoesNotExist()
 
-        // 滚到的那一行可能正好在底部浮着的搜索框下面,手指点到的是搜索框;这里测的是滚动位置,直接触发这一行的点击
-        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).performTouchInput { click() }
         compose.waitUntil(5_000) { vm.ui.value.conversationId == "c-22" }
         compose.onNodeWithTag("drawer").assertIsNotDisplayed()
 
@@ -173,11 +176,46 @@ class ChatDrawerScrollTest {
     }
 
     @Test
-    fun initialLoadFromEmptyStartsAtTop() {
+    fun narrowDrawerKeepsItsIdentityAndUsesRealTouchTargets() {
+        compose.setContent {
+            IYoungTheme {
+                Box(Modifier.width(248.dp).height(550.dp)) {
+                    ChatDrawer(
+                        Prerequisites.Check(emptyList()), DrawerSections(emptyList(), emptyList()),
+                        canSearch = true, onNew = {}, onOpen = {}, onSettings = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithContentDescription("SoYoung HARNESS").assertIsDisplayed()
+        val top = compose.onNodeWithTag("drawer-new").fetchSemanticsNode().boundsInRoot
+        val bottom = compose.onNodeWithTag("drawer-settings").fetchSemanticsNode().boundsInRoot
+        assertEquals(top.center.x, bottom.center.x, 1f)
+        val density = context.resources.displayMetrics.density
+        for (entry in listOf("connect-ai", "channels", "browser", "saved-tasks", "plans", "all-features")) {
+            val box = compose.onNodeWithTag("drawer-$entry").fetchSemanticsNode().boundsInRoot
+            assertTrue("$entry should be at least 48dp high", box.height >= density * 48 - 1f)
+        }
+        val more = compose.onNodeWithTag("drawer-all-features")
+        more.performTouchInput { click() }
+        compose.onNodeWithTag("drawer-files").assertIsDisplayed()
+        drawerList().performScrollToNode(hasTestTag("drawer-new-project"))
+        compose.onNodeWithTag("drawer-new-project").performScrollTo().assertIsDisplayed()
+        more.performScrollTo().performTouchInput { click() }
+        compose.onNodeWithTag("drawer-files").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun initialLoadFromEmptyStartsAtTop() = verifyInitialScroll(640.dp)
+
+    @Test
+    fun shortWindowStartsAtTopAndCanScrollToTheFirstConversation() = verifyInitialScroll(480.dp)
+
+    private fun verifyInitialScroll(height: Dp) {
         var sections by mutableStateOf(DrawerSections(emptyList(), emptyList()))
         compose.setContent {
-            MikaTheme {
-                Box(Modifier.width(320.dp).height(480.dp)) {
+            IYoungTheme {
+                Box(Modifier.width(320.dp).height(height)) {
                     ChatDrawer(
                         check = Prerequisites.Check(emptyList()),
                         sections = sections,
@@ -203,6 +241,11 @@ class ChatDrawerScrollTest {
         }
         compose.runOnUiThread { sections = DrawerSections(emptyList(), rows) }
         compose.waitForIdle()
+        val list = drawerList().fetchSemanticsNode()
+        assertEquals(0f, list.config[SemanticsProperties.VerticalScrollAxisRange].value(), 0.01f)
+        compose.onNodeWithTag("drawer-connect-ai").assertIsDisplayed()
+        // Six 48dp shortcuts can fill a short window. The first conversation follows immediately.
+        if (height == 480.dp) drawerList().performScrollToNode(hasText("历史对话 01"))
 
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertIsDisplayed()
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 30")).assertDoesNotExist()
@@ -216,7 +259,7 @@ class ChatDrawerScrollTest {
             io = Dispatchers.Main.immediate,
         )
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Box(Modifier.width(360.dp).height(640.dp)) {
                     ChatWithDrawer(
                         vm, Prerequisites.Check(emptyList()), reduceMotion = true,
@@ -270,7 +313,7 @@ class ChatDrawerScrollTest {
         compose.runOnUiThread { vm.openConversation("c-01") }
         compose.waitUntil(5_000) { vm.ui.value.conversationId == "c-01" }
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ChatWithDrawer(
                     vm, Prerequisites.Check(emptyList()), reduceMotion = true,
                     conversations = {

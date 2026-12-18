@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">Đăng nhập doanh nghiệp</string>
+    <string name="harness_scope">Đăng nhập qua trình duyệt để dùng mô hình doanh nghiệp. Cuộc trò chuyện mới sẽ đồng bộ tin nhắn và tệp gốc tối đa 200 MB mỗi tệp. Chọn từng cuộc trò chuyện cũ.</string>
+    <string name="harness_server">Máy chủ doanh nghiệp</string>
+    <string name="harness_models">Mô hình doanh nghiệp</string>
+    <string name="harness_no_models">Chưa có mô hình khả dụng.</string>
+    <string name="harness_vision">Hình ảnh</string>
+    <string name="harness_no_tools">Không có công cụ</string>
+    <string name="harness_address_error">Nhập địa chỉ HTTPS không kèm đường dẫn.</string>
+    <string name="harness_version_error">Máy chủ không hỗ trợ đăng nhập doanh nghiệp.</string>
+    <string name="harness_denied">Đăng nhập thất bại. Hãy thử lại.</string>
+    <string name="harness_storage">Không thể lưu thông tin tài khoản.</string>
+    <string name="harness_unavailable">Kiểm tra mạng và thử lại.</string>
+    <string name="harness_logout_notice">Mô hình doanh nghiệp và lịch sử đồng bộ sẽ bị ẩn. Các cuộc trò chuyện gốc trên máy được giữ lại.</string>
+    <string name="harness_logout_unconfirmed">Đã đăng xuất trên điện thoại. Chưa xác nhận được đăng xuất trên máy chủ.</string>
+</resources>

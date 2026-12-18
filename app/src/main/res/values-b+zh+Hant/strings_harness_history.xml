@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">同步的對話</string>
+    <string name="harness_choose">選擇本機對話</string>
+    <string name="harness_select_notice">將對話與附件原檔同步到同帳號的其他裝置，保留本機原件。</string>
+    <string name="harness_empty">新企業對話會出現在這裡。舊對話只會在你選擇後同步。</string>
+    <string name="harness_sync">同步</string>
+    <string name="harness_pending">等待同步</string>
+    <string name="harness_remove">移除雲端副本</string>
+    <string name="harness_remove_notice">刪除雲端記錄和附件，清除其他裝置的同步快取。保留本機原有的對話與另存的檔案。</string>
+    <string name="harness_sync_error">同步未完成，請檢查網路和附件原檔後重新整理。</string>
+    <string name="harness_history_disabled">企業服務尚未開放對話同步。</string>
+    <string name="harness_file_error">無法開啟或儲存附件原檔。</string>
+    <string name="harness_download_help">點選檔案即可下載並檢視，之後可離線開啟。點右側下載按鈕可另存一份。</string>
+    <string name="harness_offline">目前顯示本機快取，重新連線後會自動重試。</string>
+    <string name="harness_deleting">等待同步。完成後才會移除雲端對話與附件原檔。</string>
+</resources>

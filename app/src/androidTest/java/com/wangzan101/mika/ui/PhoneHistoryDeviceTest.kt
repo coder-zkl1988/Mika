@@ -5,12 +5,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.mcp.McpServerState
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -29,7 +29,7 @@ class PhoneHistoryDeviceTest {
 
     /** 历史一直开着:连上的电脑凭令牌就能读对话、运行记录和 Trace,页面上没有开关。 */
     @Test fun connectedComputerReadsSavedHistoryAndTraceThroughTheRunningServer() {
-        val app = ApplicationProvider.getApplicationContext<MikaApp>()
+        val app = ApplicationProvider.getApplicationContext<IYoungApp>()
         val runtime = app.mcp
         val oldUsb = runtime.usb.enabled.value
         val conversation = app.conversations.newConversation()
@@ -41,7 +41,7 @@ class PhoneHistoryDeviceTest {
         trace.event(RunEvent.ToolResult(2, 1, "phone_list_apps", "{\"ok\":true}", null, null))
         val client = OkHttpClient()
         try {
-            compose.setContent { MikaTheme { McpScreen(runtime, onBack = {}) } }
+            compose.setContent { IYoungTheme { McpScreen(runtime, onBack = {}) } }
             compose.onNodeWithTag("computer-history").assertDoesNotExist()
             compose.runOnIdle { runtime.setUsbEnabled(true) }
             compose.waitUntil(15_000) { runtime.state.value is McpServerState.Listening }

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.AppOpsManager
 import android.content.ClipData
 import android.content.pm.PackageManager
@@ -49,7 +49,7 @@ internal fun ShellService.putClipText(text: String): Int = synchronized(clipLock
         // Android can silently decline the write. Never paste a clipboard we didn't set.
         if (nowState(text) == ShellClip.Now.Ours) CLIP_SET else CLIP_FAILED
     } catch (t: Throwable) {
-        MikaLog.w(TAG, "setClipText failed", t)
+        IYoungLog.w(TAG, "setClipText failed", t)
         CLIP_FAILED
     }
 }
@@ -79,8 +79,8 @@ internal fun ShellService.restoreClipTextTo(original: String, ours: String): Boo
 }
 
 /**
- * 还原一次剪贴板:按此刻是不是 Mika 的 [ours] 和原来有没有内容([putBack] 为 null 表示原来是空的)定下放回 / 清空 / 不动([ShellClip.restore])。
- * 写入也可能被系统悄悄拒绝:做完再读一次,仍是 Mika 的或此刻读不到都算没完成,调用方下次继续尝试;
+ * 还原一次剪贴板:按此刻是不是 iYoung 的 [ours] 和原来有没有内容([putBack] 为 null 表示原来是空的)定下放回 / 清空 / 不动([ShellClip.restore])。
+ * 写入也可能被系统悄悄拒绝:做完再读一次,仍是 iYoung 的或此刻读不到都算没完成,调用方下次继续尝试;
  * 用户已经复制了别的内容时保留用户的新内容,算完成。[what] 只用于日志。调用方持有 clipLock。
  */
 internal fun ShellService.applyRestore(what: String, ours: String?, putBack: (() -> ClipData)?): Boolean = runCatching {
@@ -94,9 +94,9 @@ internal fun ShellService.applyRestore(what: String, ours: String?, putBack: (()
     }
     val after = nowState(ours)
     after != ShellClip.Now.Ours && after != ShellClip.Now.Unreadable
-}.onFailure { MikaLog.w(TAG, "$what failed", it) }.getOrDefault(false)
+}.onFailure { IYoungLog.w(TAG, "$what failed", it) }.getOrDefault(false)
 
-/** 剪贴板此刻是不是 Mika 放进去的 [ours];读不到(有内容但取不到)时不当成空的。 */
+/** 剪贴板此刻是不是 iYoung 放进去的 [ours];读不到(有内容但取不到)时不当成空的。 */
 internal fun ShellService.nowState(ours: String?): ShellClip.Now {
     val now = clipboard.primaryClip
     return when (ShellClip.read(now != null, clipboard.hasPrimaryClip(), clipboard.primaryClipDescription != null)) {
@@ -127,8 +127,8 @@ internal fun ShellService.suppressOverlay(clip: ClipData): ClipData {
 }
 
 /**
- * Mika 粘贴的内容(可能是地址、手机号等)标成敏感:系统和输入法的剪贴板预览、历史不显示原文。
- * 只标 Mika 自己放进去的,还原用户的剪贴板时保持原样。
+ * iYoung 粘贴的内容(可能是地址、手机号等)标成敏感:系统和输入法的剪贴板预览、历史不显示原文。
+ * 只标 iYoung 自己放进去的,还原用户的剪贴板时保持原样。
  */
 internal fun ShellService.markSensitive(clip: ClipData): ClipData {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return clip

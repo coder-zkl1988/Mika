@@ -1,7 +1,7 @@
 package com.wangzan101.mika.setup.ui
 
+import com.wangzan101.mika.ui.components.IYoungMark
 import com.wangzan101.mika.i18n.tr
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,22 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import com.wangzan101.mika.ui.components.rememberMikaLogoPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,34 +28,29 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.IconTile
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.ProgressDots
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
-/** 上手第一步:说清 Mika 是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
+/** 上手第一步:说清 iYoung 是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                Column(Modifier.fillMaxWidth().padding(top = 40.dp, start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        rememberMikaLogoPainter(), null,
-                        Modifier.size(76.dp).shadow(14.dp, LogoShape, clip = false).clip(LogoShape),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Text(WelcomeCopy.TITLE, Modifier.padding(top = 20.dp), style = MikaType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
+                Column(Modifier.fillMaxWidth().padding(top = 32.dp, start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    IYoungMark(76.dp)
+                    Text(WelcomeCopy.TITLE, Modifier.padding(top = 14.dp), style = IYoungType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
                     Text(
                         WelcomeCopy.LEAD, Modifier.padding(top = 8.dp),
-                        style = MikaType.Value, color = c.ink2, textAlign = TextAlign.Center,
+                        style = IYoungType.Value, color = c.ink2, textAlign = TextAlign.Center,
                     )
                 }
-                GroupCard(Modifier.padding(top = 28.dp)) {
+                GroupCard(Modifier.padding(top = 24.dp)) {
                     WelcomeCopy.FEATURES.forEachIndexed { i, f -> Feature(f.icon, f.title, f.body, first = i == 0) }
                 }
             }
@@ -69,9 +58,9 @@ fun WelcomeScreen(onStart: () -> Unit) {
                 ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Welcome), Modifier.padding(top = 4.dp))
                 Text(
                     WelcomeCopy.NOTE, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp, start = 16.dp, end = 16.dp),
-                    style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center,
+                    style = IYoungType.Hint, color = c.ink3, textAlign = TextAlign.Center,
                 )
-                MikaButton(WelcomeCopy.START, onStart, Modifier.fillMaxWidth().testTag("welcome-start"))
+                IYoungButton(WelcomeCopy.START, onStart, Modifier.fillMaxWidth().testTag("welcome-start"))
             }
         }
     }
@@ -79,20 +68,18 @@ fun WelcomeScreen(onStart: () -> Unit) {
 
 @Composable
 private fun Feature(icon: ImageVector, title: String, body: String, first: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column {
         if (!first) Hairline(start = 0.dp)
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             IconTile(icon)
             Column(Modifier.weight(1f)) {
-                Text(title, style = MikaType.Value.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
-                Text(body, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink2)
+                Text(title, style = IYoungType.Value.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
+                Text(body, Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink2)
             }
         }
     }
 }
-
-private val LogoShape = RoundedCornerShape(MikaRadius.Bubble)
 
 /** 欢迎页的文字。 */
 object WelcomeCopy {
@@ -104,9 +91,9 @@ object WelcomeCopy {
     data class Item(val icon: ImageVector, val title: String, val body: String)
 
     val FEATURES get() = listOf(
-        Item(MikaIcons.Apps, tr(R.string.welcome_apps), tr(R.string.welcome_apps_body)),
-        Item(MikaIcons.Globe, tr(R.string.welcome_web), tr(R.string.welcome_web_body)),
-        Item(MikaIcons.Doc, tr(R.string.welcome_files), tr(R.string.welcome_files_body)),
-        Item(MikaIcons.Clock, tr(R.string.welcome_schedule), tr(R.string.welcome_schedule_body)),
+        Item(IYoungIcons.Apps, tr(R.string.welcome_apps), tr(R.string.welcome_apps_body)),
+        Item(IYoungIcons.Globe, tr(R.string.welcome_web), tr(R.string.welcome_web_body)),
+        Item(IYoungIcons.Doc, tr(R.string.welcome_files), tr(R.string.welcome_files_body)),
+        Item(IYoungIcons.Clock, tr(R.string.welcome_schedule), tr(R.string.welcome_schedule_body)),
     )
 }

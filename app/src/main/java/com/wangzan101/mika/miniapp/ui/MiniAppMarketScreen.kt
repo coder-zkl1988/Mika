@@ -36,15 +36,15 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SubPage
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,8 +71,8 @@ fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
         onNew = onNew,
         extraActions = listOf(
             // 文件管理器给 .mikaapp 的类型五花八门（zip、octet-stream、空），所以不按类型筛
-            MiniAppsAction(stringResource(R.string.miniapp_import), MikaIcons.Download, "miniapps-import") { pick.launch("*/*") },
-            MiniAppsAction(stringResource(R.string.miniapp_directory), MikaIcons.Lines, "miniapps-directory") { market = true },
+            MiniAppsAction(stringResource(R.string.miniapp_import), IYoungIcons.Download, "miniapps-import") { pick.launch("*/*") },
+            MiniAppsAction(stringResource(R.string.miniapp_directory), IYoungIcons.Lines, "miniapps-directory") { market = true },
         ),
     )
 }
@@ -106,7 +106,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
             current == null -> LoadingNote()
             current.isEmpty() -> {
                 EmptyNote(stringResource(R.string.miniapp_market_no_repo))
-                RowActions { MikaButton(stringResource(R.string.miniapp_market_set_repo), { editing = true }, size = ButtonSize.Small) }
+                RowActions { IYoungButton(stringResource(R.string.miniapp_market_set_repo), { editing = true }, size = ButtonSize.Small) }
             }
             else -> {
                 val index = key(current, refresh) { load { market.list(current) } }
@@ -121,7 +121,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
                                 null, app.title, app.description.ifBlank { null }, first = i == 0,
                                 detail = Formatter.formatShortFileSize(context, app.bytes),
                             ) {
-                                MikaButton(
+                                IYoungButton(
                                     stringResource(R.string.miniapp_market_get),
                                     {
                                         fetching = app.name
@@ -139,7 +139,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
                         }
                     }
                 }
-                problem?.let { FooterNote(it, color = MikaTheme.colors.bad) }
+                problem?.let { FooterNote(it, color = IYoungTheme.colors.bad) }
                 FooterNote(stringResource(R.string.miniapp_market_note))
             }
         }
@@ -183,11 +183,11 @@ private fun <T> load(fetch: () -> T): Load<T> = produceState(Load<T>()) {
 private fun MiniAppRepoDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var value by rememberSaveable { mutableStateOf(initial) }
     val trimmed = value.trim()
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.miniapp_market_repo)) },
         text = {
-            MikaTextField(
+            IYoungTextField(
                 value, { value = it }, Modifier.fillMaxWidth().testTag("miniapp-repo-field"), singleLine = true,
                 label = { Text("GitHub") }, placeholder = { Text("owner/repository") },
                 supportingText = { Text(stringResource(R.string.miniapp_market_repo_hint)) },

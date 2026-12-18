@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.SpeechEngineSpec
 import com.wangzan101.mika.voice.SpeechEvent
@@ -74,7 +74,7 @@ class CapsuleVoicePanelTest {
             assertEquals(CapsuleTalk.Begin.Started, talk.begin("在听", byTouch))
         }
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) {
+            IYoungTheme(dark = false, reduceMotion = true) {
                 CapsuleVoicePanel(talk, 900, 1000, 0, 0, tapSends = onCancel != null, onCancel = onCancel)
             }
         }

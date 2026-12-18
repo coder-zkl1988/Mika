@@ -32,10 +32,10 @@ import com.wangzan101.mika.miniapp.MiniAppActivity
 import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.ui.components.DirectionalIcon
 import com.wangzan101.mika.ui.components.cardSurface
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,9 +84,9 @@ fun MiniAppCards(marks: List<MiniAppMark>) {
 
 @Composable
 private fun AppCard(item: MiniAppChatItem.Card, onOpen: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
-        Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
+        Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
             .clickable(onClickLabel = stringResource(R.string.miniapp_chat_open, item.name), role = Role.Button, onClick = onOpen)
             .testTag("chat-miniapp-${item.id}")
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -95,16 +95,16 @@ private fun AppCard(item: MiniAppChatItem.Card, onOpen: () -> Unit) {
     ) {
         MiniAppIcon(item.id, item.name, version = 0, size = 36.dp)
         Column(Modifier.weight(1f)) {
-            Text(item.name, style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.miniapp_flag_title), style = MikaType.Hint, color = c.ink3, maxLines = 1)
+            Text(item.name, style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.miniapp_flag_title), style = IYoungType.Hint, color = c.ink3, maxLines = 1)
         }
-        DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(16.dp), tint = c.ink3)
+        DirectionalIcon(IYoungIcons.Chevron, null, Modifier.size(16.dp), tint = c.ink3)
     }
 }
 
 @Composable
 private fun WroteLine(item: MiniAppChatItem.Wrote) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val text = stringResource(R.string.miniapp_chat_wrote, item.name)
@@ -117,19 +117,19 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            text, style = MikaType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false).clip(MikaShapes.Micro)
+            text, style = IYoungType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false).clip(IYoungShapes.Micro)
                 .clickable(onClickLabel = stringResource(R.string.miniapp_chat_open, item.name), role = Role.Button) {
                     MiniAppActivity.open(context, item.id)
                 },
         )
-        Text("·", style = MikaType.Hint, color = c.ink3)
+        Text("·", style = IYoungType.Hint, color = c.ink3)
         if (undone) {
-            Text(stringResource(R.string.miniapp_ui_undone), style = MikaType.Hint, color = c.ink3, modifier = Modifier.testTag("chat-miniapp-undone"))
+            Text(stringResource(R.string.miniapp_ui_undone), style = IYoungType.Hint, color = c.ink3, modifier = Modifier.testTag("chat-miniapp-undone"))
         } else {
             Text(
-                stringResource(R.string.miniapp_chat_undo), style = MikaType.Hint, color = c.accent,
-                modifier = Modifier.clip(MikaShapes.Micro).clickable(enabled = !busy, role = Role.Button) {
+                stringResource(R.string.miniapp_chat_undo), style = IYoungType.Hint, color = c.accent,
+                modifier = Modifier.clip(IYoungShapes.Micro).clickable(enabled = !busy, role = Role.Button) {
                     busy = true
                     scope.launch {
                         val r = withContext(Dispatchers.IO) {

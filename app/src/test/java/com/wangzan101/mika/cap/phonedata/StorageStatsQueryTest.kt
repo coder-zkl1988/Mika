@@ -67,9 +67,9 @@ class StorageStatsQueryTest {
 
     private fun row(pkg: String, bytes: Long) = StorageRow(pkg, pkg, bytes, 0, 0)
 
-    // 没开「使用情况访问」:查 Mika 自己(同 uid)照样成功,查别的应用被拒。不能返回只有 Mika 一项的列表,
+    // 没开「使用情况访问」:查 iYoung 自己(同 uid)照样成功,查别的应用被拒。不能返回只有 iYoung 一项的列表,
     // 要在第一个被拒的应用上就抛出(工具据此补授权重试,仍不行报 permission_missing),也不再把余下几百个包挨个查一遍
-    @Test fun missingPermissionThrowsInsteadOfListingOnlyMika() = runTest {
+    @Test fun missingPermissionThrowsInsteadOfListingOnlyIYoung() = runTest {
         val queried = mutableListOf<String>()
         val installed = listOf("com.wangzan101.mika", "com.other.a", "com.other.b", "com.other.c")
         try {

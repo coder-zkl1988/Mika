@@ -24,10 +24,10 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaSpace
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungSpace
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 // ---- 页面的骨架:长列表一行一项按需渲染 ----
 
@@ -36,11 +36,11 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 internal fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: LazyListScope.() -> Unit) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, MikaIcons.Back, onBack, stringResource(R.string.back))
+            TopBar(title, IYoungIcons.Back, onBack, stringResource(R.string.back))
             LazyColumn(
                 Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars),
                 state = state,
-                contentPadding = PaddingValues(start = MikaSpace.Page, end = MikaSpace.Page, top = MikaSpace.S4, bottom = MikaSpace.S24),
+                contentPadding = PaddingValues(start = IYoungSpace.Page, end = IYoungSpace.Page, top = IYoungSpace.S4, bottom = IYoungSpace.S24),
                 content = content,
             )
         }
@@ -65,7 +65,7 @@ internal class CardRows {
 
 /** 一张卡拆成懒加载的行时,每行的圆角:首行上圆、末行下圆。 */
 private fun cardRowShape(i: Int, n: Int): RoundedCornerShape {
-    val r = MikaRadius.Card
+    val r = IYoungRadius.Card
     return RoundedCornerShape(
         topStart = if (i == 0) r else 0.dp, topEnd = if (i == 0) r else 0.dp,
         bottomStart = if (i == n - 1) r else 0.dp, bottomEnd = if (i == n - 1) r else 0.dp,
@@ -85,7 +85,7 @@ internal fun LazyListScope.card(id: String, build: CardRows.() -> Unit) {
     itemsIndexed(entries, key = { i, _ -> keys[i] }, contentType = { _, e -> if (e.isRow) 1 else 0 }) { i, e ->
         Box(
             Modifier.fillMaxWidth().padding(bottom = if (i == entries.lastIndex) 12.dp else 0.dp)
-                .clip(cardRowShape(i, entries.size)).background(MikaTheme.colors.surface),
+                .clip(cardRowShape(i, entries.size)).background(IYoungTheme.colors.surface),
         ) { e.content(i == firstRow) }
     }
 }

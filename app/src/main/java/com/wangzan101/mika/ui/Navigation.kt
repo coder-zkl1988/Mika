@@ -23,8 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /** App 里的页面。对话是根页面,其余都从它(或从设置)进去,返回时回到进来的那一页。 */
 enum class Route { Chat, Settings, Memory, Skills, Plans, Browser, Files, Run, Source, PhoneSetup, Models, Usage, SpeechModel, VoiceModel, ImageModel, Welcome, ModelSetup, About, License, UpdateMirrors, Teach, Calls, Report, Playback, Persona, VoiceCatalog, RealtimeVoice, VoiceServices, CallMode, CallThink, VoiceCall, VideoModel, VoicePacks, MiniApps }
@@ -38,7 +38,7 @@ enum class PageStyle {
 }
 
 /**
- * 每个页面用哪种样式,只在这里定,`MikaRoot` 按它统一套上,页面和调用处不再各自包一层。
+ * 每个页面用哪种样式,只在这里定,`IYoungRoot` 按它统一套上,页面和调用处不再各自包一层。
  * 写成穷举的 when:新加页面时编译会要求在这里选一种,不会漏。
  */
 val Route.style: PageStyle
@@ -200,7 +200,7 @@ fun rememberPageStates(keep: (String) -> Boolean = { false }): PageStates {
 
 /**
  * 页面切换的滑动推入过渡:[depth] 变深时新页从右滑入、旧页小幅左移(视差),变浅时反向。
- * 同级替换按推入处理;系统关了动画([MikaTheme.reduceMotion])时直接替换。
+ * 同级替换按推入处理;系统关了动画([IYoungTheme.reduceMotion])时直接替换。
  * 内容里要用 [targetState] 的值(动画期间旧页还在),别读导航的实时状态。
  *
  * 给了 [states] 时每页的界面状态按 [pageKey] 存进去(规则见 [PageStates]),[pageKey] 相同视为同一页:
@@ -215,7 +215,7 @@ fun <T> NavSlide(
     pageKey: (T) -> String = { it.toString() },
     content: @Composable AnimatedContentScope.(T) -> Unit,
 ) {
-    val reduce = MikaTheme.reduceMotion
+    val reduce = IYoungTheme.reduceMotion
     if (states != null) {
         val key = pageKey(targetState)
         val level = depth(targetState)
@@ -228,14 +228,14 @@ fun <T> NavSlide(
             if (reduce) {
                 fadeIn(snap()) togetherWith fadeOut(snap())
             } else {
-                val slide = tween<IntOffset>(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)
+                val slide = tween<IntOffset>(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)
                 val forward = depth(targetState) >= depth(initialState)
                 val spec = if (forward) {
-                    (slideInHorizontally(slide) { it } + fadeIn(tween(140, easing = MikaMotion.Decelerate))) togetherWith
-                        (slideOutHorizontally(slide) { -it / MikaMotion.NAV_PARALLAX } + fadeOut(tween(200, easing = MikaMotion.Decelerate)))
+                    (slideInHorizontally(slide) { it } + fadeIn(tween(140, easing = IYoungMotion.Decelerate))) togetherWith
+                        (slideOutHorizontally(slide) { -it / IYoungMotion.NAV_PARALLAX } + fadeOut(tween(200, easing = IYoungMotion.Decelerate)))
                 } else {
-                    (slideInHorizontally(slide) { -it / MikaMotion.NAV_PARALLAX } + fadeIn(tween(180, easing = MikaMotion.Decelerate))) togetherWith
-                        (slideOutHorizontally(slide) { it } + fadeOut(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)))
+                    (slideInHorizontally(slide) { -it / IYoungMotion.NAV_PARALLAX } + fadeIn(tween(180, easing = IYoungMotion.Decelerate))) togetherWith
+                        (slideOutHorizontally(slide) { it } + fadeOut(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)))
                 }
                 spec.apply { targetContentZIndex = if (forward) 1f else -1f }
             }

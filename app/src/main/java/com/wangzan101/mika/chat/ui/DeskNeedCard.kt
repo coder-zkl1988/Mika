@@ -19,9 +19,9 @@ import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.takeover.Takeover
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** 前台派出去、此刻要你处理的每件任务([DeskTaskView.need] 不为空)在对话末尾一张问题卡;行 key 见 [needCardKey]。 */
@@ -84,13 +84,13 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
             footer = foot?.let { res ->
                 {
                     Text(
-                        stringResource(res), Modifier.fillMaxWidth(), style = MikaType.Hint, color = MikaTheme.colors.ink3,
+                        stringResource(res), Modifier.fillMaxWidth(), style = IYoungType.Hint, color = IYoungTheme.colors.ink3,
                         textAlign = TextAlign.Center,
                     )
                 }
             },
             options = if (asking && options.isNotEmpty()) ({
-                options.forEach { o -> MikaButton(o, { onAnswer(o) }, Modifier.fillMaxWidth(), kind = ButtonKind.Tonal, size = ButtonSize.Medium) }
+                options.forEach { o -> IYoungButton(o, { onAnswer(o) }, Modifier.fillMaxWidth(), kind = ButtonKind.Tonal, size = ButtonSize.Medium) }
             }) else null,
             buttons = if (asking) null else ({
                 CardButton(stringResource(R.string.desk_need_stop), onClick = onCancel)

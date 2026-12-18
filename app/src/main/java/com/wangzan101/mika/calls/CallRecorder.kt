@@ -1,6 +1,6 @@
 package com.wangzan101.mika.calls
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.model.Pcm16
 import android.content.Context
 import android.os.SystemClock
@@ -61,7 +61,7 @@ internal class CallRecorder(private val recordings: CallRecordings, private val 
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "call recording not saved", e)
+            IYoungLog.w(TAG, "call recording not saved", e)
         } finally {
             queue.cancel()
             callerRaw.delete()
@@ -93,7 +93,7 @@ internal class CallRecorder(private val recordings: CallRecordings, private val 
     }
 
     private companion object {
-        const val TAG = "MikaCallRecorder"
+        const val TAG = "IYoungCallRecorder"
         /** 约 20 秒的 20 ms 帧:写盘慢一阵也不丢,真卡住就丢,不挡通话。 */
         const val QUEUE_CHUNKS = 2_000
         /** 补静音一次最多补 10 分钟,时钟异常时不至于写出巨大的文件。 */

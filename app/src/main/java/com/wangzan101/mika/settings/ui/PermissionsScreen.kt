@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.settings.PermissionLevel
 import com.wangzan101.mika.settings.PermissionRow
@@ -39,12 +39,12 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.focusHighlightTarget
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import kotlinx.coroutines.launch
 
 /**
- * 设置 › 权限:Mika 一直要开着的系统权限放在这一页,每行写用来干什么、开没开,点了去开。
- * 内置助手连着时由它替 Mika 开([SystemPermissions.grantViaHelper]);开不了弹系统的请求框或打开系统对应的设置页。
+ * 设置 › 权限:iYoung 一直要开着的系统权限放在这一页,每行写用来干什么、开没开,点了去开。
+ * 内置助手连着时由它替 iYoung 开([SystemPermissions.grantViaHelper]);开不了弹系统的请求框或打开系统对应的设置页。
  * 功能页缺权限时只出一句提示,点了跳到这里对应那一行(SettingsScreen 的 openPermission)。
  */
 @Composable
@@ -88,8 +88,8 @@ internal fun PermissionsScreen(
         scope.launch {
             val done = when (p) {
                 SystemPermission.NotificationAccess -> {
-                    (context.applicationContext as MikaApp).proactive.grantViaHelper()
-                    (context.applicationContext as MikaApp).proactive.authorized()
+                    (context.applicationContext as IYoungApp).proactive.grantViaHelper()
+                    (context.applicationContext as IYoungApp).proactive.authorized()
                 }
                 else -> SystemPermissions.grantViaHelper(context, p)
             }
@@ -146,13 +146,13 @@ internal fun permissionsSummary(status: SystemStatus): Pair<String, ValueTone> {
 }
 
 private fun SystemPermission.icon(): ImageVector = when (this) {
-    SystemPermission.Accessibility -> MikaIcons.Eye
-    SystemPermission.Notifications -> MikaIcons.Bell
-    SystemPermission.Battery -> MikaIcons.Leaf
-    SystemPermission.ExactAlarm -> MikaIcons.Alarm
-    SystemPermission.NotificationAccess -> MikaIcons.Ripple
-    SystemPermission.Phone -> MikaIcons.Handset
-    SystemPermission.Contacts -> MikaIcons.Book
+    SystemPermission.Accessibility -> IYoungIcons.Eye
+    SystemPermission.Notifications -> IYoungIcons.Bell
+    SystemPermission.Battery -> IYoungIcons.Leaf
+    SystemPermission.ExactAlarm -> IYoungIcons.Alarm
+    SystemPermission.NotificationAccess -> IYoungIcons.Ripple
+    SystemPermission.Phone -> IYoungIcons.Handset
+    SystemPermission.Contacts -> IYoungIcons.Book
 }
 
 private fun SystemPermission.title(): Int = when (this) {

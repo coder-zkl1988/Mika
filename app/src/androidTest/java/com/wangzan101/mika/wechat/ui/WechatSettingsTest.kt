@@ -12,7 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.core.cap.wechat.WechatAccount
 import com.wangzan101.mika.settings.KeyCipher
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.wechat.WechatRuntime
 import com.wangzan101.mika.wechat.WechatStore
 import org.junit.After
@@ -45,7 +45,7 @@ class WechatSettingsTest {
 
     private fun page() {
         val value = WechatRuntime(context, store).also { runtime = it }
-        compose.setContent { MikaTheme(dark = false, reduceMotion = true) {
+        compose.setContent { IYoungTheme(dark = false, reduceMotion = true) {
             WechatSettingsScreen(value, {})
         } }
     }

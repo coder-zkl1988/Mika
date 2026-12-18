@@ -60,7 +60,7 @@ class DeviceStateWatcher(
         lock.refresh() // 注册前后之间的变化
     }
 
-    /** 别的显示组(Mika 的虚拟屏、副屏)醒着时主屏灭了没有 SCREEN_OFF,看主屏自己的状态变化补上。 */
+    /** 别的显示组(iYoung 的虚拟屏、副屏)醒着时主屏灭了没有 SCREEN_OFF,看主屏自己的状态变化补上。 */
     private val unwatchMain = mainScreen.watch { lock.refresh() }
 
     /**

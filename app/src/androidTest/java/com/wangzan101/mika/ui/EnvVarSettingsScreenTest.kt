@@ -22,7 +22,7 @@ import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.settings.EnvVarStore
 import com.wangzan101.mika.settings.ui.ENV_VAR_MASK
 import com.wangzan101.mika.settings.ui.EnvVarSettingsScreen
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -39,7 +39,7 @@ class EnvVarSettingsScreenTest {
     @Test
     fun emptyStateShowsGuidanceAndAddsMaskedVariable() {
         val store = EnvVarStore(temp.root)
-        compose.setContent { MikaTheme { EnvVarSettingsScreen(store, onBack = {}) } }
+        compose.setContent { IYoungTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-vars-empty").assertIsDisplayed()
         compose.onNodeWithText("还没有环境变量").assertIsDisplayed()
@@ -62,7 +62,7 @@ class EnvVarSettingsScreenTest {
     fun revealButtonTogglesValueVisibility() {
         val store = EnvVarStore(temp.root)
         store.set("API_KEY", "sk-secret-123")
-        compose.setContent { MikaTheme { EnvVarSettingsScreen(store, onBack = {}) } }
+        compose.setContent { IYoungTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-var-value-API_KEY", useUnmergedTree = true).assertTextEquals(ENV_VAR_MASK)
         compose.onNodeWithText("sk-secret-123").assertDoesNotExist()
@@ -79,7 +79,7 @@ class EnvVarSettingsScreenTest {
     fun editFlowUpdatesAndRenamesVariable() {
         val store = EnvVarStore(temp.root)
         store.set("OLD_KEY", "secret-1")
-        compose.setContent { MikaTheme { EnvVarSettingsScreen(store, onBack = {}) } }
+        compose.setContent { IYoungTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-var-edit-OLD_KEY").performClick()
         compose.onNodeWithTag("env-var-dialog-name").assert(hasText("OLD_KEY"))
@@ -107,7 +107,7 @@ class EnvVarSettingsScreenTest {
     fun deleteRequiresConfirmationAndCancelPreservesVariable() {
         val store = EnvVarStore(temp.root)
         store.set("API_KEY", "sk-secret-123")
-        compose.setContent { MikaTheme { EnvVarSettingsScreen(store, onBack = {}) } }
+        compose.setContent { IYoungTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-var-delete-API_KEY").performClick()
         compose.onNodeWithText("删除这个变量？").assertIsDisplayed()

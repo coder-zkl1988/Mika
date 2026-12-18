@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.task.QueuedFollowUp
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +27,7 @@ class ChatFollowUpTest {
     // 聊天走前台后,补充的话交给前台转达,排着的消息不再带「引导」箭头
     @Test fun trayShowsMessagesWithoutAGuideArrow() {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 FollowUpTray(
                     listOf(QueuedFollowUp("a", "c", "下一件"), QueuedFollowUp("b", "c", "再下一件")),
                     active = true, onEdit = {}, onCancel = {}, onStartNow = {},
@@ -43,7 +43,7 @@ class ChatFollowUpTest {
     @Test fun longPressingAMessageOpensItsActions() {
         val actions = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 FollowUpTray(
                     listOf(QueuedFollowUp("a", "c", "下一件")), active = true,
                     onEdit = {}, onCancel = {}, onStartNow = {}, onActions = { actions += "actions:${it.id}" },
@@ -57,7 +57,7 @@ class ChatFollowUpTest {
     @Test fun idleTrayStartsTheFirstQueuedTask() {
         val actions = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 FollowUpTray(
                     listOf(QueuedFollowUp("a", "c", "下一件"), QueuedFollowUp("b", "c", "再下一件")),
                     active = false, onEdit = {}, onCancel = {}, onStartNow = { actions += "start" },

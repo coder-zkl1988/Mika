@@ -325,7 +325,7 @@ class LlmBrain(
 
     /**
      * 历史只留最近 [maxMessages] 条,开头是一条用户说的话,好让工具调用不丢它的请求。
-     * 截掉的话不直接消失:用户说的、Mika 回的各折成一行记进 [folded],回答「我们最开始聊的是什么」时还看得到。
+     * 截掉的话不直接消失:用户说的、iYoung 回的各折成一行记进 [folded],回答「我们最开始聊的是什么」时还看得到。
      */
     private fun trim() {
         synchronized(lock) {
@@ -339,7 +339,7 @@ class LlmBrain(
     }
 
     /**
-     * 被截掉的一条消息记成摘要里的一行:只记用户说的话和 Mika 回的话,各留开头 [FOLDED_LINE_MAX_CHARS] 个字;
+     * 被截掉的一条消息记成摘要里的一行:只记用户说的话和 iYoung 回的话,各留开头 [FOLDED_LINE_MAX_CHARS] 个字;
      * 通知、工具调用和结果不记。开头 [FOLDED_HEAD_TURNS] 轮固定留着,放不下时从中间丢(每行只丢一次),并重算缓存好的尾注。
      */
     private fun fold(message: Message) {
@@ -381,7 +381,7 @@ class LlmBrain(
         return true
     }
 
-    /** 中间那段开头是一句没有来由的 Mika 回话(它对应的用户话已经丢了):一并丢掉,省略之后从用户说的话起。 */
+    /** 中间那段开头是一句没有来由的 iYoung 回话(它对应的用户话已经丢了):一并丢掉,省略之后从用户说的话起。 */
     private fun dropOrphans() {
         while (foldedTail.firstOrNull()?.startsWith(REPLIED) == true) leaveOut(foldedTail.removeFirst())
     }
@@ -460,7 +460,7 @@ class LlmBrain(
         const val FOLDED_HEADER = "Earlier turns of this conversation, shortened (for reference only; the turns before this are complete):"
         private const val FOLDED_SOURCE = "earlier turns of this conversation"
         private const val SAID = "The user said: "
-        private const val REPLIED = "Mika replied: "
+        private const val REPLIED = "iYoung replied: "
 
         /** How a spoken reply should read, prepended to every call's own instructions. */
         const val SPOKEN_STYLE = "You are talking by voice: every word you write is read aloud by speech synthesis. " +

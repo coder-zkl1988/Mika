@@ -59,20 +59,20 @@ import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.LocalPlainList
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -106,7 +106,7 @@ private val GroupMembersSaver = listSaver<List<GroupMember>, String>(
 fun ModelGroupsScreen(
     ui: ModelSetupUi, onBack: () -> Unit, onNew: () -> Unit, onEdit: (String) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Page(ModelsCopy.GROUPS, onBack) {
         PageIntro(ModelsCopy.groupLead)
         if (ui.groups.isEmpty()) {
@@ -114,7 +114,7 @@ fun ModelGroupsScreen(
                 EmptyNote(ModelsCopy.groupEmpty, Modifier.testTag("groups-empty"))
                 Hairline(start = 16.dp)
                 ListRow(
-                    MikaIcons.Plus, ModelsCopy.NEW_GROUP, first = true,
+                    IYoungIcons.Plus, ModelsCopy.NEW_GROUP, first = true,
                     titleColor = c.ink, tone = TileTone.Accent,
                     modifier = Modifier.testTag("groups-new"), onClick = onNew,
                 )
@@ -139,7 +139,7 @@ fun ModelGroupsScreen(
             }
             GroupCard(note = ModelsCopy.groupFooter) {
                 ListRow(
-                    MikaIcons.Plus, ModelsCopy.NEW_GROUP, first = true,
+                    IYoungIcons.Plus, ModelsCopy.NEW_GROUP, first = true,
                     titleColor = c.ink, tone = TileTone.Accent,
                     modifier = Modifier.testTag("groups-new"), onClick = onNew,
                 )
@@ -160,7 +160,7 @@ fun ModelGroupEditorScreen(
     ensureConfig: suspend (String, String) -> String?,
     onSetContext: (String, ModelContextSettings) -> Boolean = { _, _ -> false },
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val scope = rememberCoroutineScope()
     val existing = remember(groupId, ui.groups) { groupId?.let { id -> ui.groups.firstOrNull { it.id == id } } }
     var name by rememberSaveable(groupId) { mutableStateOf(existing?.name.orEmpty()) }
@@ -211,7 +211,7 @@ fun ModelGroupEditorScreen(
         }
         GroupCard(note = ModelsCopy.GROUP_STICKY_NOTE) {
             ListRow(null, ModelsCopy.GROUP_STICKY, first = true) {
-                MikaSwitch(sticky, { sticky = it })
+                IYoungSwitch(sticky, { sticky = it })
             }
         }
 
@@ -240,7 +240,7 @@ fun ModelGroupEditorScreen(
             }
             Hairline(start = 16.dp)
             ListRow(
-                MikaIcons.Plus, ModelsCopy.GROUP_ADD_MEMBER, first = true,
+                IYoungIcons.Plus, ModelsCopy.GROUP_ADD_MEMBER, first = true,
                 titleColor = c.ink, tone = TileTone.Accent,
                 modifier = Modifier.testTag("group-add-member"), onClick = { adding = true },
             )
@@ -249,7 +249,7 @@ fun ModelGroupEditorScreen(
         if (!validVision && members.isNotEmpty()) FooterNote(ModelsCopy.GROUP_VISION_NEEDS_EYES, color = c.warn)
         error?.let { FooterNote(it, Modifier.testTag("group-error"), color = c.bad) }
 
-        MikaButton(
+        IYoungButton(
             ModelsCopy.SAVE, {
                 saving = true
                 error = null
@@ -266,7 +266,7 @@ fun ModelGroupEditorScreen(
         if (existing != null) {
             GroupCard {
                 ListRow(
-                    MikaIcons.Trash, ModelsCopy.GROUP_DELETE,
+                    IYoungIcons.Trash, ModelsCopy.GROUP_DELETE,
                     titleColor = c.bad, tone = TileTone.Bad, first = true,
                     modifier = Modifier.testTag("group-delete"), onClick = { confirmDelete = true },
                 )
@@ -295,7 +295,7 @@ fun ModelGroupEditorScreen(
         }
     }
     if (confirmDelete && existing != null) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(ModelsCopy.groupDeleteTitle(existing.name)) },
             text = { Text(ModelsCopy.GROUP_DELETE_BODY) },
@@ -327,7 +327,7 @@ private fun GroupMemberRow(
     onContext: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val moveUpLabel = ModelsCopy.GROUP_UP
     val moveDownLabel = ModelsCopy.GROUP_DOWN
     val contextLabel = ModelsCopy.GROUP_CONTEXT
@@ -358,13 +358,13 @@ private fun GroupMemberRow(
             Box(
                 Modifier
                     .size(28.dp)
-                    .background(c.fill, MikaShapes.Tile)
+                    .background(c.fill, IYoungShapes.Tile)
                     .semantics { contentDescription = priorityLabel },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     "${index + 1}",
-                    style = MikaType.Caption.copy(fontWeight = FontWeight.SemiBold),
+                    style = IYoungType.Caption.copy(fontWeight = FontWeight.SemiBold),
                     color = if (member.enabled) c.ink2 else c.ink3,
                 )
             }
@@ -380,14 +380,14 @@ private fun GroupMemberRow(
                     Text(
                         providerName,
                         Modifier.padding(top = 2.dp),
-                        style = MikaType.Caption,
+                        style = IYoungType.Caption,
                         color = c.ink3,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            MikaSwitch(member.enabled, onToggle, Modifier.testTag("group-member-toggle-$index"))
+            IYoungSwitch(member.enabled, onToggle, Modifier.testTag("group-member-toggle-$index"))
         }
         Row(
             Modifier
@@ -398,20 +398,20 @@ private fun GroupMemberRow(
         ) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (canEditContext) {
-                    MikaButton(contextLabel, onContext, Modifier.testTag("group-context-$index"),
+                    IYoungButton(contextLabel, onContext, Modifier.testTag("group-context-$index"),
                         kind = ButtonKind.Tonal, size = ButtonSize.Small)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (total > 1) {
-                    BarIconButton(MikaIcons.Up, moveUpLabel, onMoveUp, enabled = index > 0,
-                        modifier = Modifier.testTag("group-up-$index"), tint = c.ink2, iconSize = MikaSize.SmallIcon)
-                    BarIconButton(MikaIcons.Down, moveDownLabel, onMoveDown, enabled = index < total - 1,
-                        modifier = Modifier.testTag("group-down-$index"), tint = c.ink2, iconSize = MikaSize.SmallIcon)
+                    BarIconButton(IYoungIcons.Up, moveUpLabel, onMoveUp, enabled = index > 0,
+                        modifier = Modifier.testTag("group-up-$index"), tint = c.ink2, iconSize = IYoungSize.SmallIcon)
+                    BarIconButton(IYoungIcons.Down, moveDownLabel, onMoveDown, enabled = index < total - 1,
+                        modifier = Modifier.testTag("group-down-$index"), tint = c.ink2, iconSize = IYoungSize.SmallIcon)
                     Box(Modifier.padding(horizontal = 4.dp).width(0.5.dp).height(16.dp).background(c.hair))
                 }
-                BarIconButton(MikaIcons.Trash, removeLabel, onRemove,
-                    modifier = Modifier.testTag("group-remove-$index"), tint = c.bad, iconSize = MikaSize.SmallIcon)
+                BarIconButton(IYoungIcons.Trash, removeLabel, onRemove,
+                    modifier = Modifier.testTag("group-remove-$index"), tint = c.bad, iconSize = IYoungSize.SmallIcon)
             }
         }
     }
@@ -446,7 +446,7 @@ private const val ADD_MEMBER_FILTER_FROM = 8
 private fun AddMemberDialog(
     ui: ModelSetupUi, existing: List<GroupMember>, onDismiss: () -> Unit, onAdd: (String, String) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val available = remember(ui.providers, ui.configs, existing) { availableGroupMemberOptions(ui, existing) }
     val hasListedModels = remember(ui.providers, ui.configs) { ui.providers.any { ui.options(it).isNotEmpty() } }
     val showFilter = available.sumOf { it.second.size } > ADD_MEMBER_FILTER_FROM
@@ -455,14 +455,14 @@ private fun AddMemberDialog(
         if (filter.isBlank()) available else availableGroupMemberOptions(ui, existing, filter)
     }
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
         title = { Text(ModelsCopy.GROUP_ADD_MEMBER) },
         text = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showFilter) {
-                    // 列表在 MikaDialog 的 surface 上,需要回退到 fill 才看得出搜索框轮廓
+                    // 列表在 IYoungDialog 的 surface 上,需要回退到 fill 才看得出搜索框轮廓
                     CompositionLocalProvider(LocalPlainList provides false) {
                         SearchField(
                             filter, { filter = it }, ModelsCopy.FILTER_HINT,
@@ -484,12 +484,12 @@ private fun AddMemberDialog(
                                 Text(
                                     ModelsCopy.providerName(p),
                                     Modifier.padding(start = 4.dp, bottom = 6.dp),
-                                    style = MikaType.Label,
+                                    style = IYoungType.Label,
                                     color = c.ink3,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                Column(Modifier.fillMaxWidth().clip(MikaShapes.Button).background(c.fill)) {
+                                Column(Modifier.fillMaxWidth().clip(IYoungShapes.Button).background(c.fill)) {
                                     opts.forEachIndexed { idx, o ->
                                         if (idx > 0) Hairline(start = 14.dp)
                                         Row(
@@ -515,7 +515,7 @@ private fun AddMemberDialog(
                                                 }
                                             }
                                             Icon(
-                                                MikaIcons.Plus,
+                                                IYoungIcons.Plus,
                                                 contentDescription = ModelsCopy.ADD,
                                                 modifier = Modifier.size(16.dp),
                                                 tint = c.accent,

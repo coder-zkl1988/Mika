@@ -112,7 +112,7 @@ WechatOwnerToolTest:port 为 null 时 tools() 为空;port 给假实现时 tools(
 - [ ] **Step 3: 实现**
 
 - `WechatStore.boundOwnerPeer()`(~10 行,语义见 Interfaces)。
-- `WechatOwnerSender.kt`:`class AndroidWechatOwnerPort(app: MikaApp, private val runKey: String) : WechatOwnerPort`——构造时快照 expectedAccount+expectedPeer;send 时重读 store 比对(不符 → Unavailable,不发送);投递 id `owner-send:<runKey>:<sha256(threadId+text).take(16)>`;经 outbox.deliver 幂等;Delivered/Uncertain/Failed 按投递结果映射。
+- `WechatOwnerSender.kt`:`class AndroidWechatOwnerPort(app: IYoungApp, private val runKey: String) : WechatOwnerPort`——构造时快照 expectedAccount+expectedPeer;send 时重读 store 比对(不符 → Unavailable,不发送);投递 id `owner-send:<runKey>:<sha256(threadId+text).take(16)>`;经 outbox.deliver 幂等;Delivered/Uncertain/Failed 按投递结果映射。
 - `WechatChannel.kt`:文本发送路径在真正调 API 前的 IO 块内补 `if (!store.accepts(peer, account)) return <失败>`(图片路径已有同款,照抄其判定形态;入口 isAlive 检查保留不动)。
 
 - [ ] **Step 4: 装配与门控**

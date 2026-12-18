@@ -153,7 +153,7 @@
 - Modify: `ChatConversationOps.kt`（`switchTo` 删串行回退；`openConversation` 直接 `return switchTo(id)` 之后的串行代码删掉，保留开头 `deskParent` 与 `clearUnnumberedMainChoice`；`newConversation` 只留并行分支；`:323` 恒 `store.newConversation()`）
 - Modify: `ChatSendOps.kt:307-…`（删「等前一个任务做完」整段及 `pendingStart` 若因此无用）、`:428`（`act` 只留 scoped 路径，删 `serial` 参数并改所有调用点）
 - Modify: `ChatLiveFollow.kt:240`（恒 `unpark(id)`）
-- Modify: `MikaApp.kt:581`（删 `parallelFlag = …`）
+- Modify: `IYoungApp.kt:581`（删 `parallelFlag = …`）
 - Modify: `res/values*/` 删 `chat_wait_previous_task`（若无其他引用）
 - Modify: PR #928 加的 `DrawerBusyHint.kt` 不在 main 上，不涉及；侧栏/顶栏里依 `canSwitch()` 的 `enabled` 改为恒 true 或删参数（`grep -rn "canSwitch" app/src/main`）
 - Test: `ChatViewModelTest.kt`、`DeskChatOpsTest.kt`

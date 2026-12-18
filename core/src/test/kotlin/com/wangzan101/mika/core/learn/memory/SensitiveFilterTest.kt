@@ -96,7 +96,7 @@ class SensitiveFilterTest {
     /** 带符号的密码包在哪种引号里、关键词在前在后、中文英文,都要拦;引号种类不该决定拦不拦。 */
     @Test fun symbolPasswordInAnyQuoteHit() {
         val quotes = listOf("\"" to "\"", "'" to "'", "“" to "”", "‘" to "’", "「" to "」", "『" to "』")
-        val secrets = listOf("abc!12345", "Mika_2024", "Home-5G#88", "p@ss-123", "zz!9yy8")
+        val secrets = listOf("abc!12345", "iYoung_2024", "Home-5G#88", "p@ss-123", "zz!9yy8")
         for ((open, close) in quotes) for (secret in secrets) {
             val q = "$open$secret$close"
             for (text in listOf("密码是 $q", "WiFi密码是$q", "邮箱密码:$q", "my password is $q", "password: $q", "${q}是我的密码")) {

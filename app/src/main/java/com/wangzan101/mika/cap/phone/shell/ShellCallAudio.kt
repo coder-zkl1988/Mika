@@ -431,7 +431,7 @@ internal class ShellCallAudio(private val context: Context) {
     /**
      * 下行录音活没活着。有的机型(华为、荣耀上见过)接通后给的 VOICE_DOWNLINK 录音只出线路底噪(峰值几个 LSB),
      * 对方说什么都录不到,重建一次录音就好。开录后 [firstDeadMs] 内、之后每 [deadMs] 内一直没有高过底噪的声音
-     * (对方说话、呼吸、Mika 自己的回声都会高过它)就重建,每通最多 [maxRebuilds] 次;
+     * (对方说话、呼吸、iYoung 自己的回声都会高过它)就重建,每通最多 [maxRebuilds] 次;
      * 线路本来就安静时重建只花几十毫秒,不丢东西。Session 在 I/O 锁里串行调用。
      */
     internal class CaptureLivenessPolicy(
@@ -1024,7 +1024,7 @@ internal class ShellCallAudio(private val context: Context) {
         /**
          * 这次接通按什么顺序试:用户选的那种在前,另一种系统也给得出来就排在后面。
          * 有的机型(多见于联发科)一种走不通(上行设备路由不上、开场写入被系统作废),另一种可能走得通;
-         * 只试选中的那种,失败就把通话交还系统、对方听不到 Mika。
+         * 只试选中的那种,失败就把通话交还系统、对方听不到 iYoung。
          */
         internal fun candidates(mode: Int, direct: Boolean, redirect: Boolean): List<Int> {
             val order = when (mode) {

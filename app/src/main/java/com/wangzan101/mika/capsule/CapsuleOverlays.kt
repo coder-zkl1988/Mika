@@ -14,13 +14,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.TransformOrigin
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.chat.ui.ChatCopy
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import kotlinx.coroutines.delay
 
@@ -30,7 +30,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun CapsuleController.CardOverlay() {
     val c = card ?: return
-    MikaTheme(reduceMotion = animationsOff(context)) {
+    IYoungTheme(reduceMotion = animationsOff(context)) {
         val scale = last?.cardScale ?: CapsuleCardScale.DEFAULT
         CompositionLocalProvider(
             LocalDensity provides LocalDensity.current.zoomed(scale.factor),
@@ -50,7 +50,7 @@ internal fun CapsuleController.CardOverlay() {
                         onFocus = ::openInput, onSend = ::sendFill, onClose = ::collapse, height = height,
                     )
                 } else if (savedList) {
-                    val tasks by (context.applicationContext as MikaApp).recommendedTasks.tasks.collectAsState()
+                    val tasks by (context.applicationContext as IYoungApp).recommendedTasks.tasks.collectAsState()
                     SavedCard(
                         tasks, onPick = { task -> pinned?.let { pickSaved(task, it) } },
                         onManage = {
@@ -78,7 +78,7 @@ internal fun CapsuleController.VoicePanelOverlay() {
     val a = windowOn?.overlays()?.area()
     val top = placedY + room()
     val bottom = placedY + (window?.height ?: 0) - room()
-    MikaTheme(reduceMotion = animationsOff(context)) {
+    IYoungTheme(reduceMotion = animationsOff(context)) {
         CapsuleVoicePanel(
             talk, top, bottom.coerceAtLeast(top), a?.insetTop ?: 0, a?.insetBottom ?: 0, tapSends = talkInto != null,
             onCancel = if (talkInto != null) ::cancelTalk else null,
@@ -99,7 +99,7 @@ internal fun CapsuleController.CapsuleOverlay() {
     val v = if (n == null || shown.kind == CapsuleKind.HandedOver) shown
         else shown.copy(kind = n.kind, text = n.text, detail = null, count = 0, needCount = 0, pill = true, widthEpoch = -n.id)
     if (edgeHidden) {
-        MikaTheme(reduceMotion = animationsOff(context)) {
+        IYoungTheme(reduceMotion = animationsOff(context)) {
             // 窗口和一颗一样大,藏起来时整块挪到屏幕外,只留下贴着实边的那 20dp 半圆:
             // 换状态时窗口尺寸不变,系统就不会跑窗口缩放过渡(那会让胶囊先钉在边上、过一会儿才跟手)
             Box(
@@ -115,7 +115,7 @@ internal fun CapsuleController.CapsuleOverlay() {
         return
     }
     val talking = talk.active && !talk.released
-    MikaTheme(reduceMotion = animationsOff(context)) {
+    IYoungTheme(reduceMotion = animationsOff(context)) {
         // 收起时放收起动效,播完才换成贴边半圆([finishTuck]);[tuckPending] 那一帧也别把一颗再放出来。
         // 从半圆拖出来这一下直接到位(instant)
         OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
@@ -128,7 +128,7 @@ internal fun CapsuleController.CapsuleOverlay() {
                 onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
                 onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
                 side = dock.side,
-                tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensMika = n?.opensMika == true),
+                tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensIYoung = n?.opensIYoung == true),
                 onSwapSide = if (v.kind == CapsuleKind.HandedOver) null else ::swapSide,
                 alpha = alpha,
                 holding = talking && talk.byTouch,

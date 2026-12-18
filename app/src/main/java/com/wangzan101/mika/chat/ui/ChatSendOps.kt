@@ -110,7 +110,10 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         }
         val id = ui.conversationId ?: store.newConversation()
         if (ui.conversationId == null) vm.bindPendingMainModel(id)
+        val fresh = ui.exchanges.isEmpty() && !store.exists(id)
+        val selected = vm.effectiveMainModelChoice(id)
         val accepted = deliver(id, goal, ui.composer)
+        if (accepted) vm.onAcceptedChat(id, fresh, selected, emptyList())
         if (!accepted && desk != null && ui.conversationId == null) {
             vm.unbindPendingMainModel(id)
             vm.refreshMainModel()
@@ -262,6 +265,8 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
                 // 交给前台时不看有没有任务在跑;不走前台时照旧:复制期间开始了别的任务就不发了,草稿和附件留着
                 if (desk == null && now.composer != ComposerMode.Idle) return@send false
                 // 编辑后重发到这里才截掉旧轮次,编辑前输入框里的草稿也在那一步放回来:当前的附件等它做完再读
+                val fresh = fromDraft && now.exchanges.isEmpty() && !store.exists(id)
+                val selected = vm.effectiveMainModelChoice(id)
                 if (!commit()) return@send false
                 val currentAttachments = _ui.value.attachments
                 val draftReplaced = !fromDraft || sharedDraftSerial != serialBefore
@@ -273,6 +278,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
                 } else {
                     begin(goal, id, clearDraftAttachments = !keepNewerAttachments, editHistory = editHistory)
                 }
+                vm.onAcceptedChat(id, fresh, selected, r.added.map { it.first })
                 vm.flushPendingMainModel(id)
                 if (!draftReplaced) vm.drafting.discardSharedDraft()
                 _ui.update {

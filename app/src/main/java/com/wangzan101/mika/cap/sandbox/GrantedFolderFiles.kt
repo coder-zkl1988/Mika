@@ -295,7 +295,7 @@ class GrantedFolderFiles(
         val bytes = if (append && old != null) old + content else content
         checkText(bytes)
         if (existing == null && !parent.writable) fail("folder_access_denied", "This folder cannot create files.")
-        // Resolve the live grant again immediately before mutation. Revocation and Mika writes share this lock.
+        // Resolve the live grant again immediately before mutation. Revocation and iYoung writes share this lock.
         resolveGrant(path).access.requireWritable()
         val uri = existing?.let { document(tree.uri, it.id) } ?: Docs.createDocument(resolver,
             document(tree.uri, parent.id), if (name.endsWith(".md", true)) "text/markdown" else "text/plain", name)
@@ -341,7 +341,7 @@ class GrantedFolderFiles(
         val parts = FolderFiles.parts(path)
         val root = "/folders/${parts.first()}"
         val permission = permissions().firstOrNull { rootPath(it.uri) == root }
-            ?: fail("folder_access_denied", "Folder access was removed. Ask the user to choose the folder again in Mika settings.")
+            ?: fail("folder_access_denied", "Folder access was removed. Ask the user to choose the folder again in iYoung settings.")
         val uri = permission.uri
         val doc = metadata(document(uri, Docs.getTreeDocumentId(uri)), signal)
         return Tree(uri, parts.drop(1), doc, access(root, permission.isWritePermission, doc))

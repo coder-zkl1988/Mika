@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">گفتگوهای همگام‌شده</string>
+    <string name="harness_choose">انتخاب گفتگوی محلی</string>
+    <string name="harness_select_notice">گفتگو و پیوست‌های اصلی با دستگاه‌های این حساب همگام می‌شوند. اصل آن باقی می‌ماند.</string>
+    <string name="harness_empty">گفتگوهای سازمانی جدید و گفتگوهای قدیمی انتخابی اینجا هستند.</string>
+    <string name="harness_sync">همگام‌سازی</string>
+    <string name="harness_pending">در انتظار همگام‌سازی</string>
+    <string name="harness_remove">حذف نسخه ابری</string>
+    <string name="harness_remove_notice">گفتگو و پیوست‌ها از فضای ابری و حافظه پنهان پاک می‌شوند. اصل گفتگوها و فایل‌های جداگانه باقی می‌ماند.</string>
+    <string name="harness_sync_error">شبکه و فایل‌های اصلی را بررسی و تازه‌سازی کنید.</string>
+    <string name="harness_history_disabled">سرور از همگام‌سازی پشتیبانی نمی‌کند.</string>
+    <string name="harness_file_error">باز کردن یا ذخیره فایل ممکن نیست.</string>
+    <string name="harness_download_help">برای مشاهده آفلاین پس از دانلود روی فایل بزنید. با دکمه دانلود یک نسخه جداگانه ذخیره کنید.</string>
+    <string name="harness_offline">گفتگوهای ذخیره‌شده نمایش داده می‌شوند. پس از اتصال دوباره تلاش می‌شود.</string>
+    <string name="harness_deleting">گفتگو و پیوست‌های اصلی پس از همگام‌سازی از فضای ابری پاک می‌شوند.</string>
+</resources>

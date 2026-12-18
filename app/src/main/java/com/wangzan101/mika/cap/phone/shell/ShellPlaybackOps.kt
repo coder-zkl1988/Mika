@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.media.VolumeShaper
@@ -22,12 +22,12 @@ internal fun ShellService.players(): List<AudiblePlayback.Player>? {
         activeConfigs().map { c ->
             AudiblePlayback.Player(c.piid(), clientUid(c), playerState(c) == AppsAfterTask.PLAYER_STATE_STARTED, mutedOf?.invoke(c) as Int?)
         }
-    }.onFailure { MikaLog.w(TAG, "playback configurations unavailable", it) }.getOrNull()
+    }.onFailure { IYoungLog.w(TAG, "playback configurations unavailable", it) }.getOrNull()
     if (viaApi != null && viaApi.none { it.uid < 0 }) return viaApi
     return sh("dumpsys", "audio").takeIf { it.first == 0 }?.second?.let(AudiblePlayback::parseDumpsys)
 }
 
-/** [ShellService.audibleApps] 的实现:[keys] 和 Mika 的屏 [displayId] 上的 App 里此刻真在出声的键。 */
+/** [ShellService.audibleApps] 的实现:[keys] 和 iYoung 的屏 [displayId] 上的 App 里此刻真在出声的键。 */
 internal fun ShellService.audibleKeysOn(displayId: Int, keys: Array<String>?): Array<String>? {
     val uids = AudiblePlayback.audibleUids(players() ?: return null) ?: return null
     val candidates = LinkedHashMap<String, Pair<String, Int>>()
@@ -65,7 +65,7 @@ internal fun ShellService.silenceApp(packageName: String, user: Int?): Boolean {
 internal fun ShellService.unsilence(packageName: String, user: Int?) {
     val piids = synchronized(silencedPlayers) { silencedPlayers.remove(AppAudioKey.of(packageName, user)) } ?: return
     runCatching { activeConfigs().filter { it.piid() in piids }.forEach { applyShaper(it, 1f) } }
-        .onFailure { MikaLog.w(TAG, "cannot lift player silencing", it) }
+        .onFailure { IYoungLog.w(TAG, "cannot lift player silencing", it) }
 }
 
 private fun ShellService.activeConfigs(): List<AudioPlaybackConfiguration> =
@@ -92,7 +92,7 @@ private fun applyShaper(c: AudioPlaybackConfiguration, volume: Float): Boolean =
     proxy.javaClass.getMethod("applyVolumeShaper", VolumeShaper.Configuration::class.java, VolumeShaper.Operation::class.java)
         .invoke(proxy, builder.build(), VolumeShaper.Operation.PLAY)
     true
-}.onFailure { MikaLog.w(TAG, "cannot apply volume shaper", it) }.getOrDefault(false)
+}.onFailure { IYoungLog.w(TAG, "cannot apply volume shaper", it) }.getOrDefault(false)
 
 /** 系统 VolumeShaper 编号是 0..15(1 压低别的 App、2 淡出、3、4 也有用处);取一个没用上的。 */
 private const val SHAPER_ID = 13

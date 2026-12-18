@@ -15,7 +15,7 @@ import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.ui.models.AddForm
 import com.wangzan101.mika.settings.ui.models.ModelSetupUi
 import com.wangzan101.mika.settings.ui.models.VendorDirectoryRequest
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.SpeechChoice
 import com.wangzan101.mika.voice.SystemCapability
 import com.wangzan101.mika.voice.model.SttBinding
@@ -66,7 +66,7 @@ class SpeechInputPageTest {
         val picked = mutableListOf<Any>()
         val asked = mutableListOf<VendorDirectoryRequest.Ask>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 SpeechInputPage(
                     ui(SttSelection.Model(SttSelectionController.SYSTEM_STT_REF)),
                     SpeechPickActions(pick = { picked += it }, pickRef = { picked += it }),

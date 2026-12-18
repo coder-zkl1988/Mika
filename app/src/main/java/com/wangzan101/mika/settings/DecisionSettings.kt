@@ -1,7 +1,7 @@
 package com.wangzan101.mika.settings
 
 import android.content.Context
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.model.decision.DecisionConfig
 import com.wangzan101.mika.core.model.decision.DecisionModel
 import com.wangzan101.mika.core.miniapp.PageValues
@@ -181,7 +181,7 @@ class DecisionSettings(
             instance ?: DecisionSettings(
                 File(app.filesDir, "settings"),
                 KeystoreKeyCipher("mika-decision-key"),
-                (app as? MikaApp)?.usage ?: UsageSink { _, _ -> },
+                (app as? IYoungApp)?.usage ?: UsageSink { _, _ -> },
                 geminiKeyRotation = { ProviderStore.get(app).geminiDeveloperKeyRotation() },
                 geminiKeyProvider = { ProviderStore.get(app).geminiDeveloperApiKey() },
             ).also { instance = it }

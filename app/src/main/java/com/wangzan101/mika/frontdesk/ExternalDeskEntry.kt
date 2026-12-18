@@ -1,7 +1,7 @@
 package com.wangzan101.mika.frontdesk
 
 import android.net.Uri
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SharedFile
@@ -24,7 +24,7 @@ import com.wangzan101.mika.core.remote.ClientHolds
 import com.wangzan101.mika.core.remote.ExternalDesk
 import com.wangzan101.mika.core.remote.RemoteUploads
 import com.wangzan101.mika.core.remote.Upload
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.i18n.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +54,7 @@ import java.util.UUID
  * 要用户在手机上动手的照常交给兜底发通知。它没在跟时什么也不接,汇报照常写进对话、发通知。
  */
 class ExternalDeskEntry(
-    private val app: MikaApp,
+    private val app: IYoungApp,
     /** 电脑交来的文件先传到这里(和任务接口同一份分块上传);手机不收文件时为 null。 */
     override val uploads: RemoteUploads?,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
@@ -104,7 +104,7 @@ class ExternalDeskEntry(
                 line.queue.withLock { line.reply(brain, text, runId, startedAt, object : DeskTurnSink {}, via = caller.label) }
             }
         } else {
-            // 带附件的一句和 Mika 里一样不经前台模型,直接派成一件新任务;文件先放进这段对话,再复制进那件任务
+            // 带附件的一句和 iYoung 里一样不经前台模型,直接派成一件新任务;文件先放进这段对话,再复制进那件任务
             val files = withContext(Dispatchers.IO) { importUploads(id, attachments) }
             val goal = ChatReduce.withAttachments(text, files)
             writes.launch(scope, caller.key, id, runId) {
@@ -332,13 +332,13 @@ class ExternalDeskEntry(
 
         override suspend fun deliver(report: DeskReport): Boolean {
             if (report.event is DeskEvent.NeedsAction) return false
-            runCatching { rows.record(conversation, report) }.onFailure { MikaLog.w(TAG, "could not write a report row", it) }
+            runCatching { rows.record(conversation, report) }.onFailure { IYoungLog.w(TAG, "could not write a report row", it) }
             return true
         }
     }
 
     private companion object {
-        const val TAG = "MikaExternalDesk"
+        const val TAG = "IYoungExternalDesk"
         const val INBOX = "inbox"
         const val CHUNK = 128 * 1024
         const val LIST_SIZE = 20

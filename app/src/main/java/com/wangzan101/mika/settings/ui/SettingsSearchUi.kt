@@ -28,9 +28,9 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SearchField
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 设置首页顶上的搜索框。 */
 @Composable
@@ -60,7 +60,7 @@ internal fun SettingsSearchResults(
         EmptyNote(stringResource(R.string.settings_search_empty), Modifier.testTag("settings-search-empty"))
         return
     }
-    val accent = MikaTheme.colors.accent
+    val accent = IYoungTheme.colors.accent
     GroupCard(Modifier.testTag("settings-search-results")) {
         hits.forEachIndexed { i, hit ->
             if (i > 0) Hairline(16.dp)
@@ -71,17 +71,17 @@ internal fun SettingsSearchResults(
 
 @Composable
 private fun SettingsSearchResultRow(hit: SettingsSearchHit, accent: Color, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = MikaSize.RowMin).padding(horizontal = 16.dp)
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = IYoungSize.RowMin).padding(horizontal = 16.dp)
             .testTag("settings-search-${hit.item.entry.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Column(Modifier.weight(1f).padding(vertical = 11.dp)) {
-            Text(highlighted(hit.item.title, hit.titleMatches, accent), style = MikaType.Body, color = c.ink)
+            Text(highlighted(hit.item.title, hit.titleMatches, accent), style = IYoungType.Body, color = c.ink)
             if (hit.item.path.isNotEmpty()) {
-                Text(highlighted(hit.item.path, hit.pathMatches, accent), Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
+                Text(highlighted(hit.item.path, hit.pathMatches, accent), Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3)
             }
         }
         RowChevron()

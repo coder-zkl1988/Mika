@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import androidx.compose.foundation.clickable
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.widthIn
@@ -30,17 +30,17 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.settings.ModelChoice
 import com.wangzan101.mika.ui.components.RadioRow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 这个对话单独选了模型(或选的已失效、回退了)时,输入框里「＋」旁边的小标签:点了重选,× 回到默认。用默认模型时不出现。 */
 @Composable
 fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, modifier: Modifier = Modifier) {
     if (!ui.available || (ui.override == null && !ui.fallback)) return
     val label = ui.label ?: return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val tint = if (ui.fallback) c.warn else c.ink2
     Row(
         modifier.heightIn(min = 32.dp).clip(CircleShape).background(c.neutralSoft)
@@ -49,14 +49,14 @@ fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, mod
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(MikaIcons.Spark, null, Modifier.size(13.dp), tint = tint)
-        Text(label, Modifier.widthIn(max = 120.dp), style = MikaType.Hint, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(IYoungIcons.Spark, null, Modifier.size(13.dp), tint = tint)
+        Text(label, Modifier.widthIn(max = 120.dp), style = IYoungType.Hint, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(
             Modifier.size(28.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.chat_model_reset), onClick = onReset)
                 .testTag("main-model-chip-reset"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Close, stringResource(R.string.chat_model_reset), Modifier.size(12.dp), tint = c.ink3)
+            Icon(IYoungIcons.Close, stringResource(R.string.chat_model_reset), Modifier.size(12.dp), tint = c.ink3)
         }
     }
 }
@@ -70,15 +70,15 @@ fun MainModelSheet(
     onMore: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("main-model-sheet")) {
-            Text(stringResource(R.string.chat_model_sheet_title), Modifier.padding(horizontal = 16.dp), style = MikaType.BodyStrong, color = c.ink)
-            Text(stringResource(R.string.chat_model_sheet_note), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Caption, color = c.ink3)
+            Text(stringResource(R.string.chat_model_sheet_title), Modifier.padding(horizontal = 16.dp), style = IYoungType.BodyStrong, color = c.ink)
+            Text(stringResource(R.string.chat_model_sheet_note), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = IYoungType.Caption, color = c.ink3)
             if (ui.fallback) {
-                Text(stringResource(R.string.chat_model_unavailable), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Caption, color = c.warn)
+                Text(stringResource(R.string.chat_model_unavailable), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = IYoungType.Caption, color = c.warn)
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
                 item(key = "follow") {

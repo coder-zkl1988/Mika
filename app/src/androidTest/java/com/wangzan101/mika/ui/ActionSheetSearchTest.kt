@@ -12,8 +12,8 @@ import com.wangzan101.mika.ui.components.ActionSheet
 import com.wangzan101.mika.ui.components.SHEET_SEARCH_MIN
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.SheetTrailing
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -32,11 +32,11 @@ class ActionSheetSearchTest {
         var dismissed = false
         val voices = (1..SHEET_SEARCH_MIN).map { "voice-$it" } + "alpha"
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 if (!dismissed) ActionSheet(
                     "Voice",
                     listOf(SheetAction("Default", searchable = false) { picked = "" }) + voices.map { v ->
-                        SheetAction(v, trailing = SheetTrailing(MikaIcons.Sound, "Listen to $v") { played += v }) { picked = v }
+                        SheetAction(v, trailing = SheetTrailing(IYoungIcons.Sound, "Listen to $v") { played += v }) { picked = v }
                     },
                     searchHint = "Search",
                 ) { dismissed = true }
@@ -61,7 +61,7 @@ class ActionSheetSearchTest {
     @Test
     fun shortListsHaveNoSearch() {
         compose.setContent {
-            MikaTheme { ActionSheet("Engine", listOf(SheetAction("A") {}, SheetAction("B") {}), searchHint = "Search") {} }
+            IYoungTheme { ActionSheet("Engine", listOf(SheetAction("A") {}, SheetAction("B") {}), searchHint = "Search") {} }
         }
         compose.onNodeWithText("A").assertExists()
         compose.onNodeWithTag("sheet-search").assertDoesNotExist()

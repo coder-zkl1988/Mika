@@ -56,7 +56,7 @@ class SettingsPathTextsTest {
     private companion object {
         const val SEP = " › "
 
-        /** 这些写的是安卓系统「设置」里的路径,不是 Mika 的设置。 */
+        /** 这些写的是安卓系统「设置」里的路径,不是 iYoung 的设置。 */
         val SYSTEM_SETTINGS_PATHS = setOf("notif_footer", "heads_up_path", "phone_step_dev_body", "phone_trouble_dev")
 
         /** 页面名后面可以紧跟着字的语言:中日文词间不空格,韩文、土耳其文把助词/词尾直接接在名字后面。 */

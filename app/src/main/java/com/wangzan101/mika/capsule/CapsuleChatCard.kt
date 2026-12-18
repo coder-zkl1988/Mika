@@ -58,16 +58,16 @@ import com.wangzan101.mika.ui.components.ScrollToBottomButton
 import com.wangzan101.mika.ui.components.glassSource
 import com.wangzan101.mika.ui.components.rememberGlassBackdrop
 import com.wangzan101.mika.ui.components.scrollListToBottom
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 对话卡片:那个对话的来回在中间滚;要你回答、同意时按钮固定在来回下面,再下面是输入框和「回到 Mika」。
- * 不带任务时是空闲卡片(标题栏能切新对话)。空闲时「教 Mika」收在输入栏上方的箭头里,默认不展开。
+ * 对话卡片:那个对话的来回在中间滚;要你回答、同意时按钮固定在来回下面,再下面是输入框和「回到 iYoung」。
+ * 不带任务时是空闲卡片(标题栏能切新对话)。空闲时「教 iYoung」收在输入栏上方的箭头里,默认不展开。
  */
 @Composable
 internal fun ChatCard(
@@ -78,7 +78,7 @@ internal fun ChatCard(
     CardFrame(height) {
         if (r == null) IdleHeader(card, actions, handle)
         else Header(
-            ScreenCopy.plain(thread?.title ?: r.run.goal).ifBlank { "Mika" },
+            ScreenCopy.plain(thread?.title ?: r.run.goal).ifBlank { "iYoung" },
             listOfNotNull(CapsuleCards.status(r.kind), elapsed(r.startedAt)).joinToString(" · "),
             actions, handle,
         )
@@ -91,12 +91,12 @@ internal fun ChatCard(
         if (r == null) TeachShelf(actions::teach, actions::voiceChat)
         input()
         // 那件在等手机座位时回到占着手机的那个对话
-        FooterLinks(actions, card.target?.let { id -> CardCopy.BACK_TO_MIKA to { actions.openMika(r?.run?.state?.jumpTarget(id) ?: id) } })
+        FooterLinks(actions, card.target?.let { id -> CardCopy.BACK_TO_MIKA to { actions.openIYoung(r?.run?.state?.jumpTarget(id) ?: id) } })
     }
 }
 
 /**
- * 空闲卡片输入栏正上方的「教 Mika」:默认只留一个箭头,点开才出现入口,再点收起。
+ * 空闲卡片输入栏正上方的「教 iYoung」:默认只留一个箭头,点开才出现入口,再点收起。
  * 收起时箭头朝上,展开时朝下。学习中的浮层不走这里。
  */
 @Composable
@@ -112,7 +112,7 @@ private fun TeachShelf(onTeach: () -> Unit, onVoiceChat: () -> Unit) {
             TextLink(tr(R.string.voicecall_menu), onClick = onVoiceChat)
         }
         Box(
-            Modifier.testTag("capsule-teach-shelf").widthIn(min = 48.dp).height(28.dp).clip(MikaShapes.Pill)
+            Modifier.testTag("capsule-teach-shelf").widthIn(min = 48.dp).height(28.dp).clip(IYoungShapes.Pill)
                 .clickable(role = Role.Button, onClickLabel = action) { open = !open }
                 .semantics {
                     contentDescription = name
@@ -122,16 +122,16 @@ private fun TeachShelf(onTeach: () -> Unit, onVoiceChat: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                MikaIcons.Chevron, null,
+                IYoungIcons.Chevron, null,
                 Modifier.size(16.dp).graphicsLayer { rotationZ = if (open) 90f else -90f },
-                tint = MikaTheme.colors.ink3,
+                tint = IYoungTheme.colors.ink3,
             )
         }
     }
 }
 
 /**
- * 卡片最底下一行:[primary](「查看过程」「回到 Mika」;空闲卡片还没有对话时没有)和灰色的「关闭悬浮胶囊」。
+ * 卡片最底下一行:[primary](「查看过程」「回到 iYoung」;空闲卡片还没有对话时没有)和灰色的「关闭悬浮胶囊」。
  * 右上角的 × 只是收起;想让胶囊不再出现的人在这里关,不用去找设置。
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -144,11 +144,11 @@ internal fun FooterLinks(actions: CardActions, primary: Pair<String, () -> Unit>
         primary?.let { (text, onClick) ->
             Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
                 TextLink(text, onClick = onClick)
-                Text("·", style = Sub, color = MikaTheme.colors.ink3)
+                Text("·", style = Sub, color = IYoungTheme.colors.ink3)
             }
         }
         Box(Modifier.align(Alignment.CenterVertically)) {
-            TextLink(CardCopy.HIDE_CAPSULE, MikaTheme.colors.ink3, actions::hideCapsule)
+            TextLink(CardCopy.HIDE_CAPSULE, IYoungTheme.colors.ink3, actions::hideCapsule)
         }
     }
 }
@@ -159,10 +159,10 @@ internal fun FooterLinks(actions: CardActions, primary: Pair<String, () -> Unit>
  */
 @Composable
 internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: CardActions, footer: (@Composable () -> Unit)? = null) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val backdrop = rememberGlassBackdrop()
     val density = LocalDensity.current
-    val reduceMotion = MikaTheme.reduceMotion
+    val reduceMotion = IYoungTheme.reduceMotion
     val scope = rememberCoroutineScope()
     val state = rememberLazyListState(initialFirstVisibleItemIndex = thread.anchor)
     var following by remember { mutableStateOf(false) }

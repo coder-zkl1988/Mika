@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonElement
 /** 读写 app.json 用的 Json：不认识的键直接报错（清单写错字要早发现），默认值不写出去。 */
 val MiniAppJson = Json { ignoreUnknownKeys = false; encodeDefaults = false }
 
-/** uses 里能声明的额外能力：ai 调轻量模型、net 页面联网、task 派 Mika 去办、script 脚本动作。 */
+/** uses 里能声明的额外能力：ai 调轻量模型、net 页面联网、task 派 iYoung 去办、script 脚本动作。 */
 val KNOWN_USES = setOf("ai", "net", "task", "script")
 
 /** 小应用的清单 app.json（设计稿 §6.2）。是否合法由 [ManifestCheck] 判断，解析只管形状。 */
@@ -16,7 +16,7 @@ data class MiniAppManifest(
     val schema: Int = 1,
     val name: String,
     val description: String = "",
-    /** 给 Mika 看的「什么时候用、怎么用」，进开局索引。 */
+    /** 给 iYoung 看的「什么时候用、怎么用」，进开局索引。 */
     val forMika: String = "",
     val tables: Map<String, TableDecl> = emptyMap(),
     val actions: Map<String, ActionDecl> = emptyMap(),
@@ -69,7 +69,7 @@ data class ActionDecl(
     val avg: List<String> = emptyList(),
     val min: List<String> = emptyList(),
     val max: List<String> = emptyList(),
-    /** ask_mika 派给 Mika 的目标模板。 */
+    /** ask_mika 派给 iYoung 的目标模板。 */
     val goal: String? = null,
     /** ai 动作的提示词模板。 */
     val prompt: String? = null,

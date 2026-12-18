@@ -57,7 +57,7 @@ class MiniAppTransferTest {
         val own = "com.wangzan101.mika"
         assertTrue(MiniAppTransfer.acceptsUri("content", "com.android.externalstorage.documents", own))
         assertTrue(MiniAppTransfer.acceptsUri("CONTENT", "com.example.files", own))
-        // 自己的内容提供方（附件、小应用文件）和 file:// 都不收：外面的 App 借它读不到 Mika 自己的文件
+        // 自己的内容提供方（附件、小应用文件）和 file:// 都不收：外面的 App 借它读不到 iYoung 自己的文件
         assertFalse(MiniAppTransfer.acceptsUri("content", "com.wangzan101.mika.attachfiles", own))
         assertFalse(MiniAppTransfer.acceptsUri("content", own, own))
         assertFalse(MiniAppTransfer.acceptsUri("content", "com.wangzan101.mika.debug.miniappfiles", "com.wangzan101.mika.debug"))

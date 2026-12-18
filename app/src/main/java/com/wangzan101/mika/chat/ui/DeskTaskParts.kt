@@ -56,10 +56,10 @@ import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.ui.components.GlassBackdrop
 import com.wangzan101.mika.ui.components.GlassSurface
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 
 /** 在办的几件按先后排:要你处理的在最前,再是在做的(最近动过的在前),排队的最后。 */
@@ -82,14 +82,14 @@ internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
 internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, backdrop: GlassBackdrop?, onOpen: (String) -> Unit) {
     val active = trayOrder(hidden)
     if (active.isEmpty()) return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val head = active.first()
     val waiting = active.count { it.state == DeskTaskPhase.NeedsYou }
     val now = rememberNow(head.startedAt != null)
     Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-        GlassSurface(Modifier.testTag("desk-pill"), backdrop, MikaShapes.Pill) {
+        GlassSurface(Modifier.testTag("desk-pill"), backdrop, IYoungShapes.Pill) {
             Row(
-                Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button) { onOpen(head.taskId) }
+                Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button) { onOpen(head.taskId) }
                     .height(38.dp).padding(start = 14.dp, end = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -109,7 +109,7 @@ internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, backdro
                     )
                     head.startedAt?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }
                 }
-                Icon(MikaIcons.Chevron, null, Modifier.size(14.dp), tint = c.ink3)
+                Icon(IYoungIcons.Chevron, null, Modifier.size(14.dp), tint = c.ink3)
             }
         }
     }
@@ -127,7 +127,7 @@ internal fun rememberNow(ticking: Boolean): Long {
     return now
 }
 
-internal val TrayText = MikaType.Caption.copy(fontSize = 13.sp, lineHeight = 18.sp)
+internal val TrayText = IYoungType.Caption.copy(fontSize = 13.sp, lineHeight = 18.sp)
 
 /** 此刻这一步:任务报的这一句,没有就是记下的最后一步,再没有就是阶段名。 */
 @Composable
@@ -139,7 +139,7 @@ internal enum class StepKind { Done, Current, Waiting }
 /** 竖线上的一步:左边圆点(下面一截竖线连到下一步),中间这一步的话,右边从开始到这一步的用时。 */
 @Composable
 internal fun DeskStepRow(step: DeskStep, startedAt: Long?, kind: StepKind, last: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val (dot, halo, ink) = when (kind) {
         StepKind.Done -> Triple(c.ink3.copy(alpha = 0.55f), Color.Transparent, c.ink2)
         StepKind.Current -> Triple(c.ink, Color.Transparent, c.ink)
@@ -166,7 +166,7 @@ internal fun DeskStepRow(step: DeskStep, startedAt: Long?, kind: StepKind, last:
 /** 任务卡和输入栏上方提示最前面的状态点:在做时黑点外一圈往外扩散,要你处理时橙点带一圈呼吸,排队时灰点;关了动画时静止。 */
 @Composable
 internal fun StatusDot(phase: DeskTaskPhase, reduceMotion: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val color = when (phase) {
         DeskTaskPhase.NeedsYou -> c.warnSolid
         DeskTaskPhase.Running -> c.ink

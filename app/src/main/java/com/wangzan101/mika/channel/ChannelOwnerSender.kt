@@ -1,7 +1,7 @@
 package com.wangzan101.mika.channel
 
 import android.content.Context
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.cap.channel.ChannelOwnerPort
 import com.wangzan101.mika.core.cap.channel.ChannelOwnerResult
 import com.wangzan101.mika.core.run.Channel
@@ -45,7 +45,7 @@ class AndroidChannelOwnerPort internal constructor(
     private val outbox: Outbox,
     private val runKey: String,
 ) : ChannelOwnerPort {
-    constructor(app: MikaApp, runKey: String) : this(
+    constructor(app: IYoungApp, runKey: String) : this(
         { app.channels.ownerTargets(ChannelActivity.lastActive(app)) }, app.channels::channelFor, app.outbox, runKey,
     )
 
@@ -82,7 +82,7 @@ class AndroidChannelOwnerPort internal constructor(
  * 没绑定什么也不做,本机通知照旧。同一 [key] 只发一次。
  */
 fun pushToOwnerChannel(context: Context, key: String, text: String, preferred: ChannelPeer? = null) {
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     app.appScope.launch {
         runCatching {
             val targets = app.channels.ownerTargets(ChannelActivity.lastActive(app))

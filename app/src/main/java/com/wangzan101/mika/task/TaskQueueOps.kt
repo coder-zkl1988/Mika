@@ -1,7 +1,7 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.diag.IYoungLog
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.i18n.tr
 import android.os.Build
 import com.wangzan101.mika.R
@@ -29,7 +29,7 @@ internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
         val run = center.byConversation(delivery.threadId)
         val resultId = nextResultId()
         val own = delivery !is Delivery.Result ||
-            ownResultNotice(delivery, run?.key, run?.state?.value ?: TaskState.Idle, (application as MikaApp).deskReportsEnding)
+            ownResultNotice(delivery, run?.key, run?.state?.value ?: TaskState.Idle, (application as IYoungApp).deskReportsEnding)
         notifyDelivery(this, delivery, resultId, ownResult = own)
     }
 }
@@ -101,7 +101,7 @@ internal fun TaskService.startFollowUp(item: QueuedFollowUp) {
 
 internal fun TaskService.channelFor(peer: ChannelPeer): Channel = when (peer.channelId) {
     LocalChannel.ID -> localChannel
-    else -> checkNotNull((application as com.wangzan101.mika.MikaApp).channels.channelFor(peer.channelId)) {
+    else -> checkNotNull((application as com.wangzan101.mika.IYoungApp).channels.channelFor(peer.channelId)) {
         "unknown channel ${peer.channelId}"
     }
 }
@@ -114,7 +114,7 @@ internal fun TaskService.triggerChannelPeer(intent: android.content.Intent): Cha
     val id = intent.getStringExtra(TaskService.EXTRA_CHANNEL_ID) ?: return null
     val peer = ChannelPeer(id, intent.getStringExtra(TaskService.EXTRA_PEER_ID).orEmpty(),
         intent.getStringExtra(TaskService.EXTRA_TRIGGER_CHANNEL_THREAD).orEmpty(), intent.getStringExtra(TaskService.EXTRA_PEER_GROUP))
-    val channel = (application as com.wangzan101.mika.MikaApp).channels.channelFor(id) ?: return null
+    val channel = (application as com.wangzan101.mika.IYoungApp).channels.channelFor(id) ?: return null
     return peer.takeIf { runCatching { channel.isAlive(it) }.getOrDefault(false) }
 }
 
@@ -139,7 +139,7 @@ internal fun TaskService.acceptChannel(run: TaskRun) {
 /** 排队中的任务被取消(已移出队伍):没开跑,直接记为已取消;排在它后面的下一件接着取。 */
 internal fun TaskService.cancelQueued(run: TaskRun) {
     run.handoffUnconsumed(cancelled = true)
-    run.mcpExternalId?.let { (application as com.wangzan101.mika.MikaApp).remoteTasks.ended(it, TaskState.Cancelled, run.steers.value, run.runId.value, run.sharedFiles.value) }
+    run.mcpExternalId?.let { (application as com.wangzan101.mika.IYoungApp).remoteTasks.ended(it, TaskState.Cancelled, run.steers.value, run.runId.value, run.sharedFiles.value) }
     run.triggerWindowKey?.let { key ->
         TriggerRuntime.actionFailed(this, key, Conversation.CANCELLED_OUTCOME)
     }
@@ -160,6 +160,6 @@ internal fun TaskService.tellChannelCancelledWhileQueued(run: TaskRun) {
     val peer = run.channelPeer ?: return
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
         runCatching { outbox.deliver(channelFor(peer), peer, queuedCancelDelivery(peer, run.key, run.conversationId)) }
-            .onFailure { MikaLog.w(TAG, "queued cancel notice failed", it) }
+            .onFailure { IYoungLog.w(TAG, "queued cancel notice failed", it) }
     }
 }

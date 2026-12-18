@@ -14,7 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.R
 import com.wangzan101.mika.teach.TeachNotice
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +57,7 @@ class TeachScreenTest {
     )
 
     @Test fun summaryShowsTheSkillSectionsAndFoldedNote() {
-        compose.setContent { MikaTheme { TeachSummaryPage(view(), {}, {}, {}) } }
+        compose.setContent { IYoungTheme { TeachSummaryPage(view(), {}, {}, {}) } }
         compose.onNodeWithText("入口").assertIsDisplayed()
         compose.onNodeWithText("怎样算办成", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(str(R.string.teach_folded_n, 2)).assertIsDisplayed()
@@ -65,25 +65,25 @@ class TeachScreenTest {
     }
 
     @Test fun summaryWithoutFoldedStepsHidesTheNote() {
-        compose.setContent { MikaTheme { TeachSummaryPage(view(folded = emptyList()), {}, {}, {}) } }
+        compose.setContent { IYoungTheme { TeachSummaryPage(view(folded = emptyList()), {}, {}, {}) } }
         compose.onNodeWithTag("teach-folded").assertDoesNotExist()
     }
 
     @Test fun summaryWithoutModelExplainsTheLocalSummary() {
-        compose.setContent { MikaTheme { TeachSummaryPage(view(basic = true), {}, {}, {}) } }
+        compose.setContent { IYoungTheme { TeachSummaryPage(view(basic = true), {}, {}, {}) } }
         compose.onNodeWithText(str(R.string.teach_basic_note)).assertIsDisplayed()
     }
 
     @Test fun acceptButtonCallsBack() {
         var accepted = 0
-        compose.setContent { MikaTheme { TeachSummaryPage(view(), { accepted++ }, {}, {}) } }
+        compose.setContent { IYoungTheme { TeachSummaryPage(view(), { accepted++ }, {}, {}) } }
         compose.onNodeWithTag("teach-accept").performClick()
         assertEquals(1, accepted)
     }
 
     @Test fun introStartCallsBack() {
         val started = mutableListOf<String>()
-        compose.setContent { MikaTheme { TeachIntroPage("", { started += it }) } }
+        compose.setContent { IYoungTheme { TeachIntroPage("", { started += it }) } }
         // 没写目标:不开始,框下面直接说
         compose.onNodeWithTag("teach-start").performClick()
         assertEquals(0, started.size)
@@ -96,7 +96,7 @@ class TeachScreenTest {
 
     @Test fun donePageOffersChatAndTeachAgain() {
         compose.setContent {
-            MikaTheme { TeachDonePage("小红书搜装修并收藏", "帮你在小红书找案例并收藏第一条", {}, {}) }
+            IYoungTheme { TeachDonePage("小红书搜装修并收藏", "帮你在小红书找案例并收藏第一条", {}, {}) }
         }
         compose.onNodeWithTag("teach-done").assertIsDisplayed()
         compose.onNodeWithTag("teach-back-chat").assertHasClickAction()
@@ -108,7 +108,7 @@ class TeachScreenTest {
         var retried = 0
         var discarded = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Summarizing(failed = true, notice = TeachNotice.NoSteps, onRetry = { retried++ }, onDiscard = { discarded++ })
             }
         }

@@ -29,7 +29,7 @@ class ConversationExportSource(
     internal val records: List<Pair<Turn, List<SharedFile>>>,
 ) : ExportSource, ExportAssetReader {
     private val app = context.applicationContext
-    private val runs = (app as com.wangzan101.mika.MikaApp).runRecords
+    private val runs = (app as com.wangzan101.mika.IYoungApp).runRecords
     private val dirs = SandboxDirs(app)
 
     override suspend fun turns(conversationId: String): List<ExportTurnRecord> {

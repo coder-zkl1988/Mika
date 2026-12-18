@@ -12,7 +12,7 @@ import java.security.MessageDigest
  *  - 每份译文开头有 `<!-- translated-from: README.md @ <指纹> -->`,指纹是翻译时 README.md 的 [fingerprint];
  *    README.md 改了而译文没跟着改,这里失败并列出哪几份过期了;
  *  - 译文和 README.md 的 `## ` 小节一样多,用到的本地图片一样(各自按所在目录解析成仓库里的路径再比);网上的徽章图各语言自己写,不比。
- *    文件名里带语言段的图(`download.zh-CN.light.svg`,见 tools/brand/readme_buttons.py)是各语言各一份的同一张图,去掉语言段再比。
+ *    文件名里带语言段的图(`hiyoung.zh-CN.light.png`)是各语言各一份的同一张图,去掉语言段再比。
  * 生成段落只在 README.md 和简体中文 [ReadmeSections.README_ZH] 里,由 [ReadmeSectionsTest] 守着;其他译文不能有。
  */
 class ReadmeTranslationsTest {
@@ -51,10 +51,10 @@ class ReadmeTranslationsTest {
     }
 
     @Test fun localizedImagesCountAsOne() {
-        val en = localImages("""<img src="docs/media/readme/download.en.light.svg" />""", ReadmeSections.README)
-        val ja = localImages("""<img src="../media/readme/download.ja.light.svg" />""", "docs/readme/README.ja.md")
+        val en = localImages("""<img src="docs/media/hiyoung.en.light.png" />""", ReadmeSections.README)
+        val ja = localImages("""<img src="../media/hiyoung.zh-CN.light.png" />""", "docs/readme/README.ja.md")
         assertEquals(en, ja)
-        assertNotEquals(en, localImages("""<img src="../media/readme/hero.webp" />""", "docs/readme/README.ja.md"))
+        assertNotEquals(en, localImages("""<img src="../media/logo.png" />""", "docs/readme/README.ja.md"))
     }
 
     @Test fun fingerprintIgnoresGeneratedBlocksAndLineEndings() {

@@ -34,8 +34,8 @@ import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.StatusPill
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.SpeechChoice
 import com.wangzan101.mika.voice.model.SttSelection
 import com.wangzan101.mika.voice.model.SttSelectionController
@@ -117,7 +117,7 @@ internal fun SpeechInputPage(
                 val installed = packCards.count { it.status != VoicePackStatus.NotInstalled }
                 val left = packCards.size - installed
                 ListRow(
-                    MikaIcons.Download, tr(R.string.voice_packs_title),
+                    IYoungIcons.Download, tr(R.string.voice_packs_title),
                     subtitle = when {
                         installed == 0 -> tr(R.string.voice_packs_entry_sub)
                         left == 0 -> tr(R.string.voice_packs_entry_manage)
@@ -166,7 +166,7 @@ private fun SttRow(
     first: Boolean = false, enabled: Boolean = true, mono: Boolean = true,
     badge: String? = null, tag: String? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val probes by viewModel.probes.collectAsState()
     val transcripts by viewModel.transcripts.collectAsState()
     val fp = option?.takeIf { it.offer == null }?.let { viewModel.probeFingerprint(it.ref) }
@@ -175,7 +175,7 @@ private fun SttRow(
     val rowTag = tag ?: option?.let { "voice-choice-${it.ref.serviceId}-${it.ref.modelId}" } ?: "speech-row"
     RadioRow(
         title, selected = selected, onClick = onPick, subtitle = subtitle, first = first, enabled = enabled,
-        titleStyle = if (mono) ModelIdStyle else com.wangzan101.mika.ui.theme.MikaType.Body,
+        titleStyle = if (mono) ModelIdStyle else com.wangzan101.mika.ui.theme.IYoungType.Body,
         modifier = Modifier.testTag(rowTag),
         below = if (badge == null && !(selected && probe != VoiceProbeUi.Idle)) null else {
             {

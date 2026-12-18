@@ -22,7 +22,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.delay
 
 /** 一次页内定位请求:[id] 是调用方约定的条目标识(设置里见 `SettingsFocusKey`),[nonce] 保证连点同一条也能再次触发。 */
@@ -74,7 +74,7 @@ fun Modifier.focusHighlightTarget(id: String): Modifier {
     val requester = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
-    val reduceMotion = MikaTheme.reduceMotion
+    val reduceMotion = IYoungTheme.reduceMotion
     LaunchedEffect(activeNonce) {
         if (activeNonce == 0L) return@LaunchedEffect
         // 等两帧,让首次测量和简约列表延后一帧展开的卡片脚注都排完版再滚
@@ -97,7 +97,7 @@ fun Modifier.focusHighlightTarget(id: String): Modifier {
             highlight.animateTo(0f, tween(durationMillis = 600, easing = FastOutSlowInEasing))
         }
     }
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val peakAlpha = if (colors.isDark) 0.28f else 0.16f
     return this
         .onSizeChanged { size = it }

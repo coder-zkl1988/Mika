@@ -1,7 +1,7 @@
 package com.wangzan101.mika.voicecall.ui
 
 import androidx.compose.foundation.layout.Column
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -21,10 +21,10 @@ import com.wangzan101.mika.chat.ConversationCall
 import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.chat.ui.callTime
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 这个对话的通话记录,新的在上:接通时刻,下面一行时长(还在通的是「通话中」,没说话的注明)。
@@ -33,16 +33,16 @@ import com.wangzan101.mika.ui.theme.MikaType
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CallRecordsSheet(calls: List<ConversationCall>, current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("voicecall-records-sheet")) {
-            Text(stringResource(R.string.voicecall_records), Modifier.padding(horizontal = 16.dp), style = MikaType.BodyStrong, color = c.ink)
+            Text(stringResource(R.string.voicecall_records), Modifier.padding(horizontal = 16.dp), style = IYoungType.BodyStrong, color = c.ink)
             Text(
                 stringResource(if (calls.isEmpty()) R.string.voicecall_records_empty else R.string.voicecall_records_hint),
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Caption, color = c.ink3,
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = IYoungType.Caption, color = c.ink3,
             )
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 itemsIndexed(calls.asReversed(), key = { _, it -> it.id }) { i, call ->
@@ -53,7 +53,7 @@ internal fun CallRecordsSheet(calls: List<ConversationCall>, current: String, on
                         else -> call.durationMs?.let(ChatCopy::clock)
                     }
                     ListRow(
-                        MikaIcons.Wave, callTime(context, call.startMs), subtitle = detail, first = i == 0,
+                        IYoungIcons.Wave, callTime(context, call.startMs), subtitle = detail, first = i == 0,
                         onClick = { onPick(call.id) },
                         modifier = Modifier.testTag("voicecall-record"),
                     )

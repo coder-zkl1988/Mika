@@ -40,10 +40,10 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.ui.components.cardSurface
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 卡片展开时最多列出最近这么多步,更早的收成一行「前面还有 N 步」,全程看「查看过程」。 */
 private const val CARD_STEPS_SHOWN = 6
@@ -100,11 +100,11 @@ internal fun TaskCard(
     startedAt: Long?, steps: List<DeskStep>, reduceMotion: Boolean,
     onStop: () -> Unit, onDetail: (() -> Unit)?, need: (@Composable () -> Unit)?,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val waiting = phase == DeskTaskPhase.NeedsYou
     var expanded by rememberSaveable(stateKey) { mutableStateOf(true) }
     val now = rememberNow(startedAt != null)
-    val shape = MikaShapes.Card
+    val shape = IYoungShapes.Card
     Column(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
             .cardSurface(c, shape)
@@ -125,7 +125,7 @@ internal fun TaskCard(
             StatusDot(phase, reduceMotion)
             Column(Modifier.weight(1f)) {
                 Text(
-                    title, style = MikaType.BodyStrong.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    title, style = IYoungType.BodyStrong.copy(fontSize = 15.sp, lineHeight = 20.sp),
                     color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -138,7 +138,7 @@ internal fun TaskCard(
             }
             startedAt?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }
             // 有步骤才有东西可展开
-            if (steps.isNotEmpty()) Icon(MikaIcons.Chevron, null, Modifier.size(16.dp).rotate(if (expanded) 90f else -90f), tint = c.ink3)
+            if (steps.isNotEmpty()) Icon(IYoungIcons.Chevron, null, Modifier.size(16.dp).rotate(if (expanded) 90f else -90f), tint = c.ink3)
         }
         if (need != null) {
             Box(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
@@ -151,7 +151,7 @@ internal fun TaskCard(
                 if (earlier > 0) {
                     Text(
                         stringResource(R.string.desk_card_earlier, earlier), Modifier.padding(start = 18.dp, bottom = 2.dp),
-                        style = MikaType.Hint, color = c.ink3,
+                        style = IYoungType.Hint, color = c.ink3,
                     )
                 }
                 val shown = steps.takeLast(CARD_STEPS_SHOWN)
@@ -170,12 +170,12 @@ internal fun TaskCard(
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 stringResource(R.string.desk_tray_stop),
-                Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button, onClick = onStop).padding(vertical = 9.dp),
+                Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button, onClick = onStop).padding(vertical = 9.dp),
                 style = TrayText, fontWeight = FontWeight.Medium, color = c.ink2,
             )
             if (onDetail != null) Text(
                 stringResource(R.string.desk_card_detail),
-                Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button, onClick = onDetail).padding(vertical = 9.dp),
+                Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button, onClick = onDetail).padding(vertical = 9.dp),
                 style = TrayText, fontWeight = FontWeight.Medium, color = c.ink2,
             )
         }
@@ -185,18 +185,18 @@ internal fun TaskCard(
 /** 办完的一件收成灰色一行:✓/✕ 名字 · 结局,右边「查看过程」;步数、用时在过程页里看,长名字也不会把结局挤掉。 */
 @Composable
 internal fun TaskDoneRow(title: String, phase: DeskTaskPhase, key: String, onDetail: (() -> Unit)?) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val style = deskPhaseStyle(phase)
     val ok = phase == DeskTaskPhase.Done
     Row(
         Modifier.fillMaxWidth().padding(start = 2.dp, bottom = ReplyGap - 4.dp).testTag(key)
-            .clip(MikaShapes.Chip).then(onDetail?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
+            .clip(IYoungShapes.Chip).then(onDetail?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier)
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(18.dp).background(c.fill, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(if (ok) MikaIcons.Check else MikaIcons.Close, null, Modifier.size(11.dp), tint = c.ink2)
+            Icon(if (ok) IYoungIcons.Check else IYoungIcons.Close, null, Modifier.size(11.dp), tint = c.ink2)
         }
         // 名字太长时只截名字,「· 结局」总在
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {

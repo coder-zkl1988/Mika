@@ -33,7 +33,7 @@ enum class DataProblem {
 sealed interface DataCheck {
     /**
      * 能用；[rows] 是清单里每张表要拷进去的行数。[nulled] 是对不上列的值（置空不拷）的个数，
-     * [skipped] 是必填列的值对不上、整行不拷的行数——Mika 自己改结构（枚举删选项、文字改日期等）会留下这样的旧值。
+     * [skipped] 是必填列的值对不上、整行不拷的行数——iYoung 自己改结构（枚举删选项、文字改日期等）会留下这样的旧值。
      */
     data class Usable(val rows: Map<String, Int>, val nulled: Int = 0, val skipped: Int = 0) : DataCheck {
         val total: Int get() = rows.values.sum()
@@ -51,7 +51,7 @@ class ImportedDataException(val problem: DataProblem, detail: String) : IllegalA
  * 导入这边一概不信：先 [check] 它是不是完好的 SQLite、清单里的每张表、每一列在不在，再把每个值按写入时的同一套转换
  * （[Values.fromStored]）过一遍。`_id` 不是 1..[MAX_ID] 的整数、有重复就整份不用（ref 列和之后的编号都靠它）；
  * 别的值对不上（枚举不在选项里、bool 不是 0/1、日期或 JSON 写坏了、文件路径越界、存储类型不对）就置空，
- * 必填列的值对不上则跳过那一行，两者都计数给人看——Mika 自己改结构后会在库里留下这样的旧值，不能因此丢掉整份数据。
+ * 必填列的值对不上则跳过那一行，两者都计数给人看——iYoung 自己改结构后会在库里留下这样的旧值，不能因此丢掉整份数据。
  * 越界的文件路径也是置空：值不进新库，就没有东西会去解析它，和整份拒收一样安全。
  * 能用时 [copy] 只按清单把转换过的行拷进新建的库，来源一律写 import。来源库的表结构、触发器、视图、
  * 多出来的表和列、内部表都不带过来，新库的结构始终只由清单建出。

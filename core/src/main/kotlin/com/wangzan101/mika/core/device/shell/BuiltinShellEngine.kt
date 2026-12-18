@@ -54,7 +54,7 @@ interface BuiltinShellPlatform {
     fun shizukuState(): ShizukuPlatformState = ShizukuPlatformState.Unavailable
     /** 经 Shizuku 调起助手(不等交接);成功返回 null,失败返回具体原因。 */
     suspend fun launchHelperViaShizuku(): BuiltinShellFailure? = BuiltinShellFailure.ShizukuNotRunning
-    /** 本机 `adb tcpip` 端口上 Mika 的钥匙被信任过(用户点过「允许 USB 调试」):端口开着时 Mika 能自己起助手。持久化。 */
+    /** 本机 `adb tcpip` 端口上 iYoung 的钥匙被信任过(用户点过「允许 USB 调试」):端口开着时 iYoung 能自己起助手。持久化。 */
     fun localPortAuthorized(): Boolean = false
     fun setLocalPortAuthorized(on: Boolean) {}
     /** 经本机 `adb tcpip` 端口起助手(不等交接);失败抛 [AdbConnectionException]。 */
@@ -62,7 +62,7 @@ interface BuiltinShellPlatform {
         throw AdbConnectionException(AdbConnectionException.Reason.CONNECT_FAILED, "no local adb port")
     }
     /**
-     * 本机 `adb tcpip` 端口开着时,让它记住 Mika 的钥匙:手机会弹「允许 USB 调试吗」。
+     * 本机 `adb tcpip` 端口开着时,让它记住 iYoung 的钥匙:手机会弹「允许 USB 调试吗」。
      * 认了返回 true;端口没开或没人允许返回 false。
      */
     suspend fun authorizeLocalPort(): Boolean = false
@@ -101,7 +101,7 @@ object BuiltinShellFailures {
 
 /**
  * 内置助手的状态与看门狗。[helper] 有值就是助手的 Binder 在手(Running);
- * 没有时:Mika 自己起得来(用户打开了「用 root 启动」且能用,或配过对)就先等 [graceMs](还活着的助手会在 Mika 进程起来后自己交接),
+ * 没有时:iYoung 自己起得来(用户打开了「用 root 启动」且能用,或配过对)就先等 [graceMs](还活着的助手会在 iYoung 进程起来后自己交接),
  * 再起一个:先经 su(见 [BuiltinShellPlatform.rootStart]),不行或没打开再经 adbd;失败按 [backoff] 重试。
  * su 拒绝或不回话时记下来,不再自己去问,等用户点重试。
  * 要起助手时无线调试关着,有 [autoOn] 就先替用户打开(条件和停下的规矩见 [WirelessDebuggingAutoOn])。
@@ -151,18 +151,18 @@ class BuiltinShellEngine(
 
     override val rootStart: Boolean get() = platform.rootStart() == RootStart.Ready
 
-    /** Mika 自己起得来助手:Shizuku 就绪、su、已配对的无线调试或授权过的本机端口。 */
+    /** iYoung 自己起得来助手:Shizuku 就绪、su、已配对的无线调试或授权过的本机端口。 */
     private fun selfStart(): Boolean = platform.shizukuState().ready || rootStart || adbStart()
 
-    /** 经 adbd 起得来:配过无线调试,或本机 `adb tcpip` 端口认过 Mika 的钥匙。 */
+    /** 经 adbd 起得来:配过无线调试,或本机 `adb tcpip` 端口认过 iYoung 的钥匙。 */
     private fun adbStart(): Boolean = platform.paired() || platform.localPortAuthorized()
 
     /** 只由助手交接的收集协程访问，防止两次交接同时请求授权。 */
     private var localPortAuthorization: Job? = null
 
     /**
-     * 助手是电脑经 USB 起的(没配对、没授权过本机端口):命令里顺带打开了本机端口时,趁用户就在手机旁边让它认下 Mika 的钥匙,
-     * 以后助手停了、Mika 更新了,Mika 就能自己经这个端口起助手。端口没开就什么都不做。
+     * 助手是电脑经 USB 起的(没配对、没授权过本机端口):命令里顺带打开了本机端口时,趁用户就在手机旁边让它认下 iYoung 的钥匙,
+     * 以后助手停了、iYoung 更新了,iYoung 就能自己经这个端口起助手。端口没开就什么都不做。
      */
     private fun askLocalPort() {
         if (localPortAuthorization?.isCompleted == false || platform.paired() || platform.localPortAuthorized()) return
@@ -182,7 +182,7 @@ class BuiltinShellEngine(
     }
 
     /**
-     * Mika 自己起不来、手里也没有助手时的状态:未配对、没用 root、电脑也没起过而装了 Shizuku 时报 Shizuku 缺哪一步;
+     * iYoung 自己起不来、手里也没有助手时的状态:未配对、没用 root、电脑也没起过而装了 Shizuku 时报 Shizuku 缺哪一步;
      * 否则看 root、电脑启动或未配对。
      */
     private fun idleStatus(): BuiltinShellStatus =
@@ -246,7 +246,7 @@ class BuiltinShellEngine(
 
     /**
      * 「用 root 启动」的开关或 su 的答复变了(用户在设置、引导页里打开、关掉、重新授权):助手不在就按新的情况从头再试;
-     * Mika 自己起不来了就照实改状态。
+     * iYoung 自己起不来了就照实改状态。
      */
     fun rootChanged() {
         if (helper.value != null) return
@@ -273,7 +273,7 @@ class BuiltinShellEngine(
 
     /**
      * 无线调试开关变了:刚打开就从头再试。关掉时只改状态,不马上替用户打开(用户可能是亲手关的),等要用助手时再说。
-     * Mika 自己正在写这个开关时不跟着动:系统可能马上拨回去,由写的那一边判断。
+     * iYoung 自己正在写这个开关时不跟着动:系统可能马上拨回去,由写的那一边判断。
      */
     fun wirelessDebuggingChanged() {
         // 经 su 起助手不看无线调试

@@ -1,4 +1,4 @@
-"""A loopback-only browser desk for one Mika phone, using the existing CLI transport."""
+"""A loopback-only browser desk for one iYoung phone, using the existing CLI transport."""
 
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,7 +21,7 @@ ASSETS = {
     "/desk.css": ("desk.css", "text/css"),
     "/desk.js": ("desk.js", "text/javascript"),
     "/notifications.js": ("notifications.js", "text/javascript"),
-    # 3× header rendition of Android's drawable-nodpi/mika_launcher_art.png.
+    # 3× header rendition of Android's drawable-nodpi/iyoung_launcher_art.png.
     "/mika-logo.png": ("mika-logo.png", "image/png"),
 }
 WATCH_SECONDS = 4
@@ -281,13 +281,13 @@ def serve(args):
     try:
         server = Desk(args)
     except OSError as exc:
-        print(f"Could not start the local Mika desk: {exc}", file=sys.stderr)
+        print(f"Could not start the local iYoung desk: {exc}", file=sys.stderr)
         return 2
     with server:
         link = server.origin + "/#" + server.key
         if args.no_open or not webbrowser.open(link):
             print(link, flush=True)
-        print("Mika task desk is open locally. Press Ctrl+C to close it.", file=sys.stderr, flush=True)
+        print("iYoung task desk is open locally. Press Ctrl+C to close it.", file=sys.stderr, flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

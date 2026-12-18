@@ -20,7 +20,7 @@ import com.wangzan101.mika.core.cap.web.KeptPageClose
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.CurrentChat
 import kotlinx.coroutines.withContext
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.a11y.OverlayDrag
 import com.wangzan101.mika.cap.phone.a11y.OverlayHold
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 
 /**
  * 悬浮胶囊的接线:把各任务的状态([TaskCenterState.runs] 和每个 [TaskRun] 的状态、接管阶段、活动)、开关、
- * Mika 界面在不在前台([AppForeground])、屏幕亮没亮([DeviceStateWatcher])、无障碍服务在不在交给 [CapsuleModel],
+ * iYoung 界面在不在前台([AppForeground])、屏幕亮没亮([DeviceStateWatcher])、无障碍服务在不在交给 [CapsuleModel],
  * 按它的结果经 [com.wangzan101.mika.cap.phone.a11y.OverlayHost] 加上、挪动或拆掉浮层窗口。
  * 点一颗或胶囊马上沿它停的那条边展开一圈扇形入口(见 [openArc]、[ArcOverlay]:一块浮层窗口,只盖扇形那片;再点胶囊、点扇形里按钮以外的地方或外面收起,
  * 扇形开着时一颗让开);有急事、App 已交到你手上时照旧直接展开卡片([CapsuleLauncher.opensArc]),扇形开着时变成急事就收起。
@@ -93,7 +93,7 @@ class CapsuleController(
     internal val model = CapsuleModel(::reasonLabel)
     internal val flags = FeatureFlags.get(context)
     /** 任务结束后留在后台运行的那一页(没有任务时胶囊说它,卡片里能看画面、关掉)。 */
-    internal val keeper get() = (context.applicationContext as MikaApp).pageKeeper
+    internal val keeper get() = (context.applicationContext as IYoungApp).pageKeeper
     internal val toolLabels by lazy { ToolLabels() }
     internal val appLabels = HashMap<String, String>()
     /** 各任务这一问一答此刻的样子,和对话页同一套推法(步骤、要你做的事、结果)。 */
@@ -143,7 +143,7 @@ class CapsuleController(
     internal var savedFill by mutableStateOf<SavedFill?>(null)
 
     /** 长按说话;[talkIdle] 是空闲图标上开始说时去读的最近那段对话(说完发给它)。 */
-    internal val talk = CapsuleTalk(context, { (context.applicationContext as MikaApp).voice }, scope, ::spoken)
+    internal val talk = CapsuleTalk(context, { (context.applicationContext as IYoungApp).voice }, scope, ::spoken)
     internal var talkIdle: Deferred<CardView.Chat>? = null
     /** 从扇形「说话」开始的这一段说完发去哪(见 [beginTalk]);长按说话、读屏的「说话」时为 null,照旧按卡片挑。 */
     internal var talkInto by mutableStateOf<CardView.Chat?>(null)
@@ -166,7 +166,7 @@ class CapsuleController(
     internal var threadMark: Any? = null
     internal var threadJob: Job? = null
     internal val placesOf = HashMap<String, List<String>>()
-    internal val runRecords: RunRecordStore get() = (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords
+    internal val runRecords: RunRecordStore get() = (context.applicationContext as com.wangzan101.mika.IYoungApp).runRecords
 
     /** 卡片看得见的最高高度(像素,按屏幕和输入法定);0 是还没摆过。[cardFraction] 是卡片上边的比例,记在 [FeatureFlags]。 */
     internal var cardHeight by mutableIntStateOf(0)
@@ -268,7 +268,7 @@ class CapsuleController(
                 // 主动能力判为值得提醒、还没看的条数(只要个数)
                 com.wangzan101.mika.proactive.NoticeHintList.unseenCount(context),
             ) { s, _, kept, notices -> s.copy(kept = kept, notices = notices) }
-                // 用户在 Mika 里开着哪个对话:开着办完那件的对话就算看过结果
+                // 用户在 iYoung 里开着哪个对话:开着办完那件的对话就算看过结果
                 .combine(ConversationStore.shared(context).current) { s, current -> s.copy(viewing = (current as? CurrentChat.Open)?.id) }
                 .collect(::render)
         }
@@ -281,7 +281,7 @@ class CapsuleController(
         // 说话面板出来时铺满整屏(压暗背后),收起时显式收掉(见 [syncPanelWindow])
         scope.launch { snapshotFlow { talk.active to talkCancellable() }.collect { syncPanelWindow() } }
         // 排队条:卡片按自己的对话显示还有几件
-        scope.launch { (context.applicationContext as MikaApp).followUpQueue.changes.collect { followUps = it } }
+        scope.launch { (context.applicationContext as IYoungApp).followUpQueue.changes.collect { followUps = it } }
         // 停止后的交代写好(或写不成)时那一轮已改进对话:重读记下的轮次
         scope.launch { tasks.summarizing.collect { threadOf?.let(::loadPast) } }
         // 对话删掉了:见 [forget]
@@ -317,7 +317,7 @@ class CapsuleController(
         })
     }
 
-    /** 导入备份后关闭 Mika:马上拆掉浮层,不等进程结束([com.wangzan101.mika.MikaRestart])。 */
+    /** 导入备份后关闭 iYoung:马上拆掉浮层,不等进程结束([com.wangzan101.mika.IYoungRestart])。 */
     fun stopNow() {
         hide(clearLastLook = true)
     }
@@ -340,7 +340,7 @@ class CapsuleController(
         val cardScale: CapsuleCardScale = CapsuleCardScale.DEFAULT,
         val hideAtEdge: Boolean = false,
         val fullscreen: Boolean = false,
-        /** 用户在 Mika 里此刻开着的对话(见 [CapsuleInputs.viewing])。 */
+        /** 用户在 iYoung 里此刻开着的对话(见 [CapsuleInputs.viewing])。 */
         val viewing: String? = null,
     )
 
@@ -512,7 +512,7 @@ class CapsuleController(
         override fun approve(runKey: String, requestKey: Int) = TaskService.approve(context, requestKey, runKey)
         override fun approveForTask(runKey: String, requestKey: Int) = TaskService.approveForTask(context, requestKey, runKey)
         override fun decline(runKey: String, requestKey: Int) = TaskService.decline(context, requestKey, runKey)
-        override fun openMika(conversationId: String) {
+        override fun openIYoung(conversationId: String) {
             open(conversationId)
             collapse()
         }
@@ -556,7 +556,7 @@ class CapsuleController(
     internal fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 
     internal companion object {
-        const val TAG = "MikaCapsule"
+        const val TAG = "IYoungCapsule"
         /** 看得见的胶囊离屏幕左右边、离状态栏和底部。 */
         const val EDGE_MARGIN_DP = 12
         const val TOP_GAP_DP = 8
@@ -603,5 +603,5 @@ internal fun capsuleWindowVisibility(
 ): CapsuleWindowVisibility =
     CapsuleWindowVisibility(capsule = !launching && (!arcOpen || arcClosing) && (!expanded || !cardOut || closing), card = expanded)
 
-/** 胶囊上临时闪的一句:[kind] 定前面的标记(办好了是勾、没办成是叹号);[opensMika] 时点它打开 Mika;[id] 每句不同(胶囊按它重新定宽)。 */
-internal data class CapsuleNote(val text: String, val kind: CapsuleKind, val opensMika: Boolean, val id: Int)
+/** 胶囊上临时闪的一句:[kind] 定前面的标记(办好了是勾、没办成是叹号);[opensIYoung] 时点它打开 iYoung;[id] 每句不同(胶囊按它重新定宽)。 */
+internal data class CapsuleNote(val text: String, val kind: CapsuleKind, val opensIYoung: Boolean, val id: Int)

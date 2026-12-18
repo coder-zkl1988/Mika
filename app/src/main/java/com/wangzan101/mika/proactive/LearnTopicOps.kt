@@ -144,7 +144,7 @@ internal fun LearnRunner.deleteContact(id: String) {
     }
 }
 
-/** 用户设关系;null 是交回给 Mika 判断。 */
+/** 用户设关系;null 是交回给 iYoung 判断。 */
 internal fun LearnRunner.setContactRelation(id: String, relation: ContactRelation?) {
     loadedContacts()?.let { if (it.setRelation(id, relation)) saveContacts(it) }
 }

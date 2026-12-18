@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.components.IYoungSheet
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.testTag
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.learn.knowledge.FrontMatter
 import com.wangzan101.mika.core.learn.skills.SkillStatus
@@ -62,14 +62,14 @@ import com.wangzan101.mika.settings.RecommendedTask
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.DirectionalIcon
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaCard
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungCard
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.PlainListTheme
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -92,7 +92,7 @@ internal fun readClipboardText(context: Context): String? {
 
 /**
  * 「＋」打开的功能面板:从底部升起,先占半屏;往上拖(或滚)到 82%,往下拖、点遮罩或返回关掉。
- * 分三层:最上面一排四个按钮和最近照片,往这条消息里放东西;中间两张大卡片(教 Mika、技能)决定这一轮怎么做;
+ * 分三层:最上面一排四个按钮和最近照片,往这条消息里放东西;中间两张大卡片(教 iYoung、技能)决定这一轮怎么做;
  * 最下面「常用」一行,进去是常用说法、已存清单和流程。相册、技能、常用在面板里翻到二级页。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,8 +130,8 @@ internal fun ChatPlusSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     // 和设置页一样的简约列表配色:浅灰底上放白块,不描边
     PlainListTheme {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = c.bg,
@@ -145,21 +145,21 @@ internal fun ChatPlusSheet(
             Column(
                 Modifier.fillMaxWidth()
                     .then(if (main) Modifier.heightIn(max = body) else Modifier.height(body))
-                    .animateContentSize(if (MikaTheme.reduceMotion) snap() else tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)),
+                    .animateContentSize(if (IYoungTheme.reduceMotion) snap() else tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)),
             ) {
                 when (view) {
                     PlusView.Main -> Column(
                         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PlusInset, vertical = 4.dp),
                     ) {
                         // 第一块:往这条消息里放东西。四个按钮和最近照片放在同一张白卡片里
-                        MikaCard {
+                        IYoungCard {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp)) {
                                 if (canAttach) {
-                                    QuickButton(MikaIcons.PhotoCamera, AttachCopy.CAMERA, "plus-camera", attach.camera)
-                                    QuickButton(MikaIcons.Photo, AttachCopy.ALBUM, "plus-album") { view = PlusView.Photos }
-                                    QuickButton(MikaIcons.Paperclip, AttachCopy.FILES, "plus-files", attach.files)
+                                    QuickButton(IYoungIcons.PhotoCamera, AttachCopy.CAMERA, "plus-camera", attach.camera)
+                                    QuickButton(IYoungIcons.Photo, AttachCopy.ALBUM, "plus-album") { view = PlusView.Photos }
+                                    QuickButton(IYoungIcons.Paperclip, AttachCopy.FILES, "plus-files", attach.files)
                                 }
-                                QuickButton(MikaIcons.Copy, stringResource(R.string.plus_clipboard), "plus-clipboard", onPaste)
+                                QuickButton(IYoungIcons.Copy, stringResource(R.string.plus_clipboard), "plus-clipboard", onPaste)
                             }
                             val recent = attach.recent.orEmpty()
                             if (canAttach && attach.access != PhotoAccess.None && recent.isNotEmpty()) {
@@ -169,16 +169,16 @@ internal fun ChatPlusSheet(
                         if (!canAttach) {
                             Text(
                                 stringResource(R.string.plus_no_attach), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("plus-no-attach"),
-                                style = MikaType.Caption, color = c.ink3,
+                                style = IYoungType.Caption, color = c.ink3,
                             )
                         }
                         Spacer(Modifier.height(12.dp))
                         // 第二块:这一轮怎么做、存下来的拿来再用。和设置页一样的列表
-                        MikaCard {
+                        IYoungCard {
                             var first = true
                             if (mainModel.available) {
                                 PlusRow(
-                                    MikaIcons.Spark, stringResource(R.string.chat_model_switch), null, first = true,
+                                    IYoungIcons.Spark, stringResource(R.string.chat_model_switch), null, first = true,
                                     onClick = onMainModel, tag = "plus-model",
                                     trailing = {
                                         val current = when {
@@ -186,18 +186,18 @@ internal fun ChatPlusSheet(
                                                 stringResource(R.string.chat_model_chip_follow) + (mainModel.label?.let { " · $it" } ?: "")
                                             else -> mainModel.label.orEmpty()
                                         }
-                                        Text(current, Modifier.widthIn(max = 160.dp), style = MikaType.Caption,
+                                        Text(current, Modifier.widthIn(max = 160.dp), style = IYoungType.Caption,
                                             color = if (mainModel.fallback) c.warn else c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         RowChevron()
                                     },
                                 )
                                 first = false
-                                if (mainModel.efforts.isNotEmpty() || mainModel.effort != null) {
+                                if (mainModel.canChooseEffort) {
                                     PlusRow(
-                                        MikaIcons.Leaf, stringResource(R.string.chat_thinking_switch), null,
+                                        IYoungIcons.Leaf, stringResource(R.string.chat_thinking_switch), null,
                                         onClick = onThinking, tag = "plus-thinking",
                                         trailing = {
-                                            Text(thinkingLevelText(mainModel), Modifier.widthIn(max = 160.dp), style = MikaType.Caption,
+                                            Text(thinkingLevelText(mainModel), Modifier.widthIn(max = 160.dp), style = IYoungType.Caption,
                                                 color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             RowChevron()
                                         },
@@ -205,17 +205,17 @@ internal fun ChatPlusSheet(
                                 }
                             }
                             onTeach?.let { teach ->
-                                PlusRow(MikaIcons.Hand, stringResource(R.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")
+                                PlusRow(IYoungIcons.Hand, stringResource(R.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")
                                 first = false
                             }
-                            PlusRow(MikaIcons.Book, stringResource(R.string.memory_skills), null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
+                            PlusRow(IYoungIcons.Book, stringResource(R.string.memory_skills), null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
                             PlusRow(
-                                MikaIcons.Star, stringResource(R.string.recommendations_title), null,
+                                IYoungIcons.Star, stringResource(R.string.recommendations_title), null,
                                 onClick = { view = PlusView.Tasks }, tag = "plus-reuse",
                                 trailing = { RowChevron() },
                             )
                             attach.deviceFiles?.takeIf { canAttach }?.let { open ->
-                                PlusRow(MikaIcons.Folder, stringResource(R.string.device_browser_title), null, onClick = open, trailing = { RowChevron() })
+                                PlusRow(IYoungIcons.Folder, stringResource(R.string.device_browser_title), null, onClick = open, trailing = { RowChevron() })
                             }
                         }
                         Spacer(Modifier.height(16.dp))
@@ -250,7 +250,7 @@ internal fun ChatPlusSheet(
 @Composable
 private fun PlusHandle() {
     Box(Modifier.fillMaxWidth().height(PlusHandleHeight), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(width = 36.dp, height = 5.dp).background(MikaTheme.colors.ink3.copy(alpha = 0.35f), CircleShape))
+        Box(Modifier.size(width = 36.dp, height = 5.dp).background(IYoungTheme.colors.ink3.copy(alpha = 0.35f), CircleShape))
     }
 }
 
@@ -268,7 +268,7 @@ private fun PlusRow(
     tag: String? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().heightIn(min = 54.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)
             .then(if (first) Modifier else Modifier.drawBehind {
@@ -282,9 +282,9 @@ private fun PlusRow(
     ) {
         Icon(icon, null, Modifier.size(22.dp), tint = c.ink2)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrEmpty()) {
-                Text(subtitle, style = MikaType.Caption, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = IYoungType.Caption, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         trailing?.invoke(this)
@@ -294,7 +294,7 @@ private fun PlusRow(
 /** 二级页顶上的一行:返回、标题,右边放链接。 */
 @Composable
 private fun SheetHead(title: String, onBack: () -> Unit, trailing: (@Composable RowScope.() -> Unit)? = null) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 6.dp, top = 4.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -304,9 +304,9 @@ private fun SheetHead(title: String, onBack: () -> Unit, trailing: (@Composable 
             Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            DirectionalIcon(MikaIcons.Back, stringResource(R.string.back), Modifier.size(16.dp), tint = c.ink)
+            DirectionalIcon(IYoungIcons.Back, stringResource(R.string.back), Modifier.size(16.dp), tint = c.ink)
         }
-        Text(title, Modifier.weight(1f), style = MikaType.Label, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, Modifier.weight(1f), style = IYoungType.Label, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing?.invoke(this)
     }
 }
@@ -316,8 +316,8 @@ private fun SheetHead(title: String, onBack: () -> Unit, trailing: (@Composable 
 private fun SheetLink(text: String, onClick: () -> Unit) {
     Text(
         text,
-        Modifier.clip(MikaShapes.Tile).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 4.dp),
-        style = MikaType.Hint, color = MikaTheme.colors.accent,
+        Modifier.clip(IYoungShapes.Tile).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 4.dp),
+        style = IYoungType.Hint, color = IYoungTheme.colors.accent,
     )
 }
 
@@ -351,18 +351,18 @@ internal fun PlusRecentRow(
 /** 最近照片末尾的「更多」:和缩略图一样大的灰砖,图标加一行字。字放不下时省略,不折行。 */
 @Composable
 private fun RowScope.MorePhotosTile(onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
-        Modifier.weight(1f).aspectRatio(1f).clip(MikaShapes.Tile).background(c.fill)
+        Modifier.weight(1f).aspectRatio(1f).clip(IYoungShapes.Tile).background(c.fill)
             .clickable(role = Role.Button, onClick = onClick).testTag("plus-more-photos"),
         contentAlignment = Alignment.Center,
     ) {
         // 图标带权重但不撑满:Column 先量文字,格子矮时缩的是图标,字不被裁
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Icon(MikaIcons.Photos, null, Modifier.weight(1f, fill = false).size(22.dp), tint = c.ink2)
+            Icon(IYoungIcons.Photos, null, Modifier.weight(1f, fill = false).size(22.dp), tint = c.ink2)
             Text(
                 AttachCopy.MORE, Modifier.testTag("plus-more-photos-label"),
-                style = MikaType.Caption, color = c.ink2, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                style = IYoungType.Caption, color = c.ink2, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -379,7 +379,7 @@ internal fun PlusPhotosPage(
     onAlbum: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val preview = rememberPhotoPreview()
     Column(Modifier.fillMaxSize().padding(horizontal = PlusInset)) {
         SheetHead(
@@ -396,13 +396,13 @@ internal fun PlusPhotosPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
             ) {
-                Text(AttachCopy.NEED_ACCESS, style = MikaType.Caption, color = c.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                MikaButton(AttachCopy.GRANT, onGrant, kind = ButtonKind.Primary, size = ButtonSize.Medium)
-                Text(AttachCopy.GRANT_HINT, style = MikaType.Hint, color = c.ink3, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(AttachCopy.NEED_ACCESS, style = IYoungType.Caption, color = c.ink2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                IYoungButton(AttachCopy.GRANT, onGrant, kind = ButtonKind.Primary, size = ButtonSize.Medium)
+                Text(AttachCopy.GRANT_HINT, style = IYoungType.Hint, color = c.ink3, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             recent == null -> Box(Modifier.fillMaxSize())
             recent.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(AttachCopy.NO_PHOTOS, style = MikaType.Caption, color = c.ink3)
+                Text(AttachCopy.NO_PHOTOS, style = IYoungType.Caption, color = c.ink3)
             }
             else -> LazyVerticalGrid(
                 GridCells.Fixed(4),
@@ -422,7 +422,7 @@ internal fun PlusPhotosPage(
 /** 技能的二级页:点一个把「用这个技能」写进输入框,回对话页。 */
 @Composable
 private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit, onBack: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PlusInset)) {
         SheetHead(title = stringResource(R.string.memory_skills), onBack = onBack)
         when {
@@ -430,11 +430,11 @@ private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit
             skills.isEmpty() -> Text(
                 stringResource(R.string.plus_skills_empty),
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
-                style = MikaType.Caption, color = c.ink3,
+                style = IYoungType.Caption, color = c.ink3,
             )
-            else -> MikaCard {
+            else -> IYoungCard {
                 skills.forEachIndexed { i, skill ->
-                    PlusRow(MikaIcons.Book, skill.display, skill.description, first = i == 0, onClick = { onPick(skill) })
+                    PlusRow(IYoungIcons.Book, skill.display, skill.description, first = i == 0, onClick = { onPick(skill) })
                 }
             }
         }
@@ -449,19 +449,19 @@ private fun PlusReusePage(
     onPick: (RecommendedTask) -> Unit,
     onBack: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PlusInset)) {
         SheetHead(title = stringResource(R.string.recommendations_title), onBack = onBack)
         if (tasks.isEmpty()) {
             Text(
                 stringResource(R.string.recommendations_empty),
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                style = MikaType.Caption, color = c.ink3,
+                style = IYoungType.Caption, color = c.ink3,
             )
         } else {
-            MikaCard {
+            IYoungCard {
                 tasks.forEachIndexed { i, task ->
-                    PlusRow(MikaIcons.Star, task.title, com.wangzan101.mika.task.ui.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
+                    PlusRow(IYoungIcons.Star, task.title, com.wangzan101.mika.task.ui.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
                 }
             }
         }
@@ -472,20 +472,20 @@ private fun PlusReusePage(
 /** 第一排的按钮:图标和下面一行字,整块可点。 */
 @Composable
 private fun RowScope.QuickButton(icon: ImageVector, label: String, tag: String, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
-        Modifier.weight(1f).clip(MikaShapes.Tile).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp).testTag(tag),
+        Modifier.weight(1f).clip(IYoungShapes.Tile).clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp).testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(icon, null, Modifier.size(26.dp), tint = c.ink)
-        Text(label, style = MikaType.Caption, color = c.ink2, maxLines = 1)
+        Text(label, style = IYoungType.Caption, color = c.ink2, maxLines = 1)
     }
 }
 
 /** 已收下的个人技能;停用的不列(它已经不用了),显示名和说明取 SKILL.md 头部。 */
 private fun loadSkills(context: Context): List<PlusSkill> {
-    val files = (context.applicationContext as? MikaApp)?.memory?.skills() ?: return emptyList()
+    val files = (context.applicationContext as? IYoungApp)?.memory?.skills() ?: return emptyList()
     return files.list()
         .filter { it.status != SkillStatus.suspended }
         .map { s ->

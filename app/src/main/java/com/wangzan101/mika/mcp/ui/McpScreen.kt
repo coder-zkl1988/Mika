@@ -30,14 +30,14 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.remote.TailscaleNode
 import com.wangzan101.mika.core.remote.TokenClients
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.mcp.McpRuntime
 import com.wangzan101.mika.mcp.McpServerState
 import com.wangzan101.mika.settings.McpSettings
 import com.wangzan101.mika.settings.TailscaleSettings
 import com.wangzan101.mika.settings.ui.GatewayPage
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RadioRow
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 「让 AI 用 Mika」:别的 AI 经 MCP 用 Mika。路默认是远程连接(Tailscale),USB、Wi-Fi、自建网关收在「其他连接方式」。
+ * 「让 AI 用 iYoung」:别的 AI 经 MCP 用 iYoung。路默认是远程连接(Tailscale),USB、Wi-Fi、自建网关收在「其他连接方式」。
  * 一层一页(见 ConnectAiPages):主页说能不能连、地址是什么;已接入的 AI、接一个新的 AI、其他连接方式各进一页。
  * 这里把 McpRuntime 的状态读成页面快照、把按钮接回 McpRuntime,连法和鉴权都不改。刷新仍只在本页,两秒一次。
  */
@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
 fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((String) -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val conversationStore = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).conversations }
+    val conversationStore = remember { (context.applicationContext as com.wangzan101.mika.IYoungApp).conversations }
     var conversations by remember { mutableStateOf<List<com.wangzan101.mika.chat.ConversationSummary>>(emptyList()) }
     LaunchedEffect(Unit) {
         // 别的 AI 来过的对话:开着这页时也会有新的进来
@@ -98,7 +98,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         scope.launch {
             try { withContext(Dispatchers.IO) { action() } }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { MikaLog.w("ConnectAi", "change failed", e) }
+            catch (e: Exception) { IYoungLog.w("ConnectAi", "change failed", e) }
             finally { busy = false }
         }
     }
@@ -127,6 +127,11 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         ui0.remoteReady && publicBase != null -> " " + stringResource(R.string.mcp_cli_remote_hint, publicBase, t)
         else -> " " + stringResource(R.string.mcp_cli_token_hint, t)
     }
+    var showGuide by rememberSaveable { mutableStateOf(false) }
+    if (showGuide) {
+        val chinese = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "zh"
+        com.wangzan101.mika.ui.LocalGuideSheet(if (chinese) "docs/cli.md" else "docs/cli.en.md") { showGuide = false }
+    }
     val prompt = stringResource(R.string.mcp_cli_install_prompt) + hint
     val ui = ui0.copy(prompt = prompt)
     val actions = ConnectActions(
@@ -147,10 +152,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
             back()
         },
         openConversation = onOpenConversation,
-        openDocs = {
-            val doc = if (java.util.Locale.getDefault().language == "zh") "cli.md" else "cli.en.md"
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DOCS_BASE + doc)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        },
+        openDocs = { showGuide = true },
     )
     BackHandler(enabled = stack.size > 1) { back() }
     if (page == ConnectPage.Conversations) {
@@ -185,7 +187,7 @@ internal fun ConnectAiPage(page: ConnectPage, ui: ConnectAiUi, actions: ConnectA
 private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
     var custom by remember { mutableStateOf(if (current != McpSettings.DEFAULT_PORT) current.toString() else "") }
     val value = custom.toIntOrNull()?.takeIf { it in McpSettings.PORT_RANGE }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.mcp_port_title)) },
         text = {
@@ -193,7 +195,7 @@ private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Uni
                 Text(stringResource(R.string.mcp_port_dialog_sub), Modifier.padding(bottom = 8.dp))
                 RadioRow(stringResource(R.string.mcp_port_default, McpSettings.DEFAULT_PORT), selected = current == McpSettings.DEFAULT_PORT,
                     onClick = { onPick(McpSettings.DEFAULT_PORT) }, first = true)
-                MikaTextField(
+                IYoungTextField(
                     value = custom,
                     onValueChange = { custom = it.filter(Char::isDigit).take(5) },
                     singleLine = true,
@@ -215,9 +217,8 @@ private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Uni
 }
 
 private fun copy(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("iYoung", text))
     Toast.makeText(context, context.getString(R.string.mcp_copied), Toast.LENGTH_SHORT).show()
 }
 
 /** 文档所在的目录。 */
-private const val DOCS_BASE = "https://github.com/wangzan101/Mika/blob/main/docs/"

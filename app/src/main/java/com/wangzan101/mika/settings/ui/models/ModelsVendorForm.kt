@@ -38,12 +38,12 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.SelectChip
 import com.wangzan101.mika.ui.openInBrowser
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 填 Key 页另外要的几个动作(和 [ModelSetupActions] 分开:只有这一页用)。 */
 internal class VendorFormActions(
@@ -64,7 +64,7 @@ internal class VendorFormActions(
 @Composable
 internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets: List<String>, vendor: Vendor?, more: VendorFormActions) {
     ui.saved?.let { saved -> return VendorSaved(ui, saved, more.done) }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val f = ui.form
     var confirmUntested by remember { mutableStateOf(false) }
     // 地址固定的服务商才给「自定义地址」(中转、代理);本地、自定义、Cloudflare 本来就自己填
@@ -86,7 +86,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         f.preset == vendor.presets.first() -> abilityLine(vendor.abilities.filter(vendor::sharesKey))
         else -> abilityLine(listOf(Ability.Chat))
     }
-    hint?.let { Text(it, Modifier.padding(start = 16.dp, end = 16.dp, top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = MikaType.Caption, color = c.ink2) }
+    hint?.let { Text(it, Modifier.padding(start = 16.dp, end = 16.dp, top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = IYoungType.Caption, color = c.ink2) }
     GroupCard {
         if (f.isCustom) KindRow(f, actions.setKind)
         when {
@@ -96,10 +96,10 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
                 keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-base-url"),
             )
             else -> Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(ModelSetupCopy.BASE_URL, style = MikaType.Body, color = c.ink)
+                Text(ModelSetupCopy.BASE_URL, style = IYoungType.Body, color = c.ink)
                 Text(
                     f.baseUrl, Modifier.padding(top = 4.dp).testTag("vendor-base-url"),
-                    style = MikaType.Caption, fontFamily = FontFamily.Monospace, color = c.ink2,
+                    style = IYoungType.Caption, fontFamily = FontFamily.Monospace, color = c.ink2,
                 )
             }
         }
@@ -129,7 +129,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         Text(
             ModelSetupCopy.KEY_WEBSITE + " ↗",
             Modifier.padding(start = 16.dp, top = 2.dp, bottom = 12.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
-            style = MikaType.Caption, color = c.ink,
+            style = IYoungType.Caption, color = c.ink,
         )
     }
     f.urlProblem?.takeIf { f.urlEditable && f.baseUrl.isNotBlank() }?.let { FooterNote(it, color = c.bad) }
@@ -139,7 +139,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     if (f.noList) FooterNote(stringResource(R.string.model_no_catalog_note), Modifier.testTag("setup-no-list"))
     if (f.manual && !f.noList) FooterNote(stringResource(R.string.model_manual_catalog_note), Modifier.testTag("setup-manual-note"))
     val running = f.test == ListState.Running
-    MikaButton(
+    IYoungButton(
         if (running) ModelSetupCopy.TESTING else ModelSetupCopy.TEST_AND_SAVE,
         more.testAndSave, Modifier.fillMaxWidth().testTag("setup-test"),
         kind = ButtonKind.Primary, size = ButtonSize.Medium, enabled = f.canTest,
@@ -147,16 +147,16 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     if (running) TestSteps(f.progress) else if (f.test !is ListState.Failed) {
         Text(
             stringResource(R.string.vendor_test_reads_all), Modifier.fillMaxWidth().padding(top = 8.dp, start = 16.dp, end = 16.dp),
-            style = MikaType.Caption, color = c.ink3,
+            style = IYoungType.Caption, color = c.ink3,
         )
     }
     (f.test as? ListState.Failed)?.let { failed ->
         Text(
             ModelSetupCopy.failed(failed.message), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).testTag("setup-test-failed"),
-            style = MikaType.Caption, color = c.bad,
+            style = IYoungType.Caption, color = c.bad,
         )
         // 测试没通过才给「不测试,直接保存」
-        MikaButton(
+        IYoungButton(
             ModelSetupCopy.SAVE_UNTESTED, { confirmUntested = true },
             Modifier.fillMaxWidth().padding(top = 8.dp).testTag("setup-save-untested"),
             kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = f.canSaveUntested,
@@ -166,10 +166,10 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         Text(
             if (f.manual) ModelSetupCopy.MANUAL_OFF else ModelSetupCopy.MANUAL_ON,
             Modifier.padding(start = 16.dp, top = 10.dp).clickable { actions.setManual(!f.manual) }.padding(vertical = 4.dp).testTag("setup-manual-model"),
-            style = MikaType.Caption, color = c.ink,
+            style = IYoungType.Caption, color = c.ink,
         )
     }
-    if (confirmUntested) MikaDialog(
+    if (confirmUntested) IYoungDialog(
         onDismissRequest = { confirmUntested = false },
         title = { Text(ModelSetupCopy.SAVE_UNTESTED_TITLE) },
         text = { Text(ModelSetupCopy.SAVE_UNTESTED_BODY) },
@@ -181,7 +181,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
 /** 测试进行到哪,一行一步:读模型列表,再(没主模型时)试一个能不能调工具。 */
 @Composable
 private fun TestSteps(p: TestProgress?) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val lines = buildList {
         add(
             when {
@@ -193,31 +193,31 @@ private fun TestSteps(p: TestProgress?) {
         p?.trying?.let { add("…  " + stringResource(R.string.vendor_step_trying, it)) }
     }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).testTag("vendor-steps")) {
-        lines.forEach { Text(it, Modifier.padding(vertical = 3.dp), style = MikaType.Caption, color = c.ink2) }
+        lines.forEach { Text(it, Modifier.padding(vertical = 3.dp), style = IYoungType.Caption, color = c.ink2) }
     }
 }
 
 /** 存好之后:拿到几个模型、主模型设成谁;能聊天的和别的用途的分开列,各先露几个。 */
 @Composable
 private fun VendorSaved(ui: ModelSetupUi, saved: SavedProvider, done: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val p = ui.providers.firstOrNull { it.id == saved.id } ?: return
     val all = remember(p, ui.configs) { ModelOptions.ofProvider(p, ui.configs) }
     val (other, chat) = all.partition { ModelOptions.looksNonChat(it) }
     GroupCard(Modifier.testTag("vendor-saved")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(stringResource(R.string.vendor_saved_title, all.size), style = MikaType.Body, fontWeight = FontWeight.SemiBold, color = c.ink)
+            Text(stringResource(R.string.vendor_saved_title, all.size), style = IYoungType.Body, fontWeight = FontWeight.SemiBold, color = c.ink)
             if (saved.fromCatalog) {
-                Text(stringResource(R.string.vendor_saved_catalog), Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2)
+                Text(stringResource(R.string.vendor_saved_catalog), Modifier.padding(top = 4.dp), style = IYoungType.Caption, color = c.ink2)
             }
             val main = ui.configFor(ModelRole.Main)?.takeIf { it.providerId == p.id }?.model
             val line = main?.let { stringResource(R.string.vendor_saved_main, it) } ?: ui.probeNote
-            line?.let { Text(it, Modifier.padding(top = 4.dp).testTag("vendor-saved-main"), style = MikaType.Caption, color = c.ink2) }
+            line?.let { Text(it, Modifier.padding(top = 4.dp).testTag("vendor-saved-main"), style = IYoungType.Caption, color = c.ink2) }
         }
     }
     SavedGroup(stringResource(R.string.vendor_group_chat, chat.size), chat, ui, p.id, "vendor-chat")
     SavedGroup(stringResource(R.string.vendor_group_other, other.size), other, ui, p.id, "vendor-other")
-    MikaButton(
+    IYoungButton(
         stringResource(R.string.done), done, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("vendor-done"),
         kind = ButtonKind.Primary, size = ButtonSize.Medium,
     )

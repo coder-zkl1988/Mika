@@ -26,7 +26,7 @@ class MiniAppBoundConversationTest {
     @Test fun aNewDeskChildFindsTheAppBoundToItsSibling() {
         val entries = listOf(entry("ledger-3f9a", "child-1"))
         assertEquals("ledger-3f9a", MiniApps.boundInDesk(entries, "child-2", parents::get))
-        // 前台对话自己（「派 Mika 去办」、建议的「好的」直接在绑定的对话里开任务时）也认
+        // 前台对话自己（「派 iYoung 去办」、建议的「好的」直接在绑定的对话里开任务时）也认
         assertEquals("ledger-3f9a", MiniApps.boundInDesk(entries, "desk", parents::get))
     }
 

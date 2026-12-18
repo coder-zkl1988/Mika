@@ -98,11 +98,11 @@ class VoicePackCatalogTest {
     }
 
     @Test
-    fun releaseUrlUsesPackPrefix() {
+    fun bundledCatalogUsesOnlyUpstream() {
         val c = VoicePackCatalog.parse(bundled) { _, _ -> true }
         val e = c.entry("sensevoice-small-int8")!!
         val model = e.files.first { it.name == "model.int8.onnx" }
-        assertEquals(c.release + "sensevoice-small-int8--model.int8.onnx", c.releaseUrl(e, model))
+        assertEquals(null, c.releaseUrl(e, model))
     }
 
     @Test
@@ -114,6 +114,6 @@ class VoicePackCatalogTest {
         assertEquals(e.upstream + "base-encoder.int8.onnx", c.upstreamUrl(e, enc))
         assertEquals(lic.url, c.upstreamUrl(e, lic))
         assertTrue(lic.url!!.startsWith("https://raw.githubusercontent.com/openai/whisper/"))
-        assertEquals(c.release + "whisper-base-int8--LICENSE", c.releaseUrl(e, lic))
+        assertEquals(null, c.releaseUrl(e, lic))
     }
 }

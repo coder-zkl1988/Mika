@@ -25,10 +25,10 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /**
  * 列表上滑脱离末尾后浮出的圆形磨砂玻璃「回到底部」按钮。
@@ -39,16 +39,16 @@ fun ScrollToBottomButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     backdrop: GlassBackdrop? = null,
-    reduceMotion: Boolean = MikaTheme.reduceMotion,
-    buttonSize: Dp = MikaSize.IconButton,
+    reduceMotion: Boolean = IYoungTheme.reduceMotion,
+    buttonSize: Dp = IYoungSize.IconButton,
     iconSize: Dp = 20.dp,
     tag: String = "scroll-to-bottom",
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = if (reduceMotion) fadeIn(tween(150)) else fadeIn(tween(180)) + scaleIn(tween(180, easing = MikaMotion.Decelerate), initialScale = 0.85f),
+        enter = if (reduceMotion) fadeIn(tween(150)) else fadeIn(tween(180)) + scaleIn(tween(180, easing = IYoungMotion.Decelerate), initialScale = 0.85f),
         exit = if (reduceMotion) fadeOut(tween(120)) else fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.85f),
     ) {
         val label = stringResource(R.string.chat_scroll_to_bottom)
@@ -62,7 +62,7 @@ fun ScrollToBottomButton(
                     .clickable(onClickLabel = label, role = Role.Button, onClick = onClick),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MikaIcons.Down, label, Modifier.size(iconSize), tint = c.ink)
+                Icon(IYoungIcons.Down, label, Modifier.size(iconSize), tint = c.ink)
             }
         }
     }

@@ -16,7 +16,7 @@ import kotlinx.serialization.json.*
 
 /**
  * 手机数据能力:直接读写短信、通话记录、联系人、日历、健康、媒体、剪贴板、系统设置、App 管理等,不经界面。
- * 权限由内置助手(shell 身份)替 Mika 一次授好,之后走标准接口;只有 shell 才有的(后台剪贴板、部分开关)每次经助手做。
+ * 权限由内置助手(shell 身份)替 iYoung 一次授好,之后走标准接口;只有 shell 才有的(后台剪贴板、部分开关)每次经助手做。
  * 某项拿不到权限时如实报 permission_missing,原来经界面操作的路照样能用。
  */
 const val PHONE_DATA = "phonedata"

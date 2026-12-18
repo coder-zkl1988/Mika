@@ -44,12 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.AppLanguage
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.RadioRow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.settings.ui.models.pick
 
 /**
@@ -83,7 +83,7 @@ internal fun filterLanguages(query: String): List<AppLanguage> {
 }
 
 /**
- * Prompt shown once on update or next launch to allow users to pick Mika's reasoning and UI language.
+ * Prompt shown once on update or next launch to allow users to pick iYoung's reasoning and UI language.
  * Dynamically scales its content height to the device screen height instead of using hardcoded dimensions.
  */
 @Composable
@@ -102,10 +102,10 @@ internal fun LanguagePromptDialog(
         (screenHeight * 0.45f).coerceIn(180.dp, 360.dp)
     }
     val focusManager = LocalFocusManager.current
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val filtered = remember(query) { filterLanguages(query) }
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
         properties = DialogProperties(decorFitsSystemWindows = false),
@@ -122,24 +122,24 @@ internal fun LanguagePromptDialog(
                     Modifier
                         .fillMaxWidth()
                         .height(36.dp)
-                        .clip(MikaShapes.Pill)
+                        .clip(IYoungShapes.Pill)
                         .background(colors.fill)
-                        .then(if (searchFocused) Modifier.border(1.dp, colors.accent, MikaShapes.Pill) else Modifier)
+                        .then(if (searchFocused) Modifier.border(1.dp, colors.accent, IYoungShapes.Pill) else Modifier)
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(MikaIcons.Search, null, Modifier.size(16.dp), tint = colors.ink3)
+                    Icon(IYoungIcons.Search, null, Modifier.size(16.dp), tint = colors.ink3)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
-                            Text(stringResource(R.string.language_search_hint), style = MikaType.Caption, color = colors.ink3, maxLines = 1)
+                            Text(stringResource(R.string.language_search_hint), style = IYoungType.Caption, color = colors.ink3, maxLines = 1)
                         }
                         BasicTextField(
                             value = query,
                             onValueChange = { query = it },
                             modifier = Modifier.fillMaxWidth().onFocusChanged { searchFocused = it.isFocused },
                             singleLine = true,
-                            textStyle = MikaType.Caption.copy(color = colors.ink),
+                            textStyle = IYoungType.Caption.copy(color = colors.ink),
                             cursorBrush = SolidColor(colors.accent),
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
@@ -150,7 +150,7 @@ internal fun LanguagePromptDialog(
                             Modifier.size(22.dp).clip(CircleShape).clickable { query = "" },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(MikaIcons.Close, null, Modifier.size(12.dp), tint = colors.ink3)
+                            Icon(IYoungIcons.Close, null, Modifier.size(12.dp), tint = colors.ink3)
                         }
                     }
                 }
@@ -171,7 +171,7 @@ internal fun LanguagePromptDialog(
                         ) {
                             Text(
                                 stringResource(R.string.sheet_no_matches),
-                                style = MikaType.Caption,
+                                style = IYoungType.Caption,
                                 color = colors.ink3,
                             )
                         }

@@ -14,7 +14,7 @@ import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.settings.AesGcmKeyCipher
 import com.wangzan101.mika.settings.DeviceAccessSettings
 import com.wangzan101.mika.ui.components.PageScaffold
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -32,7 +32,7 @@ class DeviceAccessSectionTest {
     @Test fun credentialEditorRequiresConfirmationAndNeverShowsSavedValue() {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         val settings = DeviceAccessSettings(dir, AesGcmKeyCipher { key })
-        compose.setContent { MikaTheme(dark = false, reduceMotion = true) {
+        compose.setContent { IYoungTheme(dark = false, reduceMotion = true) {
             PageScaffold("手机操作", {}) { DeviceAccessSection(settings) }
         } }
         // 默认开着:点这一行就是存锁屏密码

@@ -1,9 +1,9 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.util.Log
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.core.agent.ContextBuilder
 import com.wangzan101.mika.core.miniapp.AppOrigin
@@ -98,7 +98,7 @@ class MiniApps private constructor(context: Context) {
      * 开局索引后面接名片、开局预先展开 miniapp 组都按它。读盘，后台调。
      */
     fun boundTo(conversationId: String): String? {
-        val conversations = (app as MikaApp).conversations
+        val conversations = (app as IYoungApp).conversations
         return boundInDesk(store.list(), conversationId, conversations::deskParent)
     }
 
@@ -110,11 +110,11 @@ class MiniApps private constructor(context: Context) {
         com.wangzan101.mika.core.miniapp.Feeds.runTitle(appId, runCatching { store.manifest(appId) }.getOrNull(), goal)
 
     /**
-     * 小应用绑定的对话（设计稿 §11.2）：「派 Mika 去办」、「改一改」、建议的「好的」都进这一个；没绑过就新开一个并绑上。
+     * 小应用绑定的对话（设计稿 §11.2）：「派 iYoung 去办」、「改一改」、建议的「好的」都进这一个；没绑过就新开一个并绑上。
      * 判断和绑定在登记的同一把锁里，同时来的两次只绑一个。小应用不在了为 null。
      */
     fun conversationFor(appId: String): String? {
-        val fresh = (app as MikaApp).conversations.newConversation()
+        val fresh = (app as IYoungApp).conversations.newConversation()
         return try {
             store.update(appId) { e -> if (e.conversationId != null) e else e.copy(conversationId = fresh) }
             store.entry(appId)?.conversationId
@@ -134,8 +134,8 @@ class MiniApps private constructor(context: Context) {
     /** 开着的数据来源按当前版本重排、当前版本没有的关掉；失败只记日志。 */
     private fun resyncFeeds(id: String) {
         runCatching { MiniAppFeeds.resync(app, id) }
-            .onSuccess { if (it.isNotEmpty()) MikaLog.w(TAG, "feeds of $id not re-planned for the new version: $it") }
-            .onFailure { MikaLog.w(TAG, "re-plan feeds of $id", it) }
+            .onSuccess { if (it.isNotEmpty()) IYoungLog.w(TAG, "feeds of $id not re-planned for the new version: $it") }
+            .onFailure { IYoungLog.w(TAG, "re-plan feeds of $id", it) }
     }
 
     /**
@@ -149,19 +149,19 @@ class MiniApps private constructor(context: Context) {
             disableShortcut = { MiniAppShortcuts.remove(app, id) },
             unpin = {
                 val flags = FeatureFlags.get(app)
-                val canTalk = (app as? MikaApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
+                val canTalk = (app as? IYoungApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
                 val slots = flags.capsuleSlots()
                 val next = CapsuleLauncher.unpin(slots, id, canTalk)
                 if (next != slots) flags.setCapsuleSlots(next)
             },
             deleteStore = { store.delete(id) },
-        )?.let { MikaLog.w(TAG, "unpin $id from the capsule", it) }
+        )?.let { IYoungLog.w(TAG, "unpin $id from the capsule", it) }
     }
 
     /** 把每个小应用库的 WAL 写回主库（备份、导出前）；一个失败不挡别的。 */
     fun checkpointAll() {
         store.list().forEach { e ->
-            runCatching { store.db(e.id).checkpoint() }.onFailure { MikaLog.w(TAG, "checkpoint ${e.id} failed", it) }
+            runCatching { store.db(e.id).checkpoint() }.onFailure { IYoungLog.w(TAG, "checkpoint ${e.id} failed", it) }
         }
     }
 
@@ -213,7 +213,7 @@ class MiniApps private constructor(context: Context) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                MikaLog.w(TAG, "drafting a suggestion for $id failed", e)
+                IYoungLog.w(TAG, "drafting a suggestion for $id failed", e)
             }
         }
     }
@@ -231,14 +231,14 @@ class MiniApps private constructor(context: Context) {
             // 提示里已经把名片和用户的话包好了，整段当一条消息发
             model.complete("", listOf(Message(Role.User, listOf(Part.Text(prompt)), Author.Mika)), emptyList())
         } ?: run {
-            MikaLog.w(TAG, "drafting a suggestion for $id timed out")
+            IYoungLog.w(TAG, "drafting a suggestion for $id timed out")
             return
         }
         val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
         val primary = PRIMARY.firstOrNull { it in todo } ?: todo.first()
         val suggestion = Suggestions.parse(text, primary, now, "s-" + UUID.randomUUID().toString().take(8))
             ?: run {
-                MikaLog.w(TAG, "the suggestion reply for $id was unusable")
+                IYoungLog.w(TAG, "the suggestion reply for $id was unusable")
                 return
             }
         store.update(id) { e ->

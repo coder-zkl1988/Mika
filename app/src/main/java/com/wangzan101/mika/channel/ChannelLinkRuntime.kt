@@ -1,9 +1,9 @@
 package com.wangzan101.mika.channel
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.content.Intent
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.MemoryOwnerIdentity
@@ -45,7 +45,7 @@ class ChannelBackoff(private val initialMs: Long = 1_000L, private val maxMs: Lo
 abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRuntime {
     protected val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     protected val owners = MemoryOwnerIdentity()
-    protected val app get() = context.applicationContext as MikaApp
+    protected val app get() = context.applicationContext as IYoungApp
     /** 网关认的身份:私聊看绑定的主人;群里那一轮看群聊开关(见 [ChannelGroups])。 */
     private val identity = object : OwnerIdentity {
         override fun isOwner(peer: ChannelPeer) =
@@ -53,7 +53,7 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
     }
     private val taskGateway by lazy { channelTaskGateway(context, identity) { channel } }
 
-    /** 群聊、服务器频道里 @Mika 的开关和身份判定;不支持群聊的渠道为 null。 */
+    /** 群聊、服务器频道里 @iYoung 的开关和身份判定;不支持群聊的渠道为 null。 */
     protected open val groups: ChannelGroups? = null
 
     /** 群聊开关;不支持群聊的渠道一直是全关。 */
@@ -194,13 +194,13 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
             } catch (e: Exception) {
                 if (isRevoked(e)) {
                     // 凭证被撤销、作废:重试不会好。关掉接收、改成「需要重新绑定」、停掉保活服务
-                    MikaLog.w(tag, "Credentials rejected: ${e.message}")
+                    IYoungLog.w(tag, "Credentials rejected: ${e.message}")
                     saveEnabled(false)
                     setState(ChannelConnectionState.NeedsBinding)
                     context.stopService(Intent(context, service))
                     return
                 }
-                MikaLog.w(tag, "Connection failed", e)
+                IYoungLog.w(tag, "Connection failed", e)
                 onSessionFailure(e)
                 setState(ChannelConnectionState.Failed(failureMessage(e)))
                 delay(backoff.nextDelay())

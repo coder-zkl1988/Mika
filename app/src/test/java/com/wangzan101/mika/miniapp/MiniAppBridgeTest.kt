@@ -52,7 +52,7 @@ class MiniAppBridgeTest {
     private class FakeHost : MiniAppHost {
         val asked = mutableListOf<String>()
         override fun scriptsAvailable() = false
-        override suspend fun askMika(appId: String, goal: String) = "started".also { asked += goal }
+        override suspend fun askIYoung(appId: String, goal: String) = "started".also { asked += goal }
         override suspend fun ai(appId: String, prompt: String) = error("no model")
         override suspend fun script(appId: String, file: File, input: String) = error("no sandbox")
     }

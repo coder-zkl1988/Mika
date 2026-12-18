@@ -30,10 +30,10 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.calls.instructions.CallInstruction
 import com.wangzan101.mika.calls.instructions.CallInstructionStore
 import com.wangzan101.mika.ui.components.*
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -60,7 +60,7 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     val rules by store.items.collectAsState()
     val storageError by store.error.collectAsState()
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var draft by remember { mutableStateOf<CallInstruction?>(null) }
     var deleting by remember { mutableStateOf<CallInstruction?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -94,7 +94,7 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
         Modifier.testTag("call-instructions").imePadding()) {
         PageIntro(stringResource(R.string.call_instructions_intro))
         storageError?.let { NoticeBanner(it.display(), Modifier.padding(bottom = 12.dp)) }
-        MikaButton(stringResource(R.string.call_instructions_add), { open(CallInstruction("", "", "", "")) },
+        IYoungButton(stringResource(R.string.call_instructions_add), { open(CallInstruction("", "", "", "")) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-instruction-add"))
         if (storageError == null) feedback?.let {
             if (it == failedLabel) NoticeBanner(it, Modifier.padding(bottom = 12.dp))
@@ -130,11 +130,11 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
             })
     }
     deleting?.let { target ->
-        MikaDialog(onDismissRequest = { deleting = null }, Modifier.testTag("call-instruction-delete-dialog"),
+        IYoungDialog(onDismissRequest = { deleting = null }, Modifier.testTag("call-instruction-delete-dialog"),
             title = { Text(stringResource(R.string.call_instructions_delete)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (target.title.isNotBlank()) Text(target.title, style = MikaType.BodyStrong, color = c.ink)
+                    if (target.title.isNotBlank()) Text(target.title, style = IYoungType.BodyStrong, color = c.ink)
                     Text(stringResource(R.string.call_instructions_delete_confirm))
                 }
             },
@@ -153,24 +153,24 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
 
 @Composable
 private fun RuleCard(rule: CallInstruction, onToggle: (Boolean) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val expired = rule.expiresAtMs?.let { it <= System.currentTimeMillis() } == true
     val ink = if (rule.enabled && !expired) c.ink else c.ink2
-    val action = MikaType.Body.copy(fontWeight = FontWeight.Medium)
-    MikaCard(Modifier.padding(bottom = 12.dp).testTag("call-instruction-card-${rule.id}")) {
+    val action = IYoungType.Body.copy(fontWeight = FontWeight.Medium)
+    IYoungCard(Modifier.padding(bottom = 12.dp).testTag("call-instruction-card-${rule.id}")) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(rule.title, style = MikaType.BodyStrong, color = ink)
-                    Text(rule.situation, style = MikaType.Caption, color = c.ink3)
+                    Text(rule.title, style = IYoungType.BodyStrong, color = ink)
+                    Text(rule.situation, style = IYoungType.Caption, color = c.ink3)
                 }
-                MikaSwitch(rule.enabled, onToggle,
+                IYoungSwitch(rule.enabled, onToggle,
                     Modifier.testTag("call-instruction-toggle-${rule.id}").semantics { contentDescription = rule.title })
             }
             rule.expiresAtMs?.let { ExpiryLine(it) }
             SelectionContainer {
-                Text(rule.response, Modifier.fillMaxWidth().background(c.fill, MikaShapes.Chip)
-                    .padding(horizontal = 12.dp, vertical = 10.dp), style = MikaType.Body, color = ink)
+                Text(rule.response, Modifier.fillMaxWidth().background(c.fill, IYoungShapes.Chip)
+                    .padding(horizontal = 12.dp, vertical = 10.dp), style = IYoungType.Body, color = ink)
             }
         }
         Hairline(start = 0.dp)
@@ -188,13 +188,13 @@ private fun RuleCard(rule: CallInstruction, onToggle: (Boolean) -> Unit, onEdit:
 /** 到期时间一行:没到期是时钟图标,到期了换成「已过期」胶囊。规则卡片和编辑弹窗共用。 */
 @Composable
 private fun ExpiryLine(expiresAtMs: Long, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val locale = LocalConfiguration.current.locales[0]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (expiresAtMs <= System.currentTimeMillis()) StatusPill(stringResource(R.string.call_instructions_expired), PillTone.Warn)
-        else Icon(MikaIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
+        else Icon(IYoungIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
         Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date(expiresAtMs)),
-            style = MikaType.Hint, color = c.ink3)
+            style = IYoungType.Hint, color = c.ink3)
     }
 }
 
@@ -204,14 +204,14 @@ private fun InstructionEditor(
     row: CallInstruction, saving: Boolean, saveError: String?,
     onChange: () -> Unit, onDismiss: () -> Unit, onSave: (CallInstruction) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var title by remember(row) { mutableStateOf(row.title) }
     var situation by remember(row) { mutableStateOf(row.situation) }
     var response by remember(row) { mutableStateOf(row.response) }
     var expiry by remember(row) { mutableStateOf(row.expiresAtMs) }
     var preset by remember(row) { mutableStateOf(expiryPresetOf(row.expiresAtMs, System.currentTimeMillis())) }
     val tooLong = response.length > 800
-    MikaDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-instruction-editor"),
+    IYoungDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-instruction-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(stringResource(if (row.id.isBlank()) R.string.call_instructions_add else R.string.call_instructions_edit)) },
         text = {
@@ -226,15 +226,15 @@ private fun InstructionEditor(
                 keyboard?.show()
             }
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                MikaTextField(title, { title = it.take(64); onChange() }, Modifier.focusRequester(titleFocus).testTag("call-instruction-title-input"),
+                IYoungTextField(title, { title = it.take(64); onChange() }, Modifier.focusRequester(titleFocus).testTag("call-instruction-title-input"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_instructions_heading)) }, singleLine = true)
-                MikaTextField(situation, { situation = it.take(200); onChange() }, Modifier.testTag("call-instruction-situation-input"),
+                IYoungTextField(situation, { situation = it.take(200); onChange() }, Modifier.testTag("call-instruction-situation-input"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_instructions_situation)) }, maxLines = 3)
-                MikaTextField(response, { response = it; onChange() }, Modifier.testTag("call-instruction-response-input"),
+                IYoungTextField(response, { response = it; onChange() }, Modifier.testTag("call-instruction-response-input"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_instructions_response)) },
                     supportingText = { Text("${response.length} / 800") }, isError = tooLong, minLines = 3, maxLines = 7)
-                if (tooLong) Text(stringResource(R.string.call_instructions_review_limit), style = MikaType.Hint, color = c.bad)
-                Text(stringResource(R.string.call_instructions_expiry), style = MikaType.Label, color = c.ink2)
+                if (tooLong) Text(stringResource(R.string.call_instructions_review_limit), style = IYoungType.Hint, color = c.bad)
+                Text(stringResource(R.string.call_instructions_expiry), style = IYoungType.Label, color = c.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ExpiryPreset.entries.forEach { p ->
                         val label = when (p) {
@@ -248,7 +248,7 @@ private fun InstructionEditor(
                     }
                 }
                 expiry?.let { ExpiryLine(it, Modifier.testTag("call-instruction-expiry-preview")) }
-                saveError?.let { Text(it, Modifier.testTag("call-instruction-save-error"), style = MikaType.Hint, color = c.bad) }
+                saveError?.let { Text(it, Modifier.testTag("call-instruction-save-error"), style = IYoungType.Hint, color = c.bad) }
             }
         },
         confirmButton = {

@@ -33,7 +33,7 @@ object SystemSpeech {
     fun capability(context: Context, silent: Boolean = false): SystemCapability {
         val onDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
-        // Mika 自己登记的识别服务只是给默认数字助理占位的(见 assist/MikaRecognitionService),不算
+        // iYoung 自己登记的识别服务只是给默认数字助理占位的(见 assist/MikaRecognitionService),不算
         val online = runCatching { SpeechRecognizer.isRecognitionAvailable(context) }.getOrDefault(false) && services(context).isNotEmpty()
         return SystemCapability(available = online || onDevice, onDevice = onDevice, responsive = !silent)
     }
@@ -106,7 +106,7 @@ object SystemSpeech {
      */
     fun services(context: Context): List<RecognizerService> = runCatching {
         context.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
-            // Mika 自己的是给默认数字助理占位的,不能识别
+            // iYoung 自己的是给默认数字助理占位的,不能识别
             .filter { it.serviceInfo.packageName != context.packageName }
             .map { r ->
                 val s = r.serviceInfo
@@ -115,7 +115,7 @@ object SystemSpeech {
     }.getOrDefault(emptyList())
 
     /**
-     * 系统默认的识别服务是不是 Mika 自己:用户把 Mika 设成默认数字助理时,安卓通常把默认识别服务一起换成助理登记的那个(占位的)。
+     * 系统默认的识别服务是不是 iYoung 自己:用户把 iYoung 设成默认数字助理时,安卓通常把默认识别服务一起换成助理登记的那个(占位的)。
      * 这时不能交给系统默认的,见 [attempts] 的 skipDefault。
      */
     fun defaultIsSelf(context: Context): Boolean = runCatching {
@@ -123,7 +123,7 @@ object SystemSpeech {
             ?.let(ComponentName::unflattenFromString)?.packageName == context.packageName
     }.getOrDefault(false)
 
-    /** [attempts] 接上这台手机:登记的识别服务(不含 Mika 自己)、默认的是不是 Mika。 */
+    /** [attempts] 接上这台手机:登记的识别服务(不含 iYoung 自己)、默认的是不是 iYoung。 */
     fun attempts(context: Context, remembered: String?, compatibility: Boolean = false): List<String?> =
         attempts(services(context), remembered, compatibility, skipDefault = defaultIsSelf(context))
 
@@ -132,7 +132,7 @@ object SystemSpeech {
      * 之前点名试过、回了话的([remembered],还在手机上)排最前;默认的一个回调都不给时,再点名试其余的,对别的 App 开放的先试。
      * 兼容模式下即使只登记了一个服务,也保留点名的候选:登记了服务不代表系统已选好默认的。
      * 其他设备保持原有的候选规则;最多试 [MAX_ATTEMPTS] 个,免得按着的人干等。
-     * [skipDefault]:系统默认的是 Mika 自己(见 [defaultIsSelf]),不试默认的,改为点名试其余登记的(只有一个也试)。
+     * [skipDefault]:系统默认的是 iYoung 自己(见 [defaultIsSelf]),不试默认的,改为点名试其余登记的(只有一个也试)。
      */
     fun attempts(
         services: List<RecognizerService>, remembered: String?, compatibility: Boolean = false, skipDefault: Boolean = false,
@@ -457,7 +457,7 @@ class SystemSpeechSession(
     }
 
     /**
-     * 识别服务说没有权限:Mika 的录音权限是开会话前查过的,所以多半是识别服务自己的没给。查得出来就照实说是它,
+     * 识别服务说没有权限:iYoung 的录音权限是开会话前查过的,所以多半是识别服务自己的没给。查得出来就照实说是它,
      * 查不出来的照原来的说法。要在收拾识别器之前问:这次用的是哪个入口那时才知道。
      */
     private fun explained(why: SpeechFailure): SpeechFailure {
@@ -640,12 +640,12 @@ class SystemSpeechSession(
 
     // 放在所有属性之后:onMain 在主线程上是当场执行,open 用到的计时器等属性此时都已初始化
     init {
-        // 默认的排第一(没记住点名试通的那个),或默认的是 Mika 自己、不在候选里时,先用本机识别
+        // 默认的排第一(没记住点名试通的那个),或默认的是 iYoung 自己、不在候选里时,先用本机识别
         onMain { open(onDevice && (attempts.firstOrNull() == null || null !in attempts)) }
     }
 
     companion object {
-        private const val TAG = "MikaSystemSpeech"
+        private const val TAG = "IYoungSystemSpeech"
 
         /** 松开后等最终结果的上限。 */
         const val FINAL_WAIT_MS = 2_000L

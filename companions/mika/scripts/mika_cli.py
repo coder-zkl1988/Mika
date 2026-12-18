@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mika's task API client. Standard library only; usable outside the source tree."""
+"""iYoung's task API client. Standard library only; usable outside the source tree."""
 
 import argparse
 import base64
@@ -46,7 +46,7 @@ DOWNLOAD_LIMIT = 100 * 1024 * 1024
 # including ones a newer phone adds, means the task is still in progress.
 HANDOFF = {"waiting_for_answer", "waiting_on_phone"}
 TERMINAL = {"done", "failed", "cancelled"}
-RETRY_HINT = "Unlock the phone, open Mika once, then retry connect."
+RETRY_HINT = "Unlock the phone, open iYoung once, then retry connect."
 
 
 class CliError(Exception):
@@ -71,7 +71,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def clean_token(value):
     if not isinstance(value, str) or not value or not re.fullmatch(r"[A-Za-z0-9._~+/=-]+", value):
-        raise CliError("credentials", "The connection token is missing or invalid; reconnect to Mika.")
+        raise CliError("credentials", "The connection token is missing or invalid; reconnect to iYoung.")
     return value
 
 
@@ -137,7 +137,7 @@ class Client:
         except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError):
             if mutation:
                 self.unknown(task_id)
-            raise CliError("connection", "Could not read a valid response from Mika; check the connection and run mika connect.") from None
+            raise CliError("connection", "Could not read a valid response from iYoung; check the connection and run mika connect.") from None
         except KeyboardInterrupt:
             if mutation:
                 self.unknown(task_id)
@@ -154,12 +154,12 @@ class Client:
             info = self.request("GET")
         except CliError as exc:
             if exc.details.get("http_status") == 404:
-                raise CliError("incompatible_api", "This Mika APK does not provide task API v1. Install a build with CLI support; no MCP fallback is used.") from None
+                raise CliError("incompatible_api", "This iYoung APK does not provide task API v1. Install a build with CLI support; no MCP fallback is used.") from None
             raise
         capabilities = info.get("capabilities")
         if (not speaks_api(info)
                 or not isinstance(capabilities, list) or "tasks" not in capabilities):
-            raise CliError("incompatible_api", "The phone does not advertise a compatible Mika task API v1.")
+            raise CliError("incompatible_api", "The phone does not advertise a compatible iYoung task API v1.")
         return info
 
 
@@ -212,7 +212,7 @@ class Adb:
             raise CliError("adb", "ADB did not complete; check the selected phone's connection.") from None
         if result.returncode:
             # The official bootstrap script may print a token, including on failure.
-            raise CliError("adb", "ADB could not complete the operation. Check the selected device; open Mika and run mika connect.")
+            raise CliError("adb", "ADB could not complete the operation. Check the selected device; open iYoung and run mika connect.")
         return result.stdout.strip()
 
     def start_server(self):
@@ -316,27 +316,27 @@ def connection(args, secrets):
         except CliError as exc:
             if exc.code != "adb":
                 raise
-            raise CliError("adb", "Mika's phone bootstrap did not complete. " + RETRY_HINT) from None
+            raise CliError("adb", "iYoung's phone bootstrap did not complete. " + RETRY_HINT) from None
     try:
         info = json.loads(adb.run("shell", "cat", phone_files + "/mcp-usb.json"))
         if not isinstance(info, dict):
             raise ValueError()
     except ValueError:
-        raise CliError("connection_info", "Mika's connection information is invalid. " + RETRY_HINT) from None
+        raise CliError("connection_info", "iYoung's connection information is invalid. " + RETRY_HINT) from None
     except CliError as exc:
         if exc.code != "adb":
             raise
-        raise CliError("connection_info", "Mika's connection information could not be read. " + RETRY_HINT) from None
+        raise CliError("connection_info", "iYoung's connection information could not be read. " + RETRY_HINT) from None
     token = clean_token(info.get("token"))
     secrets.append(token)
     boot = adb.run("shell", "settings", "get", "global", "boot_count")
     if not boot.isdigit() or info.get("boot") != boot:
         raise CliError("stale_connection", "The phone has rebooted; run mika connect to obtain current connection information.")
     if not speaks_api(info):
-        raise CliError("incompatible_api", "This Mika APK does not advertise task API v1; install a build with CLI support.")
+        raise CliError("incompatible_api", "This iYoung APK does not advertise task API v1; install a build with CLI support.")
     port = info.get("port")
     if type(port) is not int or not 1 <= port <= 65535:
-        raise CliError("connection_info", "Mika's advertised port is invalid.")
+        raise CliError("connection_info", "iYoung's advertised port is invalid.")
     local = adb.run("forward", "tcp:0", "tcp:" + str(port))
     if not local.isascii() or not local.isdigit() or not 1 <= int(local) <= 65535:
         raise CliError("adb", "ADB did not return a valid temporary forwarding port.")
@@ -366,11 +366,11 @@ def task_snapshot(result, client, *, mutation=False, task_id=None):
             or not isinstance(result.get("status"), str) or not result["status"]):
         if mutation:
             client.unknown(task_id)
-        raise CliError("protocol", "Mika returned an invalid task snapshot.")
+        raise CliError("protocol", "iYoung returned an invalid task snapshot.")
     if task_id is not None and result["task_id"] != task_id:
         if mutation:
             client.unknown(task_id)
-        raise CliError("protocol", "Mika returned a different task ID.")
+        raise CliError("protocol", "iYoung returned a different task ID.")
     return result
 
 
@@ -380,10 +380,10 @@ def recent_tasks(client, limit, before=None):
         query["before"] = before
     result = client.request("GET", "/tasks?" + urllib.parse.urlencode(query))
     if not isinstance(result.get("tasks"), list):
-        raise CliError("protocol", "Mika returned an invalid task list.")
+        raise CliError("protocol", "iYoung returned an invalid task list.")
     for task in result["tasks"]:
         if not isinstance(task, dict):
-            raise CliError("protocol", "Mika returned an invalid task list.")
+            raise CliError("protocol", "iYoung returned an invalid task list.")
         task_snapshot(task, client)
     return result
 
@@ -397,13 +397,13 @@ def incompatible(info, capability, remedy):
     if version:
         details["server_version"] = version
     raise CliError("incompatible_api",
-                   "The Mika app on the phone%s does not advertise '%s'. %s"
+                   "The iYoung app on the phone%s does not advertise '%s'. %s"
                    % ((" (version %s)" % version) if version else "", capability, remedy), **details)
 
 
 def require_files(info):
     if "task_files" not in info["capabilities"]:
-        incompatible(info, "task_files", "Update Mika on the phone to attach and download files.")
+        incompatible(info, "task_files", "Update iYoung on the phone to attach and download files.")
 
 
 def discard_upload(client, upload_id):
@@ -487,7 +487,7 @@ def run_with_files(client, args, info):
         request_id = request_id or str(uuid.uuid4())
     elif request_id is not None:
         incompatible(info, "task_recovery",
-                     "Rerun without --request-id to submit anyway, or update Mika on the phone to keep requests recoverable.")
+                     "Rerun without --request-id to submit anyway, or update iYoung on the phone to keep requests recoverable.")
     ids = list(getattr(args, "attachments", []))  # The local desk has already staged these.
     paths = [Path(name) for name in getattr(args, "attach", [])]
     if ids or paths:
@@ -572,7 +572,7 @@ def inspect_screen(args):
         paths = []
     apk = next((line[len("package:"):] for line in paths if line.startswith("package:") and line.endswith("/base.apk")), None)
     if not apk:
-        raise CliError("screen_unavailable", "Mika (" + package + ") is not installed on the selected phone.")
+        raise CliError("screen_unavailable", "iYoung (" + package + ") is not installed on the selected phone.")
     # Runs as the shell user, so only the device's own accessibility API is used; nothing on screen is changed.
     command = "CLASSPATH=" + shlex.quote(apk) + " app_process /system/bin " + SCREEN_INSPECT
     progress(args, "reading the screen...")
@@ -596,7 +596,7 @@ def inspect_screen(args):
     if result is None or (process.returncode and not is_error):
         text = (output + "\n" + (process.stderr or "")).lower()
         if "classnotfoundexception" in text or "could not find class" in text:
-            raise CliError("screen_unavailable", "The installed Mika cannot read the screen over ADB. Update Mika on the phone.",
+            raise CliError("screen_unavailable", "The installed iYoung cannot read the screen over ADB. Update iYoung on the phone.",
                            reason="outdated_app")
         if process.returncode:
             raise CliError("screen_unavailable", "ADB could not run the screen reader on the phone (exit code %d). "
@@ -686,7 +686,7 @@ def phone_tool_body(args):
 def phone_tool(client, info, args, body):
     method, path, capability, mutation = PHONE_TOOLS[(args.command, args.action)]
     if capability not in info.get("capabilities", []):
-        incompatible(info, capability, "Update Mika on the phone, or allow this in Connect a computer on the phone.")
+        incompatible(info, capability, "Update iYoung on the phone, or allow this in Connect a computer on the phone.")
     if method == "GET":
         return client.request("GET", path)
     return client.request("POST", path, body, mutation=mutation)
@@ -726,7 +726,7 @@ def execute(args, secrets):
             args.text = text_input(args.text, args.text_file, args.action)
         if hasattr(args, "task_id") and not re.fullmatch(r"[A-Za-z0-9_-]+", args.task_id):
             name = "id" if args.action == "export" else "task_id"
-            raise CliError("arguments", name + " must be an ID returned by Mika.")
+            raise CliError("arguments", name + " must be an ID returned by iYoung.")
     tool_body = phone_tool_body(args) if (args.command, getattr(args, "action", None)) in PHONE_TOOLS else None
     if args.command == "screen":
         return inspect_screen(args)
@@ -749,7 +749,7 @@ def execute(args, secrets):
             return phone_tool(client, info, args, tool_body)
         action = args.action
         if action == "steer" and "task_steer" not in info.get("capabilities", []):
-            incompatible(info, "task_steer", "Update Mika on the phone to steer a running task.")
+            incompatible(info, "task_steer", "Update iYoung on the phone to steer a running task.")
         path = "/tasks" + ("/" + args.task_id if hasattr(args, "task_id") else "")
         if action == "run":
             return run_with_files(client, args, info)
@@ -758,7 +758,7 @@ def execute(args, secrets):
             return save_result(client, args.task_id, args.file_id, args.output)
         if action == "export":
             if "run_export" not in info.get("capabilities", []):
-                incompatible(info, "run_export", "Update Mika on the phone to export runs.")
+                incompatible(info, "run_export", "Update iYoung on the phone to export runs.")
             return export_record(client, args.task_id, args.events,
                                  chunked="run_export_chunks" in info.get("capabilities", []))
         if action == "list":
@@ -795,7 +795,7 @@ def export_chunks(client, task_id, events):
                 data = base64.b64decode(chunk["data"], validate=True)
                 size, following, sha = chunk["size"], chunk["next_offset"], chunk["sha256"]
             except (KeyError, TypeError, binascii.Error):
-                raise CliError("protocol", "Mika returned an invalid run export.") from None
+                raise CliError("protocol", "iYoung returned an invalid run export.") from None
             if not isinstance(size, int) or size > EXPORT_LIMIT:
                 raise CliError("export_too_large", "The run record is larger than the CLI can read.")
             if digest is None:
@@ -806,13 +806,13 @@ def export_chunks(client, task_id, events):
             if following is None:
                 raw = b"".join(parts)
                 if hashlib.sha256(raw).hexdigest() != digest:
-                    raise CliError("protocol", "Mika returned an invalid run export.")
+                    raise CliError("protocol", "iYoung returned an invalid run export.")
                 try:
                     return raw.decode("utf-8")
                 except UnicodeDecodeError:
-                    raise CliError("protocol", "Mika returned an invalid run export.") from None
+                    raise CliError("protocol", "iYoung returned an invalid run export.") from None
             if not isinstance(following, int) or following != offset + len(data) or not data:
-                raise CliError("protocol", "Mika returned an invalid run export.")
+                raise CliError("protocol", "iYoung returned an invalid run export.")
             offset = following
     raise CliError("export_changed", "The run kept changing while it was exported. Wait for the task to finish and export again.")
 
@@ -829,21 +829,21 @@ def export_record(client, task_id, events, chunked=False):
         # Only LF separates records. Other line separators can occur inside JSON strings.
         lines = [line for line in text.split("\n") if line.strip(" \t\r")]
         if not lines:
-            raise CliError("protocol", "Mika returned an invalid run export.")
+            raise CliError("protocol", "iYoung returned an invalid run export.")
         try:
             header = json.loads(lines[0])
             parsed = [json.loads(line) for line in lines[1:]]
         except ValueError:
-            raise CliError("protocol", "Mika returned an invalid run export.") from None
+            raise CliError("protocol", "iYoung returned an invalid run export.") from None
         check_export(header, events=False)
         if "events" in header or any(not isinstance(event, dict) or not isinstance(event.get("type"), str) for event in parsed):
-            raise CliError("protocol", "Mika returned an invalid run export.")
+            raise CliError("protocol", "iYoung returned an invalid run export.")
         return RawExport(text if text.endswith("\n") else text + "\n")
     if chunked:
         try:
             result = json.loads(export_chunks(client, task_id, False))
         except ValueError:
-            raise CliError("protocol", "Mika returned an invalid run export.") from None
+            raise CliError("protocol", "iYoung returned an invalid run export.") from None
     else:
         result = client.request("GET", "/tasks/" + task_id + "/export", max_bytes=limit)
     check_export(result, events=True)
@@ -853,17 +853,17 @@ def export_record(client, task_id, events, chunked=False):
 def check_export(result, events):
     required = ("exportFormat", "partial", "includesScreenshots", "task_id", "conversation_id", "run_id", "run")
     if not isinstance(result, dict) or any(key not in result for key in required):
-        raise CliError("protocol", "Mika returned an invalid run export.")
+        raise CliError("protocol", "iYoung returned an invalid run export.")
     if (result["exportFormat"] != 1 or type(result["partial"]) is not bool or type(result["includesScreenshots"]) is not bool
             or result["includesScreenshots"] is not False):
-        raise CliError("protocol", "Mika returned an invalid run export.")
+        raise CliError("protocol", "iYoung returned an invalid run export.")
     for key in ("task_id", "conversation_id", "run_id"):
         if result[key] is not None and not isinstance(result[key], str):
-            raise CliError("protocol", "Mika returned an invalid run export.")
+            raise CliError("protocol", "iYoung returned an invalid run export.")
     if result["run"] is not None and not isinstance(result["run"], dict):
-        raise CliError("protocol", "Mika returned an invalid run export.")
+        raise CliError("protocol", "iYoung returned an invalid run export.")
     if events and not isinstance(result.get("events"), list):
-        raise CliError("protocol", "Mika returned an invalid run export.")
+        raise CliError("protocol", "iYoung returned an invalid run export.")
 
 
 def bounded_int(low, high):
@@ -909,8 +909,8 @@ def parser():
     common.add_argument("--request-timeout", type=request_timeout, default=argparse.SUPPRESS, help="HTTP timeout in seconds (default: 15; bounded waits get at least timeout + 5)")
     connection_options = Parser(add_help=False, parents=[common])
     connection_options.add_argument("--package", dest="mika_package", type=application_id, default=argparse.SUPPRESS,
-                                    help=f"Mika application ID for ADB (default: {DEFAULT_PACKAGE})")
-    p = Parser(prog="mika", description="Delegate tasks to Mika on Android using task API v1.",
+                                    help=f"iYoung application ID for ADB (default: {DEFAULT_PACKAGE})")
+    p = Parser(prog="mika", description="Delegate tasks to iYoung on Android using task API v1.",
                parents=[connection_options])
     p.add_argument("--version", action="version", version="mika " + VERSION)
     sub = p.add_subparsers(dest="command", required=True)
@@ -918,7 +918,7 @@ def parser():
     sub.add_parser("doctor", help="Read connection and phone state without starting a task", parents=[connection_options])
     sub.add_parser("devices", help="List ADB devices", parents=[common])
     sub.add_parser("screen", parents=[connection_options],
-                   help="Read the phone's window and element trees over ADB without pausing Mika's accessibility service")
+                   help="Read the phone's window and element trees over ADB without pausing iYoung's accessibility service")
     diagnostics = sub.add_parser("notification-doctor", parents=[common],
                                 help="Inspect Android notification configuration without opening apps or reading message text")
     diagnostics.add_argument("--package", required=True, help="Android app whose notifications need investigation")
@@ -1032,9 +1032,9 @@ def main(argv=None):
                 setattr(args, key, default)
         if hasattr(args, "mika_package"):
             if args.command in {"devices", "notification-doctor"}:
-                raise CliError("arguments", "Put the Mika --package option on connect, doctor, screen, task or ui.")
+                raise CliError("arguments", "Put the iYoung --package option on connect, doctor, screen, task or ui.")
             if args.url:
-                raise CliError("arguments", "The Mika --package option cannot be used with --url.")
+                raise CliError("arguments", "The iYoung --package option cannot be used with --url.")
         if args.url and args.adb_server_port is not None:
             raise CliError("arguments", "--adb-server-port selects the computer's ADB server; it cannot be used with --url.")
         if args.command == "ui":

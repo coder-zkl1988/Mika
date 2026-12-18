@@ -39,7 +39,7 @@ internal object PersonaCalls {
                 choice.choice to choice.probability
             },
             threshold = DecisionPolicy.MIN_PROBABILITY,
-            log = { if (BuildConfig.DEBUG) Log.d("MikaPersona", it) },
+            log = { if (BuildConfig.DEBUG) Log.d("IYoungPersona", it) },
         )
     }
 }

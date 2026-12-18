@@ -16,7 +16,7 @@ import java.net.URLDecoder
  * `http://127.0.0.1:<端口>/auth/callback?…`(或写成 localhost),这里读出参数,把这次登录做完(换令牌、核对)再回一页结果;做的期间浏览器那边
  * 一直等着这个连接。别的路径(如浏览器顺手要的图标)回 404。只收一次回调;用完或放弃都要 [close]。
  */
-class LoopbackCallback private constructor(private val server: ServerSocket) : Closeable {
+class LoopbackCallback private constructor(private val server: ServerSocket, private val path: String) : Closeable {
     val port: Int get() = server.localPort
 
     // 找无线调试端口时扫本机,别扫到自己这个监听
@@ -24,7 +24,7 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
     val redirectUri: String get() = redirectUri(HOST)
 
     /** 回调地址写成 [host](`127.0.0.1` 或 `localhost`,都指本机):有的服务只认其中一种写法。 */
-    fun redirectUri(host: String): String = "http://$host:$port$PATH"
+    fun redirectUri(host: String): String = "http://$host:$port$path"
 
     /**
      * 等回调,最多 [timeoutMs];超时为 null。收到回调后先调 [page](可以挂起:在里面把登录做完),
@@ -45,21 +45,30 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
                 s.soTimeout = READ_TIMEOUT_MS
                 val reader = s.getInputStream().bufferedReader(Charsets.ISO_8859_1)
                 val requestLine = try { reader.readLine() } catch (e: IOException) { null } ?: return@use
-                // 读掉请求头
+                var host: String? = null
+                var remaining = 32_768
                 while (true) {
                     val line = try { reader.readLine() } catch (e: IOException) { null }
                     if (line.isNullOrEmpty()) break
+                    remaining -= line.length + 2
+                    if (remaining < 0) return@use
+                    if (line.substringBefore(':').equals("Host", ignoreCase = true)) {
+                        if (host != null) return@use
+                        host = line.substringAfter(':').trim()
+                    }
                 }
                 val parts = requestLine.split(' ')
                 val target = parts.getOrNull(1).orEmpty()
                 val path = target.substringBefore('?')
-                if (parts.firstOrNull() != "GET" || path != PATH) {
+                if (parts.firstOrNull() != "GET" || path != this@LoopbackCallback.path) {
                     respond(s.getOutputStream(), 404, "Not Found", "text/plain", "Not Found")
                     return@use
                 }
                 // 转义写坏的(如落单的 %)当作不是这次的回调
                 val params = runCatching { parseQuery(target.substringAfter('?', "")) }.getOrNull()
-                if (params == null || !accept(params)) {
+                val invalidHarnessRequest = path == HARNESS_PATH && (host != "$HOST:$port" ||
+                    params?.size != target.substringAfter('?', "").split('&').size)
+                if (invalidHarnessRequest || params == null || !accept(params)) {
                     respond(s.getOutputStream(), 400, "Bad Request", "text/plain", "Bad Request")
                     return@use
                 }
@@ -89,11 +98,17 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
     companion object {
         const val HOST = "127.0.0.1"
         const val PATH = "/auth/callback"
+        const val HARNESS_PATH = "/dsh/callback"
         private const val POLL_MS = 300
         private const val READ_TIMEOUT_MS = 5_000
 
         /** 开一个监听;[port] 为 0 时由系统挑。 */
-        fun open(port: Int = 0): LoopbackCallback = LoopbackCallback(ServerSocket(port, 4, InetAddress.getByName(HOST)))
+        fun open(port: Int = 0): LoopbackCallback = listen(port, PATH)
+
+        fun harness(): LoopbackCallback = listen(0, HARNESS_PATH)
+
+        private fun listen(port: Int, path: String) =
+            LoopbackCallback(ServerSocket(port, 4, InetAddress.getByName(HOST)), path)
 
         fun parseQuery(query: String): Map<String, String> = query.split('&').filter { it.isNotEmpty() }.associate { kv ->
             val k = kv.substringBefore('=')

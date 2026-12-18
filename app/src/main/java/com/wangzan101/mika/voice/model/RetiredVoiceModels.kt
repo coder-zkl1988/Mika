@@ -26,7 +26,7 @@ object RetiredVoiceModels {
 
     /** 来源:https://developers.openai.com/api/docs/deprecations */
     val table: List<Retirement> = buildList {
-        // 2027-02-26 下线;gpt-live-transcribe 是独立的实时转写会话,Mika 的整段上传走 gpt-transcribe
+        // 2027-02-26 下线;gpt-live-transcribe 是独立的实时转写会话,iYoung 的整段上传走 gpt-transcribe
         listOf("gpt-4o-transcribe", "gpt-4o-mini-transcribe", "gpt-4o-mini-transcribe-2025-12-15", "whisper-1").forEach {
             add(Retirement(OPENAI_HOST, VoiceCapability.STT, it, "gpt-transcribe"))
         }

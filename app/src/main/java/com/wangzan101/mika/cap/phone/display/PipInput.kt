@@ -18,7 +18,7 @@ interface PipInput {
     /** 申请接管虚拟屏控制权(排空当前原子屏幕动作后进入 [ManualControl.State.Manual])。 */
     suspend fun beginControl(session: ManualControl.Session): Boolean
 
-    /** 用户点击「继续 Mika」，交回控制权并继续任务。 */
+    /** 用户点击「继续 iYoung」，交回控制权并继续任务。 */
     fun endControl(): Deferred<Unit>
 
     /** 取消小窗的接管申请或交还这次取得的控制权，保留任务的待确认步骤。 */

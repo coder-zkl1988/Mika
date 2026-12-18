@@ -75,10 +75,10 @@ import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import com.wangzan101.mika.task.unconsumed
 import com.wangzan101.mika.ui.components.floatShadow
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.browser.ui.SentPage
@@ -89,11 +89,11 @@ import com.wangzan101.mika.ui.MarkdownText
 /** 跳转目标行的短暂高亮:一条全宽淡色底,约 1.8 秒后渐隐。 */
 @Composable
 internal fun JumpHighlight(active: Boolean, reduceMotion: Boolean, content: @Composable () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val alpha by animateFloatAsState(if (active) 1f else 0f, if (reduceMotion) snap() else tween(260), label = "jump-highlight")
     Box(
         Modifier.fillMaxWidth()
-            .background(c.accent.copy(alpha = 0.12f * alpha), MikaShapes.Card),
+            .background(c.accent.copy(alpha = 0.12f * alpha), IYoungShapes.Card),
     ) { content() }
 }
 
@@ -112,10 +112,11 @@ internal fun LazyListScope.exchange(
     taskTitle: String = "",
     /** 用户的话要在气泡里写「经 …」时那个 AI 的名字(见 [viaShown]);不写为 null。 */
     via: String? = null,
+    interaction: CardInteraction = CardInteraction(),
 ) {
     // 前台的一轮:用户的话、前台回的话、派出的每件事一张卡片
     if (ex.deskReply != null) {
-        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via)
+        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, interaction)
         return
     }
     // 没经前台直接开跑的一轮:和前台的事同一种样子(气泡、任务卡片、回话)
@@ -123,7 +124,7 @@ internal fun LazyListScope.exchange(
     ex.draft?.takeIf(String::isNotBlank)?.let { draft -> item("d$index") { DraftText(draft, ex.waitingForModel) } }
     item("r$index") {
         JumpHighlight(highlightKey == "r$index", reduceMotion) {
-            TurnReply(ex.status, "r$index", conversationId = conversationId)
+            TurnReply(ex.status, "r$index", conversationId = conversationId, interaction = interaction, hasFiles = ex.files.isNotEmpty())
         }
     }
     // 这一轮结束后留在后台运行的那一页:还开着是绿色一行(能关),关了是一句原因
@@ -135,7 +136,7 @@ internal fun LazyListScope.exchange(
     if (ex.videos.isNotEmpty()) item("vi$index") { GeneratedVideoCards(ex.videos, vm) }
     if (ex.miniapps.isNotEmpty()) item("ma$index") { com.wangzan101.mika.miniapp.ui.MiniAppCards(ex.miniapps) }
     if (ex.files.isNotEmpty()) item("f$index") {
-        JumpHighlight(highlightKey == "f$index", reduceMotion) { FileCards(ex.files) }
+        JumpHighlight(highlightKey == "f$index", reduceMotion) { DeliveredFiles(ex.files, (ex.status as? ExchangeStatus.Done)?.answer) }
     }
     learningNotes(index, ex, vm)
 }
@@ -162,7 +163,7 @@ internal fun ExchangeStatus.isActive() =
     this !is ExchangeStatus.Done && this !is ExchangeStatus.Failed && this !is ExchangeStatus.Cancelled
 
 /**
- * 用户的话:淡蓝底气泡(深字),四角圆角一样([MikaShapes.UserBubble]),最宽八成。[note] 是插话的去向。
+ * 用户的话:淡蓝底气泡(深字),四角圆角一样([IYoungShapes.UserBubble]),最宽八成。[note] 是插话的去向。
  * 带着用户此刻的屏幕时上面是截图缩略图和「你此刻的屏幕 · App · 时刻」,附言在下面的气泡里(见 [UserMessage])。
  * 带着附件时上面是照片格子和文件卡片(见 [SentAttachments]),点开在 App 里的查看页看;写的话在下面另起一个气泡,路径那几行不显示。
  * 引用了前面的消息时最上面是引的那条(见 [SentQuote])。长按气泡弹出复制 / 引用 / 选择文字([key] 认是哪一条,见 [MessageArea])。
@@ -202,11 +203,11 @@ internal fun UserBubble(
                                 Modifier.clickable { showEdits = !showEdits }.testTag("user-edited-history-$turnIndex")
                             } else Modifier,
                         ),
-                    style = MikaType.Hint,
-                    color = if (hasHistory) MikaTheme.colors.accent else MikaTheme.colors.ink3,
+                    style = IYoungType.Hint,
+                    color = if (hasHistory) IYoungTheme.colors.accent else IYoungTheme.colors.ink3,
                 )
                 if (showEdits && hasHistory) {
-                    val colors = MikaTheme.colors
+                    val colors = IYoungTheme.colors
                     Column(
                         Modifier
                             .padding(bottom = 4.dp)
@@ -223,8 +224,8 @@ internal fun UserBubble(
                             Box(
                                 Modifier
                                     .widthIn(max = max)
-                                    .background(colors.userBubble.copy(alpha = alpha), MikaShapes.UserBubble)
-                                    .clip(MikaShapes.UserBubble)
+                                    .background(colors.userBubble.copy(alpha = alpha), IYoungShapes.UserBubble)
+                                    .clip(IYoungShapes.UserBubble)
                                     .clickable { copyMessage(context, words) },
                             ) {
                                 Text(
@@ -249,19 +250,19 @@ internal fun UserBubble(
             if (attached.hasAttachments && attached.words.isNotEmpty()) Spacer(Modifier.size(6.dp))
             if ((!attached.hasAttachments || attached.words.isNotEmpty()) && (paged.page == null || quoted.words.isNotEmpty())) UserMessage(conversationId, attached.words.takeIf { attached.hasAttachments } ?: quoted.words, ChatThumbWidth) { words ->
                 // 用户气泡是实色淡强调色 + 深字:选中的底色用稍浓一点的强调色,把手仍是强调色(画在气泡外面)
-                val colors = MikaTheme.colors
+                val colors = IYoungTheme.colors
                 val bubble = colors.userBubble
                 CompositionLocalProvider(LocalTextSelectionColors provides TextSelectionColors(colors.accent, colors.accent.copy(alpha = 0.3f))) {
                     MessageArea(
                         key, QuoteMessage.From.You, words, "selectable-user",
-                        Modifier.widthIn(max = max).background(bubble, MikaShapes.UserBubble),
-                        lifted = { LiftedMessage(MikaShapes.UserBubble, bubble) { UserBubbleText(words, source) } },
+                        Modifier.widthIn(max = max).background(bubble, IYoungShapes.UserBubble),
+                        lifted = { LiftedMessage(IYoungShapes.UserBubble, bubble) { UserBubbleText(words, source) } },
                     ) { UserBubbleText(words, source) }
                 }
             }
-            note?.let { Text(it, Modifier.padding(top = 3.dp, end = 4.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3) }
+            note?.let { Text(it, Modifier.padding(top = 3.dp, end = 4.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink3) }
             if (edited) {
-                val c = MikaTheme.colors
+                val c = IYoungTheme.colors
                 val onResend = LocalResendEditedTurn.current
                 if (onResend != null && turnIndex >= 0) {
                     Row(
@@ -272,8 +273,8 @@ internal fun UserBubble(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Icon(MikaIcons.Refresh, null, Modifier.size(12.dp), tint = c.accent)
-                        Text(stringResource(R.string.chat_edited_resend), style = MikaType.Hint, color = c.accent)
+                        Icon(IYoungIcons.Refresh, null, Modifier.size(12.dp), tint = c.accent)
+                        Text(stringResource(R.string.chat_edited_resend), style = IYoungType.Hint, color = c.accent)
                     }
                 }
             }
@@ -283,19 +284,19 @@ internal fun UserBubble(
 
 @Composable
 private fun UserBubbleText(words: String, source: String? = null) {
-    val padding = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
+    val padding = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
     if (source == null) {
-        Text(words, padding, style = BubbleText, color = MikaTheme.colors.ink)
+        Text(words, padding, style = BubbleText, color = IYoungTheme.colors.ink)
         return
     }
     // 来源贴在文字最后一行的右下角(像聊天软件里的时间):放得下就和最后一行同一行、底线对齐,放不下另起一行靠右
     val lastLine = remember { IntArray(1) }
     androidx.compose.ui.layout.Layout(
         content = {
-            Text(words, style = BubbleText, color = MikaTheme.colors.ink, onTextLayout = { r ->
+            Text(words, style = BubbleText, color = IYoungTheme.colors.ink, onTextLayout = { r ->
                 lastLine[0] = if (r.lineCount == 0) 0 else kotlin.math.ceil(r.getLineRight(r.lineCount - 1)).toInt()
             })
-            Text(source, style = MikaType.Micro, color = MikaTheme.colors.ink3, maxLines = 1)
+            Text(source, style = IYoungType.Micro, color = IYoungTheme.colors.ink3, maxLines = 1)
         },
         modifier = padding,
     ) { measurables, constraints ->
@@ -322,7 +323,7 @@ private fun UserBubbleText(words: String, source: String? = null) {
 @Composable
 private fun LiftedMessage(shape: Shape, color: Color, content: @Composable () -> Unit) {
     Box(
-        Modifier.floatShadow(MikaTheme.colors, shape).background(color, shape).clip(shape)
+        Modifier.floatShadow(IYoungTheme.colors, shape).background(color, shape).clip(shape)
             .wrapContentHeight(Alignment.Top, unbounded = true),
     ) { content() }
 }
@@ -333,10 +334,12 @@ private val ChatThumbWidth = 110.dp
 /** 正在生成的回答:和完成后的回答一样放在淡灰底上。 */
 @Composable
 private fun DraftText(text: String, generating: Boolean) {
-    MarkdownText(
-        text, AnswerText.copy(color = MikaTheme.colors.ink),
+    val surface = remember(text) { MobileCards.read(text, streaming = true) }
+    if (surface.prose.isNotBlank()) MarkdownText(
+        surface.prose, AnswerText.copy(color = IYoungTheme.colors.ink),
         Modifier.padding(bottom = ReplyGap).answerSurface(), streaming = generating,
     )
+    MobileCardList(surface)
 }
 
 /** 结束后插话收成的弱化小字:右对齐、比正文淡一点点,紧跟用户消息下面,和主回答区分主从。 */
@@ -346,12 +349,12 @@ internal fun SteerSupplement(text: String) {
         Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 6.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Text(text, Modifier.padding(horizontal = 4.dp), style = SupplementText, color = MikaTheme.colors.inkSoft)
+        Text(text, Modifier.padding(horizontal = 4.dp), style = SupplementText, color = IYoungTheme.colors.inkSoft)
     }
 }
 
 /**
- * Mika 的一段回答:长按弹出复制 / 引用 / 选择文字(见 [MessageArea]),复制、引用的是去掉 Markdown 符号的纯文字;
+ * iYoung 的一段回答:长按弹出复制 / 引用 / 选择文字(见 [MessageArea]),复制、引用的是去掉 Markdown 符号的纯文字;
  * [modifier] 是回答的底,抬起的那张是同样的字放在白卡上。选择文字时选区的把手在单独的弹出窗口里,拖把手不会带出侧栏。
  */
 @Composable
@@ -360,8 +363,8 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
     MessageArea(
         key, QuoteMessage.From.Mika, plain, "selectable-answer", modifier,
         lifted = {
-            LiftedMessage(MikaShapes.AnswerBubble, MikaTheme.colors.surface) {
-                MarkdownText(answer, AnswerText.copy(color = MikaTheme.colors.ink), Modifier.padding(horizontal = 14.dp, vertical = 12.dp), streaming = false)
+            LiftedMessage(IYoungShapes.AnswerBubble, IYoungTheme.colors.surface) {
+                MarkdownText(answer, AnswerText.copy(color = IYoungTheme.colors.ink), Modifier.padding(horizontal = 14.dp, vertical = 12.dp), streaming = false)
             }
         },
     ) { content() }
@@ -370,21 +373,15 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
 /** 同一句话下面几条回复之间的距离。 */
 internal val ReplyGap = 8.dp
 
-/**
- * Mika 回答的底:浅色下是浅灰实色,深色下是亮一级的实色;不叠透明、不加阴影。四角圆角一样。
- * 短的贴着字宽,长的铺满;前台回话、汇报、旧式回答都用这一种。
- */
-@Composable
-internal fun Modifier.answerSurface(): Modifier =
-    background(MikaTheme.colors.answer, MikaShapes.AnswerBubble)
-        .padding(horizontal = 13.dp, vertical = 10.dp)
+/** Harness 回复直接排在对话画布上，气泡底色只用于用户消息。 */
+internal fun Modifier.answerSurface(): Modifier = padding(vertical = 8.dp)
 
-/** Mika 两次说话(不同两轮)之间的距离;同一轮里几块之间是 [ReplyGap]。 */
+/** iYoung 两次说话(不同两轮)之间的距离;同一轮里几块之间是 [ReplyGap]。 */
 internal val TurnGap = 12.dp
 
 /**
- * 第 [i] 轮前台回的话上面要多留的距离:这一轮没有用户的话(汇报、Mika 接着说)、上面又是别的轮时,
- * 补到 [TurnGap],让人看出是 Mika 另一次说话;有用户的话隔开或是第一轮时不多留。
+ * 第 [i] 轮前台回的话上面要多留的距离:这一轮没有用户的话(汇报、iYoung 接着说)、上面又是别的轮时,
+ * 补到 [TurnGap],让人看出是 iYoung 另一次说话;有用户的话隔开或是第一轮时不多留。
  */
 internal fun turnGapAbove(exchanges: List<Exchange>, i: Int): androidx.compose.ui.unit.Dp {
     val ex = exchanges.getOrNull(i) ?: return 0.dp
@@ -393,7 +390,7 @@ internal fun turnGapAbove(exchanges: List<Exchange>, i: Int): androidx.compose.u
 
 /**
  * 第 [i] 轮用户的话要在气泡里写「经 …」时那个 AI 的名字:只在来源换了的那一句写——
- * 同一个 AI 连着说只写第一句,中间在 Mika 里打过一句(没有来源)之后它再说时再写。
+ * 同一个 AI 连着说只写第一句,中间在 iYoung 里打过一句(没有来源)之后它再说时再写。
  */
 internal fun viaShown(exchanges: List<Exchange>, i: Int): String? {
     val ex = exchanges.getOrNull(i) ?: return null

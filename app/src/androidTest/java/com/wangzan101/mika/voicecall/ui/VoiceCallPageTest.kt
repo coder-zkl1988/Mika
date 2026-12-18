@@ -22,7 +22,7 @@ import com.wangzan101.mika.calls.CallRealtimeSession
 import com.wangzan101.mika.calls.VolcRealtimeEvent
 import com.wangzan101.mika.calls.VolcRealtimeException
 import com.wangzan101.mika.core.agent.TaskState
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voicecall.EndReason
 import com.wangzan101.mika.voicecall.VoiceCallAudio
 import com.wangzan101.mika.voicecall.VoiceCallAudioRoute
@@ -217,7 +217,7 @@ class VoiceCallPageTest {
      * 关掉后球按形态和电平静止地画,形态的 testTag 不变。
      */
     @androidx.compose.runtime.Composable
-    private fun StillTheme(content: @androidx.compose.runtime.Composable () -> Unit) = MikaTheme(reduceMotion = true, content = content)
+    private fun StillTheme(content: @androidx.compose.runtime.Composable () -> Unit) = IYoungTheme(reduceMotion = true, content = content)
 
     private fun show(
         call: Call,

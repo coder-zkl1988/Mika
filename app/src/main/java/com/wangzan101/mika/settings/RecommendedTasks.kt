@@ -55,7 +55,9 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
             }
             is Read.Ok -> {
                 val gone = retired().toSet()
-                publish(if (gone.isEmpty()) read.tasks else read.tasks.filterNot { (it.title to it.prompt) in gone })
+                publish(read.tasks.filterNot {
+                    (it.title to it.prompt) in gone || RetiredRecommendations.matches(it.title, it.prompt)
+                })
             }
             Read.Corrupt, Read.Failed -> {
                 _tasks.value = emptyList()

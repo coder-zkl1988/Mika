@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">同步的对话</string>
+    <string name="harness_choose">选择本地对话</string>
+    <string name="harness_select_notice">将这条对话和附件原件同步到同一账号的其他设备，保留本地原件。</string>
+    <string name="harness_empty">新企业对话会出现在这里。旧对话仅在你选择后同步。</string>
+    <string name="harness_sync">同步</string>
+    <string name="harness_pending">等待同步</string>
+    <string name="harness_remove">移除云端副本</string>
+    <string name="harness_remove_notice">将删除云端记录和附件原件，并清除其他设备的同步缓存。各端原有的本地对话和另存的文件会保留。</string>
+    <string name="harness_sync_error">同步未完成，请检查网络和附件原件后刷新。</string>
+    <string name="harness_history_disabled">企业服务尚未开放对话同步。</string>
+    <string name="harness_file_error">无法打开或保存附件原件。</string>
+    <string name="harness_download_help">点文件可下载并查看，之后可离线打开。点右侧下载按钮可另存一份。</string>
+    <string name="harness_offline">当前显示本机缓存，连接恢复后会自动重试。</string>
+    <string name="harness_deleting">正在等待同步。同步完成后，云端记录和附件原件才会移除。</string>
+</resources>

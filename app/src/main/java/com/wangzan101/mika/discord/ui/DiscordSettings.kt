@@ -2,7 +2,7 @@ package com.wangzan101.mika.discord.ui
 
 import android.content.Intent
 import com.wangzan101.mika.core.run.ChannelPairing
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -51,15 +51,15 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -84,7 +84,7 @@ fun DiscordSettingsScreen(
     runtime: DiscordRuntime,
     onBack: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -155,13 +155,13 @@ fun DiscordSettingsScreen(
                 GroupLabel(stringResource(R.string.discord_step1_title))
                 GroupCard {
                     ListRow(
-                        icon = MikaIcons.Plus,
+                        icon = IYoungIcons.Plus,
                         title = stringResource(R.string.discord_step1_item1_title),
                         subtitle = stringResource(R.string.discord_step1_item1_sub),
                         first = true,
                         onClick = { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) },
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.discord_open_short),
                             onClick = { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) },
                             kind = ButtonKind.Tonal,
@@ -169,7 +169,7 @@ fun DiscordSettingsScreen(
                         )
                     }
                     ListRow(
-                        icon = MikaIcons.Key,
+                        icon = IYoungIcons.Key,
                         title = stringResource(R.string.discord_step1_item3_title),
                         subtitle = stringResource(R.string.discord_step1_item3_sub),
                     )
@@ -181,7 +181,7 @@ fun DiscordSettingsScreen(
                         Modifier.fillMaxWidth().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        MikaTextField(
+                        IYoungTextField(
                             value = rawToken,
                             onValueChange = {
                                 rawToken = it
@@ -207,19 +207,19 @@ fun DiscordSettingsScreen(
                             },
                         )
                         verifyError?.let { err ->
-                            Text(err, style = MikaType.Caption, color = c.bad)
+                            Text(err, style = IYoungType.Caption, color = c.bad)
                         }
                         pairingError?.let { err ->
-                            Text(err, style = MikaType.Caption, color = c.bad)
+                            Text(err, style = IYoungType.Caption, color = c.bad)
                         }
-                        MikaButton(
+                        IYoungButton(
                             text = stringResource(if (verifying) R.string.discord_verifying else R.string.discord_verify_token),
                             enabled = !verifying && rawToken.isNotBlank(),
                             onClick = {
                                 val cleaned = DiscordApi.sanitizeToken(rawToken)
                                 if (!DiscordApi.isValidTokenFormat(cleaned)) {
                                     verifyError = context.getString(R.string.discord_error_token_format)
-                                    return@MikaButton
+                                    return@IYoungButton
                                 }
                                 verifying = true
                                 verifyError = null
@@ -254,7 +254,7 @@ fun DiscordSettingsScreen(
                     ) {
                         Text(
                             stringResource(R.string.discord_bot_verified, bot.user.displayLabel()),
-                            style = MikaType.Body,
+                            style = IYoungType.Body,
                             color = c.ink,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -265,19 +265,19 @@ fun DiscordSettingsScreen(
                         )
                         Text(
                             ChannelPairing.command(session.code),
-                            style = MikaType.Title.copy(fontFamily = FontFamily.Monospace),
+                            style = IYoungType.Title.copy(fontFamily = FontFamily.Monospace),
                             color = c.ink,
                         )
                     }
                     Hairline(start = 16.dp)
                     ListRow(
-                        icon = MikaIcons.Plus,
+                        icon = IYoungIcons.Plus,
                         title = stringResource(R.string.discord_pair_step1_title),
                         subtitle = stringResource(R.string.discord_pair_step1_sub),
                         first = true,
                         onClick = { openUrl(session.inviteUrl) },
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.discord_add_bot_short),
                             onClick = { openUrl(session.inviteUrl) },
                             kind = ButtonKind.Tonal,
@@ -285,7 +285,7 @@ fun DiscordSettingsScreen(
                         )
                     }
                     ListRow(
-                        icon = MikaIcons.Copy,
+                        icon = IYoungIcons.Copy,
                         title = stringResource(R.string.discord_pair_step2_title),
                         subtitle = ChannelPairing.command(session.code),
                         onClick = {
@@ -293,7 +293,7 @@ fun DiscordSettingsScreen(
                             Toast.makeText(context, context.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
                         },
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.chat_copy),
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
@@ -304,7 +304,7 @@ fun DiscordSettingsScreen(
                         )
                     }
                     ListRow(
-                        icon = MikaIcons.Message,
+                        icon = IYoungIcons.Message,
                         title = stringResource(R.string.discord_pair_step3_title),
                         subtitle = stringResource(R.string.discord_pair_step3_sub),
                         onClick = {
@@ -312,7 +312,7 @@ fun DiscordSettingsScreen(
                             openUrl(session.dmUrl)
                         },
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.discord_open_dm_short),
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
@@ -334,7 +334,7 @@ fun DiscordSettingsScreen(
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             Text(
                                 stringResource(R.string.discord_waiting_pair),
-                                style = MikaType.Caption,
+                                style = IYoungType.Caption,
                                 color = c.ink3,
                             )
                         }
@@ -379,32 +379,32 @@ fun DiscordSettingsScreen(
             }
 
             StateCard(
-                icon = if (state is ChannelConnectionState.Connected) MikaIcons.Check else MikaIcons.Exclaim,
+                icon = if (state is ChannelConnectionState.Connected) IYoungIcons.Check else IYoungIcons.Exclaim,
                 title = statusTitle,
                 subtitle = statusBody,
                 tone = statusTone,
             )
 
             if (state is ChannelConnectionState.NeedsBinding) {
-                MikaButton(stringResource(R.string.discord_open_portal), { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
+                IYoungButton(stringResource(R.string.discord_open_portal), { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
             }
 
             GroupLabel(stringResource(R.string.discord_account_section))
             GroupCard {
                 ListRow(
-                    icon = MikaIcons.Spark,
+                    icon = IYoungIcons.Spark,
                     title = stringResource(R.string.discord_bot_label),
                     detail = bound.botDisplayName.ifBlank { "@${bound.botUsername}" },
                     first = true,
                     onClick = { openUrl(DiscordApi.dmProfileUrl(bound.botUserId)) },
                 )
                 ListRow(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(R.string.discord_owner_label),
                     detail = bound.ownerUsername.ifBlank { bound.ownerUserId },
                 )
                 ListRow(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(R.string.discord_receive_title),
                     onClick = {
                         val target = !bound.enabled
@@ -413,7 +413,7 @@ fun DiscordSettingsScreen(
                         }
                     },
                 ) {
-                    MikaSwitch(
+                    IYoungSwitch(
                         checked = bound.enabled,
                         onCheckedChange = { target ->
                             scope.launch {
@@ -427,7 +427,7 @@ fun DiscordSettingsScreen(
             GroupLabel(stringResource(R.string.discord_actions_section))
             GroupCard {
                 ListRow(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(if (sendingTest) R.string.discord_sending_test else R.string.discord_send_test),
                     first = true,
                     onClick = if (!sendingTest && bound.enabled) ({
@@ -450,12 +450,12 @@ fun DiscordSettingsScreen(
                     }) else null,
                 )
                 ListRow(
-                    icon = MikaIcons.Refresh,
+                    icon = IYoungIcons.Refresh,
                     title = stringResource(R.string.discord_open_bot_dm),
                     onClick = { openUrl(DiscordApi.dmProfileUrl(bound.botUserId)) },
                 )
                 ListRow(
-                    icon = MikaIcons.Exclaim,
+                    icon = IYoungIcons.Exclaim,
                     title = stringResource(R.string.discord_unbind),
                     titleColor = c.bad,
                     onClick = { confirmUnbind = true },
@@ -485,7 +485,7 @@ fun DiscordSettingsScreen(
     }
 
     if (confirmUnbind) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmUnbind = false },
             title = { Text(stringResource(R.string.discord_unbind)) },
             text = { Text(stringResource(R.string.discord_unbind_confirm)) },

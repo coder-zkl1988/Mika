@@ -27,9 +27,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -141,7 +141,7 @@ fun ReorderableRow(
     }
     val moveUp = stringResource(R.string.recommendations_move_up)
     val moveDown = stringResource(R.string.recommendations_move_down)
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     Box(
         Modifier.fillMaxWidth().zIndex(if (moving) 1f else 0f)
             .graphicsLayer { translationY = offset; shadowElevation = if (moving) 8.dp.toPx() else 0f }
@@ -162,7 +162,7 @@ fun ReorderableRow(
     ) {
         content(destination == 0) {
             Box(
-                Modifier.size(MikaSize.IconButton)
+                Modifier.size(IYoungSize.IconButton)
                     .onGloballyPositioned { if (moving || state.draggedId == null) handleTop = it.boundsInWindow().top }
                     .testTag(dragTag)
                     .pointerInput(id, ids, state.saving) {
@@ -190,7 +190,7 @@ fun ReorderableRow(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MikaIcons.Menu, stringResource(R.string.recommendations_drag), Modifier.size(MikaSize.Icon), tint = colors.ink3)
+                Icon(IYoungIcons.Menu, stringResource(R.string.recommendations_drag), Modifier.size(IYoungSize.Icon), tint = colors.ink3)
             }
         }
     }

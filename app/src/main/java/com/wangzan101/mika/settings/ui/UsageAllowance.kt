@@ -1,6 +1,6 @@
 package com.wangzan101.mika.settings.ui
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,10 +48,10 @@ internal fun rememberAllowanceQuery(
                     store.allowanceKey(provider, revision)?.takeIf { it.isNotBlank() }?.let { allowanceClient.query(source, it) }
                 }
             } catch (error: ModelError) {
-                MikaLog.w("MikaAllowance", "查询服务商额度失败（${source.name}，${error.javaClass.simpleName}）")
+                IYoungLog.w("IYoungAllowance", "查询服务商额度失败（${source.name}，${error.javaClass.simpleName}）")
                 null
             } catch (_: IllegalArgumentException) {
-                MikaLog.w("MikaAllowance", "服务商额度请求无效（${source.name}）")
+                IYoungLog.w("IYoungAllowance", "服务商额度请求无效（${source.name}）")
                 null
             }
             // 列表和密钥版本可能已更新，但界面还没来得及重组。

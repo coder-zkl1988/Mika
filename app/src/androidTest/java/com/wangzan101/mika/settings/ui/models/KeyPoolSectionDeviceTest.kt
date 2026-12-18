@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,7 +30,7 @@ class KeyPoolSectionDeviceTest {
 
     private fun show(keys: List<String>) {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 KeyPoolSection(keys, showKeys = false, onToggleShow = {}, onRemove = { removed += it }, onAdd = { added++ })
             }
         }
@@ -69,7 +69,7 @@ class KeyPoolSectionDeviceTest {
     fun showKeysToggleRevealsTheKeysInPlain() {
         var showKeys by mutableStateOf(false)
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 KeyPoolSection(listOf("key-one-0123456789"), showKeys, onToggleShow = { showKeys = !showKeys }, onRemove = {}, onAdd = {})
             }
         }

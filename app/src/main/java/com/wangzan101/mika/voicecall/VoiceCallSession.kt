@@ -36,8 +36,8 @@ sealed interface VoiceCallState {
 }
 
 /**
- * 接通后这一刻轮到谁:听(等你开口/你在说)、想(你说完了,等回答)、说(Mika 的声音正在播)。
- * 只在 [VoiceCallState.Active] 里有意义;通话页据此给出「在听你说 / 在想 / Mika 在说」。
+ * 接通后这一刻轮到谁:听(等你开口/你在说)、想(你说完了,等回答)、说(iYoung 的声音正在播)。
+ * 只在 [VoiceCallState.Active] 里有意义;通话页据此给出「在听你说 / 在想 / iYoung 在说」。
  */
 enum class VoiceCallTurn { Listening, Thinking, Speaking }
 
@@ -83,7 +83,7 @@ class VoiceCallSession(
     /** 助手这一轮到目前为止的文字(逐段累积),供通话页实时显示;落定仍走 [onAssistantTranscript]。 */
     private val onAssistantDraft: (text: String) -> Unit = {},
     /**
-     * 通话里多久没有新内容就挂断;null 不自动挂。新内容:你开口(说到一半也算)、打字、Mika 说话、任务有进展([onActivity])。
+     * 通话里多久没有新内容就挂断;null 不自动挂。新内容:你开口(说到一半也算)、打字、iYoung 说话、任务有进展([onActivity])。
      * 到点前 [IDLE_WARNING_MS] 先问一句还在不在:能让模型接着回话的会话交 [idleCue] 由它转述,不能的照念 [idleLine];
      * 这句提醒本身不算新内容。
      */
@@ -114,7 +114,7 @@ class VoiceCallSession(
     /** 最近一次有新内容的时刻(clockNanos);静默计时从这里算。 */
     @Volatile private var lastActivityNanos = 0L
 
-    /** 已经问过「还在吗」、还没等到你或任务的新动静:这期间 Mika 自己说的话不重新计时(那就是在念提醒)。 */
+    /** 已经问过「还在吗」、还没等到你或任务的新动静:这期间 iYoung 自己说的话不重新计时(那就是在念提醒)。 */
     @Volatile private var idleWarned = false
 
     private val lock = Any()
@@ -130,11 +130,11 @@ class VoiceCallSession(
     fun hangup() = end(EndReason.Hangup)
 
     /** 通话外来的新内容(派出去的任务有了进展):静默计时重来。 */
-    fun onActivity() = markActivity(fromMika = false)
+    fun onActivity() = markActivity(fromIYoung = false)
 
-    private fun markActivity(fromMika: Boolean) {
-        if (fromMika && idleWarned) return
-        if (!fromMika) idleWarned = false
+    private fun markActivity(fromIYoung: Boolean) {
+        if (fromIYoung && idleWarned) return
+        if (!fromIYoung) idleWarned = false
         lastActivityNanos = clockNanos()
     }
 
@@ -163,7 +163,7 @@ class VoiceCallSession(
         val clean = text.trim()
         if (clean.isEmpty()) return
         if (_state.value !is VoiceCallState.Active) return
-        markActivity(fromMika = false)
+        markActivity(fromIYoung = false)
         onUserTranscript(clean, true)
         _turn.value = VoiceCallTurn.Thinking
         requestGate.onUserTranscript(clean, fromProvider = false)
@@ -413,11 +413,11 @@ class VoiceCallSession(
         realtime.events.collect { event ->
             when (event) {
                 is VolcRealtimeEvent.Audio -> {
-                    markActivity(fromMika = true)
+                    markActivity(fromIYoung = true)
                     if (queue.offer(event.pcm) == null) throw VoiceCallFailure(VoiceCallError.Playback)
                 }
                 VolcRealtimeEvent.UserSpeaking, VolcRealtimeEvent.AssistantInterrupted -> {
-                    if (event == VolcRealtimeEvent.UserSpeaking) markActivity(fromMika = false)
+                    if (event == VolcRealtimeEvent.UserSpeaking) markActivity(fromIYoung = false)
                     // 用户又开口:上一句话授权的调用到此为止
                     if (event == VolcRealtimeEvent.UserSpeaking) {
                         releaseHeld()
@@ -431,7 +431,7 @@ class VoiceCallSession(
                     listen()
                 }
                 is VolcRealtimeEvent.UserTranscript -> {
-                    markActivity(fromMika = false)
+                    markActivity(fromIYoung = false)
                     onUserTranscript(event.text, event.isFinal)
                     if (event.isFinal && event.isCurrentTurn) _turn.value = VoiceCallTurn.Thinking
                     if (event.isFinal) requestGate.onTranscriptionObserved()
@@ -442,7 +442,7 @@ class VoiceCallSession(
                     if (event.isFinal && event.isCurrentTurn) releaseHeld()
                 }
                 is VolcRealtimeEvent.AssistantTranscript -> {
-                    markActivity(fromMika = true)
+                    markActivity(fromIYoung = true)
                     val room = MAX_ASSISTANT_TURN_CHARS - assistantText.length
                     if (room > 0) {
                         assistantText.append(event.delta.take(room))
@@ -523,7 +523,7 @@ class VoiceCallSession(
                     audio.writePlayback(pcm, block.byteCount)
                     _speakerLevel.value = levelOf(pcm, block.byteCount)
                     lastSpokeNanos = clockNanos()
-                    markActivity(fromMika = true)
+                    markActivity(fromIYoung = true)
                     _turn.value = VoiceCallTurn.Speaking
                 }
             } catch (cancelled: CancellationException) {

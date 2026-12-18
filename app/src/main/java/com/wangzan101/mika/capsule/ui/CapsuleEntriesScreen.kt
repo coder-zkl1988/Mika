@@ -15,7 +15,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.capsule.LaunchEntry
@@ -31,14 +31,14 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.ReorderableRow
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.components.rememberReorderableRowsState
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.SpeechChoice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,7 +55,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val flags = remember { FeatureFlags.get(context) }
     // 常用任务和对话页同一份;还没读过时先读一次(和设置 › 常用任务一样)
     val store = remember {
-        (context.applicationContext as? MikaApp)?.recommendedTasks?.apply {
+        (context.applicationContext as? IYoungApp)?.recommendedTasks?.apply {
             ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })
         }
     }
@@ -63,7 +63,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val slots by remember(flags) { flags.capsuleSlotsChanges() }.collectAsState(flags.capsuleSlots())
     val holdToTalk by remember(flags) { flags.capsuleHoldToTalkChanges() }.collectAsState(flags.capsuleHoldToTalk())
     // 没开语音时扇形里没有「说话」,删了的那格也不换成它(和扇形同一套,见 CapsuleLauncher.resolve)
-    val speech by remember { (context.applicationContext as? MikaApp)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsState()
+    val speech by remember { (context.applicationContext as? IYoungApp)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsState()
     // 钉在四格里的小应用的名字:有这样的格子时才在后台读一次登记;没读到(null)时那格用「小应用」兜底,不当成删了
     val hasMiniApp = slots.any { it.entry == LaunchEntry.MiniApp }
     val miniApps by produceState<Map<String, String>?>(null, hasMiniApp) {
@@ -83,17 +83,17 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
             true
         },
     )
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
 
     PageScaffold(stringResource(R.string.capsule_entries_title), onBack, scrollState = scroll,
         viewportModifier = Modifier.onGloballyPositioned { reorder.viewport = it.boundsInWindow() }) {
         GroupLabel(stringResource(R.string.capsule_entries_auto))
         GroupCard(note = stringResource(R.string.capsule_entries_auto_foot)) {
             ListRow(
-                MikaIcons.Spark, stringResource(R.string.capsule_entries_status), stringResource(R.string.capsule_entries_status_detail),
+                IYoungIcons.Spark, stringResource(R.string.capsule_entries_status), stringResource(R.string.capsule_entries_status_detail),
                 first = true, titleColor = c.ink3,
             )
-            ListRow(MikaIcons.EyeOff, stringResource(R.string.capsule_arc_hide), stringResource(R.string.capsule_entries_hide_detail), titleColor = c.ink3)
+            ListRow(IYoungIcons.EyeOff, stringResource(R.string.capsule_arc_hide), stringResource(R.string.capsule_entries_hide_detail), titleColor = c.ink3)
         }
 
         GroupLabel(stringResource(R.string.capsule_entries_fixed))
@@ -119,11 +119,11 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
 
         GroupCard(note = stringResource(R.string.capsule_entries_hold_to_talk_foot)) {
             ListRow(
-                MikaIcons.Mic, stringResource(R.string.capsule_entries_hold_to_talk), first = true,
+                IYoungIcons.Mic, stringResource(R.string.capsule_entries_hold_to_talk), first = true,
                 onClick = { flags.setCapsuleHoldToTalk(!holdToTalk) },
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HOLD_TO_TALK),
             ) {
-                MikaSwitch(holdToTalk, flags::setCapsuleHoldToTalk, Modifier.testTag("capsule-hold-to-talk"))
+                IYoungSwitch(holdToTalk, flags::setCapsuleHoldToTalk, Modifier.testTag("capsule-hold-to-talk"))
             }
         }
     }

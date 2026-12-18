@@ -102,7 +102,7 @@ internal data class PickedPhone(val name: String, val raw: String, val number: S
 }
 
 /**
- * 返回「打开系统号码选择器」。选择器只把选中那一条的读权限临时交给 Mika,不需要通讯录权限;
+ * 返回「打开系统号码选择器」。选择器只把选中那一条的读权限临时交给 iYoung,不需要通讯录权限;
  * 联系人有多个号码时由选择器让用户挑一个。选了回调 [onPicked];取消不回调;手机上没有选择器时回调 null。
  */
 @Composable

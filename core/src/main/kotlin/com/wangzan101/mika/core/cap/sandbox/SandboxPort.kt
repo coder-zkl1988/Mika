@@ -73,9 +73,9 @@ interface SandboxPort {
     fun hostRoot(workspace: String, normalized: String, forWrite: Boolean): Pair<File, String>?
 
     /**
-     * 把文件交给用户:默认放进这段对话(文件卡片,在 Mika 里打开),返回文件名;
-     * [download] 为真(用户要存到手机)时存到「下载/Mika」,返回 "Download/Mika/<名字>"。
-     * 没有对话可放(比如终端里)时也存到「下载/Mika」。
+     * 把文件交给用户:默认放进这段对话(文件卡片,在 iYoung 里打开),返回文件名;
+     * [download] 为真(用户要存到手机)时存到「下载/iYoung」,返回 "Download/iYoung/<名字>"。
+     * 没有对话可放(比如终端里)时也存到「下载/iYoung」。
      */
     suspend fun share(file: File, name: String, download: Boolean = false): String
 

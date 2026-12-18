@@ -26,6 +26,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -42,7 +43,7 @@ import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.takeover.Takeover
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.systemBarsFor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -104,7 +105,7 @@ class ChatDrawerGestureTest {
         )
         if (realChat) compose.runOnUiThread { vm.openConversation("sample") }
         compose.setContent {
-            MikaTheme(dark = dark.value) {
+            IYoungTheme(dark = dark.value) {
                 CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                     BackHandler { underlyingBacks++ }
                     Box(Modifier.width(windowWidth.value).fillMaxHeight().testTag("drawer-host")) {
@@ -130,7 +131,7 @@ class ChatDrawerGestureTest {
                                     val scroll = rememberScrollState(200)
                                     scrollPosition = { scroll.value }
                                     Box(Modifier.width(360.dp).height(180.dp).horizontalScroll(scroll).testTag("wide-code")) {
-                                        Text("宽代码 ".repeat(100), Modifier.width(1500.dp).background(MikaTheme.colors.fill))
+                                        Text("宽代码 ".repeat(100), Modifier.width(1500.dp).background(IYoungTheme.colors.fill))
                                     }
                                 }
                             }
@@ -164,7 +165,7 @@ class ChatDrawerGestureTest {
         compose.runOnIdle {
             assertEquals(drawerWidth.toFloat(), chatX, 1f)
             assertEquals(originalWidth, chatWidth)
-            assertTrue("leave a 48dp dismissal target", originalWidth - drawerWidth >= 48 * context.resources.displayMetrics.density - 1)
+            assertEquals("leave about a quarter of chat exposed", originalWidth * 0.74f, drawerWidth.toFloat(), 1f)
         }
         compose.onNodeWithTag("drawer-host").performTouchInput { click(Offset(width - 12f, height / 2f)) }
         assertClosed()
@@ -316,12 +317,15 @@ class ChatDrawerGestureTest {
     @Test fun openDrawerAdaptsToNarrowerWindowAndMirrorsInRtl() {
         show(rtl = true)
         compose.onNodeWithTag("open-drawer").performClick()
+        val panel = compose.onNodeWithTag("drawer").fetchSemanticsNode().boundsInRoot
+        val brand = compose.onNodeWithContentDescription("SoYoung HARNESS").fetchSemanticsNode().boundsInRoot
+        assertEquals(22f * context.resources.displayMetrics.density, panel.right - brand.right, 1.5f)
         compose.runOnIdle { windowWidth.value = 240.dp }
         compose.waitForIdle()
         val drawerWidth = compose.onNodeWithTag("drawer").fetchSemanticsNode().size.width
         compose.runOnIdle {
             assertEquals(-drawerWidth.toFloat(), chatX, 1f)
-            assertTrue("narrow window must keep a 48dp dismissal target", chatWidth - abs(chatX) >= 48 * context.resources.displayMetrics.density - 1)
+            assertTrue("narrow window must keep a 64dp dismissal target", chatWidth - abs(chatX) >= 64 * context.resources.displayMetrics.density - 1)
         }
         back()
         assertClosed()
@@ -381,6 +385,11 @@ class ChatDrawerGestureTest {
             compose.runOnIdle { assertTrue(chatX > chatWidth / 2f) }
         } finally {
             release.countDown()
+        }
+        // The initial prefetch and the open drawer both read off-thread. Let the list render
+        // the released result before @After removes the sample conversation from disk.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithTag("conversation-row").fetchSemanticsNodes().isNotEmpty()
         }
     }
 

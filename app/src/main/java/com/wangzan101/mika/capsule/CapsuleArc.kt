@@ -62,10 +62,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import kotlin.math.ceil
 
@@ -78,7 +78,7 @@ internal fun CapsuleController.ArcOverlay() {
     if (!arcOpen) return
     val frame = arcFrame ?: return
     val view = LocalView.current
-    MikaTheme(reduceMotion = animationsOff(context)) {
+    IYoungTheme(reduceMotion = animationsOff(context)) {
         ArcContent(
             arcItems, frame, closing = arcClosing, onItem = ::onArcItem, onItemLong = ::onArcItemLong,
             onClose = { closeArc() }, onClosed = ::arcClosed, onShown = { focusFirstArcEntry(view) },
@@ -103,7 +103,7 @@ internal fun ArcContent(
     onItemLong: ((ArcItem) -> Unit)? = null,
 ) {
     if (items.isEmpty() || items.size != frame.spots.size) return
-    val still = MikaTheme.reduceMotion
+    val still = IYoungTheme.reduceMotion
     val shown = remember { Animatable(if (still) 1f else 0f) }
     val total = ARC_IN_MS + ARC_STAGGER_MS * (items.size - 1).coerceAtLeast(0)
     val pick by rememberUpdatedState(onItem)
@@ -152,7 +152,7 @@ internal fun ArcContent(
                             { if (!shut) handler(item) }
                         },
                         modifier = Modifier.graphicsLayer {
-                            val p = MikaMotion.Decelerate.transform(((shown.value * total - i * ARC_STAGGER_MS) / ARC_IN_MS).coerceIn(0f, 1f))
+                            val p = IYoungMotion.Decelerate.transform(((shown.value * total - i * ARC_STAGGER_MS) / ARC_IN_MS).coerceIn(0f, 1f))
                             // 从胶囊中心挪到自己的位置,同时放大、淡入;缩放以按钮为中心
                             translationX = (if (right) spot.x - frame.from.x else frame.from.x - spot.x) * (1f - p)
                             translationY = (frame.from.y - spot.y) * (1f - p)
@@ -226,7 +226,7 @@ private fun ArcEntry(
 
 @Composable
 private fun ArcButton(icon: ImageVector, tone: ArcTone) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val (tint, fg) = when (tone) {
         ArcTone.Primary -> c.accent to c.onAccent
         ArcTone.Status -> c.accentSoft to c.accent
@@ -243,9 +243,9 @@ private fun ArcButton(icon: ImageVector, tone: ArcTone) {
 
 @Composable
 private fun ArcLabel(text: String, tone: ArcTone, modifier: Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Text(
-        text, modifier.glass(c, MikaShapes.Pill, need = false).padding(horizontal = 10.dp, vertical = 5.dp),
+        text, modifier.glass(c, IYoungShapes.Pill, need = false).padding(horizontal = 10.dp, vertical = 5.dp),
         style = ArcText, color = if (tone == ArcTone.Quiet) c.ink2 else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
 }
@@ -274,30 +274,30 @@ internal fun arcLabel(item: ArcItem): String = when (item) {
 
 private fun arcIcon(item: ArcItem): ImageVector = when (item) {
     is ArcItem.Status -> when (item.kind) {
-        CapsuleKind.Done -> MikaIcons.Check
-        CapsuleKind.Failed -> MikaIcons.Exclaim
-        CapsuleKind.Cancelled -> MikaIcons.Stop
-        CapsuleKind.KeptPage -> MikaIcons.Globe
-        CapsuleKind.Notice -> MikaIcons.Bell
-        else -> MikaIcons.Spark
+        CapsuleKind.Done -> IYoungIcons.Check
+        CapsuleKind.Failed -> IYoungIcons.Exclaim
+        CapsuleKind.Cancelled -> IYoungIcons.Stop
+        CapsuleKind.KeptPage -> IYoungIcons.Globe
+        CapsuleKind.Notice -> IYoungIcons.Bell
+        else -> IYoungIcons.Spark
     }
     is ArcItem.Result -> arcIcon(item.status)
     is ArcItem.Slot -> launchIcon(item.slot.entry)
-    ArcItem.Hide -> MikaIcons.EyeOff
+    ArcItem.Hide -> IYoungIcons.EyeOff
 }
 
 /** 固定四格里一个入口的图标(扇形、设置页共用)。 */
 internal fun launchIcon(entry: LaunchEntry): ImageVector = when (entry) {
-    LaunchEntry.AskScreen -> MikaIcons.Camera
-    LaunchEntry.Talk -> MikaIcons.Mic
-    LaunchEntry.Type -> MikaIcons.Keyboard
-    LaunchEntry.Favorites -> MikaIcons.Star
-    LaunchEntry.NewChat -> MikaIcons.New
-    LaunchEntry.VoiceCall -> MikaIcons.Wave
-    LaunchEntry.Teach -> MikaIcons.Hand
-    LaunchEntry.OpenMika -> MikaIcons.External
-    LaunchEntry.Saved -> MikaIcons.Bookmark
-    LaunchEntry.MiniApp -> MikaIcons.Apps
+    LaunchEntry.AskScreen -> IYoungIcons.Camera
+    LaunchEntry.Talk -> IYoungIcons.Mic
+    LaunchEntry.Type -> IYoungIcons.Keyboard
+    LaunchEntry.Favorites -> IYoungIcons.Star
+    LaunchEntry.NewChat -> IYoungIcons.New
+    LaunchEntry.VoiceCall -> IYoungIcons.Wave
+    LaunchEntry.Teach -> IYoungIcons.Hand
+    LaunchEntry.OpenMika -> IYoungIcons.External
+    LaunchEntry.Saved -> IYoungIcons.Bookmark
+    LaunchEntry.MiniApp -> IYoungIcons.Apps
 }
 
 private val ArcText = TextStyle(fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)

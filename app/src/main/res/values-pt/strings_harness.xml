@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">Entrar com conta corporativa</string>
+    <string name="harness_scope">Entre pelo navegador para usar modelos da empresa. Novos chats corporativos sincronizam mensagens e anexos originais de até 200 MB cada. Escolha os chats antigos individualmente.</string>
+    <string name="harness_server">Servidor da empresa</string>
+    <string name="harness_models">Modelos da empresa</string>
+    <string name="harness_no_models">Nenhum modelo atribuído.</string>
+    <string name="harness_vision">Visão</string>
+    <string name="harness_no_tools">Sem ferramentas</string>
+    <string name="harness_address_error">Digite um endereço HTTPS sem caminho.</string>
+    <string name="harness_version_error">O servidor não aceita login corporativo.</string>
+    <string name="harness_denied">Não foi possível entrar. Tente novamente.</string>
+    <string name="harness_storage">Falha ao salvar os dados da conta.</string>
+    <string name="harness_unavailable">Verifique a conexão e tente de novo.</string>
+    <string name="harness_logout_notice">Os modelos corporativos e o histórico sincronizado serão ocultados. As conversas locais originais permanecerão.</string>
+    <string name="harness_logout_unconfirmed">Sessão encerrada no celular. Não foi possível confirmar a saída no servidor.</string>
+</resources>

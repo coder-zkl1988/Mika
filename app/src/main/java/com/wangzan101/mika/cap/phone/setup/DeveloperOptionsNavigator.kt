@@ -19,7 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Continues a phone setup explicitly started by the user in Mika. */
+/** Continues a phone setup explicitly started by the user in iYoung. */
 internal object DeveloperOptionsNavigator {
     private const val TIMEOUT_MS = 60_000L
     private const val WINDOW_DELAY_MS = 350L
@@ -82,7 +82,7 @@ internal object DeveloperOptionsNavigator {
         return frame.settingsPage(settings) != null
     }
 
-    /** 配对成功回调可能先于系统弹窗收起，等设置页恢复焦点再返回 Mika。 */
+    /** 配对成功回调可能先于系统弹窗收起，等设置页恢复焦点再返回 iYoung。 */
     suspend fun awaitSettingsAfterPairing(service: ScreenAccessibility): Boolean {
         val settings = settingsPackage(service.packageManager) ?: return false
         return awaitSettings(service, settings, service = { service }, timeoutMs = 2_000L, alreadyInSettings = true) { true } != null

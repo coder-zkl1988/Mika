@@ -18,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.DeviceTaskState
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.browser.PageAskModel
 import com.wangzan101.mika.browser.PageConversations
@@ -82,17 +82,17 @@ import org.junit.runner.RunWith
  *
  * - 在浏览器页上问:`-e liveUrl <网址> -e liveGoal <问题> -e liveRun <记录目录名> [-e liveTimeoutSec 600] [-e liveDesktop true]
  *   [-e liveNew true] [-e liveTouchAtStep N -e liveResumeAfterSec S] [-e liveOnTakeover cancel|handback]`,运行 [runPageAsk]。
- *   经由真实界面:侧栏进浏览器,打开网址(liveDesktop 时换成电脑版),等页面加载完,在网页底下「问问 Mika」里写问题、点发送
+ *   经由真实界面:侧栏进浏览器,打开网址(liveDesktop 时换成电脑版),等页面加载完,在网页底下「问问 iYoung」里写问题、点发送
  *   (liveNew 时先点「新对话」),这一页借给那个任务。liveTouchAtStep:到第 N 步时经窗口在网页上用手指往上划一下
  *   (和真人一样经 PageFrame,不点到链接),记下有没有暂停、横幅和小卡片出没出来,等 S 秒(缺省 5)后点横幅上的「继续」,记下恢复。
- *   不给 liveTouchAtStep 时,任务里因「你在操作」而暂停算失败(Mika 自己的点按、滚动不该让任务暂停),记录照写。
+ *   不给 liveTouchAtStep 时,任务里因「你在操作」而暂停算失败(iYoung 自己的点按、滚动不该让任务暂停),记录照写。
  *   result.txt 在 runGoal 那些之外还有:borrowed(页面借给了任务)、firstToolCalls、urlsOpened(web_navigate 打开过的网址)、
  *   reopenedSameUrl(又打开了这一页,不该有)、userTabUrlAtEnd、pausedByTouch、resumed、pauses(各种暂停的次数)、userPauses、
  *   conversationId、pageOrigin、listedAsWeb(侧栏里这条对话带「网页」小标签)。每一步、暂停、恢复、结束、侧栏各截一张主屏(step-NN.png 等)。
  *
  * - 聊天走前台的多轮:`-e deskScript "<步>||<步>…" -e deskRun <记录目录名> [-e deskWaitSec 300] [-e deskParallelMax N] [-e deskNew false]`,
  *   运行 [runDesk]。步有:`say:<一句>`(经输入框发出,等前台这一轮回完)、`wait:running|queued|needsyou|idle|report|tasks=N`
- *   (等任务板/汇报到那一步)、`sleep:<秒>`、`home`(退到桌面,之后的汇报走兜底)、`notifications`(记下此刻 Mika 的通知)。
+ *   (等任务板/汇报到那一步)、`sleep:<秒>`、`home`(退到桌面,之后的汇报走兜底)、`notifications`(记下此刻 iYoung 的通知)。
  *   deskParallelMax 只在这次运行里临时改并行上限,结束时改回。result.txt 里每一句一行 turnN(第一个字/第一件任务/说完的毫秒、派出的任务、工具小标签、回话),
  *   前台说的汇报一行 reportN,最后的任务板、后台调过的工具和通知。
  *
@@ -186,7 +186,7 @@ class LiveRunTest {
             compose.activity.currentFocus?.clearFocus()
             WindowCompat.getInsetsController(w, w.decorView).hide(WindowInsetsCompat.Type.ime())
         }
-        val chat = (context.applicationContext as MikaApp).chat
+        val chat = (context.applicationContext as IYoungApp).chat
         chat.ui.value.blocked?.let { error("blocked by prerequisites: $it") }
         // 发出去了,对话里就有这一问;没有就立刻报,不白等到超时
         check(chat.ui.value.exchanges.any { it.goal == goal.trim() }) {
@@ -269,7 +269,7 @@ class LiveRunTest {
         compose.waitForIdle()
         mainShot(dir, "end-main")
         // 停止后的交代:任务跑在前台派出的子会话里,等它当作那一轮的回答记进子会话
-        val app = context.applicationContext as MikaApp
+        val app = context.applicationContext as IYoungApp
         val summary = if (end == TaskState.Cancelled) DeviceSupport.pollUntil(30_000) {
             app.conversations.turns(task!!.conversationId).lastOrNull()?.let(com.wangzan101.mika.core.agent.Conversation::stopSummary)
         }.also {
@@ -321,7 +321,7 @@ class LiveRunTest {
         fun note(s: String) = log.appendText("[${System.currentTimeMillis()}] $s\n")
         DeviceSupport.shell()
         DeviceSupport.service()
-        val app = context.applicationContext as MikaApp
+        val app = context.applicationContext as IYoungApp
         val chat = app.chat
         val recorder = Recorder(::note)
         testTasks.modelFactory = { ctx, s -> TaskEnvironment.defaultModelFactory(ctx, s)?.let { recorder.wrap(it) } }
@@ -413,7 +413,7 @@ class LiveRunTest {
      * 不碰页面自己的东西),存一张它那块显示的画面。返回写进 result.txt 的几行。
      */
     private fun keptPageCheck(seconds: Long, dir: File, note: (String) -> Unit): String {
-        val keeper = (context.applicationContext as MikaApp).pageKeeper
+        val keeper = (context.applicationContext as IYoungApp).pageKeeper
         val page = keeper.page.value
         val tab = keeper.keptTab()
         if (page == null || tab == null) {
@@ -466,7 +466,7 @@ class LiveRunTest {
         val log = File(dir, "log.txt")
         fun note(s: String) = log.appendText("[${System.currentTimeMillis()}] $s\n")
         val instr = InstrumentationRegistry.getInstrumentation()
-        val app = context.applicationContext as MikaApp
+        val app = context.applicationContext as IYoungApp
         val store = ProviderStore.get(context)
         val cfg = store.configFor(ModelRole.Main) ?: error("no main model configured")
         val recorder = Recorder(::note)
@@ -637,7 +637,7 @@ class LiveRunTest {
                 "conversationId=$conversationId\npageOrigin=${origin?.let { "${it.host} ${it.url} ${it.title}" }}\nlistedAsWeb=$listedAsWeb\n" +
                 "answer=$answer\n",
         )
-        // Mika 自己的点按、滚动不该让任务以为用户在操作
+        // iYoung 自己的点按、滚动不该让任务以为用户在操作
         if (touchAt <= 0) check(userPauses == 0) { "the run paused as if the user touched the page ($userPauses times) though nobody did" }
         else check(pausedByTouch && resumed) { "touch at step $touchAt: paused=$pausedByTouch resumed=$resumed" }
     }
@@ -679,10 +679,10 @@ class LiveRunTest {
         skills.list().forEach { appendLine("skill ${it.name} status=${it.status} outcomes=${it.outcomes}\n${it.markdown}\n") }
         skills.drafts().forEach { (id, s) -> appendLine("skill-draft $id ${s.name}\n${s.markdown}\n") }
         memory.appKnowledge().all().forEach { appendLine("app ${it.appName} stage=${it.stage} lesson=${it.lesson} revises=${it.revises} trials=${it.trialOutcomes}\n${it.markdown}\n") }
-        appendLine("routes=${(context.applicationContext as MikaApp).routes.count()}")
+        appendLine("routes=${(context.applicationContext as IYoungApp).routes.count()}")
     }
 
-    /** Mika 当前通知的标题、正文和按钮(从 dumpsys notification 里摘)。 */
+    /** iYoung 当前通知的标题、正文和按钮(从 dumpsys notification 里摘)。 */
     private fun mikaNotifications(): String = sh("dumpsys notification --noredact")
         .split("NotificationRecord(").drop(1).filter { "pkg=com.wangzan101.mika " in it }
         .joinToString(" || ") { rec ->

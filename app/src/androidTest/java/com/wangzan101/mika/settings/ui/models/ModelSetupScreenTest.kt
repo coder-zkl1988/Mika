@@ -47,7 +47,7 @@ import com.wangzan101.mika.settings.VoiceChoice
 import com.wangzan101.mika.settings.VoiceSettings
 import com.wangzan101.mika.settings.connect
 import com.wangzan101.mika.settings.modelFor
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -94,10 +94,10 @@ class ModelSetupScreenTest {
     )
 
     private fun show(ui: ModelSetupUi, onboarding: Boolean = true) =
-        compose.setContent { MikaTheme { ModelSetupContent(ui, onboarding = onboarding, actions = actions, onBack = {}) } }
+        compose.setContent { IYoungTheme { ModelSetupContent(ui, onboarding = onboarding, actions = actions, onBack = {}) } }
 
     @Test fun welcomeStarts() {
-        compose.setContent { MikaTheme { WelcomeScreen { calls += "start" } } }
+        compose.setContent { IYoungTheme { WelcomeScreen { calls += "start" } } }
         compose.onNodeWithText(WelcomeCopy.TITLE).assertIsDisplayed()
         compose.onNodeWithTag("welcome-start").performClick()
         assertEquals(listOf("start"), calls)
@@ -157,7 +157,7 @@ class ModelSetupScreenTest {
     /** 高级设置页:轻量模型、决策模型的入口都在。 */
     @Test fun advancedPageHoldsLightModelAndDecision() {
         val ui = connected(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain))
-        compose.setContent { MikaTheme { androidx.compose.foundation.layout.Column { AdvancedModelsContent(ui, actions) } } }
+        compose.setContent { IYoungTheme { androidx.compose.foundation.layout.Column { AdvancedModelsContent(ui, actions) } } }
         compose.onNodeWithText(ModelsCopy.SAME_AS_MAIN).assertIsDisplayed()
         compose.onNodeWithTag("role-light").performClick()
         compose.onNodeWithTag("models-decision").performClick()
@@ -168,7 +168,7 @@ class ModelSetupScreenTest {
         val provider = deepseek
         val ui = connected().copy(providers = listOf(provider, qwen))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ModelSetupContent(
                     ui, onboarding = false, actions = ModelSetupActions(openVoice = { calls += "voice" }),
                     voiceChoice = VoiceChoice(provider.id, "tts-a", TtsProtocol.OpenAiSpeech), onBack = {},
@@ -189,7 +189,7 @@ class ModelSetupScreenTest {
             legacyMigrationComplete = true,
         )
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ModelSetupContent(
                     connected(), onboarding = false,
                     actions = ModelSetupActions(
@@ -212,7 +212,7 @@ class ModelSetupScreenTest {
         )
         val ui = connected().copy(sttCatalog = snapshot)
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ModelSetupContent(
                     ui, onboarding = false,
                     actions = ModelSetupActions(
@@ -244,7 +244,7 @@ class ModelSetupScreenTest {
         settings.setChoice(choice)
         var backs = 0
         try {
-            compose.setContent { MikaTheme { VoiceModelContent(store, settings) { backs++ } } }
+            compose.setContent { IYoungTheme { VoiceModelContent(store, settings) { backs++ } } }
             compose.onNodeWithText("voice-a").performScrollTo().assertIsDisplayed()
             assertEquals(0, backs)
             compose.onNodeWithContentDescription("返回").performClick()
@@ -257,7 +257,7 @@ class ModelSetupScreenTest {
     @Test fun settingsPageOpensTokenUsageButOnboardingDoesNotShowIt() {
         // 一个测试只能 setContent 一次:同一份内容切换上手 / 设置
         var onboarding by mutableStateOf(false)
-        compose.setContent { MikaTheme { ModelSetupContent(connected(), onboarding = onboarding, actions = actions, onBack = {}) } }
+        compose.setContent { IYoungTheme { ModelSetupContent(connected(), onboarding = onboarding, actions = actions, onBack = {}) } }
         compose.onNodeWithText(UsageCopy.TITLE).performScrollTo().performClick()
         assertEquals(listOf("usage"), calls)
         onboarding = true
@@ -293,7 +293,7 @@ class ModelSetupScreenTest {
         val id = "local-model"
         val p = store.connect("Local", deepseek.kind, "https://local.test/v1", null, listOf(ListedModel(id)))
         assertTrue(store.use(ModelRole.Main, p.id, id, caps))
-        compose.setContent { MikaTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { IYoungTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         for (role in ModelRole.entries) {
             // 轻量模型在「高级设置」里选
             val viaAdvanced = role !in PAGE_ROLES
@@ -310,7 +310,7 @@ class ModelSetupScreenTest {
         val id = "local-model"
         val p = store.connect("Local", deepseek.kind, "https://local.test/v1", null, listOf(ListedModel(id)))
         for (role in ModelRole.entries) assertTrue(store.use(role, p.id, id, caps))
-        compose.setContent { MikaTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { IYoungTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
         for (role in ModelRole.entries) {
             // 故障转移链在「高级设置」里的「备用模型」子页
@@ -328,7 +328,7 @@ class ModelSetupScreenTest {
         val store = ProviderStore(tmp.root, AesGcmKeyCipher { error("Fixture has no API key") })
         val provider = store.connect("Test", deepseek.kind, "https://example.test/v1", null, listOf(ListedModel("m")))
         store.use(ModelRole.Main, provider.id, "m", caps.copy(contextTokens = 32_000))
-        compose.setContent { MikaTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { IYoungTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
         val open = compose.onNodeWithTag("context-main")
         val window = compose.onNodeWithTag("context-window")
@@ -378,7 +378,7 @@ class ModelSetupScreenTest {
     @Test fun visionPickerOffersSameAsMainAndOffAndListsEveryModel() {
         val picked = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 RolePickerContent(
                     connected(RoleChoices(main = "c1", vision = RoleChoice.Off)), ModelRole.Vision,
                     RolePickerActions(pick = { p, m -> picked += "$p $m" }, choose = { picked += "$it" }),
@@ -409,7 +409,7 @@ class ModelSetupScreenTest {
         )
         val ui = connected().copy(providers = listOf(mixed, speechOnly))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 RolePickerContent(ui, ModelRole.Main, RolePickerActions(), onBack = {})
             }
         }
@@ -422,7 +422,7 @@ class ModelSetupScreenTest {
     }
 
     @Test fun lightPickerOffersOnlySameAsMain() {
-        compose.setContent { MikaTheme { RolePickerContent(connected(), ModelRole.Light, RolePickerActions(), onBack = {}) } }
+        compose.setContent { IYoungTheme { RolePickerContent(connected(), ModelRole.Light, RolePickerActions(), onBack = {}) } }
         compose.onNodeWithText(ModelsCopy.LIGHT_SAME_NOTE).assertIsDisplayed()
         compose.onNodeWithText(ModelsCopy.OFF).assertDoesNotExist()
         compose.onNodeWithText(ModelsCopy.roleHint(ModelRole.Light)).assertIsDisplayed()
@@ -431,7 +431,7 @@ class ModelSetupScreenTest {
     @Test fun pickerFiltersWhenThereAreManyModels() {
         val many = qwen.copy(models = (1..9).map { ListedModel("qwen-$it") })
         val ui = ModelSetupUi(form, providers = listOf(deepseek, many), configs = listOf(main), roles = RoleChoices(main = "c1"))
-        compose.setContent { MikaTheme { RolePickerContent(ui, ModelRole.Main, RolePickerActions(), onBack = {}) } }
+        compose.setContent { IYoungTheme { RolePickerContent(ui, ModelRole.Main, RolePickerActions(), onBack = {}) } }
         compose.onNodeWithTag("model-filter").performTextInput("qwen-9")
         // 筛选框里也有这几个字,只看不是输入框的那一行
         compose.onNode(hasText("qwen-9") and !hasSetTextAction()).assertIsDisplayed()
@@ -442,7 +442,7 @@ class ModelSetupScreenTest {
     @Test fun providerDetailPreviewsInUseModelsFirstAndLinksToAll() {
         val got = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ProviderDetailContent(
                     connected(RoleChoices(main = "c1", vision = RoleChoice.Model("c2")))
                         .copy(providerKeyMap = mapOf(qwen.id to listOf("sk-qwen-0123456789"))),
@@ -474,7 +474,7 @@ class ModelSetupScreenTest {
         )
         val tested = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ProviderDetailContent(ui, provider, ProviderDetailActions(retestModel = { tested += it }), onBack = {})
             }
         }
@@ -494,7 +494,7 @@ class ModelSetupScreenTest {
     @Test fun tappingAModelOpensUseAsSheetAndAssigns() {
         val used = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ProviderDetailContent(connected(), deepseek, ProviderDetailActions(use = { role, m, done -> used.add("$role $m"); done() }), onBack = {})
             }
         }
@@ -506,7 +506,7 @@ class ModelSetupScreenTest {
     }
 
     @Test fun useAsSheetMarksTheCurrentRole() {
-        compose.setContent { MikaTheme { ProviderDetailContent(connected(), deepseek, ProviderDetailActions(), onBack = {}) } }
+        compose.setContent { IYoungTheme { ProviderDetailContent(connected(), deepseek, ProviderDetailActions(), onBack = {}) } }
         compose.onNodeWithTag("model-deepseek-chat").performClick()
         compose.awaitOne(ModelsCopy.IN_USE).assertIsDisplayed()
         compose.awaitOne(ModelSetupCopy.CANCEL).performClick()
@@ -521,7 +521,7 @@ class ModelSetupScreenTest {
             models = listOf(ListedModel(model)),
         ))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ProviderDetailContent(
                     ModelSetupUi(form, providers = listOf(provider)), provider,
                     ProviderDetailActions(setServiceTier = { modelId, tier ->
@@ -544,7 +544,7 @@ class ModelSetupScreenTest {
     @Test fun allModelsSearchesAndRefreshes() {
         val got = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 AllModelsContent(
                     connected(RoleChoices(main = "c1", vision = RoleChoice.Model("c2"))), qwen,
                     ProviderDetailActions(refresh = { got += "refresh" }), onBack = {},
@@ -562,7 +562,7 @@ class ModelSetupScreenTest {
 
     @Test fun allModelsShowsRefreshInProgress() {
         val running = connected().copy(listing = mapOf(qwen.id to ListState.Running))
-        compose.setContent { MikaTheme { AllModelsContent(running, qwen, ProviderDetailActions(), onBack = {}) } }
+        compose.setContent { IYoungTheme { AllModelsContent(running, qwen, ProviderDetailActions(), onBack = {}) } }
         compose.onNodeWithText(ModelsCopy.LISTING).assertIsDisplayed()
         compose.onNodeWithContentDescription(ModelsCopy.REFRESH).assertIsNotEnabled()
     }
@@ -575,7 +575,7 @@ class ModelSetupScreenTest {
     @Test fun accountsSheetListsSignInsAndOpensTheSignedInProvider() {
         val ui = ModelSetupUi(form, providers = listOf(grok), xaiAccount = SubscriptionAccount("me@example.com", signedIn = true))
         compose.setContent {
-            MikaTheme { AccountsSheet(ui, onOpen = { calls += "signin $it" }, openProvider = { calls += "provider $it" }, dismiss = {}) }
+            IYoungTheme { AccountsSheet(ui, onOpen = { calls += "signin $it" }, openProvider = { calls += "provider $it" }, dismiss = {}) }
         }
         compose.onNodeWithTag("signin-xai-signed-in", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("signin-openrouter-signed-in", useUnmergedTree = true).assertDoesNotExist()
@@ -589,7 +589,7 @@ class ModelSetupScreenTest {
     @Test fun addedVendorInDirectoryOpensItsDetail() {
         val store = navStore()
         store.connect("DeepSeek", deepseek.kind, deepseek.baseUrl, null, listOf(ListedModel("deepseek-chat")))
-        compose.setContent { MikaTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { IYoungTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         compose.onNodeWithText(ModelsCopy.PROVIDERS).performScrollTo().performClick()
         compose.onNodeWithTag("provider-DeepSeek").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("vendor-add").assertDoesNotExist()
@@ -602,7 +602,7 @@ class ModelSetupScreenTest {
         val started = mutableListOf<String>()
         val actions = SignInSheetActions(start = { started += "start $it" }, cancel = { started += "cancel $it" }, useApiKey = { started += "key $it" })
         var ui by mutableStateOf(ModelSetupUi(form))
-        compose.setContent { MikaTheme { SignInSheetBody(ui, SignInKind.Xai, actions) } }
+        compose.setContent { IYoungTheme { SignInSheetBody(ui, SignInKind.Xai, actions) } }
         compose.onNodeWithText(ModelsCopy.signInTitle(SignInKind.Xai)).assertIsDisplayed()
         compose.onNodeWithTag("signin-risk").assertIsDisplayed()
         compose.onNodeWithTag("signin-start").performClick()
@@ -618,7 +618,7 @@ class ModelSetupScreenTest {
     @Test fun openRouterSheetShowsFailureAndCanRetry() {
         val started = mutableListOf<String>()
         val ui = ModelSetupUi(form, accountSignIn = AccountSignInUi(AccountProvider.OpenRouter, failure = "已取消登录。"))
-        compose.setContent { MikaTheme { SignInSheetBody(ui, SignInKind.OpenRouter, SignInSheetActions(start = { started += "$it" })) } }
+        compose.setContent { IYoungTheme { SignInSheetBody(ui, SignInKind.OpenRouter, SignInSheetActions(start = { started += "$it" })) } }
         compose.onNodeWithText(ModelsCopy.signInStart(SignInKind.OpenRouter)).assertIsDisplayed()
         compose.onNodeWithTag("signin-risk").assertDoesNotExist()
         compose.onNodeWithTag("signin-failed").assertTextContains("已取消登录。")
@@ -631,7 +631,7 @@ class ModelSetupScreenTest {
         val ui = ModelSetupUi(form, providers = listOf(deepseek, grok), configs = listOf(main), roles = RoleChoices(main = "c1"),
             xaiAccount = SubscriptionAccount("me@example.com", signedIn = true))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ProviderDetailContent(ui, grok, ProviderDetailActions(useAsMain = { got += "main" }, signOut = { got += "out" }), onBack = {})
             }
         }
@@ -650,7 +650,7 @@ class ModelSetupScreenTest {
         val submitted = mutableListOf<String>()
         val ui = ModelSetupUi(form, providers = listOf(provider))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ProviderDetailContent(
                     ui.copy(providers = listOf(provider)),
                     provider,

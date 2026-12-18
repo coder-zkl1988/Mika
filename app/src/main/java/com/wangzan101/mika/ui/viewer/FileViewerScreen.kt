@@ -104,14 +104,14 @@ import com.wangzan101.mika.ui.MarkdownDocument
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaColors
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungColors
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
@@ -137,7 +137,7 @@ private const val LINES_PER_CHUNK = 200
 /** 跳到命中处时上面留一点空,好看见上下文。 */
 private val FindTopMargin = 8.dp
 
-private val MonoText = MikaType.Hint.copy(fontFamily = FontFamily.Monospace)
+private val MonoText = IYoungType.Hint.copy(fontFamily = FontFamily.Monospace)
 
 /** 读进来的内容;PDF 不在这里,它按页现读现画。 */
 private sealed interface Loaded {
@@ -175,19 +175,19 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
 
     PageBackground {
         Column(Modifier.fillMaxSize().imePadding()) {
-            TopBar(name, MikaIcons.Back, onBack, stringResource(R.string.back), right = {
+            TopBar(name, IYoungIcons.Back, onBack, stringResource(R.string.back), right = {
                 if (text != null) {
-                    BarIconButton(MikaIcons.Search, stringResource(R.string.viewer_find), {
+                    BarIconButton(IYoungIcons.Search, stringResource(R.string.viewer_find), {
                         if (find.active) closeFind() else find.open()
                     })
-                    BarIconButton(MikaIcons.Copy, stringResource(R.string.viewer_copy), { copyText(context, name, text, truncated) })
+                    BarIconButton(IYoungIcons.Copy, stringResource(R.string.viewer_copy), { copyText(context, name, text, truncated) })
                 }
                 // 放在对话里的文件(还没进手机的「下载」):多一个「存到手机」
                 if (com.wangzan101.mika.chat.KeptFiles.isKept(context, uri)) {
-                    BarIconButton(MikaIcons.Download, stringResource(R.string.viewer_save_to_phone), { FileViewer.saveToPhone(context, uri, name) })
+                    BarIconButton(IYoungIcons.Download, stringResource(R.string.viewer_save_to_phone), { FileViewer.saveToPhone(context, uri, name) })
                 }
-                BarIconButton(MikaIcons.Share, stringResource(R.string.share), { FileViewer.share(context, uri, name) })
-                BarIconButton(MikaIcons.External, stringResource(R.string.viewer_open_elsewhere), openElsewhere)
+                BarIconButton(IYoungIcons.Share, stringResource(R.string.share), { FileViewer.share(context, uri, name) })
+                BarIconButton(IYoungIcons.External, stringResource(R.string.viewer_open_elsewhere), openElsewhere)
             })
             if (find.active && text != null) {
                 ViewerFindBar(find, onQuery = find::updateQuery, onClose = closeFind)
@@ -262,7 +262,7 @@ private fun copyText(context: Context, name: String, text: String, truncated: Bo
 /** 页内查找条:输入后自动搜,显示第几处/共几处,上一个、下一个、关闭。 */
 @Composable
 private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val focusManager = LocalFocusManager.current
     var text by remember { mutableStateOf(find.query) }
     val focus = remember { FocusRequester() }
@@ -277,19 +277,19 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(
-            Modifier.weight(1f).height(40.dp).background(c.fill, MikaShapes.Pill).padding(horizontal = 12.dp),
+            Modifier.weight(1f).height(40.dp).background(c.fill, IYoungShapes.Pill).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(MikaIcons.Search, null, Modifier.size(16.dp), tint = c.ink3)
+            Icon(IYoungIcons.Search, null, Modifier.size(16.dp), tint = c.ink3)
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (text.isEmpty()) {
-                    Text(stringResource(R.string.viewer_find_hint), style = MikaType.Body, color = c.ink3, maxLines = 1)
+                    Text(stringResource(R.string.viewer_find_hint), style = IYoungType.Body, color = c.ink3, maxLines = 1)
                 }
                 BasicTextField(
                     text, { text = it },
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp).focusRequester(focus).testTag("viewer-find-input"),
                     singleLine = true,
-                    textStyle = MikaType.Body.copy(color = c.ink),
+                    textStyle = IYoungType.Body.copy(color = c.ink),
                     cursorBrush = SolidColor(c.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
@@ -304,13 +304,13 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
         }
         if (count.isNotEmpty()) {
             Text(
-                count, style = MikaType.Hint, color = c.ink3, maxLines = 1,
+                count, style = IYoungType.Hint, color = c.ink3, maxLines = 1,
                 modifier = Modifier.padding(horizontal = 2.dp).testTag("viewer-find-count"),
             )
         }
-        FindAction(MikaIcons.Back, stringResource(R.string.viewer_find_prev), "viewer-find-prev", find::prev)
-        FindAction(MikaIcons.Forward, stringResource(R.string.viewer_find_next), "viewer-find-next", find::next)
-        FindAction(MikaIcons.Close, stringResource(R.string.viewer_find_close), "viewer-find-close", onClose)
+        FindAction(IYoungIcons.Back, stringResource(R.string.viewer_find_prev), "viewer-find-prev", find::prev)
+        FindAction(IYoungIcons.Forward, stringResource(R.string.viewer_find_next), "viewer-find-next", find::next)
+        FindAction(IYoungIcons.Close, stringResource(R.string.viewer_find_close), "viewer-find-close", onClose)
     }
 }
 
@@ -319,11 +319,11 @@ private fun FindAction(icon: ImageVector, label: String, tag: String, onClick: (
     Box(
         Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, Modifier.size(17.dp), tint = MikaTheme.colors.ink3) }
+    ) { Icon(icon, label, Modifier.size(17.dp), tint = IYoungTheme.colors.ink3) }
 }
 
 /** 命中处的底色:当前那一处用实色,其余淡一点。 */
-private fun findColors(c: MikaColors): Pair<Color, Color> =
+private fun findColors(c: IYoungColors): Pair<Color, Color> =
     c.warnSolid.copy(alpha = if (c.isDark) 0.45f else 0.32f) to c.warnSolid
 
 // ---------- 各类内容 ----------
@@ -334,7 +334,7 @@ private fun findColors(c: MikaColors): Pair<Color, Color> =
  */
 @Composable
 private fun MarkdownView(l: Loaded.Text, find: FindState) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val (soft, strong) = findColors(c)
     MarkdownDocument(l.text) { blocks ->
         val finds = remember(blocks, find.query) { findInBlocks(blocks, find.query) }
@@ -357,7 +357,7 @@ private fun MarkdownView(l: Loaded.Text, find: FindState) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (l.truncated) item { TruncatedNote(Modifier.padding(bottom = 4.dp)) }
-                itemsIndexed(blocks) { _, block -> MarkdownBlock(block, MikaType.Body) }
+                itemsIndexed(blocks) { _, block -> MarkdownBlock(block, IYoungType.Body) }
             }
         }
     }
@@ -369,7 +369,7 @@ private fun MarkdownView(l: Loaded.Text, find: FindState) {
  */
 @Composable
 private fun PlainTextView(l: Loaded.Text, find: FindState) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val chunks = remember(l.text) { l.text.lines().chunked(LINES_PER_CHUNK).map { it.joinToString("\n") } }
     val finds = remember(chunks, find.query) { findInChunks(chunks, find.query) }
     LaunchedEffect(finds) { find.report(finds.hits.size, finds.more) }
@@ -503,7 +503,7 @@ private fun PdfView(uri: Uri, openElsewhere: () -> Unit) {
 
 @Composable
 private fun PdfPages(doc: PdfDoc) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val list = rememberLazyListState()
     val zoom = remember { Zoom() }
     val current by remember(list) { derivedStateOf { currentPage(list) } }
@@ -520,8 +520,8 @@ private fun PdfPages(doc: PdfDoc) {
             Text(
                 "${current + 1} / ${doc.sizes.size}",
                 Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 12.dp)
-                    .background(c.ink.copy(alpha = 0.72f), MikaShapes.Pill).padding(horizontal = 12.dp, vertical = 4.dp),
-                style = MikaType.Label, color = c.bg,
+                    .background(c.ink.copy(alpha = 0.72f), IYoungShapes.Pill).padding(horizontal = 12.dp, vertical = 4.dp),
+                style = IYoungType.Label, color = c.bg,
             )
         }
     }
@@ -536,7 +536,7 @@ private fun currentPage(list: LazyListState): Int {
 
 @Composable
 private fun PdfPage(doc: PdfDoc, index: Int, size: IntSize) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     BoxWithConstraints(
         Modifier.fillMaxWidth().aspectRatio(size.width.toFloat() / size.height.coerceAtLeast(1))
             .background(Color.White).border(0.5.dp, c.edge),
@@ -606,7 +606,7 @@ private fun Modifier.zoomable(zoom: Zoom, panWithOneFinger: Boolean): Modifier =
 @Composable
 private fun Loading() {
     Box(Modifier.fillMaxSize().testTag("viewer.loading"), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(Modifier.size(28.dp), color = MikaTheme.colors.accent, strokeWidth = 2.5.dp)
+        CircularProgressIndicator(Modifier.size(28.dp), color = IYoungTheme.colors.accent, strokeWidth = 2.5.dp)
     }
 }
 
@@ -617,12 +617,12 @@ private fun Failure(message: String, openElsewhere: () -> Unit, modifier: Modifi
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(message, style = MikaType.Body, color = MikaTheme.colors.ink2, textAlign = TextAlign.Center)
-        MikaButton(stringResource(R.string.viewer_open_elsewhere), openElsewhere, kind = ButtonKind.Secondary, size = ButtonSize.Medium)
+        Text(message, style = IYoungType.Body, color = IYoungTheme.colors.ink2, textAlign = TextAlign.Center)
+        IYoungButton(stringResource(R.string.viewer_open_elsewhere), openElsewhere, kind = ButtonKind.Secondary, size = ButtonSize.Medium)
     }
 }
 
 @Composable
 private fun TruncatedNote(modifier: Modifier = Modifier) {
-    Text(stringResource(R.string.viewer_truncated), modifier, style = MikaType.Caption, color = MikaTheme.colors.ink3)
+    Text(stringResource(R.string.viewer_truncated), modifier, style = IYoungType.Caption, color = IYoungTheme.colors.ink3)
 }

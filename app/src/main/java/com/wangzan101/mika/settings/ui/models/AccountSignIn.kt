@@ -1,7 +1,7 @@
 package com.wangzan101.mika.settings.ui.models
 
 import android.content.ClipData
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
@@ -36,14 +36,14 @@ import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.ValueTone
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.openInBrowser
 
 /** 「添加模型」里「用账号登录」那一组的三家。ChatGPT 的登录另有一套,xAI、OpenRouter 对应 [AccountProvider]。 */
@@ -111,13 +111,13 @@ internal fun AccountSignInGroup(ui: ModelSetupUi, onOpen: (SignInKind) -> Unit, 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AccountsSheet(ui: ModelSetupUi, onOpen: (SignInKind) -> Unit, openProvider: (String) -> Unit, dismiss: () -> Unit) {
-    val c = MikaTheme.colors
-    MikaSheet(onDismissRequest = dismiss) {
+    val c = IYoungTheme.colors
+    IYoungSheet(onDismissRequest = dismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("accounts-sheet")) {
-            Text(tr(R.string.vendor_signin), Modifier.fillMaxWidth(), style = MikaType.Title, color = c.ink, textAlign = TextAlign.Center)
+            Text(tr(R.string.vendor_signin), Modifier.fillMaxWidth(), style = IYoungType.Title, color = c.ink, textAlign = TextAlign.Center)
             Text(
                 tr(R.string.vendor_signin_note), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
-                style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center,
+                style = IYoungType.Caption, color = c.ink2, textAlign = TextAlign.Center,
             )
             AccountSignInGroup(ui, onOpen, openProvider)
         }
@@ -139,8 +139,8 @@ class SignInSheetActions(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SignInSheet(ui: ModelSetupUi, kind: SignInKind, actions: SignInSheetActions) {
-    val c = MikaTheme.colors
-    MikaSheet(
+    val c = IYoungTheme.colors
+    IYoungSheet(
         onDismissRequest = actions.dismiss,
     ) {
         SignInSheetBody(ui, kind, actions)
@@ -163,31 +163,31 @@ internal fun SignInSheetBody(ui: ModelSetupUi, kind: SignInKind, actions: SignIn
 
 @Composable
 private fun IntroBody(kind: SignInKind, running: Boolean, failure: String?, busy: Boolean, actions: SignInSheetActions) {
-    val c = MikaTheme.colors
-    Text(ModelsCopy.signInTitle(kind), Modifier.fillMaxWidth(), style = MikaType.Title, color = c.ink, textAlign = TextAlign.Center)
-    Text(ModelsCopy.signInBody(kind), Modifier.padding(top = 10.dp), style = MikaType.Caption, color = c.ink2)
+    val c = IYoungTheme.colors
+    Text(ModelsCopy.signInTitle(kind), Modifier.fillMaxWidth(), style = IYoungType.Title, color = c.ink, textAlign = TextAlign.Center)
+    Text(ModelsCopy.signInBody(kind), Modifier.padding(top = 10.dp), style = IYoungType.Caption, color = c.ink2)
     ModelsCopy.signInRisk(kind)?.let { Note(it, c.warnSoft, c.warn, Modifier.testTag("signin-risk")) }
     ModelsCopy.signInInfo(kind)?.let { Note(it, c.fill, c.ink2) }
-    MikaButton(
+    IYoungButton(
         ModelsCopy.signInStart(kind), { actions.start(kind) },
         Modifier.fillMaxWidth().padding(top = 16.dp).testTag("signin-start"), enabled = !running && !busy,
     )
-    if (busy) Text(ModelsCopy.SIGN_IN_BUSY, Modifier.padding(top = 10.dp).testTag("signin-busy"), style = MikaType.Caption, color = c.ink2)
+    if (busy) Text(ModelsCopy.SIGN_IN_BUSY, Modifier.padding(top = 10.dp).testTag("signin-busy"), style = IYoungType.Caption, color = c.ink2)
     if (running) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(ModelsCopy.signInWaiting(kind), Modifier.weight(1f), style = MikaType.Caption, color = c.ink2)
+            Text(ModelsCopy.signInWaiting(kind), Modifier.weight(1f), style = IYoungType.Caption, color = c.ink2)
             Text(
                 ModelSetupCopy.CANCEL,
                 Modifier.clickable { actions.cancel(kind) }.padding(start = 12.dp, top = 4.dp, bottom = 4.dp).testTag("signin-cancel"),
-                style = MikaType.Caption, color = c.ink,
+                style = IYoungType.Caption, color = c.ink,
             )
         }
     }
     failure?.let {
-        Text(it, Modifier.padding(top = 10.dp).testTag("signin-failed"), style = MikaType.Caption, color = c.bad)
+        Text(it, Modifier.padding(top = 10.dp).testTag("signin-failed"), style = IYoungType.Caption, color = c.bad)
     }
     if (kind.keyPreset != null && !running) {
-        MikaButton(
+        IYoungButton(
             ModelsCopy.SIGN_IN_USE_KEY, { actions.useApiKey(kind) },
             Modifier.fillMaxWidth().padding(top = 4.dp).testTag("signin-use-key"), kind = ButtonKind.Text, size = ButtonSize.Medium,
         )
@@ -197,31 +197,31 @@ private fun IntroBody(kind: SignInKind, running: Boolean, failure: String?, busy
 /** xAI 设备码:和浏览器确认页上一样的短码、有效期;复制并重新打开确认页;等待中可以取消。 */
 @Composable
 private fun DeviceCodeBody(s: AccountSignInUi, code: String, cancel: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
-    Text(ModelsCopy.XAI_CODE_TITLE, Modifier.fillMaxWidth(), style = MikaType.Title, color = c.ink, textAlign = TextAlign.Center)
+    Text(ModelsCopy.XAI_CODE_TITLE, Modifier.fillMaxWidth(), style = IYoungType.Title, color = c.ink, textAlign = TextAlign.Center)
     Text(
         ModelsCopy.XAI_CODE_BODY, Modifier.fillMaxWidth().padding(top = 10.dp),
-        style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center,
+        style = IYoungType.Caption, color = c.ink2, textAlign = TextAlign.Center,
     )
     Text(
         code, Modifier.fillMaxWidth().padding(top = 16.dp).testTag("signin-code"),
-        fontFamily = FontFamily.Monospace, style = MikaType.Display, letterSpacing = 4.sp,
+        fontFamily = FontFamily.Monospace, style = IYoungType.Display, letterSpacing = 4.sp,
         fontWeight = FontWeight.SemiBold, color = c.ink, textAlign = TextAlign.Center,
     )
     if (s.expiresAtMs > 0) {
         val minutes = ((s.expiresAtMs - System.currentTimeMillis()) / 60_000).coerceAtLeast(1)
-        Text(ModelsCopy.codeValid(minutes.toInt()), Modifier.fillMaxWidth().padding(top = 4.dp), style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
+        Text(ModelsCopy.codeValid(minutes.toInt()), Modifier.fillMaxWidth().padding(top = 4.dp), style = IYoungType.Hint, color = c.ink3, textAlign = TextAlign.Center)
     }
-    MikaButton(
+    IYoungButton(
         ModelsCopy.XAI_CODE_COPY_REOPEN, { copyAndReopen(context, code, s.openUrl) },
         Modifier.fillMaxWidth().padding(top = 16.dp).testTag("signin-copy-reopen"), kind = ButtonKind.Tonal,
     )
     Text(
         ModelsCopy.XAI_CODE_WAITING, Modifier.fillMaxWidth().padding(top = 14.dp),
-        style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center,
+        style = IYoungType.Caption, color = c.ink2, textAlign = TextAlign.Center,
     )
-    MikaButton(
+    IYoungButton(
         ModelSetupCopy.CANCEL, cancel, Modifier.fillMaxWidth().padding(top = 4.dp).testTag("signin-cancel"),
         kind = ButtonKind.Text, size = ButtonSize.Medium,
     )
@@ -230,8 +230,8 @@ private fun DeviceCodeBody(s: AccountSignInUi, code: String, cancel: () -> Unit)
 @Composable
 private fun Note(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier) {
     Text(
-        text, modifier.fillMaxWidth().padding(top = 12.dp).background(bg, MikaShapes.Chip).padding(horizontal = 12.dp, vertical = 10.dp),
-        style = MikaType.Hint, color = fg,
+        text, modifier.fillMaxWidth().padding(top = 12.dp).background(bg, IYoungShapes.Chip).padding(horizontal = 12.dp, vertical = 10.dp),
+        style = IYoungType.Hint, color = fg,
     )
 }
 

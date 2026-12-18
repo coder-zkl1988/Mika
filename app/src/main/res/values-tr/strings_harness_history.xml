@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Eşitlenen sohbetler</string>
+    <string name="harness_choose">Yerel sohbet seç</string>
+    <string name="harness_select_notice">Bu sohbeti ve özgün eklerini aynı hesaptaki cihazlarla eşitleyin. Aslı burada kalır.</string>
+    <string name="harness_empty">Yeni kurumsal sohbetler ve seçtiğiniz eski sohbetler burada görünür.</string>
+    <string name="harness_sync">Eşitle</string>
+    <string name="harness_pending">Eşitleme bekleniyor</string>
+    <string name="harness_remove">Bulut kopyasını kaldır</string>
+    <string name="harness_remove_notice">Bulut ve önbellekteki sohbet ve ekleri silinir. Asıl sohbetler ve ayrı kaydedilen dosyalar korunur.</string>
+    <string name="harness_sync_error">Ağı ve asıl dosyaları kontrol edip yenileyin.</string>
+    <string name="harness_history_disabled">Bu sunucu eşitlemeyi desteklemiyor.</string>
+    <string name="harness_file_error">Dosya açılamadı veya kaydedilemedi.</string>
+    <string name="harness_download_help">Dosyayı indirdikten sonra çevrimdışı açmak için dokunun. Ayrı kaydetmek için indirme düğmesini kullanın.</string>
+    <string name="harness_offline">Kayıtlı sohbetler gösteriliyor. Bağlantı gelince tekrar denenecek.</string>
+    <string name="harness_deleting">Eşitleme bittiğinde kayıt ve eklerin asılları buluttan silinecek.</string>
+</resources>

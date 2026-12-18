@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">المحادثات المتزامنة</string>
+    <string name="harness_choose">اختيار محادثة محلية</string>
+    <string name="harness_select_notice">مزامنة المحادثة والمرفقات الأصلية مع أجهزتك على الحساب نفسه. يبقى الأصل هنا.</string>
+    <string name="harness_empty">هنا محادثات العمل الجديدة والمحادثات القديمة التي تختارها.</string>
+    <string name="harness_sync">مزامنة</string>
+    <string name="harness_pending">بانتظار المزامنة</string>
+    <string name="harness_remove">إزالة النسخة السحابية</string>
+    <string name="harness_remove_notice">تُحذف المحادثة والمرفقات من السحابة وذاكرة التخزين المؤقت. تبقى المحادثات المحلية والملفات المحفوظة بشكل منفصل.</string>
+    <string name="harness_sync_error">تحقق من الشبكة والملفات الأصلية ثم حدّث.</string>
+    <string name="harness_history_disabled">الخادم لا يدعم المزامنة.</string>
+    <string name="harness_file_error">تعذر فتح الملف أو حفظه.</string>
+    <string name="harness_download_help">اضغط على الملف لفتحه دون اتصال بعد التنزيل. استخدم زر التنزيل لحفظ نسخة منفصلة.</string>
+    <string name="harness_offline">تظهر المحادثات المحفوظة. ستُعاد المحاولة عند الاتصال.</string>
+    <string name="harness_deleting">ستُحذف المحادثة والمرفقات الأصلية من السحابة بعد المزامنة.</string>
+</resources>

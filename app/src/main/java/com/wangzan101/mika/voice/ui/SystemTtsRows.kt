@@ -20,7 +20,7 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.SheetTrailing
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.voice.SystemTtsDiscovery
 import com.wangzan101.mika.voice.SystemTtsEngineInfo
 import com.wangzan101.mika.voice.SystemTtsVoiceInfo
@@ -111,7 +111,7 @@ internal fun SystemTtsRows(
                 voice.displayName,
                 trailing = onAudition?.let { play ->
                     SheetTrailing(
-                        if (playing) MikaIcons.Stop else MikaIcons.Sound,
+                        if (playing) IYoungIcons.Stop else IYoungIcons.Sound,
                         if (playing) tr(R.string.chat_audio_stop) else tr(R.string.voice_audition, voice.displayName),
                     ) { play(voice) }
                 },

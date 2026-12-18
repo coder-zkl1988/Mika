@@ -1,21 +1,21 @@
 name: 问题反馈 / Bug report
-description: Mika 出错、闪退或者结果不对 / Mika errors out, crashes or gives a wrong result
+description: iYoung 出错、闪退或者结果不对 / iYoung errors out, crashes or gives a wrong result
 title: "[问题] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        先看一眼 [常见问题](https://github.com/wangzan101/Mika/blob/main/docs/faq.md),很多情况那里有答案。从 Mika 里点 **关于 › 反馈问题 › 去 GitHub 提问题** 打开这一页,版本和机型会自动填好。
+        请先查看 docs/faq.md。可以在 iYoung 的「关于」页面预览诊断信息，提交前请检查隐私内容。
         请不要贴账号、密码、API 密钥和私人内容。
 
-        Please check the [FAQ](https://github.com/wangzan101/Mika/blob/main/docs/faq.en.md) first. Opening this page from Mika (**About › Send feedback › Open an issue on GitHub**) fills in the version and phone for you.
+        Check docs/faq.en.md first. You can preview diagnostics in About. Review them before sharing.
         Don't paste accounts, passwords, API keys or private content.
   - type: input
-    id: mika-version
+    id: app-version
     attributes:
-      label: Mika 版本 / Mika version
-      description: 设置 › 关于 Mika / Settings › About Mika
+      label: iYoung 版本 / iYoung version
+      description: 设置 › 关于 iYoung / Settings › About iYoung
     validations:
       required: true
   - type: input
@@ -36,7 +36,7 @@ body:
     id: steps
     attributes:
       label: 复现步骤 / Steps to reproduce
-      description: 做了哪几步、用的什么模型、让 Mika 做什么任务 / What you did, which model, what you asked Mika to do
+      description: 做了哪几步、用的什么模型、让 iYoung 做什么任务 / What you did, which model, what you asked iYoung to do
       placeholder: |
         1.
         2.
@@ -60,5 +60,5 @@ body:
     id: diagnostics
     attributes:
       label: 诊断信息(可选) / Diagnostics (optional)
-      description: 在 Mika「关于 › 反馈问题 › 复制诊断信息」复制后粘贴在这里 / In Mika, open About › Send feedback › Copy diagnostics, then paste it here
+      description: 在 iYoung「关于 › 诊断信息」复制后粘贴在这里 / In iYoung, open About › Diagnostics, then paste it here
       render: text

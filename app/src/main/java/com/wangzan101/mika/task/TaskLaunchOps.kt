@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.tr
 import android.app.NotificationManager
@@ -44,7 +44,7 @@ import com.wangzan101.mika.task.TaskService.Companion.describe
 // 任务服务:新任务开始、命名对话与运行启动
 /** 正在采集或暂停的示范里不开始任务，也不把排队项取走。 */
 internal fun TaskService.teachingBlocks(): Boolean {
-    val app = application as? com.wangzan101.mika.MikaApp ?: return false
+    val app = application as? com.wangzan101.mika.IYoungApp ?: return false
     return app.teachReady && app.teach.blocksTasks()
 }
 
@@ -53,7 +53,7 @@ internal fun TaskService.finishRejectedStart(triggerKey: String?, mcpExternalId:
     val reason = tr(R.string.teach_blocked_task)
     triggerKey?.let { TriggerRuntime.actionFailed(this, it, reason) }
     mcpExternalId?.let {
-        (application as com.wangzan101.mika.MikaApp).remoteTasks.ended(
+        (application as com.wangzan101.mika.IYoungApp).remoteTasks.ended(
             it, TaskState.Failed(reason, FailKind.Environment), emptyList(),
         )
     }
@@ -275,7 +275,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         // 要补写交代的(停下有交代可写、没办成):收尾前登记,前台收到终态时就知道还有交代要来
         val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
         if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
-        run.mcpExternalId?.let { (application as com.wangzan101.mika.MikaApp).remoteTasks.ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
+        run.mcpExternalId?.let { (application as com.wangzan101.mika.IYoungApp).remoteTasks.ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
         run.end(end)
         if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
         stopRunId?.let { summarizeStop(run, it, draft, store) }
@@ -289,7 +289,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
                 val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
                 recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
                 runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
-                    .onFailure { MikaLog.w(TAG, "condition failure notification failed", it) }
+                    .onFailure { IYoungLog.w(TAG, "condition failure notification failed", it) }
             }
             center.markDelivered(run)
             if (outcome is ConditionOutcome.Error) withContext(NonCancellable) {
@@ -317,24 +317,24 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
                 if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching {
                         TriggerRuntime.actionFailed(app, key, describe(end).second)
-                    }.onFailure { MikaLog.w(TAG, "could not record trigger result", it) }
+                    }.onFailure { IYoungLog.w(TAG, "could not record trigger result", it) }
                 }
             }) {
                 // 交出之后:回答按用户的要求判结局(记进运行记录和这一轮对话),只从办成的学
-                val judged = runCatching { run.settleOutcome(end, store) }.onFailure { MikaLog.w(TAG, "outcome judging failed", it) }.getOrNull()
+                val judged = runCatching { run.settleOutcome(end, store) }.onFailure { IYoungLog.w(TAG, "outcome judging failed", it) }.getOrNull()
                 // 回答如实说没办成、只办了一部分的,和放弃一样记成没办成;没判成的照交出算
                 val notDone = judged?.outcome == RunOutcome.Partial || judged?.outcome == RunOutcome.NotPossible
                 if (delivered && notDone && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching { TriggerRuntime.actionFailed(app, key, judged?.reason?.ifBlank { null } ?: describe(end).second) }
-                        .onFailure { MikaLog.w(TAG, "could not downgrade trigger result", it) }
+                        .onFailure { IYoungLog.w(TAG, "could not downgrade trigger result", it) }
                 } else if (delivered && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching { TriggerRuntime.delivered(app, key) }
-                        .onFailure { MikaLog.w(TAG, "could not record trigger result", it) }
+                        .onFailure { IYoungLog.w(TAG, "could not record trigger result", it) }
                 }
                 if (run.provenance.origin == RunOrigin.Ui) runCatching { run.learnAfter(end, judged?.outcome, store) }
-                    .onFailure { MikaLog.w(TAG, "learning after run failed", it) }
+                    .onFailure { IYoungLog.w(TAG, "learning after run failed", it) }
             }
-        }.onFailure { MikaLog.w(TAG, "result notification failed", it) }
+        }.onFailure { IYoungLog.w(TAG, "result notification failed", it) }
         if (delivered) center.markDelivered(run)
         if (LockTriggerPolicy.shouldCheck(end)) {
             withContext(NonCancellable) {

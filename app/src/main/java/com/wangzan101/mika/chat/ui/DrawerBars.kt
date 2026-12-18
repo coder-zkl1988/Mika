@@ -3,7 +3,6 @@ package com.wangzan101.mika.chat.ui
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
-import dev.chrisbanes.haze.HazeState
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.DirectionalIcon
@@ -17,6 +16,9 @@ import androidx.compose.material3.TextButton
 import com.wangzan101.mika.chat.DeleteBatch
 import com.wangzan101.mika.i18n.trPlural
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 
 import androidx.compose.material3.Text
@@ -43,24 +46,23 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.about.ui.UpdateDot
 
 /** 侧栏顶上的小按钮:平时的「多选」和多选中的「取消」。 */
 @Composable
 internal fun HeaderAction(text: String, tag: String, color: Color, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = Modifier.testTag(tag), contentPadding = PaddingValues(horizontal = 10.dp)) {
-        Text(text, style = MikaType.Label, color = color)
+        Text(text, style = IYoungType.Label, color = color)
     }
 }
 
 /** 归档视图顶上的一行:返回普通侧栏,右边写着收起来了几条。 */
 @Composable
 internal fun ArchiveHeader(count: Int, onBack: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().clip(NavShape).clickable(role = Role.Button, onClick = onBack)
             .padding(start = 12.dp, end = 20.dp, top = 8.dp, bottom = 4.dp)
@@ -68,10 +70,10 @@ internal fun ArchiveHeader(count: Int, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(MikaIcons.Back, null, Modifier.size(16.dp), tint = c.ink2)
+        Icon(IYoungIcons.Back, null, Modifier.size(16.dp), tint = c.ink2)
         Text(stringResource(R.string.drawer_archived), Modifier.weight(1f), style = SectionText, color = c.ink3)
         if (count > 0) {
-            Text(stringResource(R.string.drawer_archived_count, count), style = MikaType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
+            Text(stringResource(R.string.drawer_archived_count, count), style = IYoungType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -82,14 +84,14 @@ internal fun ArchiveEmpty() {
     Text(
         stringResource(R.string.drawer_archive_empty),
         Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 16.dp),
-        style = MikaType.Body, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center,
+        style = IYoungType.Body, color = IYoungTheme.colors.ink3, textAlign = TextAlign.Center,
     )
 }
 
 /** 侧栏底部的「已归档」入口:进去看收起来的对话。 */
 @Composable
 internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp)
             .clip(NavShape).clickable(role = Role.Button, onClick = onClick)
@@ -98,10 +100,10 @@ internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(MikaIcons.Archive, null, Modifier.size(16.dp), tint = c.ink3)
-        Text(stringResource(R.string.drawer_archived), Modifier.weight(1f), style = MikaType.Body, color = c.ink2, maxLines = 1)
-        Text("$count", Modifier.testTag("drawer-archive-count"), style = MikaType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
-        DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(10.dp), tint = c.ink3)
+        Icon(IYoungIcons.Archive, null, Modifier.size(16.dp), tint = c.ink3)
+        Text(stringResource(R.string.drawer_archived), Modifier.weight(1f), style = IYoungType.Body, color = c.ink2, maxLines = 1)
+        Text("$count", Modifier.testTag("drawer-archive-count"), style = IYoungType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
+        DirectionalIcon(IYoungIcons.Chevron, null, Modifier.size(10.dp), tint = c.ink3)
     }
 }
 
@@ -111,39 +113,63 @@ internal fun SelectBar(
     selectedCount: Int, allSelected: Boolean, onSelectAll: () -> Unit,
     archived: Boolean?, onArchive: () -> Unit, onUnarchive: () -> Unit, onDelete: () -> Unit,
 ) {
-    val c = MikaTheme.colors
-    Row(
-        Modifier.fillMaxWidth().drawBehind { drawLine(c.hair, Offset(0f, 0f), Offset(size.width, 0f), 0.5.dp.toPx()) }
-            .padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 2.dp).testTag("drawer-select-bar"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    val c = IYoungTheme.colors
+    val enabled = selectedCount > 0
+    Column(
+        Modifier.fillMaxWidth().drawBehind { drawLine(c.hair, Offset.Zero, Offset(size.width, 0f), 0.5.dp.toPx()) }
+            .padding(horizontal = DrawerRowOuter).padding(bottom = 10.dp).testTag("drawer-select-bar"),
     ) {
-        Text(
-            tr(R.string.drawer_selected_count, selectedCount), Modifier.weight(1f),
-            style = MikaType.Label, color = c.ink2, maxLines = 1, softWrap = false,
-        )
-        TextButton(onClick = onSelectAll, modifier = Modifier.testTag("drawer-select-all")) {
-            Text(stringResource(if (allSelected) R.string.drawer_select_none else R.string.drawer_select_all), style = MikaType.Label, color = c.accent)
-        }
-        if (archived == true) {
-            TextButton(onClick = onUnarchive, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-unarchive-selected")) {
-                Text(stringResource(R.string.drawer_unarchive), style = MikaType.Label, color = if (selectedCount > 0) c.accent else c.ink3)
-            }
-        } else if (archived == false) {
-            TextButton(onClick = onArchive, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-archive-selected")) {
-                Text(stringResource(R.string.drawer_archive), style = MikaType.Label, color = if (selectedCount > 0) c.accent else c.ink3)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                tr(R.string.drawer_selected_count, selectedCount),
+                Modifier.weight(1f).padding(start = DrawerRowInner),
+                style = IYoungType.Label, color = c.ink2,
+            )
+            TextButton(onClick = onSelectAll, modifier = Modifier.testTag("drawer-select-all")) {
+                Text(stringResource(if (allSelected) R.string.drawer_select_none else R.string.drawer_select_all), style = IYoungType.Label, color = c.accent)
             }
         }
-        TextButton(onClick = onDelete, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-delete-selected")) {
-            Text(stringResource(R.string.confirm_delete), style = MikaType.Label, color = if (selectedCount > 0) c.bad else c.ink3)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (archived != null) {
+                SelectAction(
+                    modifier = Modifier.weight(1f).testTag(if (archived) "drawer-unarchive-selected" else "drawer-archive-selected"),
+                    label = stringResource(if (archived) R.string.drawer_unarchive else R.string.drawer_archive),
+                    icon = IYoungIcons.Archive, enabled = enabled, tint = c.ink, background = c.fill,
+                    onClick = if (archived) onUnarchive else onArchive,
+                )
+            }
+            SelectAction(
+                modifier = Modifier.weight(1f).testTag("drawer-delete-selected"),
+                label = stringResource(R.string.confirm_delete), icon = IYoungIcons.Trash,
+                enabled = enabled, tint = c.bad, background = c.badSoft, onClick = onDelete,
+            )
         }
+    }
+}
+
+@Composable
+private fun SelectAction(
+    modifier: Modifier, label: String, icon: ImageVector, enabled: Boolean, tint: Color, background: Color, onClick: () -> Unit,
+) {
+    val c = IYoungTheme.colors
+    TextButton(
+        onClick = onClick, enabled = enabled, modifier = modifier, shape = NavShape,
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 12.dp),
+        colors = ButtonDefaults.textButtonColors(
+            containerColor = background, contentColor = tint,
+            disabledContainerColor = c.fill, disabledContentColor = c.ink3,
+        ),
+    ) {
+        Icon(icon, null, Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = IYoungType.Label, textAlign = TextAlign.Center)
     }
 }
 
 /** 批量归档的结果:归档了几个;有因为在跑任务或是当前对话没动的,照实说几个没归档。 */
 @Composable
 internal fun ArchiveStatusBar(batch: ArchiveBatch) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val text = when {
         batch.archived <= 0 -> trPlural(R.plurals.drawer_archive_many_skipped, batch.skipped, batch.skipped)
         batch.skipped <= 0 -> trPlural(R.plurals.drawer_archive_many_done, batch.archived, batch.archived)
@@ -156,28 +182,28 @@ internal fun ArchiveStatusBar(batch: ArchiveBatch) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(MikaIcons.Archive, null, Modifier.size(14.dp), tint = if (batch.archived > 0) c.ok else c.ink3)
-        Text(text, style = MikaType.Hint, color = c.ink2, maxLines = 2)
+        Icon(IYoungIcons.Archive, null, Modifier.size(14.dp), tint = if (batch.archived > 0) c.ok else c.ink3)
+        Text(text, style = IYoungType.Hint, color = c.ink2, maxLines = 2)
     }
 }
 
 /** 刚归档一条:底部写清收起了哪个对话,几秒内可以撤销。 */
 @Composable
 internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().drawBehind { drawLine(c.hair, Offset(0f, 0f), Offset(size.width, 0f), 0.5.dp.toPx()) }
             .padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 2.dp).testTag("drawer-archive-undo"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(MikaIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
+        Icon(IYoungIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
         Text(
             tr(R.string.drawer_archive_done, undo.title), Modifier.weight(1f),
-            style = MikaType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = IYoungType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         TextButton(onClick = onUndo, modifier = Modifier.testTag("drawer-archive-undo-action")) {
-            Text(stringResource(R.string.undo), style = MikaType.Label, color = c.accent)
+            Text(stringResource(R.string.undo), style = IYoungType.Label, color = c.accent)
         }
     }
 }
@@ -185,7 +211,7 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
 /** 批量删除的进度和结果:删的时候是「正在删除 N 个对话…」,删完写成功几条、失败几条。 */
 @Composable
 internal fun DeleteStatusBar(batch: DeleteBatch) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val deleted = batch.done - batch.failed
     val text = when {
         !batch.finished -> trPlural(R.plurals.drawer_delete_progress, batch.total, batch.total)
@@ -200,11 +226,11 @@ internal fun DeleteStatusBar(batch: DeleteBatch) {
     ) {
         if (batch.finished) {
             Icon(
-                if (batch.failed == 0) MikaIcons.Check else MikaIcons.Exclaim, null, Modifier.size(14.dp),
+                if (batch.failed == 0) IYoungIcons.Check else IYoungIcons.Exclaim, null, Modifier.size(14.dp),
                 tint = if (batch.failed == 0) c.ok else c.bad,
             )
         }
-        Text(text, style = MikaType.Hint, color = c.ink2, maxLines = 2)
+        Text(text, style = IYoungType.Hint, color = c.ink2, maxLines = 2)
     }
 }
 
@@ -213,27 +239,28 @@ internal fun NavEntry(
     icon: ImageVector, text: String, modifier: Modifier = Modifier.fillMaxWidth(),
     enabled: Boolean = true, dot: Boolean = false, onClick: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
-        modifier.height(46.dp).clip(NavShape)
+        modifier.height(DrawerNavRowHeight).clip(NavShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
-            .padding(horizontal = 12.dp),
+            .padding(start = DrawerTileInset, end = DrawerRowInner),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(DrawerTileGap),
     ) {
-        Icon(icon, null, Modifier.size(MikaSize.Icon), tint = c.ink2)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(text, style = MikaType.Body, color = c.ink, maxLines = 1, softWrap = false)
-            if (dot) UpdateDot()
-        }
+        DrawerGlyph(icon)
+        Text(
+            text, Modifier.weight(1f), style = DrawerNavText, color = c.ink,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        if (dot) UpdateDot()
     }
 }
 
-/** 有新版时在设置左边:侧栏里唯一一块实心黑,写「更新」两个字;点开是新版说明和下载/安装,装上新版前一直在。 */
+/** 有新版时在新对话左边显示「更新」;点开是新版说明和下载/安装,装上新版前一直在。 */
 @Composable
 internal fun UpdateButton(onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.height(36.dp).clip(CircleShape).background(c.ink)
             .clickable(role = Role.Button, onClick = onClick)
@@ -242,29 +269,29 @@ internal fun UpdateButton(onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(MikaIcons.Up, null, Modifier.size(16.dp), tint = c.surface)
-        Text(stringResource(R.string.drawer_update), style = MikaType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
+        Icon(IYoungIcons.Up, null, Modifier.size(16.dp), tint = c.surface)
+        Text(stringResource(R.string.drawer_update), style = IYoungType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
     }
 }
 
-/** 侧栏右上角的设置:玻璃圆按钮,和底部「新对话」同一种材质、上下对齐;有要处理的问题时右上角一个小红点(有新版走旁边的 [UpdateButton])。 */
+/** 搜索框旁的设置按钮,与顶栏的新对话按钮对齐;有要处理的问题时右上角一个小红点(有新版走旁边的 [UpdateButton])。 */
 @Composable
-internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+internal fun SettingsButton(dot: Boolean, onClick: () -> Unit) {
+    val c = IYoungTheme.colors
     val label = stringResource(R.string.settings_title)
     val source = remember { MutableInteractionSource() }
     Box(contentAlignment = Alignment.Center) {
         Box(
-            Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
+            Modifier.size(DrawerBottomHeight).drawerControl(source)
                 .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
                 .testTag("drawer-settings"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Gear, label, Modifier.size(20.dp), tint = c.ink)
+            Icon(IYoungIcons.Gear, label, Modifier.size(20.dp), tint = c.ink)
         }
         if (dot) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(12.dp)
+                Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 3.dp).size(12.dp)
                     .background(c.bg, CircleShape).padding(2.dp)
                     .background(c.bad, CircleShape).testTag("drawer-settings-dot"),
             )
@@ -272,19 +299,20 @@ internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) 
     }
 }
 
-/** 顶部右边的新对话:和对话页顶栏的新对话在同一高度,和底部设置同材质。 */
+/** A compact primary action with the full 48dp touch area. */
 @Composable
-internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+internal fun NewChatButton(onClick: () -> Unit) {
+    val c = IYoungTheme.colors
     val label = stringResource(R.string.chat_new)
-    val source = remember { MutableInteractionSource() }
     Box(
-        Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-            .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
+        Modifier.size(48.dp).clip(DrawerControlShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .testTag("drawer-new"),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.New, label, Modifier.size(20.dp), tint = c.ink)
+        Box(Modifier.size(38.dp).background(c.ink, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Icon(IYoungIcons.New, label, Modifier.size(20.dp), tint = c.bg)
+        }
     }
 }
 
@@ -294,8 +322,13 @@ internal val SectionActionEnd = DrawerEdge - SectionActionInner
 
 @Composable
 internal fun SectionLabel(text: String) {
-    Text(
-        text, Modifier.padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
-        style = SectionText, color = MikaTheme.colors.ink3,
-    )
+    val c = IYoungTheme.colors
+    Row(
+        Modifier.fillMaxWidth().padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(text, style = SectionText, color = c.ink2)
+        Box(Modifier.weight(1f).height(0.5.dp).background(c.edge))
+    }
 }

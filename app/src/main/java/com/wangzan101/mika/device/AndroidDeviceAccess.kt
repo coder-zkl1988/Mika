@@ -306,7 +306,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
     }
 
     private companion object {
-        const val TAG = "MikaDeviceAccess"
+        const val TAG = "IYoungDeviceAccess"
         const val NOTIFICATION_PANEL = "${SystemPackages.SYSTEM_UI}:id/notification_panel"
         /** AOSP 锁屏面板对这两个动作都调 showPrimaryBouncer;优先上滚。 */
         val PANEL_ACTIONS = listOf(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id,

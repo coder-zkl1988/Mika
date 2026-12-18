@@ -28,14 +28,14 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.openInBrowser
 import com.wangzan101.mika.ui.openInSystemBrowser
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /** 设置 › MCP 服务器 › 引导式连接:只呈现预设声明的字段,连接/授权/确认包/成功/失败按 [McpConnectorState]。 */
 @Composable
@@ -66,7 +66,7 @@ private fun ConnectForm(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val category = McpCategory.of(preset)
     val authLabel = stringResource(
         when {
@@ -118,7 +118,7 @@ private fun ConnectForm(
             if (needsConsent) {
                 GroupCard(note = stringResource(R.string.mcp_connect_package_body, spec.name, spec.version, spec.source)) {
                     ListRow(
-                        MikaIcons.Download,
+                        IYoungIcons.Download,
                         stringResource(R.string.mcp_connect_package_title),
                         subtitle = "${spec.name} ${spec.version}",
                         first = true,
@@ -136,7 +136,7 @@ private fun ConnectForm(
                 },
             )
             if (connecting) {
-                MikaButton(
+                IYoungButton(
                     stringResource(R.string.mcp_connect_cancel),
                     { connector.cancel() },
                     Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -145,7 +145,7 @@ private fun ConnectForm(
                 )
                 FooterNote(stringResource(R.string.mcp_connect_connecting))
             } else {
-                MikaButton(
+                IYoungButton(
                     primaryLabel,
                     {
                         when {
@@ -163,14 +163,14 @@ private fun ConnectForm(
             GroupLabel(stringResource(R.string.mcp_connect_about), Modifier.padding(top = 8.dp))
             GroupCard(note = stringResource(R.string.mcp_connect_data_note)) {
                 ListRow(
-                    MikaIcons.External,
+                    IYoungIcons.External,
                     stringResource(R.string.mcp_connect_official),
                     first = true,
                     onClick = { openInBrowser(context, preset.officialSource) },
                 ) { RowChevron() }
                 if (preset.auth == "fields") {
                     ListRow(
-                        MikaIcons.Key,
+                        IYoungIcons.Key,
                         stringResource(R.string.mcp_connect_help),
                         onClick = { openInBrowser(context, preset.officialSource) },
                     ) { RowChevron() }
@@ -206,7 +206,7 @@ private fun ConnectSuccess(
             onToggle = { showTools = !showTools },
             tools = tools,
         )
-        MikaButton(
+        IYoungButton(
             stringResource(R.string.mcp_connect_done),
             onDone,
             Modifier.fillMaxWidth().padding(top = 4.dp),

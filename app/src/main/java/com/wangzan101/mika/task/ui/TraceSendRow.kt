@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task.ui
 
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -24,9 +24,9 @@ import com.wangzan101.mika.core.run.trace.TraceArchive
 import com.wangzan101.mika.record.OtlpReceipt
 import com.wangzan101.mika.record.OtlpSender
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.RowChevron
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -69,7 +69,7 @@ internal fun TraceSendRow(archive: TraceArchive) {
         is OtlpReceipt.HttpError -> stringResource(R.string.trace_http_error, r.code)
         null -> if (sender.failed) stringResource(R.string.trace_send_failed) else null
     }
-    if (message != null) Text(message, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = MikaType.Hint)
+    if (message != null) Text(message, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = IYoungType.Hint)
     if (dialog) {
         // Credentials live only in this dialog and the single user-initiated request.
         var address by remember { mutableStateOf("") }
@@ -77,15 +77,15 @@ internal fun TraceSendRow(archive: TraceArchive) {
         var value by remember { mutableStateOf("") }
         val validAddress = OtlpSender.endpoint(address) != null
         val validHeader = OtlpSender.validHeader(name, value)
-        MikaDialog(onDismissRequest = { dialog = false }, title = { Text(stringResource(R.string.trace_send)) },
+        IYoungDialog(onDismissRequest = { dialog = false }, title = { Text(stringResource(R.string.trace_send)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    MikaTextField(address, { address = it }, Modifier.testTag("trace-endpoint"), singleLine = true, isError = address.isNotBlank() && !validAddress,
+                    IYoungTextField(address, { address = it }, Modifier.testTag("trace-endpoint"), singleLine = true, isError = address.isNotBlank() && !validAddress,
                         label = { Text(stringResource(R.string.trace_endpoint)) },
                         supportingText = { Text(stringResource(R.string.trace_endpoint_hint)) })
-                    MikaTextField(name, { name = it }, Modifier.testTag("trace-auth-name"), singleLine = true, isError = !validHeader,
+                    IYoungTextField(name, { name = it }, Modifier.testTag("trace-auth-name"), singleLine = true, isError = !validHeader,
                         label = { Text(stringResource(R.string.trace_header_name)) })
-                    MikaTextField(value, { value = it }, Modifier.testTag("trace-auth-value"), singleLine = true, isError = !validHeader,
+                    IYoungTextField(value, { value = it }, Modifier.testTag("trace-auth-value"), singleLine = true, isError = !validHeader,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                         label = { Text(stringResource(R.string.trace_header_value)) })

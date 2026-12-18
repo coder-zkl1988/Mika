@@ -6,7 +6,7 @@ import com.wangzan101.mika.core.calls.PhoneCallScene
 
 /**
  * 各类外拨电话里对方常问的事。拨号任务带着类别时(套用了带类别的通话模板)在通话提示词里加一行,
- * Mika 先想好怎么答;机主没给的信息照实说不确定或回头确认,不编。提示词只分中文和英文两份(和 [CallPolicy.prompt] 一样),
+ * iYoung 先想好怎么答;机主没给的信息照实说不确定或回头确认,不编。提示词只分中文和英文两份(和 [CallPolicy.prompt] 一样),
  * 界面上的类别名走字符串资源。
  */
 internal object CallScenes {

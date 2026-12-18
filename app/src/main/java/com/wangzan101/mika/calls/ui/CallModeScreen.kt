@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Slider
 import androidx.compose.foundation.text.KeyboardOptions
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardType
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,16 +29,16 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.StatusPill
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.model.CallEngine
 import com.wangzan101.mika.voice.model.SttSelection
 import com.wangzan101.mika.voice.model.SttSelectionController
@@ -158,7 +158,7 @@ fun CallModeScreen(
     val roles by store.roles.collectAsState()
     val s = snapshot.selections
     val engine = s.resolvedEngine
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Page(stringResource(R.string.voice_hub_call_mode), onBack) {
         PageIntro(stringResource(R.string.call_mode_lead))
         GroupCard {
@@ -180,7 +180,7 @@ fun CallModeScreen(
             GroupLabel(stringResource(R.string.call_mode_steps))
             GroupCard {
                 ListRow(
-                    MikaIcons.Mic, stringResource(R.string.call_mode_listen),
+                    IYoungIcons.Mic, stringResource(R.string.call_mode_listen),
                     (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(R.string.voice_source_device),
                     first = true, onClick = onOpenStt,
                     detail = if (listenBad) stringResource(R.string.call_mode_listen_device) else null, detailColor = c.warn,
@@ -191,7 +191,7 @@ fun CallModeScreen(
                     com.wangzan101.mika.frontdesk.resolveDeskModelList(store, s).isNotEmpty()
                 }
                 ListRow(
-                    MikaIcons.Spark,
+                    IYoungIcons.Spark,
                     stringResource(R.string.call_mode_think),
                     subtitle = thinkSummary.first,
                     detail = thinkSummary.second,
@@ -203,7 +203,7 @@ fun CallModeScreen(
                 }
                 val speakName = snapshot.nameOf(s.tts) ?: stringResource(R.string.voice_hub_none)
                 ListRow(
-                    MikaIcons.Sound, stringResource(R.string.call_mode_speak),
+                    IYoungIcons.Sound, stringResource(R.string.call_mode_speak),
                     if (s.tts != null && voice.voice.isNotBlank()) "$speakName · ${VoiceVoices.label(voice.voice)}" else speakName,
                     onClick = onOpenTts, modifier = Modifier.testTag("call-mode-speak"),
                 ) {
@@ -227,14 +227,14 @@ fun CallModeScreen(
                     )
                 }
                 ListRow(null, stringResource(R.string.call_mode_barge), note = stringResource(R.string.call_mode_barge_sub)) {
-                    MikaSwitch(s.bargeIn, { catalog.setCallStyle(bargeIn = it) }, Modifier.testTag("call-barge-in"))
+                    IYoungSwitch(s.bargeIn, { catalog.setCallStyle(bargeIn = it) }, Modifier.testTag("call-barge-in"))
                 }
             }
         } else {
             GroupLabel(stringResource(R.string.call_mode_realtime_model))
             GroupCard(note = stringResource(R.string.call_mode_realtime_note)) {
                 val name = snapshot.nameOf(s.realtime)
-                ListRow(MikaIcons.Handset, stringResource(R.string.call_mode_realtime_model), name ?: stringResource(R.string.voice_hub_none),
+                ListRow(IYoungIcons.Handset, stringResource(R.string.call_mode_realtime_model), name ?: stringResource(R.string.voice_hub_none),
                     first = true, onClick = onOpenRealtime, modifier = Modifier.testTag("call-mode-realtime-model")) {
                     if (name == null) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
                     RowChevron()
@@ -299,11 +299,11 @@ private fun IdleHangup(minutes: Int, onChange: (Int) -> Unit) {
 private fun CustomIdleDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial.toString()) }
     val value = customIdleMinutes(text)
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.call_mode_idle_dialog_title)) },
         text = {
-            MikaTextField(
+            IYoungTextField(
                 text, { text = it.filter(Char::isDigit).take(3) },
                 modifier = Modifier.fillMaxWidth().testTag("call-idle-custom-input"),
                 singleLine = true,

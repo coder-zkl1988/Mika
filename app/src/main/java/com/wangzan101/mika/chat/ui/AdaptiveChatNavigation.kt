@@ -37,7 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.AdaptiveLayout
 import com.wangzan101.mika.ui.SplitHandleWidth
 import com.wangzan101.mika.ui.splitNavigationWidth
@@ -83,8 +83,8 @@ internal fun AdaptiveChatNavigation(
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.width(1.dp).fillMaxHeight().background(MikaTheme.colors.hair))
-                    Box(Modifier.width(3.dp).height(48.dp).background(MikaTheme.colors.ink3, RoundedCornerShape(2.dp)))
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(IYoungTheme.colors.hair))
+                    Box(Modifier.width(3.dp).height(48.dp).background(IYoungTheme.colors.ink3, RoundedCornerShape(2.dp)))
                 }
                 Box(Modifier.weight(1f).fillMaxHeight().clipToBounds().testTag("navigation-detail"), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = 840.dp).fillMaxSize()) { chat() }
@@ -98,7 +98,7 @@ internal fun AdaptiveChatNavigation(
             ModalNavigationDrawer(
                 drawerContent = { navigation() },
                 drawerState = requireNotNull(drawerState),
-                scrimColor = MikaTheme.colors.floatShadow.copy(alpha = 0.28f),
+                scrimColor = IYoungTheme.colors.floatShadow.copy(alpha = 0.28f),
             ) {
                 chat()
             }

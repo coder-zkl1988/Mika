@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +47,7 @@ class TerminalExtraKeysUiTest {
         onLongPressAlt: () -> Unit = {},
         onToggleMore: () -> Unit = {},
     ): @androidx.compose.runtime.Composable () -> Unit = {
-        MikaTheme {
+        IYoungTheme {
             ExtraKeys(
                 modifiers = modifiers,
                 moreExpanded = moreExpanded,

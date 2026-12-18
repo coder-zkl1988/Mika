@@ -3,7 +3,7 @@ package com.wangzan101.mika.cap.phonedata
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport
 import com.wangzan101.mika.core.screen.uistate.ActionResult
 import kotlinx.coroutines.runBlocking
@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class PhoneDataDeviceTest {
-    private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as MikaApp
+    private val app get() = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as IYoungApp
     private fun args(vararg p: Pair<String, Any>) = JsonObject(p.associate { (k, v) -> k to if (v is Number) JsonPrimitive(v) else JsonPrimitive(v.toString()) })
     private fun JsonObject.ok() = this["ok"]?.jsonPrimitive?.content == "true"
 
@@ -60,7 +60,7 @@ class PhoneDataDeviceTest {
 
         val rows = result["apps"]?.jsonArray.orEmpty().map { it.jsonObject }
         assertTrue("expected installed package storage rows", rows.isNotEmpty())
-        assertTrue("expected Mika in the current-user package scan", rows.any {
+        assertTrue("expected iYoung in the current-user package scan", rows.any {
             it["package"]?.jsonPrimitive?.content == app.packageName
         })
         assertTrue("results must be ranked by total bytes", rows.zipWithNext().all { (a, b) ->
@@ -69,7 +69,7 @@ class PhoneDataDeviceTest {
     }
 
     /**
-     * 读已装应用的权限被收回后照样补上再读到,不把只有 Mika 一项的列表当结果。
+     * 读已装应用的权限被收回后照样补上再读到,不把只有 iYoung 一项的列表当结果。
      * 收回运行时权限会杀掉 App 进程,所以「读取应用列表」这类厂商权限要在跑测试前由电脑收回:
      * `adb shell pm revoke <包名> com.android.permission.GET_INSTALLED_APPS`(系统没有这项权限时跳过这一步);
      * 「使用情况访问」在测试里先读一次(记下设过了)再关掉,看重试时会不会再设。
@@ -92,7 +92,7 @@ class PhoneDataDeviceTest {
             Log.i(TAG, "$kind after revoke -> ${r.toString().take(600)}")
             assertTrue(r.toString(), r.ok())
             val others = r["apps"]?.jsonArray.orEmpty().count { it.jsonObject["package"]?.jsonPrimitive?.content != pkg }
-            assertTrue("$kind must list apps other than Mika: $r", others > 0)
+            assertTrue("$kind must list apps other than iYoung: $r", others > 0)
         }
         if (vendor) assertTrue("vendor app-list permission granted again", app.checkSelfPermission(GET_INSTALLED_APPS) == android.content.pm.PackageManager.PERMISSION_GRANTED)
     }

@@ -9,11 +9,11 @@ import org.junit.Test
 class PhoneDataGrantTest {
     private val own = "com.wangzan101.mika"
 
-    @Test fun appListWithOnlyMikaIsNotASuccessfulRead() {
+    @Test fun appListWithOnlyIYoungIsNotASuccessfulRead() {
         for (list in listOf(listOf(own), emptyList())) {
             try {
                 requireOtherApps(list, own) { it }
-                fail("a list with no app but Mika must not count as read: $list")
+                fail("a list with no app but iYoung must not count as read: $list")
             } catch (_: SecurityException) {
             }
         }

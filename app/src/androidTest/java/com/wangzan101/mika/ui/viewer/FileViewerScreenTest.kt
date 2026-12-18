@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -37,7 +37,7 @@ class FileViewerScreenTest {
 
     private fun show(uri: Uri, name: String) {
         val kind = FileViewer.kindOf(context, uri, name)
-        compose.setContent { MikaTheme { FileViewerScreen(uri, name, kind, onBack = {}) } }
+        compose.setContent { IYoungTheme { FileViewerScreen(uri, name, kind, onBack = {}) } }
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("viewer.loading").fetchSemanticsNodes().isEmpty() }
     }
 

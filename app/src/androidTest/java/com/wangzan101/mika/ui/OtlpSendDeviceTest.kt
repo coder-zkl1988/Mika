@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.record.RunRecordStore
 import okhttp3.mockwebserver.MockResponse
@@ -35,7 +35,7 @@ class OtlpSendDeviceTest {
         val dir = Files.createTempDirectory(context.cacheDir.toPath(), "test-otlp").toFile()
         val runs = RunRecordStore(dir, { null }, keep = 1, clock = System::currentTimeMillis) { it }
         val runId = runs.open("OTLP test").use { it.runId }
-        val store = (context.applicationContext as MikaApp).detailedTraces.store
+        val store = (context.applicationContext as IYoungApp).detailedTraces.store
         try {
             val trace = store.start(runId)!!
             trace.event(RunEvent.TaskEnded(0, "succeeded", ""))

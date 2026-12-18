@@ -27,7 +27,7 @@ import kotlinx.serialization.json.putJsonArray
  *
  * 这些工具不动屏幕(offScreen),不经过手机/网页那套屏幕关卡;只给手机上、有用户的 UI 主任务,
  * 敏感动作还要在 execute 里用 [com.wangzan101.mika.core.tool.AskPort] 当次问用户。
- * 手机工具仍然不能碰 Mika 自己的包(见 ConfirmDecision.ownApp),这里不是绕过它,而是另一条正门。
+ * 手机工具仍然不能碰 iYoung 自己的包(见 ConfirmDecision.ownApp),这里不是绕过它,而是另一条正门。
  */
 internal interface SelfTool : AgentTool {
     override val offScreen: Boolean get() = true
@@ -41,7 +41,7 @@ private fun operate(ctx: ToolContext): SelfPort =
     ctx.config.selfOperate ?: error("self tools are only offered to UI tasks")
 
 /** 只读:自身状态。 */
-internal object MikaStatus : SelfTool {
+internal object IYoungStatus : SelfTool {
     override val verb = Verb.SelfStatus
     override val label = "查看自身状态"
     override val risk = Risk.Read
@@ -56,16 +56,16 @@ internal object MikaStatus : SelfTool {
     }
 }
 
-/** 打开 Mika 自己的一页;只改用户眼前的页面,不改任何设置。 */
-internal object MikaOpenScreen : SelfTool {
+/** 打开 iYoung 自己的一页;只改用户眼前的页面,不改任何设置。 */
+internal object IYoungOpenScreen : SelfTool {
     override val verb = Verb.SelfOpenScreen
-    override val label = "打开 Mika 的页面"
+    override val label = "打开 iYoung 的页面"
     override val risk = Risk.Write
     override val def = ToolDef(
         "mika_open_screen",
         Prompts.tool("mika_open_screen"),
         mapOf(
-            "screen" to str("Which Mika screen to open.", SelfScreen.entries.map { it.wire }),
+            "screen" to str("Which iYoung screen to open.", SelfScreen.entries.map { it.wire }),
             "note" to str("Optional short reason shown to the user, in the user's language."),
         ),
         listOf("screen"),
@@ -82,7 +82,7 @@ internal object MikaOpenScreen : SelfTool {
 }
 
 /** 用 App 内查看器打开工作区里的文件。 */
-internal object MikaOpenFile : SelfTool {
+internal object IYoungOpenFile : SelfTool {
     override val verb = Verb.SelfOpenFile
     override val label = "打开文件"
     override val risk = Risk.Write
@@ -109,7 +109,7 @@ internal object MikaOpenFile : SelfTool {
 }
 
 /** 给用户发一条通知;每任务最多 3 条。 */
-internal object MikaNotify : SelfTool {
+internal object IYoungNotify : SelfTool {
     override val verb = Verb.SelfNotify
     override val label = "发通知"
     override val risk = Risk.Write
@@ -119,7 +119,7 @@ internal object MikaNotify : SelfTool {
         mapOf(
             "title" to str("Short notification title, in the user's language."),
             "body" to str("What happened, in one or two sentences, in the user's language."),
-            "screen" to str("Optional Mika screen to open from the notification.", SelfScreen.entries.map { it.wire }),
+            "screen" to str("Optional iYoung screen to open from the notification.", SelfScreen.entries.map { it.wire }),
         ),
         listOf("title", "body"),
     )
@@ -142,7 +142,7 @@ internal object MikaNotify : SelfTool {
 }
 
 /** 写剪贴板;不读。 */
-internal object MikaCopy : SelfTool {
+internal object IYoungCopy : SelfTool {
     override val verb = Verb.SelfCopy
     override val label = "复制文字"
     override val risk = Risk.Write
@@ -163,7 +163,7 @@ internal object MikaCopy : SelfTool {
 }
 
 /** 在用户看得见的浏览器里打开一页;用户当次点头才开。 */
-internal object MikaOpenInBrowser : SelfTool {
+internal object IYoungOpenInBrowser : SelfTool {
     override val verb = Verb.SelfOpenBrowser
     override val label = "在浏览器里打开"
     override val risk = Risk.External
@@ -197,7 +197,7 @@ internal object MikaOpenInBrowser : SelfTool {
 }
 
 /** 用浏览器的默认搜索引擎搜索并打开结果页。 */
-internal object MikaSearchInBrowser : SelfTool {
+internal object IYoungSearchInBrowser : SelfTool {
     override val verb = Verb.SelfSearch
     override val label = "在浏览器里搜索"
     override val risk = Risk.External
@@ -230,7 +230,7 @@ internal object MikaSearchInBrowser : SelfTool {
 }
 
 /** 站点登记表:哪些已登录、哪些最近被验证码/风控拦过。只读。 */
-internal object MikaSites : SelfTool {
+internal object IYoungSites : SelfTool {
     override val verb = Verb.SelfSites
     override val label = "查看网站登录"
     override val risk = Risk.Read
@@ -258,7 +258,7 @@ internal object MikaSites : SelfTool {
 }
 
 /** 用户浏览器此刻的页面;只读。 */
-internal object MikaUserPage : SelfTool {
+internal object IYoungUserPage : SelfTool {
     override val verb = Verb.SelfUserPage
     override val label = "查看正在看的网页"
     override val risk = Risk.Read
@@ -281,8 +281,8 @@ internal object MikaUserPage : SelfTool {
     }
 }
 
-/** 打开「给 Mika 登录」页,让用户自己登录。 */
-internal object MikaLoginSite : SelfTool {
+/** 打开「给 iYoung 登录」页,让用户自己登录。 */
+internal object IYoungLoginSite : SelfTool {
     override val verb = Verb.SelfLogin
     override val label = "请你登录网站"
     override val risk = Risk.External
@@ -310,7 +310,7 @@ internal object MikaLoginSite : SelfTool {
 }
 
 /** 用户说登录好了:核对一次并记下登录状态。 */
-internal object MikaConfirmLogin : SelfTool {
+internal object IYoungConfirmLogin : SelfTool {
     override val verb = Verb.SelfConfirmLogin
     override val label = "核对登录"
     override val risk = Risk.Write
@@ -324,7 +324,7 @@ internal object MikaConfirmLogin : SelfTool {
 }
 
 /** 常用网站:list / add / remove;改动可逆,不要当次同意。 */
-internal object MikaFavorites : SelfTool {
+internal object IYoungFavorites : SelfTool {
     override val verb = Verb.SelfFavorites
     override val label = "常用网站"
     override val risk = Risk.Write
@@ -367,7 +367,7 @@ internal object MikaFavorites : SelfTool {
 
 internal object SelfGroup {
     val tools: List<AgentTool> = listOf(
-        MikaStatus, MikaOpenScreen, MikaOpenFile, MikaNotify, MikaCopy,
-        MikaOpenInBrowser, MikaSearchInBrowser, MikaSites, MikaUserPage, MikaLoginSite, MikaConfirmLogin, MikaFavorites,
+        IYoungStatus, IYoungOpenScreen, IYoungOpenFile, IYoungNotify, IYoungCopy,
+        IYoungOpenInBrowser, IYoungSearchInBrowser, IYoungSites, IYoungUserPage, IYoungLoginSite, IYoungConfirmLogin, IYoungFavorites,
     )
 }

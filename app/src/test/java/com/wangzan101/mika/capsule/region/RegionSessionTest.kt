@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * 胶囊收起或拆掉(锁屏、熄屏、全屏 App、Mika 到前台、关胶囊都走 hide)时,正在进行的框选要一起结束:
+ * 胶囊收起或拆掉(锁屏、熄屏、全屏 App、iYoung 到前台、关胶囊都走 hide)时,正在进行的框选要一起结束:
  * 冻结帧关掉,框选自己的收尾照常跑(恢复藏起的浮层、截屏标记复位),不再往下挂选区。
  */
 @OptIn(ExperimentalCoroutinesApi::class)

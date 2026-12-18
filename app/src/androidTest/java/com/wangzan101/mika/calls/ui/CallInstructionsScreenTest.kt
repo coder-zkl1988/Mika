@@ -16,7 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.calls.instructions.CallInstruction
 import com.wangzan101.mika.calls.instructions.CallInstructionBackend
 import com.wangzan101.mika.calls.instructions.CallInstructionStore
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,7 +34,7 @@ class CallInstructionsScreenTest {
         override fun write(value: String): Boolean { this.value = value; return true }
     }, newId = { "rule-1" })
 
-    private fun show() = compose.setContent { MikaTheme(dark = false) { CallInstructionsScreen(store) {} } }
+    private fun show() = compose.setContent { IYoungTheme(dark = false) { CallInstructionsScreen(store) {} } }
 
     private fun waitForTag(tag: String) =
         compose.waitUntil(5_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }

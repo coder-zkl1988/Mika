@@ -22,7 +22,7 @@ import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.VideoSettings
 import com.wangzan101.mika.settings.connect
 import com.wangzan101.mika.core.model.ListedModel
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -65,7 +65,7 @@ class MediaServiceScreenTest {
 
     @Test fun withNoImageProviderItListsVendorsAndAddProviderOpensTheFilteredDirectory() {
         val asked = mutableListOf<VendorDirectoryRequest.Ask>()
-        compose.setContent { MikaTheme { ImageModelScreen(store(), onBack = {}, onAsk = { asked += it }) } }
+        compose.setContent { IYoungTheme { ImageModelScreen(store(), onBack = {}, onAsk = { asked += it }) } }
         compose.onNodeWithTag("image-none").assertIsSelected()
         compose.onNodeWithTag("unconnected-zhipu").performScrollTo()
         compose.onNodeWithTag("media-add-provider").performScrollTo().performClick()
@@ -75,7 +75,7 @@ class MediaServiceScreenTest {
     @Test fun aConnectedProvidersImageModelsArePickedDirectly() {
         val s = store()
         s.connect("智谱", ProviderConfig.Kind.OpenAiCompat, "https://open.bigmodel.cn/api/paas/v4", "key", emptyList<ListedModel>())
-        compose.setContent { MikaTheme { ImageModelScreen(s, onBack = {}) } }
+        compose.setContent { IYoungTheme { ImageModelScreen(s, onBack = {}) } }
         compose.onNodeWithTag("unconnected-bailian").assertDoesNotExist()
         compose.onNodeWithTag("media-try").assertDoesNotExist()
         compose.onNodeWithTag("media-model-cogview-4-250304").performScrollTo().performClick()
@@ -91,7 +91,7 @@ class MediaServiceScreenTest {
         prefs.edit().putString("image_settings",
             """{"services":[{"id":"${service.id}","name":"${service.name}","baseUrl":"${service.baseUrl}","protocol":"${service.protocol.wire}"}]}""",
         ).commit()
-        compose.setContent { MikaTheme { ImageModelScreen(store(), onBack = {}) } }
+        compose.setContent { IYoungTheme { ImageModelScreen(store(), onBack = {}) } }
         compose.onNodeWithText("relay.example.com").assertExists()
         compose.onNodeWithTag("media-manual-${service.id}").performScrollTo().performTextInput("flux")
         compose.onNodeWithTag("media-manual-use-${service.id}").performClick()
@@ -104,7 +104,7 @@ class MediaServiceScreenTest {
     }
 
     @Test fun klingHasItsOwnKeyPageAndItsFirstModelIsSelected() {
-        compose.setContent { MikaTheme { VideoModelScreen(store(), onBack = {}) } }
+        compose.setContent { IYoungTheme { VideoModelScreen(store(), onBack = {}) } }
         compose.onNodeWithTag("video-none").assertIsSelected()
         compose.onNodeWithTag("unconnected-kling").performScrollTo().performClick()
         compose.onNodeWithTag("video-vendor-key").performTextInput("kling-key")

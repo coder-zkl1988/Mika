@@ -41,11 +41,11 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.SearchField
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -122,7 +122,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
             val enabled = state?.enabled == true
             val notification = f.on.notification != null
             val apps = shownApps(state, f)
-            val c = MikaTheme.colors
+            val c = IYoungTheme.colors
             val (detail, detailColor) = when {
                 notification && enabled && !v.authorized -> stringResource(R.string.miniapp_feed_no_access) to c.warn
                 notification -> stringResource(R.string.miniapp_feed_pick_apps) to c.accent
@@ -135,7 +135,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
                 modifier = Modifier.testTag("miniapp-feed-${f.id}"),
             ) {
                 when (feedControl(notification, enabled, v.authorized)) {
-                    FeedControl.Switch -> MikaSwitch(
+                    FeedControl.Switch -> IYoungSwitch(
                         enabled,
                         { on ->
                             change {
@@ -146,7 +146,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
                         Modifier.testTag("miniapp-feed-switch-${f.id}"),
                         enabled = !busy,
                     )
-                    FeedControl.GrantAccess -> MikaButton(
+                    FeedControl.GrantAccess -> IYoungButton(
                         stringResource(R.string.miniapp_feed_grant), { openListenerSettings(context) },
                         Modifier.testTag("miniapp-feed-grant-${f.id}"), kind = ButtonKind.Tonal, size = ButtonSize.Small,
                     )
@@ -208,8 +208,8 @@ private fun days(weekdays: List<Int>): String = weekdays.filter { it in 1..7 }.d
     .joinToString(", ") { DayOfWeek.of(it).getDisplayName(TextStyle.SHORT, uiLocale()) }
 
 /**
- * Mika 有没有通知使用权。直接问通知服务（和 ProactiveRuntime.authorized 同一个判断），
- * 不经 `MikaApp.proactive`：那会把主动能力的运行时建起来，只是看一眼面板不该有这个副作用。
+ * iYoung 有没有通知使用权。直接问通知服务（和 ProactiveRuntime.authorized 同一个判断），
+ * 不经 `IYoungApp.proactive`：那会把主动能力的运行时建起来，只是看一眼面板不该有这个副作用。
  */
 private fun listenerAccess(context: Context): Boolean = runCatching {
     context.getSystemService(NotificationManager::class.java)
@@ -217,7 +217,7 @@ private fun listenerAccess(context: Context): Boolean = runCatching {
 }.getOrDefault(false)
 
 /**
- * 去系统的通知使用权页。先启用监听组件：它默认是停用的，主动能力没开过时那一页里没有 Mika。启用只是一次组件状态的改动，
+ * 去系统的通知使用权页。先启用监听组件：它默认是停用的，主动能力没开过时那一页里没有 iYoung。启用只是一次组件状态的改动，
  * 不读盘，在点按钮的线程上做。
  */
 private fun openListenerSettings(context: Context) {
@@ -243,7 +243,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
         value = withContext(Dispatchers.IO) { runCatching { launcherApps(context, chosen) }.getOrDefault(emptyList()) }
     }
     MiniAppSheet(stringResource(R.string.miniapp_feed_apps_title), "miniapp-feed-apps", onDismiss) {
-        val c = MikaTheme.colors
+        val c = IYoungTheme.colors
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             SearchField(query, { query = it }, stringResource(R.string.search), onClear = { query = "" })
         }
@@ -251,7 +251,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
             null, stringResource(R.string.miniapp_feed_apps_any), first = true,
             onClick = { picked = emptyList() }, modifier = Modifier.testTag("miniapp-feed-apps-any"),
         ) {
-            if (picked.isEmpty()) Icon(MikaIcons.Check, null, Modifier.size(20.dp), tint = c.accent)
+            if (picked.isEmpty()) Icon(IYoungIcons.Check, null, Modifier.size(20.dp), tint = c.accent)
         }
         val q = query.trim()
         apps.orEmpty().filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) || it.pkg.contains(q, ignoreCase = true) }.forEach { a ->
@@ -261,16 +261,16 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
                 onClick = { picked = if (on) picked - a.pkg else picked + a.pkg },
                 modifier = Modifier.testTag("miniapp-feed-app-${a.pkg}"),
             ) {
-                if (on) Icon(MikaIcons.Check, null, Modifier.size(20.dp), tint = c.accent)
+                if (on) Icon(IYoungIcons.Check, null, Modifier.size(20.dp), tint = c.accent)
             }
         }
         Box(Modifier.fillMaxWidth().padding(16.dp)) {
-            MikaButton(stringResource(R.string.done), { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
+            IYoungButton(stringResource(R.string.done), { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
         }
     }
 }
 
-/** 桌面上能打开的应用（不含 Mika 自己）加上 [chosen] 里的，按名字排。 */
+/** 桌面上能打开的应用（不含 iYoung 自己）加上 [chosen] 里的，按名字排。 */
 private fun launcherApps(context: Context, chosen: List<String>): List<PickApp> {
     val pm = context.packageManager
     val launchable = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)

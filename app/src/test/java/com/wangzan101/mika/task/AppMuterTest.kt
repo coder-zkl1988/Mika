@@ -251,7 +251,7 @@ class AppMuterTest {
         assertNull(store.saved)
     }
 
-    // #1049:已静的 App 不论怎么到了用户主屏上(自己打开、挪过去、任务暂停中),都还它声音;回到 Mika 屏上再静
+    // #1049:已静的 App 不论怎么到了用户主屏上(自己打开、挪过去、任务暂停中),都还它声音;回到 iYoung 屏上再静
     @Test fun mutedAppsShownOnMainGetSoundBackAndAreMutedAgainWhenBack() {
         audio.modes["qq.app"] = "allow"
         audio.modes["video.app@10"] = "allow"

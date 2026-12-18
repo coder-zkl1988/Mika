@@ -15,7 +15,7 @@ class CrashRecords(private val dir: File, private val clock: () -> Long = System
         Crash("crash", true),
         Anr("anr", true),
         Native("native", true),
-        /** 系统内存紧被杀:不是 Mika 自己出错,只记下来,不算连着崩。 */
+        /** 系统内存紧被杀:不是 iYoung 自己出错,只记下来,不算连着崩。 */
         LowMemory("lowmemory", false),
     }
 

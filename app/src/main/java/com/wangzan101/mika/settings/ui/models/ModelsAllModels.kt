@@ -1,7 +1,7 @@
 package com.wangzan101.mika.settings.ui.models
 
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,7 +48,7 @@ import com.wangzan101.mika.settings.ModelOption
 import com.wangzan101.mika.settings.ModelOptions
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.ui.components.BarIconButton
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.Hairline
@@ -61,11 +61,11 @@ import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 「<服务商> · 全部模型」:搜索框固定在顶栏下面,列表只在下面滚(模型多时按需排版);右上角刷新重新列一次。
@@ -73,7 +73,7 @@ import com.wangzan101.mika.ui.theme.MikaType
  */
 @Composable
 fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActions, onBack: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var filter by rememberSaveable { mutableStateOf("") }
     var using by remember { mutableStateOf<String?>(null) }
     val state = ui.listing[p.id]
@@ -82,8 +82,8 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
     val shown = all.filter { q.isEmpty() || it.id.contains(q, ignoreCase = true) }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), MikaIcons.Back, onBack, stringResource(R.string.back), right = {
-                BarIconButton(MikaIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
+            TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), IYoungIcons.Back, onBack, stringResource(R.string.back), right = {
+                BarIconButton(IYoungIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
             })
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp)) {
                 SearchField(filter, { filter = it }, ModelsCopy.FILTER_HINT, Modifier.testTag("all-models-filter"))
@@ -114,7 +114,7 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
 
 /** 一张卡拆成懒加载的行时,每行的圆角:首行上圆、末行下圆。 */
 private fun rowShape(i: Int, n: Int): RoundedCornerShape {
-    val r = MikaRadius.Card
+    val r = IYoungRadius.Card
     return RoundedCornerShape(topStart = if (i == 0) r else 0.dp, topEnd = if (i == 0) r else 0.dp,
         bottomStart = if (i == n - 1) r else 0.dp, bottomEnd = if (i == n - 1) r else 0.dp)
 }
@@ -129,7 +129,7 @@ internal fun ModelListRow(o: ModelOption, roles: List<ModelRole>, first: Boolean
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(o.id, style = ModelIdStyle, color = MikaTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(o.id, style = ModelIdStyle, color = IYoungTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.padding(top = 4.dp)) { Tags(o, accent = false) }
             }
             roles.forEach { StatusPill(ModelsCopy.roleName(it), PillTone.Accent) }
@@ -145,17 +145,17 @@ internal fun ModelListRow(o: ModelOption, roles: List<ModelRole>, first: Boolean
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: ProviderDetailActions, onDismiss: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val option = ui.options(p).firstOrNull { it.id == model }
     val chatCapable = option != null
     val pick = ui.manualPick[p.id]
     val running = pick == ListState.Running
     // 上次在别处保存、试调用的结果不带进来
     LaunchedEffect(p.id, model) { actions.clearPick() }
-    MikaSheet(onDismissRequest = onDismiss) {
+    IYoungSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp).testTag("use-as")) {
             Text(model, Modifier.padding(horizontal = 16.dp), style = ModelIdStyle, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(ModelsCopy.useAsSubtitle(ModelsCopy.providerName(p)), Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp), style = MikaType.Caption, color = c.ink3)
+            Text(ModelsCopy.useAsSubtitle(ModelsCopy.providerName(p)), Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp), style = IYoungType.Caption, color = c.ink3)
             if (chatCapable) {
                 ModelRole.entries.forEachIndexed { i, role ->
                     val on = ui.picked(role, p.id, model)
@@ -178,7 +178,7 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
                 val usedForVision = ModelRole.Vision in ui.rolesOf(p.id, model)
                 val sees = ModelOptions.seesImages(o.capabilities.vision, o.visionByUser, usedForVision)
                 ListRow(null, ModelsCopy.SEES_IMAGES, ModelsCopy.seesNote(o, usedForVision)) {
-                    MikaSwitch(sees, { actions.setVision(model, it) }, Modifier.testTag("model-sees-images"))
+                    IYoungSwitch(sees, { actions.setVision(model, it) }, Modifier.testTag("model-sees-images"))
                 }
             }
             if (p.supportsServiceTier(model)) {
@@ -201,7 +201,7 @@ private fun ModelSpeedControl(selected: OpenAiServiceTier?, onSelect: (OpenAiSer
         RowValue(serviceTierLabel(selected))
         RowChevron()
     }
-    if (open) MikaDialog(
+    if (open) IYoungDialog(
         onDismissRequest = { open = false },
         title = { Text(title) },
         text = {
@@ -212,7 +212,7 @@ private fun ModelSpeedControl(selected: OpenAiServiceTier?, onSelect: (OpenAiSer
                         if (onSelect(tier)) open = false else saveFailed = true
                     })
                 }
-                if (saveFailed) FooterNote(stringResource(R.string.model_context_save_failed), color = MikaTheme.colors.bad)
+                if (saveFailed) FooterNote(stringResource(R.string.model_context_save_failed), color = IYoungTheme.colors.bad)
             }
         },
         confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },

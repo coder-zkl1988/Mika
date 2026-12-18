@@ -36,7 +36,7 @@ class SelfCheckScreenTest {
         compose.setContent {
             SelfCheckContent(
                 state, busy, onStart = { calls += "start" }, onCancel = { calls += "cancel" },
-                onCopy = { calls += "copy" }, onGithub = { calls += "github" }, onBack = { calls += "back" },
+                onCopy = { calls += "copy" }, onBack = { calls += "back" },
             )
         }
     }
@@ -63,14 +63,14 @@ class SelfCheckScreenTest {
     }
 
     @Test
-    fun endedShowsReportAndBothButtons() {
+    fun endedShowsReportWithLocalCopyOnly() {
         val results = SelfCheck.entries.map { CheckResult(it, CheckStatus.Pass, "ok") }.toMutableList()
         results[SelfCheck.STAYS_ALIVE.ordinal] = CheckResult(SelfCheck.STAYS_ALIVE, CheckStatus.Fail, "frames stopped after 6 s", Advice.FramesStopped)
         show(SelfCheckState(SelfCheckState.Phase.Done, results, facts, 40_000))
         compose.onNodeWithText(SelfCheckCopy.advice(Advice.FramesStopped)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("selfcheck-report").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("selfcheck-copy").performScrollTo().performClick()
-        compose.onNodeWithTag("selfcheck-github").performScrollTo().performClick()
-        assertEquals(listOf("copy", "github"), calls)
+        compose.onNodeWithTag("selfcheck-github").assertDoesNotExist()
+        assertEquals(listOf("copy"), calls)
     }
 }

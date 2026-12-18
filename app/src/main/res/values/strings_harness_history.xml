@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Synced chats</string>
+    <string name="harness_choose">Choose a local chat</string>
+    <string name="harness_select_notice">Sync this chat and its original attachments with your other devices on this account. The original stays here.</string>
+    <string name="harness_empty">New enterprise chats appear here. Older chats stay local until you select them.</string>
+    <string name="harness_sync">Sync</string>
+    <string name="harness_pending">Waiting to sync</string>
+    <string name="harness_remove">Remove cloud copy</string>
+    <string name="harness_remove_notice">This removes the chat and its attachments from the cloud and clears synced copies. Original local chats and files you saved separately will remain.</string>
+    <string name="harness_sync_error">Sync incomplete. Check your connection and original files, then refresh.</string>
+    <string name="harness_history_disabled">This server does not support chat sync yet.</string>
+    <string name="harness_file_error">Could not open or save the original file.</string>
+    <string name="harness_download_help">Tap a file to open it offline after download. Use the download button to save a separate copy.</string>
+    <string name="harness_offline">Offline. Showing saved chats. Sync will retry when you reconnect.</string>
+    <string name="harness_deleting">Removal pending. Cloud files will be deleted when sync completes.</string>
+</resources>

@@ -34,7 +34,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.browser.ui.findActivity
 
 internal val LocalAdaptiveLayout = staticCompositionLocalOf { AdaptiveLayout(PaneBounds(0f, 0f, 0f, 0f)) }
@@ -78,7 +78,7 @@ internal fun AdaptiveWindow(navigation: Boolean = false, content: @Composable ()
         val bottom = (height / scale - pane.bottom).coerceAtLeast(0f).dp
         // 单栏没有折痕时，继续由原页面自行处理系统栏与键盘。
         val protection = if (layout.hasNavigation || pane != PaneBounds(0f, 0f, width / scale, height / scale)) {
-            Modifier.background(MikaTheme.colors.bg).windowInsetsPadding(bars)
+            Modifier.background(IYoungTheme.colors.bg).windowInsetsPadding(bars)
                 .absolutePadding(left = pane.left.dp, top = pane.top.dp, right = right, bottom = bottom)
                 .consumeWindowInsets(PaddingValues(top = pane.top.dp, bottom = bottom)).clipToBounds()
         } else Modifier

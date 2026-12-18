@@ -141,7 +141,7 @@ class EvalRunTest {
         DeviceSupport.service()
         val model = ProviderStore.get(context).configFor(ModelRole.Main)?.model ?: error("no main model configured")
         val probes = EvalProbes(DeviceSupport::sh, File(ext, "eval/logged-in.txt"))
-        val runs = (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords
+        val runs = (context.applicationContext as com.wangzan101.mika.IYoungApp).runRecords
 
         val parallel = args.getString("evalParallel")?.toInt() ?: 1
         val variants = args.getString("evalVariants") == "on"

@@ -92,13 +92,13 @@ class RepoRulesTest {
     // ── 界面 ──
 
     /**
-     * 弹窗、底部面板、输入框、按钮用 ui/components/ 里的统一组件(MikaDialog、MikaSheet / ActionSheet、MikaTextField、MikaButton),
+     * 弹窗、底部面板、输入框、按钮用 ui/components/ 里的统一组件(IYoungDialog、IYoungSheet / ActionSheet、IYoungTextField、IYoungButton),
      * 不在页面里直接用 Material 的原件:原件带着 Material 默认的圆角、底色、描边,页面之间就对不上了。
      * 统一组件自己用原件实现,所以 ui/components/ 不查。
      */
-    @Test fun pagesUseMikaComponents() {
+    @Test fun pagesUseIYoungComponents() {
         val baseline = setOf(
-            // 拨号盘的圆形按键,MikaButton 没有这种形状
+            // 拨号盘的圆形按键,IYoungButton 没有这种形状
             "calls/ui/CallDialPad.kt",
         )
         val raw = Regex("""(?<![\w.])(AlertDialog|ModalBottomSheet|OutlinedTextField|TextField|OutlinedButton|Button|FilledTonalButton|ElevatedButton)\(""")
@@ -109,8 +109,8 @@ class RepoRulesTest {
             codeLines(f).filter { raw.containsMatchIn(it.value) }.map { "${it.index + 1}".let { n -> "${f.relativeTo(app).invariantSeparatorsPath}:$n" } }
         }.toList()
         assertTrue(
-            "页面直接用了 Material 原件,改用 ui/components/ 的统一组件:AlertDialog → MikaDialog,ModalBottomSheet → MikaSheet(选项列表用 ActionSheet)," +
-                "OutlinedTextField / TextField → MikaTextField,Button / OutlinedButton → MikaButton:\n" + bad.joinToString("\n"),
+            "页面直接用了 Material 原件,改用 ui/components/ 的统一组件:AlertDialog → IYoungDialog,ModalBottomSheet → IYoungSheet(选项列表用 ActionSheet)," +
+                "OutlinedTextField / TextField → IYoungTextField,Button / OutlinedButton → IYoungButton:\n" + bad.joinToString("\n"),
             bad.isEmpty(),
         )
     }

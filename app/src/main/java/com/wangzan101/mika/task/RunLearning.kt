@@ -185,7 +185,7 @@ class RunLearning(
 
     /**
      * 这次动过手、有知识条目的每个 App 各判一次;同一个 App 已有待确认的修订就不再起草。
-     * 起草好直接进试用(Mika 自己管:用它办成转正、办砸归档,见 AppKnowledgeTrial),不在界面上问用户,也不写进结果卡片。
+     * 起草好直接进试用(iYoung 自己管:用它办成转正、办砸归档,见 AppKnowledgeTrial),不在界面上问用户,也不写进结果卡片。
      */
     private suspend fun draftApps(a: RunAftermath, events: List<RunEvent>) {
         val drafter = appDrafter ?: return

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.discord
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.channel.PendingChannelMessage
@@ -59,7 +59,7 @@ class DiscordStore internal constructor(
         runCatching { File(dir, "unlock.json").delete() }
     }
 
-    /** 群里 @Mika 的开关;主人是绑定的那个用户。 */
+    /** 群里 @iYoung 的开关;主人是绑定的那个用户。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { _account.value?.ownerUserId }
 
     @Synchronized fun current(): DiscordAccount? = _account.value
@@ -157,7 +157,7 @@ class DiscordStore internal constructor(
     private fun readAccount(): DiscordAccount? = runCatching {
         if (!accountFile.isFile) return@runCatching null
         json.decodeFromString(DiscordAccount.serializer(), cipher.decrypt(accountFile.readBytes()).decodeToString())
-    }.onFailure { MikaLog.w(TAG, "Failed to read discord account", it) }.getOrNull()
+    }.onFailure { IYoungLog.w(TAG, "Failed to read discord account", it) }.getOrNull()
 
     private fun readState(): DiscordState = runCatching {
         if (!stateFile.isFile) return@runCatching DiscordState()

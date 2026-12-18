@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.safety.gate.ConfirmationGate
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
@@ -13,7 +13,7 @@ import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.phone.setup.RootShell
 import com.wangzan101.mika.cap.root.RootCommands
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.agent.AgentLoop
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.agent.TaskState
@@ -72,14 +72,14 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     // 外部 MCP server 只在主任务接;子任务/条件检查/评测不接,避免绕过父任务审批、影响评测可复现
     if (!conditionCheck && !guest) {
         // 连上的当场归 resources:收尾(含取消、失败、连到一半被停)关作用域时一起关,stdio server 的进程和沙箱租约跟着放掉
-        mcpConnections = (service.application as MikaApp).mcpServers.connectionsFor(
+        mcpConnections = (service.application as IYoungApp).mcpServers.connectionsFor(
             resources,
             com.wangzan101.mika.mcp.ConversationMcpResultStore(SandboxDirs(service), workspaceKey),
             workspaceKey.wire,
         )
         // 连接失败、超过总时限没连上的只在任务卡片上提示一句,不打断任务;详情在设置页的健康状态里
         mcpConnections?.failures?.takeIf { it.isNotEmpty() }?.let { failures ->
-            val store = (service.application as MikaApp).mcpServers
+            val store = (service.application as IYoungApp).mcpServers
             val names = store.servers.value.associate { it.id to it.name }
             (runState._state.value as? TaskState.Running)?.let {
                 publish(it.copy(note = tr(R.string.mcp_servers_run_failed, failures.joinToString(", ") { f -> names[f.first] ?: f.first })))
@@ -91,16 +91,16 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     // 插件:环境变量、工具规格、提示词钩子共用同一个脚本入口
     val pluginRunner = com.wangzan101.mika.plugin.PluginScriptRunner(
         envProvider = { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
-    val pluginTools = (service.application as MikaApp).plugins.toolSpecs()
+    val pluginTools = (service.application as IYoungApp).plugins.toolSpecs()
     val promptHook = com.wangzan101.mika.plugin.PluginPromptHook(
-        (service.application as MikaApp).plugins, pluginRunner, { model.name },
+        (service.application as IYoungApp).plugins, pluginRunner, { model.name },
         { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
     // 小应用(设计稿 §10.1):不是条件检查就装上;存好、写进去之后对话里画卡片(run::addMiniApp)。
     // 子任务也拿这一份:它的 RunSpec 只读,只剩 miniapp_open、miniapp_query,范围跟着父任务。取不到就当没有,不挡任务
     val miniApps = runCatching {
         val apps = com.wangzan101.mika.miniapp.MiniApps
         if (apps.toolsWanted(conditionCheck)) apps.get(service).taskPort(this::addMiniApp) else null
-    }.onFailure { MikaLog.w(TaskRun.TAG, "mini apps unavailable for this task", it) }.getOrNull()
+    }.onFailure { IYoungLog.w(TaskRun.TAG, "mini apps unavailable for this task", it) }.getOrNull()
     val searchSettings = com.wangzan101.mika.settings.WebSearchSettings.get(service)
     // 看图模型主任务和子代理共用一份:子代理也能看图,发给模型的图也按同一编码
     val visionService = vision?.let {
@@ -133,17 +133,17 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 // 子任务也过付款关卡,子任务里花钱的一步一律不做
                 confirmations = ConfirmationGate(),
                 promptTransform = { promptHook.transform(it) },
-                // 子任务也操作手机(一次只派一个时,见 SpawnAgent):和主任务同一道每步关卡,也不碰 Mika 自己的界面
+                // 子任务也操作手机(一次只派一个时,见 SpawnAgent):和主任务同一道每步关卡,也不碰 iYoung 自己的界面
                 gate = gate?.let { g -> stepGate(ph, g) { childTools.surface } } ?: {}, selfPackage = service.packageName,
                 reviewFinalAnswer = false, flags = speed, outwardPacing = pace.outwardPacing(), personaLabel = personaLabel)
         },
-        store = (service.application as MikaApp).childRuns,
+        store = (service.application as IYoungApp).childRuns,
         ownerAlive = { job?.isActive == true },
     ).also { children = it } else null
     // 自身端口:只给手机上的 UI 主任务;子任务、条件检查、定时、渠道、MCP 都没有。
-    // 状态只读工具一直给;操作类工具等用户打开「允许 Mika 操作自己的界面」。
+    // 状态只读工具一直给;操作类工具等用户打开「允许 iYoung 操作自己的界面」。
     val selfPort = if (allowed.selfPort && !conditionCheck) {
-        (service.application as? MikaApp)?.let { app -> com.wangzan101.mika.self.AndroidSelfPort(app, conversationId, key) }
+        (service.application as? IYoungApp)?.let { app -> com.wangzan101.mika.self.AndroidSelfPort(app, conversationId, key) }
     } else null
     val deviceImports = if (allowed.deviceImports && !runSpec.readOnly) {
         DeviceWorkspaceImports(SandboxDirs(service), sandbox::freeBytes, DeviceImportStore.get(service),
@@ -157,9 +157,9 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     } else null
     val tools = toolDispatcher(accessedPhone, model.capabilities.vision, catalog, recordFrames = true,
         vision = visionService,
-        phoneData = (service.application as MikaApp).phoneData.takeIf { !conditionCheck },
+        phoneData = (service.application as IYoungApp).phoneData.takeIf { !conditionCheck },
         mediaImporter = mediaImports?.takeIf { !conditionCheck }?.let { imports ->
-            val phoneData = (service.application as MikaApp).phoneData
+            val phoneData = (service.application as IYoungApp).phoneData
             com.wangzan101.mika.core.cap.phonedata.MediaImporter { id, workspace ->
                 val (uri, name) = phoneData.mediaSource(id)
                 imports.fromMedia(uri.toString(), name, workspace) {
@@ -167,8 +167,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 }
             }
         },
-        phoneCalls = (service.application as MikaApp).callPort.takeIf {
-            !conditionCheck && (service.application as MikaApp).calls.settings.state.value.enabled
+        phoneCalls = (service.application as IYoungApp).callPort.takeIf {
+            !conditionCheck && (service.application as IYoungApp).calls.settings.state.value.enabled
         },
         // settings_list、settings_set 一直给;能改的只有 SelfConfigImpl 列出的几项可逆偏好
         selfConfig = com.wangzan101.mika.settings.SelfConfigImpl(FeatureFlags.get(service)),
@@ -232,24 +232,24 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         // 用户在对话里给链接时导入别人的技能(进待确认)
         skillFetch = com.wangzan101.mika.skills.SkillSources.fetch,
         // 这个对话之前几轮的运行记录(只读;history_read 只认 runSpec 里这个对话的轮次)
-        runRecords = (service.application as MikaApp).runRecords.reader(),
+        runRecords = (service.application as IYoungApp).runRecords.reader(),
         // 这两天的通知原文和存着的各天、各周、各月的归纳(主动能力攒下的):给机主自己的任务;主动能力没开时不去碰它
         notices = if (allowed.notices && !conditionCheck && FeatureFlags.get(service).proactive()) {
-            (service.application as MikaApp).proactive.noticeSource()
+            (service.application as IYoungApp).proactive.noticeSource()
         } else null,
         // 机主结果推送:机主绑了渠道就给机主自己的任务,发不发由模型按用户的话定;绑定快照、复查与同文幂等都在发送器一侧
         channelOwner = if (allowed.channelOwner && !conditionCheck) {
-            AndroidChannelOwnerPort(service.application as MikaApp, key).takeIf { it.channels().isNotEmpty() }
+            AndroidChannelOwnerPort(service.application as IYoungApp, key).takeIf { it.channels().isNotEmpty() }
         } else null,
         mcpServers = mcpEndpoints(),
         // 仅用户明确配置并启用时提供通用搜索;否则继续用浏览器搜索。
         webSearch = searchSettings.service(),
         // 不开浏览器读网页:一直给(直接取);网页搜索选了 Ollama 时先经 Ollama 取
         webFetch = searchSettings.fetch(),
-        // 已 root 的手机上用户打开了「允许 Mika 执行 root 命令」才登记 root 工具(子任务、条件检查不给)
+        // 已 root 的手机上用户打开了「允许 iYoung 执行 root 命令」才登记 root 工具(子任务、条件检查不给)
         root = phoneServices.shellManager.root.takeIf { !conditionCheck && it.commandsAllowed() }
             ?.let { r -> RootCommands(RootShell::su, r::commandsAllowed) { a -> if (a == null) r.suGone() else r.commandsDenied(a) } },
-        // 看/操作 Mika 自己:有自身端口(手机 UI 主任务)就都给
+        // 看/操作 iYoung 自己:有自身端口(手机 UI 主任务)就都给
         self = selfPort,
         selfOperate = selfPort,
         pluginTools = pluginTools, pluginScriptRunner = pluginRunner,

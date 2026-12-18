@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.enterprise.harnessModelLabel
+import com.wangzan101.mika.enterprise.isHarness
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -27,9 +29,9 @@ import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 class RolePickerActions(
     /** (服务商 id, 模型名) */
@@ -63,7 +65,7 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
     exclude: ((String, String) -> Boolean)? = null,
     clearAction: (() -> Unit)? = null, clearSelected: Boolean = false,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val providers = ui.providers
     val groups = providers.map { p -> p to ui.options(p) }
     Page(titleOverride ?: ModelsCopy.roleName(role), onBack) {
@@ -85,7 +87,7 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
                 }
             }
             GroupCard(Modifier.padding(top = 8.dp)) {
-                ListRow(MikaIcons.Plus, ModelsCopy.GROUPS, first = true, titleColor = c.ink, tone = TileTone.Accent, onClick = actions.manageGroups)
+                ListRow(IYoungIcons.Plus, ModelsCopy.GROUPS, first = true, titleColor = c.ink, tone = TileTone.Accent, onClick = actions.manageGroups)
             }
         }
         val fixed = fixedChoices(role)
@@ -116,7 +118,7 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
         )
         if (providers.isEmpty()) FooterNote(ModelsCopy.ROLE_EMPTY)
         GroupCard(Modifier.padding(top = 8.dp), note = ModelsCopy.PICKER_NOTE) {
-            ListRow(MikaIcons.Plus, ModelsCopy.ADD_PROVIDER, first = true, titleColor = c.ink, tone = TileTone.Accent, onClick = actions.addProvider)
+            ListRow(IYoungIcons.Plus, ModelsCopy.ADD_PROVIDER, first = true, titleColor = c.ink, tone = TileTone.Accent, onClick = actions.addProvider)
         }
     }
 }
@@ -133,7 +135,7 @@ internal fun ModelPickerRows(
     manualState: Map<String, ListState> = emptyMap(),
     listing: Map<String, ListState> = emptyMap(),
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var filter by rememberSaveable { mutableStateOf("") }
     val q = filter.trim()
     if (groups.sumOf { it.second.size } > FILTER_FROM) {
@@ -144,7 +146,7 @@ internal fun ModelPickerRows(
     }
     var anyShown = false
     groups.forEach { (provider, options) ->
-        val shown = options.filter { (q.isEmpty() || it.id.contains(q, ignoreCase = true)) && exclude?.invoke(provider.id, it.id) != true }
+        val shown = options.filter { (q.isEmpty() || it.id.contains(q, ignoreCase = true) || it.displayName.contains(q, ignoreCase = true)) && exclude?.invoke(provider.id, it.id) != true }
         if (shown.isEmpty() && (q.isNotEmpty() || pickManual == null)) return@forEach
         anyShown = true
         GroupLabel(ModelsCopy.providerName(provider))
@@ -152,13 +154,14 @@ internal fun ModelPickerRows(
         GroupCard {
             shown.take(PICK_AT_MOST).forEachIndexed { i, option ->
                 RadioRow(
-                    option.id, selected = isSelected(provider.id, option.id),
+                    if (provider.isHarness) option.displayName.ifBlank { harnessModelLabel(option.id) } else option.id,
+                    selected = isSelected(provider.id, option.id),
                     onClick = { pick(provider.id, option.id) }, first = i == 0,
-                    enabled = manual != ListState.Running, titleStyle = ModelIdStyle,
+                    enabled = manual != ListState.Running && (!provider.isHarness || !forVision || option.capabilities.vision), titleStyle = ModelIdStyle,
                     below = { Tags(option, forVision = forVision) },
                 )
             }
-            if (pickManual != null) {
+            if (pickManual != null && !provider.isHarness) {
                 ManualModel(provider, manual, first = shown.isEmpty()) { pickManual(provider.id, it) }
             }
         }
@@ -185,7 +188,7 @@ internal fun ManualModel(p: Provider, state: ListState?, first: Boolean, onUse: 
     InputRow(ModelsCopy.MODEL_NAME, name, { name = it }, example, first = first, modifier = Modifier.testTag("manual-model")) {
         Text(
             if (running) ModelSetupCopy.TESTING else ModelsCopy.USE, Modifier.clickable(enabled = enabled) { onUse(name.trim()) }.testTag("manual-model-use"),
-            style = MikaType.Label, color = if (enabled) MikaTheme.colors.accent else MikaTheme.colors.ink3,
+            style = IYoungType.Label, color = if (enabled) IYoungTheme.colors.accent else IYoungTheme.colors.ink3,
         )
     }
 }

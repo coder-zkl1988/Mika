@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.miniapp.PageValues
 import android.content.Context
 import android.database.sqlite.SQLiteException
@@ -31,7 +31,7 @@ import java.util.UUID
 /** 电脑任务的唯一索引。内部视图可维护全部收件;每个外部请求必须使用 [scope] 后的令牌归属视图。 */
 class RemoteTaskHub(
     private val context: Context,
-    private val runs: () -> List<TaskRun> = { (context.applicationContext as com.wangzan101.mika.MikaApp).taskState.runs.value },
+    private val runs: () -> List<TaskRun> = { (context.applicationContext as com.wangzan101.mika.IYoungApp).taskState.runs.value },
     private val clock: () -> Long = System::currentTimeMillis,
 ) : McpTaskHost, RemoteTasks, RemoteRunIndex {
     private val receipts by lazy { RemoteTaskReceipts(context) }
@@ -75,7 +75,7 @@ class RemoteTaskHub(
         startOwned(null, goal, conversation, requestId, attachments)
 
     private fun startOwned(owner: String?, said: String, conversation: String?, requestId: String?, attachments: List<String>): StartOutcome = try {
-        // 电脑交来的字:去掉小应用页面值的标记(从 Mika 拷出去的字可能带着,见 PageValues),不能被当成页面填进来的值
+        // 电脑交来的字:去掉小应用页面值的标记(从 iYoung 拷出去的字可能带着,见 PageValues),不能被当成页面填进来的值
         val goal = PageValues.plain(said)
         val id = requestId ?: UUID.randomUUID().toString()
         val task = if (attachments.isEmpty()) launch(owner, id, goal, conversation, Attendance.Reachable)
@@ -86,8 +86,8 @@ class RemoteTaskHub(
     } catch (e: RemoteTaskError) {
         throw e
     } catch (e: Exception) {
-        MikaLog.w(TAG, "could not start remote task", e)
-        StartOutcome.Refused("Mika could not start the task on the phone. Check its status before trying again.")
+        IYoungLog.w(TAG, "could not start remote task", e)
+        StartOutcome.Refused("iYoung could not start the task on the phone. Check its status before trying again.")
     }
 
     private fun startWithFiles(owner: String?, id: String, goal: String, conversation: String?, attachments: List<String>): RemoteTask {
@@ -113,7 +113,7 @@ class RemoteTaskHub(
         receipts.insert(task, newChat = conversation == null, fileRequest = fileRequest)
         try { TaskService.startMcp(context, goal, task.conversation, id, attendance) }
         catch (e: Exception) {
-            receipts.finish(id, TaskState.Failed("Mika could not start the task on the phone.", FailKind.Environment), emptyList())
+            receipts.finish(id, TaskState.Failed("iYoung could not start the task on the phone.", FailKind.Environment), emptyList())
             throw e
         }
         return task
@@ -122,8 +122,8 @@ class RemoteTaskHub(
     fun claimStart(id: String): Boolean = try {
         receipts.claimStart(id)
     } catch (e: SQLiteException) {
-        MikaLog.e(TAG, "Could not claim remote task", e)
-        ended(id, TaskState.Failed("Mika could not record this task's start. Check phone storage.", FailKind.Environment), emptyList())
+        IYoungLog.e(TAG, "Could not claim remote task", e)
+        ended(id, TaskState.Failed("iYoung could not record this task's start. Check phone storage.", FailKind.Environment), emptyList())
         false
     }
 
@@ -178,7 +178,7 @@ class RemoteTaskHub(
     fun rememberRun(taskId: String, runId: String) {
         if (!RunRecordExport.RUN_ID.matches(runId)) return
         try { receipts.rememberRun(taskId, runId) }
-        catch (e: SQLiteException) { MikaLog.w(TAG, "could not remember run id", e) }
+        catch (e: SQLiteException) { IYoungLog.w(TAG, "could not remember run id", e) }
     }
 
     private fun current(task: RemoteTask): RemoteTask {
@@ -219,13 +219,13 @@ class RemoteTaskHub(
             unsaved.remove(id)
         } catch (e: SQLiteException) {
             unsaved[id] = result
-            MikaLog.e(TAG, "Could not commit remote task result", e)
+            IYoungLog.e(TAG, "Could not commit remote task result", e)
         }
         buses.remove(RunId(id))?.event(RunEvent.State(clock(), "mcp_task_ended", end::class.simpleName.orEmpty()))
     }
 
     internal companion object {
-        private const val TAG = "MikaMcp"
+        private const val TAG = "IYoungMcp"
         const val LOST_MS = 2 * 60_000L
     }
 }

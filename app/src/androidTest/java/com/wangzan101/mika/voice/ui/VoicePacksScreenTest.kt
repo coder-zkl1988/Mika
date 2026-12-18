@@ -25,7 +25,7 @@ import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.about.DownloadPhase
 import com.wangzan101.mika.download.DownloadProgress
 import com.wangzan101.mika.settings.ProviderStore
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.SpeechEngineSpec
 import com.wangzan101.mika.voice.SpeechSession
 import com.wangzan101.mika.voice.model.VoiceAccountResolver
@@ -113,7 +113,7 @@ class VoicePacksScreenTest {
     }
 
     private fun showSection(ops: FakeOps) = compose.setContent {
-        MikaTheme {
+        IYoungTheme {
             val scope = rememberCoroutineScope()
             val vm = androidx.compose.runtime.remember { VoicePacksViewModel(ops, pack, scope) }
             androidx.compose.foundation.layout.Column { VoicePacksSection(vm) }
@@ -224,7 +224,7 @@ class VoicePacksScreenTest {
         env.catalog.installVoicePack(pack)
         var resumed by mutableIntStateOf(0)
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 val snapshot by env.catalog.state.collectAsState()
                 val option = voiceOptions(VoiceCapability.STT, snapshot, emptyList()).single { OnDeviceCatalog.isOnDevice(it.ref) }
                 assertEquals(VoiceSource.OnDevice, option.source)
@@ -244,7 +244,7 @@ class VoicePacksScreenTest {
     }
 
     private fun showSheet(why: SpeechEngineSpec.Why, opened: MutableList<String>) = compose.setContent {
-        MikaTheme {
+        IYoungTheme {
             val scope = rememberCoroutineScope()
             val vh = androidx.compose.runtime.remember { VoiceHold(UnavailableVoice(why), scope).also { it.sheet = VoiceSheet.Unavailable(why) } }
             VoiceSheetHost(vh, onPickSpeech = { opened += "pick" }, onOpenVoicePacks = { opened += "packs" }, voicePacksAvailable = { true })

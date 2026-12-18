@@ -10,10 +10,10 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * 群聊、服务器频道里 @Mika 的三个开关,默认全关(只收主人私信)。
- * - [allowGroupMentions]:群里 @Mika 时回复(只认主人);
- * - [allowAnyone]:群里别人 @Mika 也回复;
- * - [allowNonOwnerPhoneTasks]:别人也能让 Mika 用手机办事。关着时别人只能聊天,碰不到主人的手机和资料。
+ * 群聊、服务器频道里 @iYoung 的三个开关,默认全关(只收主人私信)。
+ * - [allowGroupMentions]:群里 @iYoung 时回复(只认主人);
+ * - [allowAnyone]:群里别人 @iYoung 也回复;
+ * - [allowNonOwnerPhoneTasks]:别人也能让 iYoung 用手机办事。关着时别人只能聊天,碰不到主人的手机和资料。
  */
 @Serializable
 data class ChannelGroupPolicy(
@@ -21,11 +21,11 @@ data class ChannelGroupPolicy(
     val allowAnyone: Boolean = false,
     val allowNonOwnerPhoneTasks: Boolean = false,
 ) {
-    /** 群里这条 @Mika 的消息收不收。 */
+    /** 群里这条 @iYoung 的消息收不收。 */
     fun allowsGroupMessage(isOwner: Boolean): Boolean =
         allowGroupMentions && (isOwner || allowAnyone)
 
-    /** 群里这个人能不能让 Mika 用手机和主人的资料办事;不能时只聊天。 */
+    /** 群里这个人能不能让 iYoung 用手机和主人的资料办事;不能时只聊天。 */
     fun allowsPhoneTasks(isOwner: Boolean): Boolean =
         isOwner || (allowGroupMentions && allowAnyone && allowNonOwnerPhoneTasks)
 
@@ -67,7 +67,7 @@ class ChannelGroups(private val file: File, private val ownerId: () -> String?) 
     /** 能不能用手机和主人的资料办事;私聊(主人)一律能。 */
     fun allowsPhoneTasks(peer: ChannelPeer): Boolean = peer.group == null || _policy.value.allowsPhoneTasks(isOwner(peer))
 
-    /** 群里 [senderId] 在 [groupId] 里 @Mika 的那一方;开关不让收时为 null。 */
+    /** 群里 [senderId] 在 [groupId] 里 @iYoung 的那一方;开关不让收时为 null。 */
     fun peer(channelId: String, senderId: String, groupId: String): ChannelPeer? =
         groupPeer(channelId, senderId, groupId).takeIf(::accepts)
 
@@ -77,11 +77,11 @@ class ChannelGroups(private val file: File, private val ownerId: () -> String?) 
     }.getOrDefault(ChannelGroupPolicy())
 }
 
-/** 群里一个人 @Mika 的那一方:回复发到群里,对话按「群 + 发言人」分开(见 [ChannelPeer])。 */
+/** 群里一个人 @iYoung 的那一方:回复发到群里,对话按「群 + 发言人」分开(见 [ChannelPeer])。 */
 fun groupPeer(channelId: String, senderId: String, groupId: String): ChannelPeer =
     ChannelPeer(channelId, senderId, "$channelId-group_${groupId}_$senderId", group = groupId)
 
-/** 认出群里叫 Mika 的消息,去掉 @ 标记后剩下的才是要办的事。 */
+/** 认出群里叫 iYoung 的消息,去掉 @ 标记后剩下的才是要办的事。 */
 object ChannelGroupMentions {
     /**
      * 群里只 @ 了一下、什么也没带:去掉标记后没有文字,没带图或文件,也没引用别的消息。

@@ -7,7 +7,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import com.wangzan101.mika.ui.components.AppIcon
-import com.wangzan101.mika.ui.theme.MikaSize
+import com.wangzan101.mika.ui.theme.IYoungSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,15 +34,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
 import com.wangzan101.mika.core.device.access.*
 import com.wangzan101.mika.settings.AppAccessStore
 import com.wangzan101.mika.ui.components.*
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -84,7 +84,7 @@ internal fun formatFailureMessage(base: String, detail: String?): String =
     detail?.takeIf { it.isNotBlank() }?.let { "$base — $it" } ?: base
 
 /**
- * 设置 › 应用访问:选择 Mika 能打开和操作的 App,默认全部允许。一页只做这一件事:
+ * 设置 › 应用访问:选择 iYoung 能打开和操作的 App,默认全部允许。一页只做这一件事:
  * 搜索、禁用了的排最上面一组、其余全部 App,每个一个开关,点整行也切换。
  * 打开页面只读本机能启动的 App,不发给任何模型。
  * 只在特殊情况出现:被禁用的 App 你主动截屏时选过「允许仅分享屏幕」,那一行下面能撤销;设置文件读不出来时给重置。
@@ -95,10 +95,10 @@ fun AppAccessScreen(
     store: AppAccessStore? = null,
 ) {
     val context = LocalContext.current
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     val accessStore = store ?: app.appAccess
     val state by accessStore.state.collectAsState()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
@@ -132,7 +132,7 @@ fun AppAccessScreen(
         }
         if (!state.available) {
             StateCard(
-                icon = MikaIcons.Exclaim,
+                icon = IYoungIcons.Exclaim,
                 title = stringResource(R.string.appaccess_unavailable_title),
                 subtitle = stringResource(R.string.appaccess_unavailable),
                 tone = TileTone.Bad,
@@ -140,7 +140,7 @@ fun AppAccessScreen(
             )
             GroupCard {
                 ListRow(
-                    icon = MikaIcons.Refresh,
+                    icon = IYoungIcons.Refresh,
                     title = stringResource(R.string.appaccess_reset),
                     first = true,
                     titleColor = c.bad,
@@ -173,8 +173,8 @@ fun AppAccessScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(stringResource(R.string.appaccess_empty_search), style = MikaType.Body, color = c.ink3, textAlign = TextAlign.Center)
-                    MikaButton(
+                    Text(stringResource(R.string.appaccess_empty_search), style = IYoungType.Body, color = c.ink3, textAlign = TextAlign.Center)
+                    IYoungButton(
                         text = stringResource(R.string.appaccess_clear_search),
                         onClick = { search = "" },
                         kind = ButtonKind.Tonal,
@@ -194,7 +194,7 @@ fun AppAccessScreen(
                         rows.forEachIndexed { index, (pkg, label) ->
                             val blocked = pkg in state.blocked
                             AppAccessRow(pkg, label, first = index == 0, onClick = { save { accessStore.setBlocked(pkg, !blocked) } }) {
-                                MikaSwitch(
+                                IYoungSwitch(
                                     checked = !blocked,
                                     onCheckedChange = { allowed -> save { accessStore.setBlocked(pkg, !allowed) } },
                                     modifier = Modifier.testTag("appaccess-switch-$pkg"),
@@ -202,7 +202,7 @@ fun AppAccessScreen(
                             }
                             if (pkg in state.shareAllowed) {
                                 RowActions {
-                                    MikaButton(
+                                    IYoungButton(
                                         text = stringResource(R.string.appaccess_revoke_share, label),
                                         onClick = { save { accessStore.setShareAllowed(pkg, false) } },
                                         kind = ButtonKind.Tonal,
@@ -224,13 +224,13 @@ fun AppAccessScreen(
 /** 应用访问里的一个 App:左边是 App 自己的图标,右边是开关;点整行和点开关一样切换。 */
 @Composable
 private fun AppAccessRow(pkg: String, label: String, first: Boolean, onClick: () -> Unit, trailing: @Composable () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val hairStart = with(LocalDensity.current) { 60.dp.toPx() }
     Row(
         Modifier.fillMaxWidth()
             .drawBehind { if (!first) drawLine(c.hair, Offset(hairStart, 0f), Offset(size.width, 0f), strokeWidth = 1f) }
             .clickable(onClick = onClick)
-            .heightIn(min = MikaSize.RowMin)
+            .heightIn(min = IYoungSize.RowMin)
             .padding(horizontal = 16.dp)
             .testTag("appaccess-row-$pkg"),
         verticalAlignment = Alignment.CenterVertically,
@@ -238,7 +238,7 @@ private fun AppAccessRow(pkg: String, label: String, first: Boolean, onClick: ()
         AppIcon(pkg)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
-            Text(label, style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(12.dp))
         trailing()

@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.chat.ConversationSearch
@@ -68,8 +69,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlin.math.roundToInt
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import com.wangzan101.mika.browser.ui.findActivity
@@ -116,10 +117,10 @@ fun ChatWithDrawer(
     resetKey: Int = 0,
     content: @Composable (openDrawer: () -> Unit) -> Unit,
 ) {
-    // 聊天页用纯白底,Mika 的回答是靠阴影浮起的白气泡
-    val chatColors = MikaTheme.colors.let { base -> androidx.compose.runtime.remember(base) { base.forChat() } }
+    // 聊天页用纯白底,iYoung 的回答是靠阴影浮起的白气泡
+    val chatColors = IYoungTheme.colors.let { base -> androidx.compose.runtime.remember(base) { base.forChat() } }
     androidx.compose.runtime.CompositionLocalProvider(
-        com.wangzan101.mika.ui.theme.LocalMikaColors provides chatColors,
+        com.wangzan101.mika.ui.theme.LocalIYoungColors provides chatColors,
         com.wangzan101.mika.ui.LocalMarkdownLook provides androidx.compose.runtime.remember(chatColors) { chatMarkdownLook(chatColors) },
     ) {
     val adaptive = LocalAdaptiveLayout.current
@@ -253,7 +254,7 @@ fun ChatWithDrawer(
         } catch (cancelled: CancellationException) {
             scope.launch {
                 if (reduceMotion) backProgress.snapTo(0f)
-                else backProgress.animateTo(0f, tween(180, easing = MikaMotion.Decelerate))
+                else backProgress.animateTo(0f, tween(180, easing = IYoungMotion.Decelerate))
             }
             throw cancelled
         }
@@ -277,14 +278,14 @@ fun ChatWithDrawer(
     }
     LaunchedEffect(acting, actingProject) {
         if (acting != null || actingProject != null) {
-            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = MikaMotion.Decelerate))
+            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = IYoungMotion.Decelerate))
         }
     }
     /** 收起菜单:倒着放一遍出现的动画,放完再清掉;[then] 当场做(改名、删除的弹窗不用等菜单收完)。 */
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
-            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = MikaMotion.Decelerate))
+            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = IYoungMotion.Decelerate))
             acting = null
             actingProject = null
         }
@@ -319,10 +320,10 @@ fun ChatWithDrawer(
     val menuOpen = acting != null || actingProject != null
     val projects by vm.projects.collectAsState()
     val collapsedProjects by vm.collapsedProjects.collectAsState()
-    val drawerColors = MikaTheme.colors
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(MikaTheme.colors.bg)) {
-        // 与参照一致占手机宽度的 85%;窄窗口也至少留 48dp 供点击/左滑收回。
-        val drawerWidth = minOf(DrawerWidth, maxWidth * 0.85f, (maxWidth - 48.dp).coerceAtLeast(0.dp))
+    val drawerColors = IYoungTheme.colors
+    val chatVeil = if (drawerColors.isDark) Color.Black else lerp(drawerColors.bg, drawerColors.ink, 0.11f)
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(IYoungTheme.colors.bg)) {
+        val drawerWidth = compactDrawerWidth(maxWidth)
         AdaptiveChatNavigation(
             layout = adaptive,
             // 菜单开着时后面整屏(对话页和侧栏)模糊(安卓 12 起;更早的只变暗),无障碍也只读菜单
@@ -570,14 +571,17 @@ fun ChatWithDrawer(
                     val progress = if (drawerWidthPx > 0 && offset.isFinite())
                         ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
                     // 现版 Kimi 的聊天页退成一张浮起的卡片:仅纵向略缩短,文字不被横向压窄。
+                    // Soften the visible strip, leaving the drawer and its controls sharp.
+                    val blur = if (GlassBlurSupported) 2.5.dp.toPx() * progress else 0f
+                    renderEffect = if (blur >= 0.5f) BlurEffect(blur, blur, TileMode.Clamp) else null
                     scaleY = 1f - 0.04f * progress
                     shape = DrawerCardShape(progress)
                     clip = progress > 0f
-                    shadowElevation = 16.dp.toPx() * progress
+                    shadowElevation = 12.dp.toPx() * progress
                     // 参考图是柔和的四周阴影,减弱 Android 默认向下投射的重阴影。
                     ambientShadowColor = drawerColors.floatShadow
                     spotShadowColor = drawerColors.floatShadow.copy(alpha = 0.18f)
-                }.background(MikaTheme.colors.bg).drawWithContent {
+                }.background(IYoungTheme.colors.bg).drawWithContent {
                     drawContent()
                     val offset = drawer.currentOffset
                     val progress = if (drawerWidthPx > 0 && offset.isFinite())
@@ -603,7 +607,7 @@ fun ChatWithDrawer(
                     val offset = drawer.currentOffset
                     val progress = if (drawerWidthPx > 0 && offset.isFinite())
                         ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
-                    drawRect(color = drawerColors.bg, alpha = 0.45f * progress)
+                    drawRect(color = chatVeil, alpha = (if (drawerColors.isDark) 0.52f else 0.62f) * progress)
                 })
             }
         }
@@ -680,7 +684,7 @@ fun ChatWithDrawer(
         )
     }
     envProject?.let { project ->
-        (context.applicationContext as? com.wangzan101.mika.MikaApp)?.projectEnv?.let { store ->
+        (context.applicationContext as? com.wangzan101.mika.IYoungApp)?.projectEnv?.let { store ->
             ProjectEnvDialog(project, store, onDismiss = { envProject = null })
         }
     }

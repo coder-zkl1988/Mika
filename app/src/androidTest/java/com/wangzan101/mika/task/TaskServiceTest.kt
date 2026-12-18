@@ -16,7 +16,7 @@ import com.wangzan101.mika.cap.phone.a11y.DeviceSupport
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport.SETTINGS
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport.pollUntil
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport.sh
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.agent.FailKind
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.model.Capabilities
@@ -45,7 +45,7 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * 真机测试:用脚本模型驱动 TaskService,在虚拟屏上打开系统设置,检验常亮、静音、被挪走暂停与锁屏等待。
- * 需要内置助手在运行、Mika 无障碍服务已开启。
+ * 需要内置助手在运行、iYoung 无障碍服务已开启。
  */
 @RunWith(AndroidJUnit4::class)
 class TaskServiceTest {
@@ -125,7 +125,7 @@ class TaskServiceTest {
         pollUntil(10_000) { DeviceTaskState.state.value.takeIf(predicate) } ?: error("state never matched: ${DeviceTaskState.state.value}")
 
     private fun mikaScreenLock(): String? =
-        sh("dumpsys power").lines().map { it.trim() }.firstOrNull { "'Mika:task'" in it }
+        sh("dumpsys power").lines().map { it.trim() }.firstOrNull { "'iYoung:task'" in it }
 
     /**
      * 产品路径上回答不另请核查(任务以 reviewFinalAnswer = false 运行):模型给的回答原样交出,结局是办成、未经核查;
@@ -230,7 +230,7 @@ class TaskServiceTest {
     fun keepsScreenOnDuringTask() {
         startWithSettingsOpen()
         val line = mikaScreenLock()
-        assertNotNull("Mika holds no screen wake lock while running", line)
+        assertNotNull("iYoung holds no screen wake lock while running", line)
         // 有的系统在类型前加锁对象编号(mLock:<id>),只认类型字样
         // 只保持亮屏、允许系统调暗,不锁在全亮
         assertTrue(line!!, "SCREEN_DIM_WAKE_LOCK" in line)
@@ -253,7 +253,7 @@ class TaskServiceTest {
         start("测试任务")
         val held = pollUntil(5_000) { mikaScreenLock() }
         opening.countDown()
-        assertNotNull("Mika holds no screen wake lock while preparing", held)
+        assertNotNull("iYoung holds no screen wake lock while preparing", held)
         assertEquals(1, model.awaitCall().number)
         finishAndAwait()
     }
@@ -335,7 +335,7 @@ class TaskServiceTest {
 
     @Test
     fun scheduledTaskFailsAndNotifiesWhenUnlockIsNotAllowed() {
-        val access = (context.applicationContext as MikaApp).deviceAccess
+        val access = (context.applicationContext as IYoungApp).deviceAccess
         val wasEnabled = access.settings.config.value.enabled
         val power = context.getSystemService(PowerManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java)

@@ -26,11 +26,11 @@ import com.wangzan101.mika.settings.WebSearchEntry
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RadioRow
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 
 /** 网页搜索设置里要的文字;不碰界面,单测直接测。 */
 internal object WebSearchCopy {
@@ -119,8 +119,8 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
     val context = androidx.compose.ui.platform.LocalContext.current
     PageScaffold(stringResource(R.string.web_search_title), onBack) {
         GroupCard {
-            ListRow(MikaIcons.Search, stringResource(R.string.web_search_title), stringResource(R.string.web_search_sub), first = true) {
-                MikaSwitch(
+            ListRow(IYoungIcons.Search, stringResource(R.string.web_search_title), stringResource(R.string.web_search_sub), first = true) {
+                IYoungSwitch(
                     enabled,
                     { next ->
                         // 第一次打开、还没填过 You.com 密钥时,有 Gemini 就先用 Google 搜索接地:什么都不用填
@@ -155,7 +155,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     if (provider.needsEndpoint) {
                         val error = problem == WebSearchProvider.Problem.Endpoint && entry.endpoint.isNotBlank()
-                        MikaTextField(
+                        IYoungTextField(
                             entry.endpoint, { entries[provider] = entry.copy(endpoint = it) },
                             Modifier.fillMaxWidth().testTag("web-search-endpoint"),
                             singleLine = true, isError = error,
@@ -165,7 +165,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
                     }
                     if (provider.takesKey) {
                         val error = problem == WebSearchProvider.Problem.Key
-                        MikaTextField(
+                        IYoungTextField(
                             entry.apiKey, { entries[provider] = entry.copy(apiKey = it) },
                             Modifier.fillMaxWidth().testTag("web-search-key"),
                             singleLine = true, visualTransformation = PasswordVisualTransformation(),

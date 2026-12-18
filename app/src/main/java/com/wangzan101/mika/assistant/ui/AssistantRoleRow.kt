@@ -22,11 +22,11 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import kotlinx.coroutines.launch
 
 /**
- * 设置里「设为默认数字助理」那一组:Mika 此刻是不是默认数字助理(回到页面时重新看),点了去系统里选;
+ * 设置里「设为默认数字助理」那一组:iYoung 此刻是不是默认数字助理(回到页面时重新看),点了去系统里选;
  * 内置助手连着、还没设时多一行「用内置助手一键设置」。
  */
 @Composable
@@ -39,7 +39,7 @@ fun AssistantRoleRow() {
     val scope = rememberCoroutineScope()
     GroupCard {
         ListRow(
-            MikaIcons.Mic, stringResource(R.string.assistant_role_title),
+            IYoungIcons.Mic, stringResource(R.string.assistant_role_title),
             subtitle = stringResource(if (held) R.string.assistant_role_on else R.string.assistant_role_off),
             first = true,
             onClick = { runCatching { context.startActivity(AssistantRole.settingsIntent(context)) } },
@@ -47,7 +47,7 @@ fun AssistantRoleRow() {
         ) { RowValue(stringResource(if (held) R.string.assistant_role_held else R.string.assistant_role_not_held)) }
         if (!held && shell == BuiltinShellStatus.Running) {
             ListRow(
-                MikaIcons.Link, stringResource(R.string.assistant_role_set_now),
+                IYoungIcons.Link, stringResource(R.string.assistant_role_set_now),
                 onClick = {
                     if (busy) return@ListRow
                     busy = true

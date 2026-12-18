@@ -22,7 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.proactive.ui.ProactiveAppsScreen
 import com.wangzan101.mika.cap.phone.PhoneServices
@@ -39,8 +39,8 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.RowChevron
@@ -52,8 +52,8 @@ import kotlinx.coroutines.withContext
  * 设置 › 读取通知。只放要用户拿主意的:
  * 状态卡(总开关、一句现在的状态;没授权时一个「授权」按钮)→ 值得提醒(有没看的才出现)→ 读哪些 App(一行写几个;点进去在
  * [ProactiveAppsScreen] 里选)→ 页尾一句(发给谁、存多久)。打开就用模型页里选好的模型,不另外确认。
- * 归纳出的话题、联系人和各级归纳不在界面上,由 Mika 自己用(判定、任务里查通知);关掉开关时一起删。
- * 任务里一直可以问通知;敏感类推断不做;每日上限由 Mika 定;诊断在开发者选项([ProactiveDiagScreen])。
+ * 归纳出的话题、联系人和各级归纳不在界面上,由 iYoung 自己用(判定、任务里查通知);关掉开关时一起删。
+ * 任务里一直可以问通知;敏感类推断不做;每日上限由 iYoung 定;诊断在开发者选项([ProactiveDiagScreen])。
  */
 @Composable
 fun ProactiveScreen(
@@ -62,7 +62,7 @@ fun ProactiveScreen(
     onOpenPermission: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     val runtime = app.proactive
     val enabled by runtime.enabled.collectAsState()
     val connected by runtime.isConnected.collectAsState()
@@ -122,7 +122,7 @@ fun ProactiveScreen(
         onPauseOrDispose {}
     }
     LaunchedEffect(Unit) {
-        // Mika 自己的各个安装包(正式版、.dev 等)不给选
+        // iYoung 自己的各个安装包(正式版、.dev 等)不给选
         apps = withContext(Dispatchers.IO) {
             runCatching { launchableApps(app.packageManager, app.packageName) }.getOrDefault(emptyList())
                 .filterNot { NoticeFilter.isSelf(it.first) }
@@ -148,12 +148,12 @@ fun ProactiveScreen(
         // ---- 状态卡:开关,和一句现在的状态;没授权时一个按钮 ----
         GroupCard {
             ListRow(null, stringResource(R.string.proactive_switch), first = true, onClick = { toggle(!enabled) }) {
-                MikaSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
+                IYoungSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
             }
             if (enabled) when {
                 !authorized -> ListRow(null, stringResource(R.string.proactive_unauthorized), onClick = if (granting) null else grant) {
                     if (granting) CircularProgressIndicator(Modifier.size(20.dp).testTag("proactive-helper-grant-busy"), strokeWidth = 2.dp)
-                    else MikaButton(
+                    else IYoungButton(
                         stringResource(if (onOpenPermission != null) R.string.perm_go else R.string.proactive_grant), onClick = grant,
                         kind = ButtonKind.Tonal, size = ButtonSize.Small, modifier = Modifier.testTag("proactive-grant"),
                     )

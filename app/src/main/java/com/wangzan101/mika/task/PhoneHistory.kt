@@ -73,8 +73,8 @@ class PhoneHistory(
         turn.runId?.let { put("run_id", it) }
         turn.remoteTaskId?.let { put("source_task_id", it) }
         started?.let { put("started_at_ms", it) }
-        // A notice turn lists other apps' notifications (third-party text Mika showed the user). It is not an answer to a task,
-        // and the remote client would read it as Mika's own words, so the text stays on the phone.
+        // A notice turn lists other apps' notifications (third-party text iYoung showed the user). It is not an answer to a task,
+        // and the remote client would read it as iYoung's own words, so the text stays on the phone.
         val answer = if (NoticeTurn.isNotice(turn)) "" else turn.outcome
         // 拿出 App 的字:去掉小应用页面值的标记(见 PageValues)
         val goal = PageValues.plain(turn.userText)

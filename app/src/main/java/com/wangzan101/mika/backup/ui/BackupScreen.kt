@@ -32,13 +32,13 @@ import com.wangzan101.mika.backup.BackupReplaceRequiredException
 import com.wangzan101.mika.backup.BackupTooLargeException
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.StateCard
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.time.LocalDate
@@ -75,7 +75,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 withContext(Dispatchers.IO) {
                     val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                         ?: throw IOException("Could not open the backup file")
-                    // 导入成功后引擎记下这个进程已恢复过备份，根界面据此只留「关闭 Mika」一个出口。
+                    // 导入成功后引擎记下这个进程已恢复过备份，根界面据此只留「关闭 iYoung」一个出口。
                     engine.import(ByteArrayInputStream(bytes), mode)
                 }
             } catch (e: BackupReplaceRequiredException) {
@@ -137,7 +137,7 @@ fun BackupScreen(onBack: () -> Unit) {
         // 一张卡:导出(不加密的提醒压成它下面一行)、导入、包含哪些内容;卸载前先导出写在脚注
         GroupCard(note = stringResource(R.string.backup_restart_note)) {
             ListRow(
-                MikaIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
+                IYoungIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
                 first = true, onClick = {
                     if (!busy) {
                         val name = "mika-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
@@ -146,15 +146,15 @@ fun BackupScreen(onBack: () -> Unit) {
                 },
             ) { RowChevron() }
             ListRow(
-                MikaIcons.Download, stringResource(R.string.backup_import),
+                IYoungIcons.Download, stringResource(R.string.backup_import),
                 onClick = { if (!busy) importLauncher.launch(arrayOf("application/zip")) },
             ) { RowChevron() }
-            ListRow(MikaIcons.Info, stringResource(R.string.backup_included_label), onClick = { showContents = true }) { RowChevron() }
+            ListRow(IYoungIcons.Info, stringResource(R.string.backup_included_label), onClick = { showContents = true }) { RowChevron() }
         }
 
         status?.let {
             Spacer(Modifier.height(12.dp))
-            Text(it, style = MikaType.Caption, color = MikaTheme.colors.ink2)
+            Text(it, style = IYoungType.Caption, color = IYoungTheme.colors.ink2)
         }
 
         Spacer(Modifier.height(12.dp))
@@ -162,7 +162,7 @@ fun BackupScreen(onBack: () -> Unit) {
     }
 
     if (showContents) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { showContents = false },
             title = { Text(stringResource(R.string.backup_included_label)) },
             text = {
@@ -177,7 +177,7 @@ fun BackupScreen(onBack: () -> Unit) {
         val title = if (replaceAll) R.string.backup_import_confirm_title else R.string.backup_overwrite_confirm_title
         val body = if (replaceAll) R.string.backup_import_confirm_body else R.string.backup_overwrite_confirm_body
         val action = if (replaceAll) R.string.backup_replace else R.string.backup_overwrite
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text(stringResource(title)) },
             text = { Text(stringResource(body)) },
@@ -199,14 +199,14 @@ fun BackupScreen(onBack: () -> Unit) {
 /**
  * Import done: show what came back, then close the app so the fresh data loads.
  *
- * Closing Mika is the only way out: there is no Cancel, and neither a tap outside nor the back button
+ * Closing iYoung is the only way out: there is no Cancel, and neither a tap outside nor the back button
  * dismisses this dialog, because the process still holds the pre-import providers, chats and projects
  * (see [BackupRestoreGate]). Shown by the root above every page, so no page can be reached behind it.
  */
 @Composable
 fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
     val context = LocalContext.current
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.backup_imported_title)) },
@@ -223,7 +223,7 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
     )
 }
 
-/** 导入出错时给用户看的一句话：备份来自更新的 Mika、超过大小上限时给本地化提示，其余沿用引擎的说明。 */
+/** 导入出错时给用户看的一句话：备份来自更新的 iYoung、超过大小上限时给本地化提示，其余沿用引擎的说明。 */
 private fun backupErrorText(context: android.content.Context, e: BackupException): String = when (e) {
     is BackupFromNewerAppException -> context.getString(R.string.backup_from_newer_app)
     is BackupTooLargeException -> context.getString(R.string.backup_import_too_large, e.limitBytes / (1024 * 1024))

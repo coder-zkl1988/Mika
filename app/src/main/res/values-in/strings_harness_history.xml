@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Obrolan tersinkron</string>
+    <string name="harness_choose">Pilih obrolan lokal</string>
+    <string name="harness_select_notice">Sinkronkan obrolan dan lampiran asli ke perangkat dengan akun yang sama. Aslinya tetap di sini.</string>
+    <string name="harness_empty">Obrolan kerja baru dan obrolan lama pilihan Anda muncul di sini.</string>
+    <string name="harness_sync">Sinkronkan</string>
+    <string name="harness_pending">Menunggu sinkronisasi</string>
+    <string name="harness_remove">Hapus salinan cloud</string>
+    <string name="harness_remove_notice">Hapus obrolan dan lampiran dari cloud dan cache. Obrolan asli serta file yang disimpan terpisah akan tetap ada.</string>
+    <string name="harness_sync_error">Periksa jaringan dan file asli lalu muat ulang.</string>
+    <string name="harness_history_disabled">Server tidak mendukung sinkronisasi.</string>
+    <string name="harness_file_error">File tidak dapat dibuka atau disimpan.</string>
+    <string name="harness_download_help">Ketuk berkas agar bisa dibuka luring setelah diunduh. Tombol unduh menyimpan salinan terpisah.</string>
+    <string name="harness_offline">Menampilkan chat tersimpan. Sinkronisasi dilanjutkan saat terhubung.</string>
+    <string name="harness_deleting">Chat dan lampiran asli dihapus dari cloud setelah sinkronisasi selesai.</string>
+</resources>

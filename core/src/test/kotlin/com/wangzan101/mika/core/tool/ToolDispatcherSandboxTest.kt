@@ -210,9 +210,9 @@ class ToolDispatcherSandboxTest {
         assertEquals("笔记.txt", shared.s("shown"))
         assertEquals(null, shared["savedAs"])
         assertEquals(File(ws, "out/notes.txt").canonicalFile, sb.shared.single().first.canonicalFile)
-        // 用户要存到手机时才存进「下载/Mika」
+        // 用户要存到手机时才存进「下载/iYoung」
         val saved = d.execute(call("share_file", buildJsonObject { put("path", "out/notes.txt"); put("download", true) })).content
-        assertEquals("Download/Mika/notes.txt", saved.s("savedAs"))
+        assertEquals("Download/iYoung/notes.txt", saved.s("savedAs"))
         assertEquals(listOf(false, true), sb.downloaded)
     }
 
@@ -314,7 +314,7 @@ class ToolDispatcherSandboxTest {
         assertEquals("9", r.s("nextOffset"))
     }
 
-    @Test fun outputNotSavedThroughSymlinkedMikaDir() = runTest {
+    @Test fun outputNotSavedThroughSymlinkedIYoungDir() = runTest {
         val outside = File(sb.root, "outside-mika").apply { mkdirs() }
         java.nio.file.Files.createSymbolicLink(File(ws, ".mika").toPath(), outside.toPath())
         sb.next = { CommandResult(0, false, false, 50, "x".repeat(20_000), 0, false) }

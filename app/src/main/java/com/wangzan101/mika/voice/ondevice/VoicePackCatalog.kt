@@ -41,18 +41,18 @@ data class VoicePackEntry(
  * 随 APK 自带的语音包清单(`assets/voice-models/catalog.json`)。只留下当前版本认得的引擎和模型族,
  * 新版清单里多出来的包和字段都不影响解析。
  */
-class VoicePackCatalog(val release: String, val packs: List<VoicePackEntry>) {
+class VoicePackCatalog(val release: String?, val packs: List<VoicePackEntry>) {
 
     fun entry(id: String): VoicePackEntry? = packs.firstOrNull { it.id == id }
 
-    /** 发布页上的地址:Release 里的文件按「包 id--文件名」平铺存放。下载优先走这里。 */
-    fun releaseUrl(entry: VoicePackEntry, file: VoicePackFile): String = release + entry.id + "--" + file.name
+    /** 可选发布页上的地址:Release 里的文件按「包 id--文件名」平铺存放。下载优先走这里。 */
+    fun releaseUrl(entry: VoicePackEntry, file: VoicePackFile): String? = release?.let { it + entry.id + "--" + file.name }
 
     /** 上游原始地址:文件自带绝对地址时用它,否则是包的上游目录加文件名。Release 取不到时退回这里。 */
     fun upstreamUrl(entry: VoicePackEntry, file: VoicePackFile): String = file.url ?: (entry.upstream + file.name)
 
     @Serializable
-    private data class Manifest(val schema: Int, val release: String, val packs: List<VoicePackEntry>)
+    private data class Manifest(val schema: Int, val release: String? = null, val packs: List<VoicePackEntry>)
 
     companion object {
         const val SCHEMA = 1

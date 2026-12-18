@@ -49,7 +49,7 @@ internal object AppLinks {
         return intent.addCategory(Intent.CATEGORY_BROWSABLE)
     }
 
-    /** 能接 [intent] 的 App(不算 Mika 自己):没有为 null;只有一个时是它的名字,不止一个时为空串。 */
+    /** 能接 [intent] 的 App(不算 iYoung 自己):没有为 null;只有一个时是它的名字,不止一个时为空串。 */
     private fun handlers(context: Context, intent: Intent): String? {
         val pm = context.packageManager
         val apps = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.about
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -66,7 +66,7 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                MikaLog.w("MikaAutoUpdate", "Could not download update ${release.version}", e)
+                IYoungLog.w("IYoungAutoUpdate", "Could not download update ${release.version}", e)
             }
         }
     }

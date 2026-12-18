@@ -1,10 +1,10 @@
 ## Why
 
-#314：用户把 Mika 装进模拟器、用桥接程序经官方 CLI 遥控时撞上两类版本不匹配，报错都不足以定位：新版 CLI 对无 `task_recovery` 能力的旧 App 只说「Update the phone app to submit a recoverable request」——不指名缺哪个能力、不报手机当前版本（`discover()` 明明已从 `GET /api/v1` 拿到 `server_version`）、更不说「去掉 `--request-id` 即可照常提交」这个立即可用的绕过手段；steer / export / task_files 三处门禁同样只有一句笼统的「update the phone app」。维护者分诊（TRIAGE-2026-11-18 §2.3）已圈定范围：只做这两种不匹配的**明确报错**，不碰模拟器场景本身。
+#314：用户把 iYoung 装进模拟器、用桥接程序经官方 CLI 遥控时撞上两类版本不匹配，报错都不足以定位：新版 CLI 对无 `task_recovery` 能力的旧 App 只说「Update the phone app to submit a recoverable request」——不指名缺哪个能力、不报手机当前版本（`discover()` 明明已从 `GET /api/v1` 拿到 `server_version`）、更不说「去掉 `--request-id` 即可照常提交」这个立即可用的绕过手段；steer / export / task_files 三处门禁同样只有一句笼统的「update the phone app」。维护者分诊（TRIAGE-2026-11-18 §2.3）已圈定范围：只做这两种不匹配的**明确报错**，不碰模拟器场景本身。
 
 ## What Changes
 
-- CLI 四处能力门禁（`--request-id`→`task_recovery`、`steer`→`task_steer`、`export`→`run_export`、附件/下载→`task_files`）触发 `incompatible_api` 时，报错文案统一为「手机 Mika 版本（已知时）+ 缺失能力名 + 可执行补救」；`--request-id` 的补救必须写明可去掉该参数照常提交。
+- CLI 四处能力门禁（`--request-id`→`task_recovery`、`steer`→`task_steer`、`export`→`run_export`、附件/下载→`task_files`）触发 `incompatible_api` 时，报错文案统一为「手机 iYoung 版本（已知时）+ 缺失能力名 + 可执行补救」；`--request-id` 的补救必须写明可去掉该参数照常提交。
 - 错误 JSON（`--json` 输出与退出码 2 的 stderr）新增结构化字段 `capability`、`server_version`（已知时），桥接程序可据此自动降级（#314 报告人正是靠错误码分支绕过的）。
 - `companions/mika/SKILL.md` 错误表中 `incompatible_api` 一行同步为配对指引（能力 → 需更新手机 App / 或去掉参数重试）。
 - 旧 CLI 不认 `--request-id`（argparse 拒绝）方向：已发布的旧 CLI 无法追改，只在 SKILL.md 配对说明中写明，不改代码。

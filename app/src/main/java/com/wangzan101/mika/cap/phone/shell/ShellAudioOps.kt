@@ -38,14 +38,14 @@ internal fun ShellService.restoreAudioMode(packageName: String, user: Int?, mode
     return ok
 }
 
-/** [user] 为空是 Mika 所在的用户。 */
+/** [user] 为空是 iYoung 所在的用户。 */
 internal fun ShellService.appops(verb: String, packageName: String, user: Int?, mode: String? = null): Pair<Int, String> {
     val u = (user ?: myUser).toString()
     return if (mode == null) sh("appops", verb, "--user", u, packageName, "PLAY_AUDIO")
     else sh("appops", verb, "--user", u, packageName, "PLAY_AUDIO", mode)
 }
 
-/** 别的用户编号原样给出;就是 Mika 所在的用户时为 null(按本来那份处理);不合法时也为 null,调用方据此拒绝。 */
+/** 别的用户编号原样给出;就是 iYoung 所在的用户时为 null(按本来那份处理);不合法时也为 null,调用方据此拒绝。 */
 internal fun ShellService.otherUser(userId: Int): Int? = userId.takeIf { it >= 0 && it != myUser }
 
 internal fun ShellService.audioMode(packageName: String, user: Int?): String? {

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -33,9 +34,9 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 上手时的服务商一组。还没有服务商:「添加服务商」目录直接摊在这里,点一家进它的填 Key 页;
@@ -43,13 +44,13 @@ import com.wangzan101.mika.ui.theme.MikaType
  */
 @Composable
 internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     if (ui.providers.isEmpty()) {
         actions.directory?.let { VendorDirectoryContent(AddedVendors(ui.providers, null, null), VendorFilter.All, it) }
         return
     }
     GroupCard {
-        ui.providers.forEachIndexed { i, p ->
+        ui.providers.filterNot { it.isHarness }.forEachIndexed { i, p ->
             val line = if (ui.signedOut(p)) ModelsCopy.CHATGPT_SIGNED_OUT else ModelsCopy.providerLine(p, ui.listing[p.id], ui.rolesOf(p))
             // 有用着却没试通过的模型、或跳过测试存下且已经在用:这一行就提醒「没测试通过」
             val warning = ModelsCopy.UNVERIFIED.takeIf {
@@ -58,7 +59,7 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
             ProviderRow(p, line, first = i == 0, warning = warning) { actions.openProvider(p.id) }
         }
         ListRow(
-            MikaIcons.Plus, ModelsCopy.ADD_PROVIDER, titleColor = c.ink, tone = TileTone.Accent,
+            IYoungIcons.Plus, ModelsCopy.ADD_PROVIDER, first = ui.providers.all { it.isHarness }, titleColor = c.ink, tone = TileTone.Accent,
             onClick = { actions.openDirectory(VendorFilter.Chat) }, modifier = Modifier.testTag("vendor-add"),
         )
     }
@@ -69,7 +70,7 @@ internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
 /** 存下服务商时的说明;推荐的模型没试通过、还没有主模型时,给「选主模型」(选的时候先试调用)。 */
 @Composable
 internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     // 首次上手:服务商一存下,摊开的表单就收起了,推荐的模型还在试调用,这里接着说一声
     if (ui.form.test == ListState.Running && !ui.formOpen && ui.providers.isNotEmpty()) {
         FooterNote(ModelSetupCopy.TESTING, Modifier.testTag("setup-probe-running"))
@@ -80,7 +81,7 @@ internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
         Text(
             ModelSetupCopy.PICK_MAIN,
             Modifier.padding(start = 16.dp, bottom = 12.dp).clickable { actions.pickRole(ModelRole.Main) }.testTag("setup-pick-main").padding(vertical = 4.dp),
-            style = MikaType.Label, color = c.ink,
+            style = IYoungType.Label, color = c.ink,
         )
     }
 }
@@ -131,14 +132,14 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
             RowValue(if (anyFallback) stringResource(R.string.state_on) else ModelsCopy.UNSET)
             RowChevron()
         }
-        ListRow(MikaIcons.Copy, ModelsCopy.GROUPS, onClick = actions.openGroups) { RowChevron() }
+        ListRow(IYoungIcons.Copy, ModelsCopy.GROUPS, onClick = actions.openGroups) { RowChevron() }
     }
     actions.openDecision?.let { openDecision ->
         GroupLabel(stringResource(R.string.settings_advanced_other))
         GroupCard {
             val context = androidx.compose.ui.platform.LocalContext.current
             val decision by remember { com.wangzan101.mika.settings.DecisionSettings.get(context) }.state.collectAsState()
-            ListRow(MikaIcons.Route, stringResource(R.string.models_decision), first = true, onClick = openDecision,
+            ListRow(IYoungIcons.Route, stringResource(R.string.models_decision), first = true, onClick = openDecision,
                 modifier = Modifier.testTag("models-decision")) {
                 RowValue(stringResource(if (decision.enabled) R.string.state_on else R.string.state_turned_off))
                 RowChevron()
@@ -160,7 +161,7 @@ internal fun WebSearchSection(onOpen: (() -> Unit)?) {
     }
     GroupLabel(stringResource(R.string.models_group_web))
     GroupCard {
-        ListRow(MikaIcons.Search, stringResource(R.string.web_search_title), first = true, onClick = onOpen,
+        ListRow(IYoungIcons.Search, stringResource(R.string.web_search_title), first = true, onClick = onOpen,
             modifier = Modifier.testTag("models-web-search")) {
             config?.let { RowValue(com.wangzan101.mika.settings.ui.WebSearchCopy.value(it)) }
             RowChevron()

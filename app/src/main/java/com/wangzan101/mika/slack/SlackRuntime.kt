@@ -1,6 +1,6 @@
 package com.wangzan101.mika.slack
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelConnectionState
@@ -94,13 +94,13 @@ class SlackRuntime(
                 for (signal in wakeInbox) {
                     // 每次连上的第一轮先补收离线期间的消息;补不到不挡实时收件
                     if (replayPending) try { channel.catchUp(account, catchUpFrom) } catch (e: CancellationException) { throw e }
-                        catch (e: Exception) { MikaLog.w(tag, "Slack catch-up failed", e) }
+                        catch (e: Exception) { IYoungLog.w(tag, "Slack catch-up failed", e) }
                     channel.drainIncoming(account, replayPending)
                     replayPending = false
                 }
             }
             try {
-                // 群聊开关开着才收频道里 @Mika 的事件;开关一变就重连(setGroupPolicy)
+                // 群聊开关开着才收频道里 @iYoung 的事件;开关一变就重连(setGroupPolicy)
                 socket.runSession(api.openSocketConnection(account.appToken),
                     includeMentions = groupPolicy.value.allowGroupMentions) { event ->
                     when (event) {
@@ -154,7 +154,7 @@ class SlackRuntime(
             botToken = botToken,
             appToken = appToken,
             botUserId = identity.userId,
-            botName = identity.user.ifBlank { "Mika" },
+            botName = identity.user.ifBlank { "iYoung" },
             teamId = identity.teamId.ifBlank { message.teamId },
             teamName = identity.team,
             ownerUserId = message.userId,
@@ -184,7 +184,7 @@ class SlackRuntime(
     }
 
     companion object {
-        private const val TAG = "MikaSlack"
+        private const val TAG = "IYoungSlack"
         private const val SESSION_RESTART_MS = 1_000L
         /** [ChannelConnectionState.Failed] 的说明:应用里 Socket Mode 被关了,设置页提示用户去打开;打开后退避重试会自己连上。 */
         const val SOCKET_DISABLED = "socket_mode_disabled"

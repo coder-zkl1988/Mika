@@ -50,7 +50,7 @@ class DiscordStoreAndChannelTest {
         botToken = "token",
         botUserId = "bot1",
         botUsername = "mika_bot",
-        botDisplayName = "Mika",
+        botDisplayName = "iYoung",
         applicationId = "app1",
         ownerUserId = "owner1",
         ownerUsername = "alice",
@@ -285,8 +285,8 @@ class DiscordStoreAndChannelTest {
             )
             server.enqueue(MockResponse().setBody("""{"id":"m1","channel_id":"dm1"}"""))
             server.enqueue(MockResponse().setBody("""{"id":"m2","channel_id":"dm1"}"""))
-            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "Mika is thinking…"))
-            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "Mika is thinking…"))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "iYoung is thinking…"))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "iYoung is thinking…"))
             server.takeRequest(); server.takeRequest()
 
             server.enqueue(MockResponse().setBody("""{"id":"m3","channel_id":"dm1"}"""))
@@ -451,7 +451,7 @@ class DiscordStoreAndChannelTest {
         }
     }
 
-    /** 频道里那一轮的图片结果和文字一样引用 @Mika 的那条;私聊里没有可引用的来源,不带。 */
+    /** 频道里那一轮的图片结果和文字一样引用 @iYoung 的那条;私聊里没有可引用的来源,不带。 */
     @Test fun anotherMentionDoesNotRetargetEarlierTextOrImage() = runTest {
         val server = MockWebServer()
         server.start()

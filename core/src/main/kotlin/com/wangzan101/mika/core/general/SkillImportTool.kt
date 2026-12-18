@@ -81,7 +81,7 @@ internal object SkillImportTool : AgentTool {
         val imported = chosen.map { c ->
             val place = SkillImporter.place(c, fetched.origin, store, builtin, reserved)
             reserved += place.name
-            val mika = SkillImporter.isMikaFormat(c, ctx.tools.names + DO_STEPS_TOOL, scriptTool, catalog.runnableScripts())
+            val mika = SkillImporter.isIYoungFormat(c, ctx.tools.names + DO_STEPS_TOOL, scriptTool, catalog.runnableScripts())
             val (skill, files) = SkillImporter.build(c, fetched.origin, place.name, SkillStatus.trial, now, mika)
             store.putImported(skill, files)
             buildJsonObject {

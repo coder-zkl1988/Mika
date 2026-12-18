@@ -26,7 +26,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * 一组数据要的运行时权限和权限操作(appops);内置助手(shell)替 Mika 授。
+ * 一组数据要的运行时权限和权限操作(appops);内置助手(shell)替 iYoung 授。
  * [vendorPermissions] 是部分系统另加的权限(安卓原版没有):系统里定义了才算这一组要的,见 [ShellBroker.permissionsOf]。
  */
 internal enum class Access(val permissions: List<String>, val appOps: List<String> = emptyList(), val vendorPermissions: List<String> = emptyList()) {
@@ -49,7 +49,7 @@ internal enum class Access(val permissions: List<String>, val appOps: List<Strin
     None(emptyList());
 }
 
-/** 部分系统(如努比亚、小米)另加的「读取应用列表」运行时权限;没授时已装应用列表里只有 Mika 自己。 */
+/** 部分系统(如努比亚、小米)另加的「读取应用列表」运行时权限;没授时已装应用列表里只有 iYoung 自己。 */
 internal const val GET_INSTALLED_APPS = "com.android.permission.GET_INSTALLED_APPS"
 private val APP_LIST_PERMISSIONS = listOf(GET_INSTALLED_APPS)
 
@@ -66,19 +66,19 @@ internal fun grantCommands(pkg: String, user: Int, missing: List<String>, appOps
 }
 
 /**
- * 已装应用列表只看得到 Mika 自己时不算读到:任何安卓上至少还有系统组件(android、系统界面等)。
+ * 已装应用列表只看得到 iYoung 自己时不算读到:任何安卓上至少还有系统组件(android、系统界面等)。
  * 抛 SecurityException,交给补授权重试,仍不行工具报 permission_missing,不把只有自己的列表当结果。
  */
 internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: (T) -> String): List<T> {
     if (installed.none { name(it) != ownPackage }) throw SecurityException(
-        "Android lets Mika see only itself in the installed-apps list: reading the app list is not allowed " +
-            "(some phones have a separate 'read installed apps' permission in Mika's app permissions).",
+        "Android lets iYoung see only itself in the installed-apps list: reading the app list is not allowed " +
+            "(some phones have a separate 'read installed apps' permission in iYoung's app permissions).",
     )
     return installed
 }
 
 /**
- * 经内置助手(shell)跑命令、替 Mika 授权限。助手不在、命令失败时什么也不改,调用方照常往下走:
+ * 经内置助手(shell)跑命令、替 iYoung 授权限。助手不在、命令失败时什么也不改,调用方照常往下走:
  * 拿不到权限的读写会抛 SecurityException,工具如实报 permission_missing,原来经界面的路照样能用。
  */
 internal class ShellBroker(

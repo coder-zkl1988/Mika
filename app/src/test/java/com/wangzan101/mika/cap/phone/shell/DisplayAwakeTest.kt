@@ -64,7 +64,7 @@ class DisplayAwakeTest {
         assertEquals(1, calls)
     }
 
-    /** 主屏灭着时(锁屏)Mika 自己那组会被一起放睡:只按屏号唤醒那一组,主屏和别的屏不碰。 */
+    /** 主屏灭着时(锁屏)iYoung 自己那组会被一起放睡:只按屏号唤醒那一组,主屏和别的屏不碰。 */
     private class Wakes(var mainOn: Boolean = false, val available: Boolean = true) {
         var clock = 1_000L
         val woke = mutableListOf<Int>()

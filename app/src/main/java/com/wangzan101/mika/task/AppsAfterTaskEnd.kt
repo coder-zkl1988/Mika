@@ -1,12 +1,12 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.cap.phone.shell.AppsAfterTask
 import com.wangzan101.mika.core.screen.uistate.AfterTaskMarks
 import com.wangzan101.mika.shell.IMikaShell
 
 /**
- * 任务收尾时 Mika 屏上的 App 怎么办:把模型标下的去留交给内置助手([IMikaShell.finishDisplay]),
+ * 任务收尾时 iYoung 屏上的 App 怎么办:把模型标下的去留交给内置助手([IMikaShell.finishDisplay]),
  * 由它按规则([AppsAfterTask])留下或关掉、再释放虚拟屏。要在还原静音之前调:正在出声的先关掉,留下的不会在还原时突然响。
  * 助手没做成(出错、不认得这块屏)时屏照旧在收尾时释放,上面的 App 随屏关掉。
  */
@@ -35,7 +35,7 @@ internal object AppsAfterTaskEnd {
         val result = try {
             shell.finishDisplay(displayId, keep, close)
         } catch (t: Throwable) {
-            MikaLog.w(TAG, "finishDisplay failed; apps close with the display", t)
+            IYoungLog.w(TAG, "finishDisplay failed; apps close with the display", t)
             null
         }
         val outcome = if (result == null) Outcome(emptyList(), emptyList(), "closed with the display (helper did not sort them)")

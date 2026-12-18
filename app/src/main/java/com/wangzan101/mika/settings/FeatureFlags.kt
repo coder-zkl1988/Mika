@@ -23,7 +23,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** 功能开关。提速开关存成 [SpeedFlags.describe] 的格式,评测跑器可用参数覆盖。 */
 class FeatureFlags(private val prefs: SharedPreferences) {
-    /** 用户自己打开 App 时自动点掉开屏广告(Mika 任务里打开的 App 一直会点)。默认开。 */
+    /** 用户自己打开 App 时自动点掉开屏广告(iYoung 任务里打开的 App 一直会点)。默认开。 */
     fun splashSkip(): Boolean = prefs.getBoolean(SPLASH_SKIP, true)
 
     fun setSplashSkip(on: Boolean) {

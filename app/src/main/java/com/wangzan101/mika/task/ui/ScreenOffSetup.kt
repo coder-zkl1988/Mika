@@ -39,12 +39,12 @@ import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.focusHighlightTarget
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /**
  * 设置 › 手机操作里的「熄屏和锁屏时」一组:亮屏和解锁(所有来源共用一个开关,开关和锁屏凭据合一行,见 [DeviceAccessSection])。
- * 管的是熄屏、锁屏时 Mika 还能不能干活,所有任务共用,不只定时任务。电池、精确闹钟是系统权限,在设置 › 权限里开;
+ * 管的是熄屏、锁屏时 iYoung 还能不能干活,所有任务共用,不只定时任务。电池、精确闹钟是系统权限,在设置 › 权限里开;
  * 这里只在受限、没开时出一行提示,点了 [onOpenPermission] 跳到权限页那一行。
  * 定时任务页只在有要处理的项时放一行 [ScreenOffSummaryRow],点了跳到这里。
  */
@@ -60,7 +60,7 @@ internal fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (S
     GroupCard(note = tr(R.string.plans_screen_off_foot)) {
         DeviceAccessSection(settings)
         if (missing.isNotEmpty()) ListRow(
-            MikaIcons.Exclaim, trPlural(R.plurals.perm_screen_off_hint, missing.size), tone = TileTone.Warn,
+            IYoungIcons.Exclaim, trPlural(R.plurals.perm_screen_off_hint, missing.size), tone = TileTone.Warn,
             onClick = { onOpenPermission(missing.first()) },
             modifier = Modifier.testTag("plan-screen-off-permissions"),
         ) {
@@ -90,7 +90,7 @@ internal fun ScreenOffSummaryRow(settings: DeviceAccessSettings, onClick: () -> 
     val pending = rememberScreenOffReadiness(settings).pending
     if (pending == 0) return
     GroupCard(Modifier.padding(top = 12.dp)) {
-        ListRow(MikaIcons.Alarm, tr(R.string.plans_screen_off_row), first = true, onClick = onClick, modifier = Modifier.testTag("plan-screen-off")) {
+        ListRow(IYoungIcons.Alarm, tr(R.string.plans_screen_off_row), first = true, onClick = onClick, modifier = Modifier.testTag("plan-screen-off")) {
             RowValue(trPlural(R.plurals.plans_screen_off_pending, pending), ValueTone.Warn)
             RowChevron()
         }

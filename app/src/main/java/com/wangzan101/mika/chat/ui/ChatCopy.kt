@@ -5,7 +5,6 @@ import com.wangzan101.mika.core.agent.AttachedPage
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.i18n.trPlural
 
 /** 对话页上按状态算出来的文字;不碰界面,单测直接测。 */
@@ -35,25 +34,28 @@ object ChatCopy {
         }
     }
 
+    internal fun homeGreeting(greeting: String, prompt: String, language: String): String {
+        val separator = when {
+            greeting.isNotEmpty() && greeting.last() in "?!.,،。！？、…" -> if (language == "zh" || language == "ja") "" else " "
+            language == "zh" -> "，"
+            language == "ja" -> "、"
+            language == "ar" || language == "fa" || language == "ug" -> "، "
+            else -> "! "
+        }
+        return greeting + separator + prompt
+    }
+
     val EMPTY_PROMPT get() = tr(R.string.chat_empty_prompt)
 
     /** 内置示例的类型,决定示例前面用哪个图标。 */
-    enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }
+    enum class ExampleKind { News, Document, Alarm, Schedule }
     data class Example(val kind: ExampleKind, val title: String, val prompt: String)
 
-    /** 界面是不是中文。中文界面的推广卡用国内 App(小红书、微信),其他语言用海外的。 */
-    private fun chineseUi(): Boolean = uiLocale().language == "zh"
-
-    /**
-     * 空对话问候下面排最前的推广,写死在这里,每次按当前界面语言取,点了填进去的也是当前语言。
-     * 中文:GitHub star、小红书关注、微信群总结;其他语言:GitHub star、X 关注、把 Mika 分享给朋友。
-     * 用户自己加的任务不在这里,在输入框加号面板里。
-     */
-    val promos get() = listOf(
-        Example(ExampleKind.Web, tr(R.string.chat_example_github_star_title), tr(R.string.chat_example_github_star)),
-        Example(ExampleKind.Follow, tr(R.string.chat_example_follow_title), tr(R.string.chat_example_follow)),
-        if (chineseUi()) Example(ExampleKind.GroupChat, tr(R.string.chat_example_group_summary_title), tr(R.string.chat_example_group_summary))
-        else Example(ExampleKind.Share, tr(R.string.chat_example_share_title), tr(R.string.chat_example_share)),
+    /** 先展示三种常用任务。点击后只填入草稿，下一次留出位置给案例库。 */
+    val starters get() = listOf(
+        Example(ExampleKind.News, tr(R.string.chat_idea_news), tr(R.string.chat_idea_news)),
+        Example(ExampleKind.Document, tr(R.string.chat_example_pdf_title), tr(R.string.chat_example_pdf)),
+        Example(ExampleKind.Schedule, tr(R.string.chat_example_schedule_title), tr(R.string.chat_example_schedule)),
     )
 
     /**
@@ -67,18 +69,9 @@ object ChatCopy {
 
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.title to it.prompt }
 
-    /**
-     * 曾经放进推荐任务、现在不放了的示例:PDF 总结,还有挪到顶部推广卡写死的那三条。
-     * 升级时把用户没动过的从推荐列表里清掉;改过的留着——那已经是用户自己的任务了。
-     * 当初是按那时的界面语言存的,所以每种语言的原文都比一遍。
-     */
+    /** Remove only the original, unedited PDF example in each previously supported locale. */
     fun retiredRecommendationSeeds(context: android.content.Context): List<Pair<String, String>> {
-        val ids = listOf(
-            R.string.chat_example_pdf_title to R.string.chat_example_pdf,
-            R.string.chat_example_github_star_title to R.string.chat_example_github_star,
-            R.string.chat_example_follow_title to R.string.chat_example_follow,
-            R.string.chat_example_group_summary_title to R.string.chat_example_group_summary,
-        )
+        val ids = listOf(R.string.chat_example_pdf_title to R.string.chat_example_pdf)
         return com.wangzan101.mika.i18n.AppLanguage.entries.mapNotNull { it.tag }.flatMap { tag ->
             val config = android.content.res.Configuration(context.resources.configuration)
             config.setLocale(java.util.Locale.forLanguageTag(tag))
@@ -86,9 +79,6 @@ object ChatCopy {
             ids.mapNotNull { (t, p) -> runCatching { res.getString(t) to res.getString(p) }.getOrNull() }
         }.distinct()
     }
-
-    /** 对话页顶栏的标题:固定是 App 名;副标题说此刻在做什么。 */
-    const val APP_TITLE = "Mika"
 
     /** 对话的名字:第一句话(只取第一行,附件那几行不算;只发了屏幕时是「你此刻的屏幕」);空对话为空。侧栏里用它称呼对话。 */
     fun title(exchanges: List<Exchange>): String =

@@ -1,7 +1,7 @@
 package com.wangzan101.mika.browser.ui
 
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import com.wangzan101.mika.i18n.tr
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -36,7 +36,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,14 +82,14 @@ import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.wangzan101.mika.settings.ui.models.refresh
@@ -97,8 +97,8 @@ import com.wangzan101.mika.settings.ui.models.refresh
 val BROWSER_DESKTOP_TAG: String get() = tr(R.string.browser_desktop)
 val BROWSER_LOGIN_DONE: String get() = tr(R.string.browser_login_done)
 
-internal val MiniShape = MikaShapes.Tile
-internal val InitialSmall = MikaType.Caption.copy(fontWeight = FontWeight.Bold)
+internal val MiniShape = IYoungShapes.Tile
+internal val InitialSmall = IYoungType.Caption.copy(fontWeight = FontWeight.Bold)
 
 /**
  * 网站的方块:有存下的网站图标就画在白底上;没有时是灰底上名字的第一个字。
@@ -106,7 +106,7 @@ internal val InitialSmall = MikaType.Caption.copy(fontWeight = FontWeight.Bold)
  */
 @Composable
 fun SiteTile(face: SiteFace, size: Dp, shape: Shape, initialStyle: TextStyle) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val icon = rememberSiteIcon(face)
     if (icon != null) {
         Box(Modifier.size(size).background(Color.White, shape).border(0.5.dp, c.edge, shape).clip(shape), contentAlignment = Alignment.Center) {
@@ -150,12 +150,12 @@ fun BrowserPageBar(
     onStop: () -> Unit,
     engines: List<SearchEngineSpec> = SearchEngine.entries,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val focus = LocalFocusManager.current
     var editing by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().background(c.bg).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(
-            Modifier.fillMaxWidth().height(MikaSize.TopBar).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().height(IYoungSize.TopBar).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -166,15 +166,15 @@ fun BrowserPageBar(
                     onSubmit(input)
                 }
                 Text(
-                    tr(R.string.cancel), Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button) { editing = false; focus.clearFocus() }
+                    tr(R.string.cancel), Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button) { editing = false; focus.clearFocus() }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
-                    style = MikaType.Body, color = c.accent,
+                    style = IYoungType.Body, color = c.accent,
                 )
             } else {
-                BarIconButton(MikaIcons.Close, tr(R.string.browser_close_page), onClose)
+                BarIconButton(IYoungIcons.Close, tr(R.string.browser_close_page), onClose)
                 AddressPill(page, face, engines, Modifier.weight(1f)) { editing = true }
-                if (page.loading) BarIconButton(MikaIcons.Stop, tr(R.string.chat_stop), onStop)
-                else BarIconButton(MikaIcons.Refresh, tr(R.string.refresh), onReload)
+                if (page.loading) BarIconButton(IYoungIcons.Stop, tr(R.string.chat_stop), onStop)
+                else BarIconButton(IYoungIcons.Refresh, tr(R.string.refresh), onReload)
             }
         }
         val progress = page.takeIf { it.loading }?.progress
@@ -188,50 +188,50 @@ fun BrowserPageBar(
 
 @Composable
 private fun AddressPill(page: BrowserPage, face: SiteFace?, engines: List<SearchEngineSpec>, modifier: Modifier, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val query = AddressInput.searchQuery(page.url, engines)
     val shown = query ?: face?.name ?: page.url
     Row(
-        modifier.height(40.dp).clip(MikaShapes.Pill).background(c.fill)
+        modifier.height(40.dp).clip(IYoungShapes.Pill).background(c.fill)
             .clickable(onClickLabel = tr(R.string.browser_edit_url), role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp).testTag("browser-address-pill"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         when {
-            query != null -> Icon(MikaIcons.Search, null, Modifier.size(14.dp), tint = c.ink3)
-            page.url.startsWith("https://") -> Icon(MikaIcons.Lock, tr(R.string.browser_secure), Modifier.size(14.dp), tint = c.ink3)
+            query != null -> Icon(IYoungIcons.Search, null, Modifier.size(14.dp), tint = c.ink3)
+            page.url.startsWith("https://") -> Icon(IYoungIcons.Lock, tr(R.string.browser_secure), Modifier.size(14.dp), tint = c.ink3)
         }
-        Text(shown, Modifier.weight(1f, fill = false), style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(shown, Modifier.weight(1f, fill = false), style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (page.desktop) {
             Text(
-                BROWSER_DESKTOP_TAG, Modifier.background(c.warnSoft, RoundedCornerShape(MikaRadius.BubbleTail)).padding(horizontal = 6.dp, vertical = 1.dp),
+                BROWSER_DESKTOP_TAG, Modifier.background(c.warnSoft, RoundedCornerShape(IYoungRadius.BubbleTail)).padding(horizontal = 6.dp, vertical = 1.dp),
                 style = TagText, color = c.warn, maxLines = 1,
             )
         }
     }
 }
 
-private val TagText = MikaType.Micro.copy(fontWeight = FontWeight.SemiBold)
+private val TagText = IYoungType.Micro.copy(fontWeight = FontWeight.SemiBold)
 
 /** 展开的地址栏:完整网址全选着,键盘上是「前往」。 */
 @Composable
 private fun AddressEditor(url: String, modifier: Modifier, onGo: (String) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val focus = remember { FocusRequester() }
     var text by remember { mutableStateOf(TextFieldValue(url, TextRange(0, url.length))) }
     LaunchedEffect(Unit) { focus.requestFocus() }
     Row(
-        modifier.height(40.dp).background(c.surface, MikaShapes.Pill).border(1.5.dp, c.accent, MikaShapes.Pill).padding(horizontal = 14.dp),
+        modifier.height(40.dp).background(c.surface, IYoungShapes.Pill).border(1.5.dp, c.accent, IYoungShapes.Pill).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Icon(MikaIcons.Lock, null, Modifier.size(14.dp), tint = c.ink3)
+        Icon(IYoungIcons.Lock, null, Modifier.size(14.dp), tint = c.ink3)
         BasicTextField(
             text, { text = it },
             Modifier.weight(1f).focusRequester(focus).testTag("browser-address"),
             singleLine = true,
-            textStyle = MikaType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+            textStyle = IYoungType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             cursorBrush = SolidColor(c.accent),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
             keyboardActions = KeyboardActions(onGo = { onGo(text.text) }),
@@ -249,7 +249,7 @@ fun BrowserToolbar(
     onShare: () -> Unit,
     onMore: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().background(c.bg).windowInsetsPadding(WindowInsets.navigationBars)) {
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         Row(
@@ -257,32 +257,32 @@ fun BrowserToolbar(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BarIconButton(MikaIcons.Back, tr(R.string.back), onBackPage, enabled = page.canBack)
-            BarIconButton(MikaIcons.Forward, tr(R.string.browser_forward), onForward, enabled = page.canForward)
-            BarIconButton(MikaIcons.Home, tr(R.string.browser_home), onHome)
-            BarIconButton(MikaIcons.Share, tr(R.string.share), onShare)
-            BarIconButton(MikaIcons.More, tr(R.string.more), onMore)
+            BarIconButton(IYoungIcons.Back, tr(R.string.back), onBackPage, enabled = page.canBack)
+            BarIconButton(IYoungIcons.Forward, tr(R.string.browser_forward), onForward, enabled = page.canForward)
+            BarIconButton(IYoungIcons.Home, tr(R.string.browser_home), onHome)
+            BarIconButton(IYoungIcons.Share, tr(R.string.share), onShare)
+            BarIconButton(IYoungIcons.More, tr(R.string.more), onMore)
         }
     }
 }
 
-/** 「给 Mika 登录」的横幅:说明这次用的是 Mika 办事时的那一版,登录完点「登录好了」。 */
+/** 「给 iYoung 登录」的横幅:说明这次用的是 iYoung 办事时的那一版,登录完点「登录好了」。 */
 @Composable
 fun LoginBanner(desktop: Boolean, onDone: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val text = buildAnnotatedString {
         withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(tr(R.string.browser_login_for_mika)) }
         append(tr(R.string.browser_login_for_mika_sub, if (desktop) tr(R.string.browser_desktop) else tr(R.string.browser_mobile)))
     }
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
-            .background(c.accentSoft, MikaShapes.Button).padding(horizontal = 12.dp, vertical = 10.dp)
+            .background(c.accentSoft, IYoungShapes.Button).padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("browser-login-banner"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(text, Modifier.weight(1f), style = MikaType.Caption, color = c.ink)
-        MikaButton(BROWSER_LOGIN_DONE, onDone, size = ButtonSize.Small)
+        Text(text, Modifier.weight(1f), style = IYoungType.Caption, color = c.ink)
+        IYoungButton(BROWSER_LOGIN_DONE, onDone, size = ButtonSize.Small)
     }
 }
 
@@ -312,8 +312,8 @@ fun BrowserMoreSheet(
     onFind: () -> Unit = {},
     onClearData: () -> Unit = {},
 ) {
-    val c = MikaTheme.colors
-    MikaSheet(onDismissRequest = onDismiss) {
+    val c = IYoungTheme.colors
+    IYoungSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-more")) {
             if (face != null && host != null) {
                 Row(
@@ -323,38 +323,38 @@ fun BrowserMoreSheet(
                 ) {
                     SiteTile(face, 28.dp, MiniShape, InitialSmall)
                     Column(Modifier.weight(1f)) {
-                        Text(face.name, style = MikaType.BodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(host, style = MikaType.Caption, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(face.name, style = IYoungType.BodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(host, style = IYoungType.Caption, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             fun act(f: () -> Unit): () -> Unit = { onDismiss(); f() }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                ListRow(MikaIcons.Refresh, tr(R.string.refresh), first = true, onClick = act(onReload))
-                ListRow(MikaIcons.Search, tr(R.string.browser_find), onClick = act(onFind))
-                ListRow(MikaIcons.Copy, tr(R.string.browser_copy_link), onClick = act(onCopy))
-                ListRow(MikaIcons.External, tr(R.string.browser_open_outside), onClick = act(onOpenOutside))
+                ListRow(IYoungIcons.Refresh, tr(R.string.refresh), first = true, onClick = act(onReload))
+                ListRow(IYoungIcons.Search, tr(R.string.browser_find), onClick = act(onFind))
+                ListRow(IYoungIcons.Copy, tr(R.string.browser_copy_link), onClick = act(onCopy))
+                ListRow(IYoungIcons.External, tr(R.string.browser_open_outside), onClick = act(onOpenOutside))
                 ListRow(
-                    MikaIcons.Bookmark,
+                    IYoungIcons.Bookmark,
                     if (bookmarked) tr(R.string.browser_bookmark_remove) else tr(R.string.browser_bookmark_add),
                     onClick = act(onToggleBookmark),
                 )
-                ListRow(MikaIcons.Download, tr(R.string.browser_downloads), onClick = act(onDownloads))
+                ListRow(IYoungIcons.Download, tr(R.string.browser_downloads), onClick = act(onDownloads))
                 ListRow(
-                    MikaIcons.Apps, tr(R.string.browser_tabs), detail = tabsCount.takeIf { it > 0 }?.toString(),
+                    IYoungIcons.Apps, tr(R.string.browser_tabs), detail = tabsCount.takeIf { it > 0 }?.toString(),
                     onClick = act(onTabs),
                 )
-                ListRow(MikaIcons.Clock, tr(R.string.browser_history), onClick = act(onHistory))
+                ListRow(IYoungIcons.Clock, tr(R.string.browser_history), onClick = act(onHistory))
                 if (host != null) {
-                    ListRow(MikaIcons.Star, if (favorite) tr(R.string.browser_unfavorite) else tr(R.string.browser_favorite), onClick = act(onToggleFavorite))
+                    ListRow(IYoungIcons.Star, if (favorite) tr(R.string.browser_unfavorite) else tr(R.string.browser_favorite), onClick = act(onToggleFavorite))
                     ListRow(
-                        if (desktop) MikaIcons.Phone else MikaIcons.Desktop,
+                        if (desktop) IYoungIcons.Phone else IYoungIcons.Desktop,
                         if (desktop) tr(R.string.browser_to_mobile) else tr(R.string.browser_to_desktop),
                         subtitle = if (desktop) tr(R.string.browser_keep_mobile) else tr(R.string.browser_keep_desktop),
                         onClick = act(onToggleDesktop),
                     )
                 }
-                ListRow(MikaIcons.Trash, tr(R.string.browser_clear_data), onClick = act(onClearData))
+                ListRow(IYoungIcons.Trash, tr(R.string.browser_clear_data), onClick = act(onClearData))
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -374,10 +374,10 @@ fun BookmarksSheet(
     onRemove: (PageBookmark) -> Unit,
     onRename: (PageBookmark, String) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var editing by rememberSaveable { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<PageBookmark?>(null) }
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-bookmarks")) {
@@ -385,19 +385,19 @@ fun BookmarksSheet(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr(R.string.browser_bookmarks), Modifier.weight(1f), style = MikaType.Title, color = c.ink)
+                Text(tr(R.string.browser_bookmarks), Modifier.weight(1f), style = IYoungType.Title, color = c.ink)
                 if (bookmarks.isNotEmpty()) {
                     Text(
                         if (editing) tr(R.string.done) else tr(R.string.browser_edit),
-                        Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
-                        style = MikaType.BodyStrong, color = c.accent,
+                        Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
+                        style = IYoungType.BodyStrong, color = c.accent,
                     )
                 }
             }
             if (bookmarks.isEmpty()) {
                 Text(
                     tr(R.string.browser_bookmark_empty), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-                    style = MikaType.Body, color = c.ink3,
+                    style = IYoungType.Body, color = c.ink3,
                 )
             }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
@@ -411,7 +411,7 @@ fun BookmarksSheet(
                         lead = {
                             if (host != null) SiteTile(face(host), 28.dp, MiniShape, InitialSmall)
                             else Box(Modifier.size(28.dp).background(c.neutralSoft, MiniShape), contentAlignment = Alignment.Center) {
-                                Icon(MikaIcons.Bookmark, null, Modifier.size(15.dp), tint = c.ink3)
+                                Icon(IYoungIcons.Bookmark, null, Modifier.size(15.dp), tint = c.ink3)
                             }
                         },
                         trailing = {
@@ -420,7 +420,7 @@ fun BookmarksSheet(
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = remove) { onRemove(b) },
                                     contentAlignment = Alignment.Center,
-                                ) { Icon(MikaIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
+                                ) { Icon(IYoungIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
                             }
                         },
                     )
@@ -441,11 +441,11 @@ fun BookmarksSheet(
 @Composable
 private fun RenameBookmarkDialog(bookmark: PageBookmark, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var title by rememberSaveable(bookmark.url) { mutableStateOf(bookmark.title) }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr(R.string.browser_bookmark_rename)) },
         text = {
-            MikaTextField(title, { title = it }, singleLine = true, placeholder = { Text(tr(R.string.browser_bookmark_name)) })
+            IYoungTextField(title, { title = it }, singleLine = true, placeholder = { Text(tr(R.string.browser_bookmark_name)) })
         },
         confirmButton = {
             TextButton(onClick = { title.trim().takeIf { it.isNotEmpty() }?.let(onSave) }) { Text(tr(R.string.save)) }

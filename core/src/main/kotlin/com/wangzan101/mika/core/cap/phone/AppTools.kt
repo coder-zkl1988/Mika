@@ -195,7 +195,7 @@ internal object AppAfterTask : PhoneTool {
 }
 
 /**
- * 把一段文字分享给一个 App(ACTION_SEND text/plain),在 Mika 的屏上打开它的分享页:收件人、发出都在那一页上点,
+ * 把一段文字分享给一个 App(ACTION_SEND text/plain),在 iYoung 的屏上打开它的分享页:收件人、发出都在那一页上点,
  * 这里不发出任何东西。读不到的界面里打不进字时,经分享把字带进去。
  */
 internal object ShareText : PhoneTool {
@@ -252,7 +252,7 @@ private suspend fun skipSplashAd(ctx: ToolContext, p: String, opened: ActionResu
     // 晚来的广告(首页出来之后才弹)交给后台接着盯;点了就把模型手里那屏标成过时
     ctx.phone.splashWatch?.cancel()
     val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.currentCoroutineContext().minusKey(kotlinx.coroutines.Job) + kotlinx.coroutines.SupervisorJob())
-    ctx.phone.splashWatch = SplashAdSkipper.watch(scope, ctx.phone.screen, p) { ctx.sessions[ctx.phone.id]?.movedByMika() }
+    ctx.phone.splashWatch = SplashAdSkipper.watch(scope, ctx.phone.screen, p) { ctx.sessions[ctx.phone.id]?.movedByIYoung() }
     if (tapped.isEmpty()) return r
     return ToolExecution(JsonObject(r.content + ("splashAdSkipped" to JsonPrimitive(tapped.size))), changed = r.changed)
 }

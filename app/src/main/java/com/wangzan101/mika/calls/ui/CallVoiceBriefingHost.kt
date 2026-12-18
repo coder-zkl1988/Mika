@@ -1,7 +1,7 @@
 package com.wangzan101.mika.calls.ui
 
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
@@ -66,7 +66,7 @@ internal fun rememberCallVoiceBriefing(
         if (!allowed && (starting || voice.active)) cancel()
     }
     if (open) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { cancel(); open = false },
             title = { Text(stringResource(R.string.calls_voice_briefing_start)) },
             text = {

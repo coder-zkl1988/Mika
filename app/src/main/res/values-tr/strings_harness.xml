@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">Kurumsal giriş</string>
+    <string name="harness_scope">Kurumsal modeller için tarayıcıda oturum açın. Yeni kurumsal sohbetler iletileri ve her biri 200 MB’a kadar olan eklerin asıllarını eşitler. Eski sohbetleri tek tek seçin.</string>
+    <string name="harness_server">Kurumsal sunucu</string>
+    <string name="harness_models">Kurumsal modeller</string>
+    <string name="harness_no_models">Hesaba model atanmamış.</string>
+    <string name="harness_vision">Görsel</string>
+    <string name="harness_no_tools">Araç yok</string>
+    <string name="harness_address_error">Yol içermeyen bir HTTPS adresi girin.</string>
+    <string name="harness_version_error">Sunucu kurumsal girişi desteklemiyor.</string>
+    <string name="harness_denied">Giriş yapılamadı. Tekrar deneyin.</string>
+    <string name="harness_storage">Hesap bilgileri kaydedilemedi.</string>
+    <string name="harness_unavailable">Ağı kontrol edip yeniden deneyin.</string>
+    <string name="harness_logout_notice">Kurumsal modeller ve eşitlenen geçmiş gizlenir. Yerel sohbetler korunur.</string>
+    <string name="harness_logout_unconfirmed">Bu cihazda oturum kapatıldı. Sunucudaki çıkış doğrulanamadı.</string>
+</resources>

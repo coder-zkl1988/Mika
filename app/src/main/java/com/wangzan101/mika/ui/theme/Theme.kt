@@ -34,8 +34,8 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ThemeAccent
 import com.wangzan101.mika.settings.ThemeMode
 
-/** 动效:时长和曲线。系统关了动画时([MikaTheme.reduceMotion])直接到位。 */
-object MikaMotion {
+/** 动效:时长和曲线。系统关了动画时([IYoungTheme.reduceMotion])直接到位。 */
+object IYoungMotion {
     const val PAGE_MS = 220
     const val SWITCH_MS = 200
     const val NAV_PARALLAX = 4
@@ -46,16 +46,16 @@ object MikaMotion {
     fun <T> switch(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(SWITCH_MS, easing = Decelerate)
 }
 
-/** 系统「移除动画」(动画时长缩放为 0)时为真;Mika 为干活临时关掉的不算,按用户原来的设置。 */
+/** 系统「移除动画」(动画时长缩放为 0)时为真;iYoung 为干活临时关掉的不算,按用户原来的设置。 */
 fun animationsOff(context: Context): Boolean =
     (com.wangzan101.mika.task.TaskRecovery.userAnimatorScale(context)
         ?: Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)) == 0f
 
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
-object MikaTheme {
-    val colors: MikaColors
-        @Composable @ReadOnlyComposable get() = LocalMikaColors.current
+object IYoungTheme {
+    val colors: IYoungColors
+        @Composable @ReadOnlyComposable get() = LocalIYoungColors.current
 
     val reduceMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
@@ -103,7 +103,7 @@ fun ComponentActivity.systemBarsFor(dark: Boolean) {
  * 同时把 Material 组件(弹窗、输入框、底部面板)的颜色对上。
  */
 @Composable
-fun MikaTheme(
+fun IYoungTheme(
     dark: Boolean = appearanceDark(),
     accent: ThemeAccent = appearanceAccent(),
     reduceMotion: Boolean = false,
@@ -123,38 +123,38 @@ fun MikaTheme(
     }
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
-        LocalMikaColors provides colors,
+        LocalIYoungColors provides colors,
         LocalReduceMotion provides reduceMotion,
     ) {
-        MaterialTheme(colorScheme = materialColors, typography = MikaTypography) {
+        MaterialTheme(colorScheme = materialColors, typography = IYoungTypography) {
             CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)
         }
     }
 }
 
 /**
- * Material 的字号表换成 [MikaType]:没写 style 的 Text(默认取 bodyLarge)、Material 组件自带的字(按钮、菜单、输入框、日期选择)
+ * Material 的字号表换成 [IYoungType]:没写 style 的 Text(默认取 bodyLarge)、Material 组件自带的字(按钮、菜单、输入框、日期选择)
  * 和直接取 `MaterialTheme.typography` 的页面都落到同一套字号上,不再出现 Material 默认的 16sp / 14sp。
  */
-internal val MikaTypography = Typography(
-    displayLarge = MikaType.Display,
-    displayMedium = MikaType.Display,
-    displaySmall = MikaType.Display,
-    headlineLarge = MikaType.LargeTitle,
-    headlineMedium = MikaType.LargeTitle,
-    headlineSmall = MikaType.Title,
-    titleLarge = MikaType.Title,
-    titleMedium = MikaType.BodyStrong,
-    titleSmall = MikaType.BodyStrong,
-    bodyLarge = MikaType.Body,
-    bodyMedium = MikaType.Body,
-    bodySmall = MikaType.Caption,
-    labelLarge = MikaType.Body.copy(fontWeight = FontWeight.Medium),
-    labelMedium = MikaType.Label,
-    labelSmall = MikaType.Micro,
+internal val IYoungTypography = Typography(
+    displayLarge = IYoungType.Display,
+    displayMedium = IYoungType.Display,
+    displaySmall = IYoungType.Display,
+    headlineLarge = IYoungType.LargeTitle,
+    headlineMedium = IYoungType.LargeTitle,
+    headlineSmall = IYoungType.Title,
+    titleLarge = IYoungType.Title,
+    titleMedium = IYoungType.BodyStrong,
+    titleSmall = IYoungType.BodyStrong,
+    bodyLarge = IYoungType.Body,
+    bodyMedium = IYoungType.Body,
+    bodySmall = IYoungType.Caption,
+    labelLarge = IYoungType.Body.copy(fontWeight = FontWeight.Medium),
+    labelMedium = IYoungType.Label,
+    labelSmall = IYoungType.Micro,
 )
 
-private fun scheme(c: MikaColors): ColorScheme {
+private fun scheme(c: IYoungColors): ColorScheme {
     val base = if (c.isDark) darkColorScheme() else lightColorScheme()
     return base.copy(
         // Material 自带的按钮、滑块、输入框描边一律黑白;强调色只在对话里明写 c.accent 的地方用

@@ -7,8 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,15 +31,15 @@ import com.wangzan101.mika.cap.sandbox.SandboxState
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.focusHighlightTarget
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxUsage
 import com.wangzan101.mika.cap.sandbox.SandboxUsageReader
@@ -117,7 +117,7 @@ fun AdvancedSettings() {
     val state = remember { SandboxState.get(context) }
     val status by state.status.collectAsState()
     var network by remember { mutableStateOf(state.networkAllowed) }
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     val usageReader = remember {
         SandboxUsageReader(
             SandboxDirs(context),
@@ -187,12 +187,12 @@ fun AdvancedSection(
     // 从上往下:常用的开关 → 占了多少空间 → 很少用、会删东西的重置
     GroupCard {
         ListRow(
-            MikaIcons.Link, SandboxCopy.NETWORK_TITLE, SandboxCopy.NETWORK_SUBTITLE, first = true,
+            IYoungIcons.Link, SandboxCopy.NETWORK_TITLE, SandboxCopy.NETWORK_SUBTITLE, first = true,
             modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SANDBOX_NETWORK),
         ) {
-            MikaSwitch(networkAllowed, onNetworkChange, Modifier.testTag("sandbox-network"))
+            IYoungSwitch(networkAllowed, onNetworkChange, Modifier.testTag("sandbox-network"))
         }
-        if (isolationIssue) Note(SandboxCopy.ISOLATION_UNAVAILABLE, MikaTheme.colors.bad)
+        if (isolationIssue) Note(SandboxCopy.ISOLATION_UNAVAILABLE, IYoungTheme.colors.bad)
     }
 
     usage?.let { u -> UsageGroup(u, onClear = { clearing = it }, onClearAll = { clearingAll = true }) }
@@ -200,14 +200,14 @@ fun AdvancedSection(
     GroupCard(Modifier.padding(top = 12.dp)) {
         ListRow(
             null, tr(R.string.sandbox_reset), SandboxCopy.resetSubtitle(status), first = true,
-            titleColor = MikaTheme.colors.bad,
+            titleColor = IYoungTheme.colors.bad,
             onClick = if (status is SandboxStatus.Installing) null else ({ confirming = true }),
             modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SANDBOX_RESET),
         )
     }
 
     clearing?.let { w ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { clearing = null },
             title = { Text(SandboxCopy.workspaceTitle(w)) },
             text = { Text(if (w.busy) tr(R.string.sandbox_usage_busy) else SandboxCopy.clearBody(w)) },
@@ -217,7 +217,7 @@ fun AdvancedSection(
                         TextButton({ clearing = null; onOpenTerminal(w) }, Modifier.testTag("sandbox-workspace-terminal")) { Text(tr(R.string.terminal_open_action)) }
                     }
                     if (!w.busy) {
-                        TextButton({ clearing = null; onClearWorkspace(w) }) { Text(SandboxCopy.CLEAR, color = MikaTheme.colors.bad) }
+                        TextButton({ clearing = null; onClearWorkspace(w) }) { Text(SandboxCopy.CLEAR, color = IYoungTheme.colors.bad) }
                     }
                 }
             },
@@ -225,21 +225,21 @@ fun AdvancedSection(
         )
     }
     if (clearingAll) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { clearingAll = false },
             title = { Text(SandboxCopy.CLEAR_ALL_TITLE) },
             text = { Text(SandboxCopy.CLEAR_ALL_BODY) },
-            confirmButton = { TextButton({ clearingAll = false; onClearAll() }) { Text(SandboxCopy.CLEAR, color = MikaTheme.colors.bad) } },
+            confirmButton = { TextButton({ clearingAll = false; onClearAll() }) { Text(SandboxCopy.CLEAR, color = IYoungTheme.colors.bad) } },
             dismissButton = { TextButton({ clearingAll = false }) { Text(tr(R.string.cancel)) } },
         )
     }
 
     if (confirming) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirming = false },
             title = { Text(SandboxCopy.RESET_TITLE) },
             text = { Text(SandboxCopy.RESET_BODY) },
-            confirmButton = { TextButton({ confirming = false; onReset() }) { Text(tr(R.string.reset), color = MikaTheme.colors.bad) } },
+            confirmButton = { TextButton({ confirming = false; onReset() }) { Text(tr(R.string.reset), color = IYoungTheme.colors.bad) } },
             dismissButton = { TextButton({ confirming = false }) { Text(tr(R.string.cancel)) } },
         )
     }
@@ -247,7 +247,7 @@ fun AdvancedSection(
 
 @Composable
 private fun Note(text: String, color: Color) {
-    Text(text, Modifier.fillMaxWidth().padding(start = 60.dp, end = 16.dp, bottom = 10.dp), style = MikaType.Hint, color = color)
+    Text(text, Modifier.fillMaxWidth().padding(start = 60.dp, end = 16.dp, bottom = 10.dp), style = IYoungType.Hint, color = color)
 }
 
 /**
@@ -260,10 +260,10 @@ private fun UsageGroup(
     onClear: (WorkspaceUsage) -> Unit,
     onClearAll: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GroupLabel(SandboxCopy.USAGE_TITLE, Modifier.weight(1f))
-        Text(SandboxCopy.total(u), style = MikaType.Label, color = c.ink3)
+        Text(SandboxCopy.total(u), style = IYoungType.Label, color = c.ink3)
     }
     GroupCard {
         Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.SANDBOX_USAGE)) {

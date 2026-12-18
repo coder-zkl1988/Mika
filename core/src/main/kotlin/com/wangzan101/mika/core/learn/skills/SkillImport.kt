@@ -22,10 +22,10 @@ object SkillImport {
     fun shareable(markdown: String): String =
         LOCAL_FIELDS.fold(markdown.replace("\r\n", "\n")) { m, k -> PersonalSkills.withoutField(m, k) }
 
-    /** 标准 SKILL.md 头部认的字段;Mika 多出来的(display、aliases……)导出时挪进 `metadata`。 */
+    /** 标准 SKILL.md 头部认的字段;iYoung 多出来的(display、aliases……)导出时挪进 `metadata`。 */
     private val STANDARD_FIELDS = setOf("name", "description", "license", "compatibility", "allowed-tools", "metadata")
 
-    /** 导出给别家用的全文:Mika 自己的头部字段挪进 `metadata`,正文原样。 */
+    /** 导出给别家用的全文:iYoung 自己的头部字段挪进 `metadata`,正文原样。 */
     fun standardMarkdown(markdown: String): String {
         val p = SkillYaml.parse(markdown)
         if (!p.hadHeader) return markdown
@@ -60,7 +60,7 @@ object SkillImport {
 
 /**
  * 导入找到的技能([SkillDiscovery])变成要存的个人技能:别家标准格式的原样存整个目录(SKILL.md 一个字不改),
- * 来源和导入时的修正写进 [SkillOrigin];本来就是 Mika 格式的(过得了 [SkillDrafter.validate]、没有附件)照旧按 Mika 的技能存。
+ * 来源和导入时的修正写进 [SkillOrigin];本来就是 iYoung 格式的(过得了 [SkillDrafter.validate]、没有附件)照旧按 iYoung 的技能存。
  */
 object SkillImporter {
     /** 加入时用的名字和它和已有技能的关系。 */
@@ -86,8 +86,8 @@ object SkillImporter {
         }
     }
 
-    /** 本来就是 Mika 格式:没有附件,过得了 Mika 自己的校验。 */
-    fun isMikaFormat(c: ImportCandidate, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String>): Boolean =
+    /** 本来就是 iYoung 格式:没有附件,过得了 iYoung 自己的校验。 */
+    fun isIYoungFormat(c: ImportCandidate, toolNames: Set<String>, scriptTool: String?, runnableScripts: Set<String>): Boolean =
         c.files.isEmpty() && SkillDrafter.validate(c.markdown, toolNames, scriptTool, runnableScripts) == null
 
     /** 要存的技能和附件。[status] 一般是试用(预览页点了加入);对话里导入的进待确认。 */

@@ -35,7 +35,7 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RadioRow
@@ -45,10 +45,10 @@ import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.SheetTrailing
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TagTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.VoicePlayer
 import com.wangzan101.mika.voice.model.ProviderVoiceOffers
 import com.wangzan101.mika.voice.model.adapters.SttHooks
@@ -178,7 +178,7 @@ internal fun VoiceOptionList(
 ) {
     val probes by viewModel.probes.collectAsState()
     val transcripts by viewModel.transcripts.collectAsState()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     GroupCard {
         extraTop?.invoke()
         choices.forEachIndexed { index, choice ->
@@ -206,21 +206,21 @@ internal fun VoiceOptionList(
                             }
                         }
                         when (probe) {
-                            VoiceProbeUi.Idle -> if (choice.verified) Text(stringResource(R.string.voice_catalog_verified), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ok)
-                            VoiceProbeUi.Running -> Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink3)
+                            VoiceProbeUi.Idle -> if (choice.verified) Text(stringResource(R.string.voice_catalog_verified), Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.ok)
+                            VoiceProbeUi.Running -> Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.ink3)
                             is VoiceProbeUi.Listening -> SttListeningPanel(probe) { viewModel.finishStt(choice.ref) }
-                            VoiceProbeUi.Playing -> Text(stringResource(R.string.voice_playing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink2)
-                            is VoiceProbeUi.Failed -> Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.bad)
+                            VoiceProbeUi.Playing -> Text(stringResource(R.string.voice_playing), Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.ink2)
+                            is VoiceProbeUi.Failed -> Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.bad)
                             VoiceProbeUi.Verified -> {
                                 val label = if (transcript.isNotBlank()) "${stringResource(R.string.voice_catalog_verified)} · “$transcript”"
                                 else stringResource(R.string.voice_catalog_verified)
-                                Text(label, Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ok)
+                                Text(label, Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.ok)
                             }
                         }
                     }
                 },
                 trailing = {
-                    MikaButton(
+                    IYoungButton(
                         if (probe.isActive) stringResource(R.string.chat_audio_stop) else testLabel,
                         onClick = { if (probe.isActive) viewModel.stopProbe(choice.ref) else onTest(choice) },
                         kind = if (probe.isActive) ButtonKind.Secondary else ButtonKind.Tonal,
@@ -236,25 +236,25 @@ internal fun VoiceOptionList(
 /** 说一句试试时:正在听的波形和听到的字,说完再出字的模型带「完成」;转写中只写一句「正在试…」。 */
 @Composable
 internal fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     if (probe.converting) {
-        Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.ink3)
+        Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.ink3)
         return
     }
     Row(
         Modifier
             .padding(top = 6.dp)
-            .background(c.fill, MikaShapes.Button)
+            .background(c.fill, IYoungShapes.Button)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            VoiceWave(probe.level, flat = false, reduceMotion = MikaTheme.reduceMotion, color = c.accent)
-            Text(probe.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) }, style = MikaType.Hint, color = c.ink2)
+            VoiceWave(probe.level, flat = false, reduceMotion = IYoungTheme.reduceMotion, color = c.accent)
+            Text(probe.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) }, style = IYoungType.Hint, color = c.ink2)
         }
         if (probe.canFinish) {
-            MikaButton(stringResource(R.string.voice_result_done), onClick = onFinish, kind = ButtonKind.Primary, size = ButtonSize.Small)
+            IYoungButton(stringResource(R.string.voice_result_done), onClick = onFinish, kind = ButtonKind.Primary, size = ButtonSize.Small)
         }
     }
 }
@@ -290,7 +290,7 @@ internal fun VoicePickerSheet(
                 label,
                 trailing = onAudition?.let { play ->
                     SheetTrailing(
-                        if (playing) MikaIcons.Stop else MikaIcons.Sound,
+                        if (playing) IYoungIcons.Stop else IYoungIcons.Sound,
                         if (playing) stringResource(R.string.chat_audio_stop) else stringResource(R.string.voice_audition, label),
                     ) { play(voice) }
                 },
@@ -298,7 +298,7 @@ internal fun VoicePickerSheet(
                 onPick(voice)
             }
         } +
-        SheetAction(stringResource(R.string.voice_enter_voice_id), MikaIcons.Edit, searchable = false) { typing = true }
+        SheetAction(stringResource(R.string.voice_enter_voice_id), IYoungIcons.Edit, searchable = false) { typing = true }
     // 选「手动输入」时面板会顺手关掉,这里拦下,让输入框接着出来
     ActionSheet(stringResource(R.string.voice_voice), actions, searchHint = stringResource(R.string.search)) { if (!typing) onDismiss() }
 }
@@ -320,7 +320,7 @@ internal fun voiceErrorText(error: VoiceModelError): String = when (error) {
 internal fun VoiceMoreServices(onOpenServices: () -> Unit) {
     GroupLabel(stringResource(R.string.voice_more_label))
     GroupCard {
-        ListRow(MikaIcons.Plus, stringResource(R.string.voice_more_services), first = true, onClick = onOpenServices) { RowChevron() }
+        ListRow(IYoungIcons.Plus, stringResource(R.string.voice_more_services), first = true, onClick = onOpenServices) { RowChevron() }
     }
 }
 
@@ -356,9 +356,9 @@ internal fun VoiceHubSection(
     // 语音的账号(语音服务)和其他服务商一起在「服务商」里管,这里只选用途
     GroupLabel(stringResource(R.string.voice_hub_group))
     GroupCard(Modifier.testTag("voice-hub"), note = stringResource(R.string.voice_hub_footer)) {
-        ListRow(MikaIcons.Mic, stringResource(R.string.voice_hub_stt), sttLine, first = true, onClick = onStt,
+        ListRow(IYoungIcons.Mic, stringResource(R.string.voice_hub_stt), sttLine, first = true, onClick = onStt,
             modifier = Modifier.testTag("voice-hub-stt")) { RowChevron() }
-        ListRow(MikaIcons.Sound, stringResource(R.string.voice_hub_tts),
+        ListRow(IYoungIcons.Sound, stringResource(R.string.voice_hub_tts),
             if (readAloudOn) ttsName ?: stringResource(R.string.voice_hub_none) else stringResource(R.string.voice_hub_off),
             onClick = onTts, modifier = Modifier.testTag("voice-hub-tts")) { RowChevron() }
         val engine = selections.resolvedEngine
@@ -366,7 +366,7 @@ internal fun VoiceHubSection(
             CallEngine.Standard -> selections.listenUnusableForCalls() || selections.tts == null
             CallEngine.Realtime -> realtimeName == null
         }
-        ListRow(MikaIcons.Handset, stringResource(R.string.voice_hub_call_mode), callModeLine(snapshot, engine),
+        ListRow(IYoungIcons.Handset, stringResource(R.string.voice_hub_call_mode), callModeLine(snapshot, engine),
             onClick = onCallMode, modifier = Modifier.testTag("voice-hub-call-mode")) {
             if (needsSetup) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
             RowChevron()
@@ -389,7 +389,7 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
     val selected = snapshot.selections.realtime
     val selectedModel = snapshot.modelOf(selected)
     var voicesOpen by rememberSaveable { mutableStateOf(false) }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Page(stringResource(R.string.voice_hub_realtime), onBack) {
         PageIntro(stringResource(R.string.realtime_lead))
         if (selected == null) {
@@ -432,7 +432,7 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
         GroupCard {
             val own = snapshot.selections.callRealtime
             ListRow(
-                MikaIcons.Phone, stringResource(R.string.calls_title),
+                IYoungIcons.Phone, stringResource(R.string.calls_title),
                 if (own == null) stringResource(R.string.realtime_calls_follow)
                 else stringResource(R.string.realtime_calls_own, snapshot.nameOf(own) ?: own.modelId),
                 first = true, onClick = onOpenCalls,

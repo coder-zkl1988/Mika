@@ -28,19 +28,19 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaCard
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungCard
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.channel.ChannelConnectionState
 import com.wangzan101.mika.channel.ui.ChannelDetails
 import com.wangzan101.mika.wechat.WechatRuntime
@@ -150,30 +150,30 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             )
             else -> wechatStateCopy(state, bound)
         }
-        StateCard(MikaIcons.Chats, status.first, status.second, status.third, Modifier.testTag("wechat-status"))
+        StateCard(IYoungIcons.Chats, status.first, status.second, status.third, Modifier.testTag("wechat-status"))
 
 
         if (!bound && loginContent == null) {
-            MikaButton(
+            IYoungButton(
                 stringResource(if (loginError == null) R.string.wechat_bind else R.string.wechat_bind_retry),
                 ::startLogin, Modifier.fillMaxWidth(), enabled = !loginBusy,
             )
         }
-        loginError?.let { FooterNote(it, color = MikaTheme.colors.bad) }
+        loginError?.let { FooterNote(it, color = IYoungTheme.colors.bad) }
 
         loginContent?.let { content ->
-            MikaCard(Modifier.padding(bottom = 12.dp).testTag("wechat-login")) {
+            IYoungCard(Modifier.padding(bottom = 12.dp).testTag("wechat-login")) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.wechat_qr_title), style = MikaType.BodyStrong, color = MikaTheme.colors.ink)
+                    Text(stringResource(R.string.wechat_qr_title), style = IYoungType.BodyStrong, color = IYoungTheme.colors.ink)
                     QrCodeImage(
                         content, stringResource(R.string.wechat_qr_title),
                         Modifier.padding(vertical = 16.dp).size(240.dp).testTag("wechat-qr"),
                     )
                     Text(
-                        stringResource(R.string.wechat_qr_help), style = MikaType.Caption,
-                        color = MikaTheme.colors.ink2, textAlign = TextAlign.Center,
+                        stringResource(R.string.wechat_qr_help), style = IYoungType.Caption,
+                        color = IYoungTheme.colors.ink2, textAlign = TextAlign.Center,
                     )
-                    MikaButton(
+                    IYoungButton(
                         stringResource(R.string.cancel), ::cancelLogin, Modifier.fillMaxWidth().padding(top = 8.dp),
                         kind = ButtonKind.Text,
                     )
@@ -186,7 +186,7 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             GroupCard {
                 val receiving = state !is ChannelConnectionState.Off && state !is ChannelConnectionState.NeedsBinding
                 ListRow(
-                    MikaIcons.Message, stringResource(R.string.wechat_receive), first = true,
+                    IYoungIcons.Message, stringResource(R.string.wechat_receive), first = true,
                     onClick = if (actionBusy) null else ({
                         val target = !receiving
                         actionBusy = true
@@ -204,24 +204,24 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                         }
                     }),
                 ) {
-                    MikaSwitch(receiving, null, Modifier.testTag("wechat-enabled"), enabled = !actionBusy)
+                    IYoungSwitch(receiving, null, Modifier.testTag("wechat-enabled"), enabled = !actionBusy)
                 }
-                ListRow(MikaIcons.Chats, stringResource(R.string.wechat_bound_account)) {
+                ListRow(IYoungIcons.Chats, stringResource(R.string.wechat_bound_account)) {
                     RowValue(stringResource(R.string.wechat_current_account))
                 }
-                ListRow(MikaIcons.Shield, stringResource(R.string.wechat_message_scope)) {
+                ListRow(IYoungIcons.Shield, stringResource(R.string.wechat_message_scope)) {
                     RowValue(stringResource(R.string.wechat_owner_private))
                 }
             }
-            MikaButton(
+            IYoungButton(
                 stringResource(R.string.wechat_rebind), ::startLogin, Modifier.fillMaxWidth(),
                 kind = ButtonKind.Secondary, enabled = !loginBusy && !actionBusy,
             )
             TextButton({ confirmUnbind = true }, Modifier.fillMaxWidth(), enabled = !actionBusy && !loginBusy) {
-                Text(stringResource(R.string.wechat_unbind), color = MikaTheme.colors.bad)
+                Text(stringResource(R.string.wechat_unbind), color = IYoungTheme.colors.bad)
             }
         }
-        actionError?.let { FooterNote(it, color = MikaTheme.colors.bad) }
+        actionError?.let { FooterNote(it, color = IYoungTheme.colors.bad) }
 
         val supported = stringResource(R.string.wechat_supported)
         ChannelDetails(
@@ -237,7 +237,7 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
     }
 
     if (confirmUnbind) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmUnbind = false },
             title = { Text(stringResource(R.string.wechat_unbind_title)) },
             text = { Text(stringResource(R.string.wechat_unbind_body)) },
@@ -258,7 +258,7 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                             actionBusy = false
                         }
                     }
-                }) { Text(stringResource(R.string.wechat_unbind), color = MikaTheme.colors.bad) }
+                }) { Text(stringResource(R.string.wechat_unbind), color = IYoungTheme.colors.bad) }
             },
             dismissButton = { TextButton({ confirmUnbind = false }) { Text(stringResource(R.string.cancel)) } },
         )

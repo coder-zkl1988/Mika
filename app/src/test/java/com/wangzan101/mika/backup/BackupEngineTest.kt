@@ -927,7 +927,7 @@ class BackupEngineTest {
         assertEquals("{}", File(dstFiles, "miniapps/index.json").readText())
     }
 
-    /** 导入成功才记下「这个进程已经恢复过备份」:界面从这一刻起只留「关闭 Mika」一个出口。 */
+    /** 导入成功才记下「这个进程已经恢复过备份」:界面从这一刻起只留「关闭 iYoung」一个出口。 */
     @Test fun successfulImportReportsTheRestoreToTheProcess() {
         val srcFiles = tmp.newFolder("gate-src-files")
         val srcPrefs = tmp.newFolder("gate-src-prefs")

@@ -73,7 +73,7 @@ class CascadeVoiceSession internal constructor(
     private val maxFailures: Int = 3,
     meter: ConversationMeter? = null,
     /**
-     * 线路回声晚到的量:Mika 的声音真正播完后这么久之内,听到的声音仍按「Mika 还在说」判断(不开新话、打断门槛照旧抬高)。
+     * 线路回声晚到的量:iYoung 的声音真正播完后这么久之内,听到的声音仍按「iYoung 还在说」判断(不开新话、打断门槛照旧抬高)。
      * 只用于判断输入;打断、收尾等待、开场白仍按 [audibleUntil]。
      */
     private val echoTailMs: Long = 0L,
@@ -121,7 +121,7 @@ class CascadeVoiceSession internal constructor(
     @Volatile private var reply: Job? = null
     /**
      * 开场白(和道别)这段回复:对方一接起来常先说一句「喂」,开场白还没出声时不被它打断;
-     * Mika 想好的回复也不打断它,排在它后面说:声音已经全部送出、还没播完时也一样。
+     * iYoung 想好的回复也不打断它,排在它后面说:声音已经全部送出、还没播完时也一样。
      * 只有开场白已经在播、对方插话时才停。guarded by lock
      */
     private var greeting: Job? = null
@@ -438,7 +438,7 @@ class CascadeVoiceSession internal constructor(
 
     private fun isAudible(): Boolean = audibleUntil > clock()
 
-    /** 输入判断用:还在出声,或刚播完 [echoTailMs] 之内(线路把 Mika 自己的声音晚一点传回来)。 */
+    /** 输入判断用:还在出声,或刚播完 [echoTailMs] 之内(线路把 iYoung 自己的声音晚一点传回来)。 */
     private fun echoing(): Boolean = audibleUntil > 0L && audibleUntil + echoTailMs > clock()
 
     override val tracksPlayback: Boolean get() = true
@@ -456,7 +456,7 @@ class CascadeVoiceSession internal constructor(
 
     /**
      * Stops the current reply; the bridge is told so it drops audio already queued.
-     * 开场白例外(见 [greeting]):[byUser] 为对方开口,开场白已经在播才停;Mika 自己的新回复不停开场白,
+     * 开场白例外(见 [greeting]):[byUser] 为对方开口,开场白已经在播才停;iYoung 自己的新回复不停开场白,
      * 开场白没播完之前都不停。Called under [lock].
      */
     private fun interrupt(byUser: Boolean) {

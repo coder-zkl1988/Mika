@@ -22,6 +22,8 @@ class BackupAliasRegistryTest {
 
     /** 有意不进备份的别名 -> 原因。 */
     private val NOT_BACKED_UP = mapOf(
+        "iyoung-harness-session" to "企业凭据放在 noBackupFilesDir，换机需要重新授权",
+        "iyoung-history" to "个人同步缓存及队列位于 noBackupFilesDir，原有本地会话按原规则备份",
         "mika-call-recordings" to "call-recordings/ 是排除目录（体积大，只服务本机）",
     )
 

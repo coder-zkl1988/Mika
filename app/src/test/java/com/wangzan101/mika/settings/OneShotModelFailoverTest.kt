@@ -21,14 +21,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import javax.crypto.KeyGenerator
 
-/** 一次性调用点(通话摘要、小应用、教 Mika、应用分类……)都从 [modelFor] 拿模型:它自带重试和这个用途的备援链。 */
+/** 一次性调用点(通话摘要、小应用、教 iYoung、应用分类……)都从 [modelFor] 拿模型:它自带重试和这个用途的备援链。 */
 class OneShotModelFailoverTest {
     @get:Rule val tmp = TemporaryFolder()
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
     private val calls = mutableMapOf<String, Int>()
     private val failing = mutableSetOf<String>()
 
-    private fun store() = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "Mika/test") { cfg, _, _, _ ->
+    private fun store() = ProviderStore(tmp.root, AesGcmKeyCipher { key }, userAgent = "iYoung/test") { cfg, _, _, _ ->
         object : ChatModel {
             override val name = cfg.model
             override val capabilities = cfg.capabilities

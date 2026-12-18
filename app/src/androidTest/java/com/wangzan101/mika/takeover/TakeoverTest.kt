@@ -39,7 +39,7 @@ import com.wangzan101.mika.task.TaskEnvironment
 /**
  * 真机测试:脚本模型在虚拟屏的设置子页面上请求接管;「我来处理」把设置挪到主屏并恢复声音,
  * 「处理好了」挪回虚拟屏、重新静音,Agent 下一轮先 observe。
- * 会短暂占用主屏(专用测试机),结束时把设置从主屏关掉。需要内置助手在运行、Mika 无障碍服务已开启。
+ * 会短暂占用主屏(专用测试机),结束时把设置从主屏关掉。需要内置助手在运行、iYoung 无障碍服务已开启。
  */
 @RunWith(AndroidJUnit4::class)
 class TakeoverTest {
@@ -181,7 +181,7 @@ class TakeoverTest {
         return displayId
     }
 
-    // 工具结果后面可能接着 Mika 自己补的上下文(这一步的画面、App 知识);不能有用户的话
+    // 工具结果后面可能接着 iYoung 自己补的上下文(这一步的画面、App 知识);不能有用户的话
     private fun lastToolResult(history: List<Message>): String {
         val i = history.indexOfLast { it.role == Role.Tool }
         assertTrue("no tool result: " + history.map { "${it.role}/${it.author}:" + it.parts.joinToString("|") { p -> p.toString().take(120) } }, i >= 0)
@@ -214,7 +214,7 @@ class TakeoverTest {
         // 用户在主屏上点该 App 两次:进一个条目,返回,再进一次
         repeat(2) { i ->
             val target = pollUntil(5_000) { DeviceSupport.userTappable(Display.DEFAULT_DISPLAY, SETTINGS) } ?: error("tap $i: nothing clickable in settings on the main screen; windows: " + mainWindows() + "; clickables: " + DeviceSupport.describeClickables(Display.DEFAULT_DISPLAY, SETTINGS))
-            assertTrue("tap landed on Mika's own window", DeviceSupport.tapAsUser(Display.DEFAULT_DISPLAY, target.centerX(), target.centerY()))
+            assertTrue("tap landed on iYoung's own window", DeviceSupport.tapAsUser(Display.DEFAULT_DISPLAY, target.centerX(), target.centerY()))
             Thread.sleep(1_000)
             if (i == 0) {
                 sh("input -d ${Display.DEFAULT_DISPLAY} keyevent KEYCODE_BACK")

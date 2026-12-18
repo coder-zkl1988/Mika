@@ -38,7 +38,7 @@ object Releases {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * 发布里除了全架构的 `Mika-v<版本>.apk`,还可能有只带某个架构原生库的包,名字以 `-<后缀>.apk` 结尾。
+     * 发布里除了全架构的 `iYoung-v<版本>.apk`,还可能有只带某个架构原生库的包,名字以 `-<后缀>.apk` 结尾。
      * 键是 Android 的 ABI 名,值是附件名后缀。
      */
     private val ABI_APK_SUFFIX = mapOf("arm64-v8a" to "arm64")
@@ -47,7 +47,7 @@ object Releases {
     internal data class ReleaseAsset(val name: String, val url: String, val size: Long? = null, val digest: String? = null)
 
     /** [deviceAbis] 是本机支持的 ABI,按偏好排序(Build.SUPPORTED_ABIS);为空时只取全架构包。 */
-    fun fromGitHub(text: String, deviceAbis: List<String> = emptyList()): ReleaseInfo {
+    fun fromGitHub(text: String, deviceAbis: List<String> = emptyList(), releasesUrl: String = ReleaseSource.page.orEmpty()): ReleaseInfo {
         val o = json.parseToJsonElement(text).jsonObject
         val tag = o.str("tag_name") ?: error("no tag_name")
         val body = o.str("body").orEmpty()
@@ -59,7 +59,7 @@ object Releases {
             name = o.str("name")?.takeIf { it.isNotBlank() } ?: version,
             notes = body.trim(),
             date = o.str("published_at")?.take(10)?.takeIf { it.length == 10 },
-            pageUrl = o.str("html_url") ?: "${MikaLinks.RELEASES}/tag/$tag",
+            pageUrl = o.str("html_url") ?: "$releasesUrl/tag/$tag",
             apkUrl = apk?.url,
             apkSize = apk?.size,
             apkDigest = apk?.digest,
@@ -69,7 +69,7 @@ object Releases {
 
     /**
      * 从发布页兜底查到的版本:只有 tag,更新说明为空(说明只在 API 里)。
-     * [assets] 为 null 表示附件页无法读取，此时按 Mika 的固定命名推测全架构包地址。
+     * [assets] 为 null 表示附件页无法读取，此时按 iYoung 的固定命名推测全架构包地址。
      * 已读取附件页时，只提供列表里与设备兼容的包。
      */
     internal fun fromPage(tag: String, assets: List<ReleaseAsset>?, deviceAbis: List<String>, releasesUrl: String): ReleaseInfo {
@@ -82,7 +82,7 @@ object Releases {
             notes = "",
             date = null,
             pageUrl = "$base/tag/$tag",
-            apkUrl = apk?.url ?: if (assets == null) "$base/download/$tag/Mika-$tag.apk" else null,
+            apkUrl = apk?.url ?: if (assets == null) "$base/download/$tag/iYoung-$tag.apk" else null,
             apkSize = apk?.size,
             apkDigest = apk?.digest,
             apkListKnown = assets != null,
@@ -133,7 +133,7 @@ object Releases {
     fun fromJson(o: JsonObject): ReleaseInfo? = runCatching {
         ReleaseInfo(
             version = o.str("version")!!, name = o.str("name") ?: o.str("version")!!, notes = o.str("notes").orEmpty(),
-            date = o.str("date"), pageUrl = o.str("pageUrl") ?: MikaLinks.RELEASES, apkUrl = o.str("apkUrl"),
+            date = o.str("date"), pageUrl = o.str("pageUrl") ?: ReleaseSource.page.orEmpty(), apkUrl = o.str("apkUrl"),
             apkSize = o.strOrNumber("apkSize")?.toLongOrNull(), apkDigest = o.str("apkDigest"),
             apkListKnown = (o["apkListKnown"] as? JsonPrimitive)?.booleanOrNull == true,
         )

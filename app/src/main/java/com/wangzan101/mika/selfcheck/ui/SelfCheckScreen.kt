@@ -6,14 +6,11 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,11 +28,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.about.Diagnostics
-import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.core.selfcheck.Advice
 import com.wangzan101.mika.core.selfcheck.CheckOutcome
 import com.wangzan101.mika.core.selfcheck.CheckResult
@@ -52,17 +47,16 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.ValueTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,7 +64,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.mika.chat.ui.isActive
-import com.wangzan101.mika.ui.openInBrowser
 import com.wangzan101.mika.cap.phone.setup.ShellGrantHints
 
 /** 兼容性自检页的文字(纯函数,便于测试):每项的名字、状态、下面那一句大白话。 */
@@ -165,7 +158,7 @@ object SelfCheckCopy {
 @Composable
 fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     val context = LocalContext.current
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     val current = rememberUpdatedState(status)
     val taskBusy by app.taskState.busy.collectAsState()
     val scope = rememberCoroutineScope()
@@ -188,15 +181,11 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
         },
         onCancel = { job?.cancel() },
         onCopy = { copyReport(context, render(state), tr(R.string.selfcheck_copied)) },
-        onGithub = {
-            copyReport(context, render(state), tr(R.string.selfcheck_github_copied))
-            openInBrowser(context, SelfCheckReport.issueUrl(MikaLinks.NEW_ISSUE, state.facts))
-        },
         onBack = onBack,
         canStart = !screenOffRunning,
         screenOffContent = {
             if (state.phase != SelfCheckState.Phase.Running) {
-                MikaButton(
+                IYoungButton(
                     stringResource(if (screenOffRunning) R.string.selfcheck_cancel else R.string.selfcheck_screen_off_start),
                     onClick = {
                         if (screenOffRunning) {
@@ -227,7 +216,7 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
                         "${tr(stage)} · ${SelfCheckCopy.status(result.status)} — ${result.detail}"
                     }
                     FooterNote(report)
-                    if (!screenOffRunning) MikaButton(
+                    if (!screenOffRunning) IYoungButton(
                         stringResource(R.string.selfcheck_copy),
                         onClick = { copyReport(context, report, tr(R.string.selfcheck_copied)) },
                         kind = ButtonKind.Tonal,
@@ -245,7 +234,7 @@ private fun copyReport(context: Context, text: String, toast: String) {
     Toast.makeText(context, toast, Toast.LENGTH_LONG).show()
 }
 
-/** 不带状态的自检页,便于测试:顶上一段说明和开始 / 取消,下面每项一行;跑完后给出报告全文和复制、去 GitHub 两个按钮。 */
+/** 不带状态的自检页,便于测试:顶上一段说明和开始 / 取消,下面每项一行;跑完后给出报告全文和复制按钮。 */
 @Composable
 fun SelfCheckContent(
     state: SelfCheckState,
@@ -253,7 +242,6 @@ fun SelfCheckContent(
     onStart: () -> Unit,
     onCancel: () -> Unit,
     onCopy: () -> Unit,
-    onGithub: () -> Unit,
     onBack: () -> Unit,
     canStart: Boolean = true,
     screenOffContent: (@Composable () -> Unit)? = null,
@@ -262,13 +250,13 @@ fun SelfCheckContent(
     PageScaffold(stringResource(R.string.selfcheck_title), onBack) {
         PageIntro(stringResource(R.string.selfcheck_intro))
         if (running) {
-            MikaButton(stringResource(R.string.selfcheck_cancel), onCancel, Modifier.fillMaxWidth().testTag("selfcheck-cancel"), kind = ButtonKind.Tonal)
+            IYoungButton(stringResource(R.string.selfcheck_cancel), onCancel, Modifier.fillMaxWidth().testTag("selfcheck-cancel"), kind = ButtonKind.Tonal)
         } else {
-            MikaButton(
+            IYoungButton(
                 stringResource(if (state.ended) R.string.selfcheck_again else R.string.selfcheck_start), onStart,
                 Modifier.fillMaxWidth().testTag("selfcheck-start"), enabled = !taskBusy && canStart,
             )
-            if (taskBusy) FooterNote(stringResource(R.string.selfcheck_task_running), Modifier.padding(top = 8.dp), color = MikaTheme.colors.warn)
+            if (taskBusy) FooterNote(stringResource(R.string.selfcheck_task_running), Modifier.padding(top = 8.dp), color = IYoungTheme.colors.warn)
         }
 
         screenOffContent?.invoke()
@@ -285,30 +273,30 @@ fun SelfCheckContent(
         if (state.ended) {
             val text = remember(state) { render(state) }
             GroupLabel(stringResource(R.string.selfcheck_report))
-            val c = MikaTheme.colors
+            val c = IYoungTheme.colors
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 360.dp).testTag("selfcheck-report")
-                    .background(c.fill, MikaShapes.Chip).verticalScroll(rememberScrollState())
+                    .background(c.fill, IYoungShapes.Chip).verticalScroll(rememberScrollState())
                     .horizontalScroll(rememberScrollState()).padding(12.dp),
             ) {
-                Text(text, fontFamily = FontFamily.Monospace, style = MikaType.Hint, color = c.ink2)
+                Text(text, fontFamily = FontFamily.Monospace, style = IYoungType.Hint, color = c.ink2)
             }
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MikaButton(stringResource(R.string.selfcheck_copy), onCopy, Modifier.weight(1f).testTag("selfcheck-copy"))
-                MikaButton(stringResource(R.string.selfcheck_github), onGithub, Modifier.weight(1f).testTag("selfcheck-github"), kind = ButtonKind.Tonal)
-            }
+            IYoungButton(
+                stringResource(R.string.selfcheck_copy), onCopy,
+                Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 8.dp).testTag("selfcheck-copy"),
+            )
             FooterNote(stringResource(R.string.selfcheck_report_note))
         }
     }
 }
 
 private fun look(s: CheckStatus): Pair<ImageVector, TileTone> = when (s) {
-    CheckStatus.Pending -> MikaIcons.Clock to TileTone.Neutral
-    CheckStatus.Running -> MikaIcons.Refresh to TileTone.Accent
-    CheckStatus.Pass -> MikaIcons.Check to TileTone.Ok
-    CheckStatus.Partial -> MikaIcons.Exclaim to TileTone.Warn
-    CheckStatus.Fail -> MikaIcons.Close to TileTone.Bad
-    CheckStatus.Skipped -> MikaIcons.More to TileTone.Neutral
+    CheckStatus.Pending -> IYoungIcons.Clock to TileTone.Neutral
+    CheckStatus.Running -> IYoungIcons.Refresh to TileTone.Accent
+    CheckStatus.Pass -> IYoungIcons.Check to TileTone.Ok
+    CheckStatus.Partial -> IYoungIcons.Exclaim to TileTone.Warn
+    CheckStatus.Fail -> IYoungIcons.Close to TileTone.Bad
+    CheckStatus.Skipped -> IYoungIcons.More to TileTone.Neutral
 }
 
 private fun valueTone(s: CheckStatus): ValueTone = when (s) {

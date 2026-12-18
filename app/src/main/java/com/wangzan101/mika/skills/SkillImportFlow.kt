@@ -63,7 +63,7 @@ class SkillImportFlow(
         return candidates.filter { it.blocked == null }.map { c ->
             val place = SkillImporter.place(c, origin, store, builtinNames, reserved)
             reserved += place.name
-            val mika = SkillImporter.isMikaFormat(c, toolNames, scriptTool, runnableScripts)
+            val mika = SkillImporter.isIYoungFormat(c, toolNames, scriptTool, runnableScripts)
             val (skill, files) = SkillImporter.build(c, origin, place.name, SkillStatus.trial, clock(), mika)
             store.putImported(skill, files)
             place.name
@@ -108,7 +108,7 @@ class SkillImportFlow(
 
     /**
      * 分享出去的 zip:一个以技能名命名的目录,里面是 SKILL.md 和附件,Claude、Codex 这类都能直接装。
-     * Mika 自己的技能把 Mika 才有的头部字段挪进 `metadata`。
+     * iYoung 自己的技能把 iYoung 才有的头部字段挪进 `metadata`。
      */
     fun exportZip(skill: PersonalSkill): ByteArray {
         val md = if (skill.standardImport) skill.markdown else SkillImport.standardMarkdown(SkillImport.shareable(skill.markdown))

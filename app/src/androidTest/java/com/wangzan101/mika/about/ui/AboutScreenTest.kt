@@ -4,28 +4,25 @@ import androidx.compose.ui.test.assertTextEquals
 import com.wangzan101.mika.ChineseUi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import android.content.ClipboardManager
 import com.wangzan101.mika.about.CheckStatus
-import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.ReleaseInfo
 import com.wangzan101.mika.about.UpdateState
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.settings.AccessibilityState
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.SystemStatus
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -43,27 +40,27 @@ class AboutScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val r020 = ReleaseInfo(
-        "0.2.0", "Mika 0.2.0", "### 新增\n- 附件面板", "2026-11-05",
-        "https://github.com/wangzan101/Mika/releases/tag/v0.2.0", "https://github.com/x/mika-0.2.0.apk",
+        "0.2.0", "iYoung 0.2.0", "### 新增\n- 附件面板", "2026-11-05",
+        "https://example.org/distribution/releases/tag/v0.2.0", "https://example.org/distribution/iYoung-0.2.0.apk",
     )
 
     private class Calls {
         val urls = mutableListOf<String>()
         var checks = 0
-        var saves = 0
         var licenses = 0
     }
 
-    private val sampleDiagnostics = "Mika 诊断信息 / Mika diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
+    private val sampleDiagnostics = "iYoung 诊断信息 / iYoung diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
 
-    private fun about(update: UpdateState = UpdateState()): Calls {
+    private val releases = "https://example.org/distribution/releases"
+    private fun about(update: UpdateState = UpdateState(), releasePage: String? = releases): Calls {
         val calls = Calls()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 AboutScreen(
-                    versionName = "0.1.0", build = "abc1234", beta = true, update = update, issueUrl = "issue://prefilled",
+                    versionName = "0.1.0", build = "abc1234", beta = true, update = update, releasePage = releasePage,
                     onCheck = { calls.checks++ }, onOpenUrl = { calls.urls += it },
-                    onSaveQr = { calls.saves++; true }, onOpenLicense = { calls.licenses++ }, onBack = {},
+                    onOpenLicense = { calls.licenses++ }, onBack = {},
                     diagnostics = { sampleDiagnostics },
                 )
             }
@@ -79,56 +76,42 @@ class AboutScreenTest {
     @Test
     fun showsHeroRowsNoteAndFooter() {
         about()
-        compose.onNodeWithText("Mika").assertIsDisplayed()
+        compose.onNodeWithContentDescription("iYoung HARNESS").assertIsDisplayed()
         compose.onNodeWithText(AboutCopy.TAGLINE).assertIsDisplayed()
         compose.onNodeWithText("版本 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· 构建 abc1234").assertIsDisplayed()
-        for (t in listOf("检查更新", "更新记录", "联系作者", "在 X 上关注", "反馈问题", "开源仓库", "使用说明", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        for (t in listOf(AboutCopy.CHECK, AboutCopy.CHANGELOG, AboutCopy.DIAGNOSTICS_TITLE, AboutCopy.LICENSE_TITLE, AboutCopy.DATA_NOTE)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }
-        // 许可证只在页脚,不再单独一行
-        compose.onAllNodesWithText("开源许可").assertCountEquals(0)
     }
 
     @Test
-    fun externalRowsOpenLinks() {
-        val calls = about()
-        for (t in listOf("在 X 上关注", "开源仓库", "使用说明")) {
-            scrollTo(t)
-            compose.onNodeWithText(t).performClick()
-        }
-        assertEquals(listOf(MikaLinks.X, MikaLinks.REPO, MikaLinks.README), calls.urls)
+    fun defaultBuildHasOnlyLocalActions() {
+        val calls = about(releasePage = null)
+        compose.onNodeWithTag("about-diagnostics").assertIsDisplayed()
+        compose.onNodeWithTag("about-license").assertIsDisplayed()
+        compose.onNodeWithText(AboutCopy.CHECK).assertDoesNotExist()
+        compose.onNodeWithTag("about-mirrors").assertDoesNotExist()
+        compose.onNodeWithTag("auto-update-switch").assertDoesNotExist()
+        assertTrue(calls.urls.isEmpty())
+        assertEquals(0, calls.checks)
     }
 
     @Test
-    fun footerOpensLicense() {
+    fun licenseRowOpensLicense() {
         val calls = about()
         compose.onNodeWithTag("about-license").performScrollTo().performClick()
         assertEquals(1, calls.licenses)
     }
 
     @Test
-    fun feedbackSheetHasGitHubAndDiagnostics() {
-        val calls = about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne(AboutCopy.FEEDBACK_SHEET_SUB)
-        compose.onAllNodesWithTag("feedback-option").assertCountEquals(2)
-        compose.onNodeWithText("复制诊断信息").assertIsDisplayed()
-        compose.onNodeWithText(AboutCopy.FEEDBACK_GITHUB).performClick()
-        compose.waitForIdle()
-        assertEquals(listOf("issue://prefilled"), calls.urls)
-    }
-
-    /** 「复制诊断信息」先打开预览:整段文字看得见,点「复制」才进剪贴板。 */
-    @Test
-    fun feedbackDiagnosticsPreviewsThenCopies() {
-        about()
-        compose.onNodeWithText("反馈问题").performClick()
-        compose.awaitOne("复制诊断信息").performClick()
+    fun localDiagnosticsPreviewsThenCopies() {
+        about(releasePage = null)
+        compose.onNodeWithTag("about-diagnostics").performClick()
         compose.awaitOne("不包含 API Key、聊天内容和屏幕内容")
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(sampleDiagnostics).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(12_000) { compose.onAllNodesWithText(sampleDiagnostics).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("diagnostics-text").assertIsDisplayed()
         compose.onNodeWithTag("diagnostics-share").assertExists()
         compose.onNodeWithTag("diagnostics-copy").performClick()
@@ -139,20 +122,6 @@ class AboutScreenTest {
             clip = cm.primaryClip?.getItemAt(0)?.text?.toString()
         }
         assertEquals(sampleDiagnostics, clip)
-    }
-
-    /** 联系作者面板:作者微信码、提示和保存按钮都在,点保存走一次回调。 */
-    @Test
-    fun groupRowOpensGroupSheet() {
-        val calls = about()
-        scrollTo("联系作者")
-        compose.onNodeWithText("联系作者").performClick()
-        compose.awaitOne(AboutCopy.GROUP_SHEET_SUB).assertIsDisplayed()
-        compose.onNodeWithTag("wechat-qr").assertExists()
-        compose.onNodeWithText(AboutCopy.GROUP_HINT).assertExists()
-        compose.onNodeWithText(AboutCopy.SAVE_QR).performClick()
-        compose.waitForIdle()
-        assertEquals(1, calls.saves)
     }
 
     @Test
@@ -205,7 +174,7 @@ class AboutScreenTest {
     fun downloadedUpdateOffersInstall() {
         var installs = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 androidx.compose.foundation.layout.Column {
                     UpdateDownloadActions(com.wangzan101.mika.about.ApkDownloadState(com.wangzan101.mika.about.DownloadPhase.Ready),
                         false, null, {}, { installs++ }, {})
@@ -222,7 +191,7 @@ class AboutScreenTest {
     fun notDownloadedShowsSizeAndWifiHint() {
         var downloads = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 androidx.compose.foundation.layout.Column {
                     UpdateDownloadActions(com.wangzan101.mika.about.ApkDownloadState(com.wangzan101.mika.about.DownloadPhase.Idle),
                         false, null, { downloads++ }, {}, {}, size = 38L * 1000 * 1000, autoOnWifi = true)
@@ -238,7 +207,7 @@ class AboutScreenTest {
     fun downloadingShowsProgressAndCanBeCancelled() {
         var deletes = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 androidx.compose.foundation.layout.Column {
                     UpdateDownloadActions(com.wangzan101.mika.about.ApkDownloadState(com.wangzan101.mika.about.DownloadPhase.Downloading, 50, 100),
                         false, null, {}, {}, { deletes++ })
@@ -255,7 +224,7 @@ class AboutScreenTest {
     fun failedDownloadCanBeRetried() {
         var retries = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 androidx.compose.foundation.layout.Column {
                     UpdateDownloadActions(com.wangzan101.mika.about.ApkDownloadState(com.wangzan101.mika.about.DownloadPhase.Failed),
                         false, null, { retries++ }, {}, {})
@@ -274,7 +243,7 @@ class AboutScreenTest {
         compose.onNodeWithText("0.2.0 · 2026-11-05").assertExists()
         compose.onNodeWithText(AboutCopy.CHANGELOG_ALL).performClick()
         compose.waitForIdle()
-        assertEquals(listOf(MikaLinks.RELEASES), calls.urls)
+        assertEquals(listOf(releases), calls.urls)
     }
 
     /** 有新版:侧栏顶部设置左边出「更新」按钮,点它打开新版说明;齿轮不因为有新版带红点。 */
@@ -282,7 +251,7 @@ class AboutScreenTest {
     fun drawerShowsUpdateButtonWhenUpdateAvailable() {
         val calls = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ChatDrawer(
                     Prerequisites.Check(emptyList()), DrawerSections(emptyList(), emptyList()),
                     onNew = {},
@@ -300,7 +269,7 @@ class AboutScreenTest {
     @Test
     fun drawerSettingsNoDotWhenAllReady() {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ChatDrawer(
                     Prerequisites.Check(emptyList()), DrawerSections(emptyList(), emptyList()),
                     onNew = {}, onSettings = {}, onOpen = {},
@@ -311,11 +280,11 @@ class AboutScreenTest {
         compose.onAllNodesWithTag("drawer-settings-dot", useUnmergedTree = true).assertCountEquals(0)
     }
 
-    /** 设置首页「关于 Mika」一行:有新版写「x 可更新」带红点。 */
+    /** 设置首页「关于 iYoung」一行:有新版写「x 可更新」带红点。 */
     @Test
     fun settingsAboutRowShowsUpdate() {
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 SettingsContent(
                     status = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true),
                     androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},

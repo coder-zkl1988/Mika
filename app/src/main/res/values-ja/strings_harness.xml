@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">企業アカウントでログイン</string>
+    <string name="harness_scope">ブラウザでログインして企業モデルを使えます。新しい企業チャットはメッセージと添付ファイルの原本（各 200 MB まで）を同期します。過去のチャットは個別に選べます。</string>
+    <string name="harness_server">企業サーバー</string>
+    <string name="harness_models">企業モデル</string>
+    <string name="harness_no_models">このアカウントに利用可能なモデルはありません。</string>
+    <string name="harness_vision">画像</string>
+    <string name="harness_no_tools">ツール非対応</string>
+    <string name="harness_address_error">パスを含まない HTTPS アドレスを入力してください。</string>
+    <string name="harness_version_error">企業ログインに対応していません。</string>
+    <string name="harness_denied">ログインできませんでした。もう一度お試しください。</string>
+    <string name="harness_storage">アカウント情報を保存できません。</string>
+    <string name="harness_unavailable">接続を確認して再試行してください。</string>
+    <string name="harness_logout_notice">企業モデルと同期履歴が非表示になります。元のローカルチャットは残ります。</string>
+    <string name="harness_logout_unconfirmed">この端末ではログアウトしました。サーバー側のログアウトを確認できません。</string>
+</resources>

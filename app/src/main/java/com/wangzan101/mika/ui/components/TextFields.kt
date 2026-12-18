@@ -50,11 +50,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * App 内统一的输入框:浅灰底、圆角、不描边;标签在框上方,说明和出错提示在框下方。
@@ -63,7 +63,7 @@ import com.wangzan101.mika.ui.theme.MikaType
  * 没指定键盘类型时用密码键盘(输入法不记词)。
  */
 @Composable
-fun MikaTextField(
+fun IYoungTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -88,14 +88,14 @@ fun MikaTextField(
 ) {
     var tfv by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(TextFieldValue(value)) }
     if (tfv.text != value) tfv = tfv.copy(text = value, selection = androidx.compose.ui.text.TextRange(value.length))
-    MikaTextField(tfv, { tfv = it; if (it.text != value) onValueChange(it.text) }, modifier, enabled, readOnly, textStyle, label, placeholder,
+    IYoungTextField(tfv, { tfv = it; if (it.text != value) onValueChange(it.text) }, modifier, enabled, readOnly, textStyle, label, placeholder,
         leadingIcon, trailingIcon, prefix, suffix, supportingText, isError, visualTransformation, keyboardOptions, keyboardActions,
         singleLine, maxLines, minLines, secret)
 }
 
 /** 带光标位置的版本(需要自己控制选区时用)。 */
 @Composable
-fun MikaTextField(
+fun IYoungTextField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     modifier: Modifier = Modifier,
@@ -118,7 +118,7 @@ fun MikaTextField(
     minLines: Int = 1,
     secret: Boolean = false,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var revealed by remember { mutableStateOf(false) }
     val visual = if (secret && !revealed) PasswordVisualTransformation() else visualTransformation
     val keyboard = if (secret && keyboardOptions.keyboardType == KeyboardType.Unspecified) {
@@ -130,15 +130,15 @@ fun MikaTextField(
             SecretToggle(revealed, { revealed = !revealed }, enabled = enabled)
         }
     })
-    val reduce = MikaTheme.reduceMotion
-    val fieldBg by animateColorAsState(if (isError) c.badSoft else c.fill, MikaMotion.switch(reduce), label = "tf-bg")
-    val labelColor by animateColorAsState(if (isError) c.bad else c.ink2, MikaMotion.switch(reduce), label = "tf-label")
-    val supportColor by animateColorAsState(if (isError) c.bad else c.ink3, MikaMotion.switch(reduce), label = "tf-support")
-    val base = MikaType.Body.merge(textStyle).let { it.copy(color = it.color.takeOrElse { c.ink }) }
+    val reduce = IYoungTheme.reduceMotion
+    val fieldBg by animateColorAsState(if (isError) c.badSoft else c.fill, IYoungMotion.switch(reduce), label = "tf-bg")
+    val labelColor by animateColorAsState(if (isError) c.bad else c.ink2, IYoungMotion.switch(reduce), label = "tf-label")
+    val supportColor by animateColorAsState(if (isError) c.bad else c.ink3, IYoungMotion.switch(reduce), label = "tf-support")
+    val base = IYoungType.Body.merge(textStyle).let { it.copy(color = it.color.takeOrElse { c.ink }) }
     val (outer, field) = remember(modifier) { modifier.splitParentData() }
     Column(outer.alpha(if (enabled) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (label != null) {
-            CompositionLocalProvider(LocalContentColor provides labelColor, LocalTextStyle provides MikaType.Label) {
+            CompositionLocalProvider(LocalContentColor provides labelColor, LocalTextStyle provides IYoungType.Label) {
                 Box(Modifier.padding(start = 4.dp)) { label() }
             }
         }
@@ -151,7 +151,7 @@ fun MikaTextField(
             decorationBox = { inner ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .background(fieldBg, MikaShapes.Button)
+                        .background(fieldBg, IYoungShapes.Button)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -172,11 +172,11 @@ fun MikaTextField(
         )
         AnimatedVisibility(
             visible = supportingText != null,
-            enter = if (reduce) EnterTransition.None else expandVertically(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)) + fadeIn(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
-            exit = if (reduce) ExitTransition.None else shrinkVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeOut(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
+            enter = if (reduce) EnterTransition.None else expandVertically(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)) + fadeIn(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
+            exit = if (reduce) ExitTransition.None else shrinkVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeOut(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
         ) {
             if (supportingText != null) {
-                CompositionLocalProvider(LocalContentColor provides supportColor, LocalTextStyle provides MikaType.Hint) {
+                CompositionLocalProvider(LocalContentColor provides supportColor, LocalTextStyle provides IYoungType.Hint) {
                     Box(Modifier.padding(start = 4.dp)) { supportingText() }
                 }
             }
@@ -196,7 +196,7 @@ private fun Modifier.splitParentData(): Pair<Modifier, Modifier> =
     }
 
 /**
- * 密钥/口令输入框末尾的小眼睛:点一下在圆点和明文之间切换。[MikaTextField] 的 `secret` 自带它,
+ * 密钥/口令输入框末尾的小眼睛:点一下在圆点和明文之间切换。[IYoungTextField] 的 `secret` 自带它,
  * 自己排版的输入框(下划线样式、卡片里的输入行)直接放这个按钮,状态由调用方记。
  */
 @Composable
@@ -207,6 +207,6 @@ fun SecretToggle(revealed: Boolean, onToggle: () -> Unit, modifier: Modifier = M
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onToggle),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(if (revealed) MikaIcons.EyeOff else MikaIcons.Eye, label, Modifier.size(18.dp), tint = MikaTheme.colors.ink3)
+        Icon(if (revealed) IYoungIcons.EyeOff else IYoungIcons.Eye, label, Modifier.size(18.dp), tint = IYoungTheme.colors.ink3)
     }
 }

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.sandbox
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import android.content.Context
@@ -79,7 +79,7 @@ internal fun isTransientApkFailure(output: String): Boolean =
 /**
  * 准备运行环境:检查 → 解出自带的根文件系统 → 配置 → 同步技能 → 完成。不联网。
  * 每步完成记进 [SandboxState],下次从记录那一步的下一步开始;失败时状态为 Broken(原因)并抛出。
- * 自带的版本变了(Mika 升级)就重新解包:解到新目录,校验通过后换上,工作区和家目录([SandboxDirs.home])不动;
+ * 自带的版本变了(iYoung 升级)就重新解包:解到新目录,校验通过后换上,工作区和家目录([SandboxDirs.home])不动;
  * 用户自己 `apk add` 过的包在允许联网时重装;下不到索引或下载失败(网络问题)就留着清单下次再试,其它原因装不上的包放弃。
  *
  * 参数除 [dirs]、[state]、[bundle] 外是测试用的接缝,默认值即真机行为。
@@ -126,7 +126,7 @@ class RootfsInstaller(
                 return@withContext
             }
             var step = state.completedStep()?.let { done -> STEPS.getOrNull(STEPS.indexOf(done) + 1) } ?: InstallStep.Check
-            // 装好的是旧版本(Mika 升级了):从解包重来,旧的在新的解好之前照常留着
+            // 装好的是旧版本(iYoung 升级了):从解包重来,旧的在新的解好之前照常留着
             if (state.completedStep() == InstallStep.Done && !upToDate) step = InstallStep.Check
             try {
                 for (s in STEPS.drop(STEPS.indexOf(step))) {
@@ -245,7 +245,7 @@ class RootfsInstaller(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "reinstalling user packages failed", e)
+            IYoungLog.w(TAG, "reinstalling user packages failed", e)
         }
     }
 
@@ -257,24 +257,24 @@ class RootfsInstaller(
     private suspend fun restore(apk: suspend (List<String>) -> Pair<Int, String>, packages: List<String>): List<String> {
         val (updated, updateOut) = apk(listOf("update", "-q"))
         if (updated != 0) {
-            MikaLog.w(TAG, "package index unreachable ($updated), keeping $packages for later: ${updateOut.takeLast(2000)}")
+            IYoungLog.w(TAG, "package index unreachable ($updated), keeping $packages for later: ${updateOut.takeLast(2000)}")
             return packages
         }
         val (code, out) = apk(listOf("add", "-q") + packages)
         if (code == 0) return emptyList()
         if (isTransientApkFailure(out)) {
-            MikaLog.w(TAG, "package download failed ($code), keeping $packages for later: ${out.takeLast(2000)}")
+            IYoungLog.w(TAG, "package download failed ($code), keeping $packages for later: ${out.takeLast(2000)}")
             return packages
         }
         if (packages.size == 1) {
-            MikaLog.w(TAG, "dropping user package $packages ($code): ${out.takeLast(2000)}")
+            IYoungLog.w(TAG, "dropping user package $packages ($code): ${out.takeLast(2000)}")
             return emptyList()
         }
         return packages.filter { name ->
             val (c, o) = apk(listOf("add", "-q", name))
             if (c == 0) return@filter false
             val keep = isTransientApkFailure(o)
-            MikaLog.w(TAG, if (keep) "keeping $name for later ($c): ${o.takeLast(2000)}" else "dropping user package $name ($c): ${o.takeLast(2000)}")
+            IYoungLog.w(TAG, if (keep) "keeping $name for later ($c): ${o.takeLast(2000)}" else "dropping user package $name ($c): ${o.takeLast(2000)}")
             keep
         }
     }
@@ -301,7 +301,7 @@ class RootfsInstaller(
         }
     }
 
-    /** 删掉 [dir] 整棵树(它的上一层是 Mika 自己的目录);经关口按句柄逐层走。 */
+    /** 删掉 [dir] 整棵树(它的上一层是 iYoung 自己的目录);经关口按句柄逐层走。 */
     private fun deleteReachable(dir: File) {
         val parent = dir.parentFile ?: return
         dirs.gate.deleteTree(parent, dir.name)

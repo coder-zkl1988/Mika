@@ -3,7 +3,7 @@
     <string name="dev_deep_links">Open the target page directly</string>
     <string name="dev_deep_links_sub">Jump straight there via a link</string>
     <string name="dev_grounding">Vision grounding verified</string>
-    <string name="dev_grounding_sub">Turn on once vision model %1$s has been tested to locate things accurately; when off, the positions it marks need other evidence before Mika taps them.</string>
+    <string name="dev_grounding_sub">Turn on once vision model %1$s has been tested to locate things accurately; when off, the positions it marks need other evidence before iYoung taps them.</string>
     <string name="dev_experiments">Experiments</string>
     <string name="dev_run_log">Run records</string>
     <string name="dev_tools">Tools</string>

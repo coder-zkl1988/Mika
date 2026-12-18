@@ -18,10 +18,10 @@ import com.wangzan101.mika.ui.components.DetailNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /**
  * Shared 3-toggle Server & Group `@mention` section + platform setup guide for Telegram, Discord, and Slack.
@@ -35,13 +35,13 @@ internal fun ChannelGroupMentionSection(
     setupNote: String? = null,
     enabled: Boolean = true,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var confirmPhoneTasks by remember { mutableStateOf(false) }
 
     GroupLabel(stringResource(R.string.channel_group_section_title))
     GroupCard {
         ListRow(
-            icon = MikaIcons.Chats,
+            icon = IYoungIcons.Chats,
             title = stringResource(R.string.channel_group_allow_title),
             first = true,
             onClick = if (enabled) ({
@@ -52,7 +52,7 @@ internal fun ChannelGroupMentionSection(
                 )
             }) else null,
         ) {
-            MikaSwitch(
+            IYoungSwitch(
                 checked = policy.allowGroupMentions,
                 onCheckedChange = { next ->
                     onPolicyChange(
@@ -66,7 +66,7 @@ internal fun ChannelGroupMentionSection(
 
         if (policy.allowGroupMentions) {
             ListRow(
-                icon = MikaIcons.Person,
+                icon = IYoungIcons.Person,
                 title = stringResource(R.string.channel_group_anyone_title),
                 subtitle = stringResource(R.string.channel_group_anyone_sub),
                 onClick = if (enabled) ({
@@ -79,7 +79,7 @@ internal fun ChannelGroupMentionSection(
                     )
                 }) else null,
             ) {
-                MikaSwitch(
+                IYoungSwitch(
                     checked = policy.allowAnyone,
                     onCheckedChange = { next ->
                         onPolicyChange(
@@ -95,7 +95,7 @@ internal fun ChannelGroupMentionSection(
 
             if (policy.allowAnyone) {
                 ListRow(
-                    icon = MikaIcons.Phone,
+                    icon = IYoungIcons.Phone,
                     title = stringResource(R.string.channel_group_phone_others_title),
                     onClick = if (enabled) ({
                         if (policy.allowNonOwnerPhoneTasks) {
@@ -105,7 +105,7 @@ internal fun ChannelGroupMentionSection(
                         }
                     }) else null,
                 ) {
-                    MikaSwitch(
+                    IYoungSwitch(
                         checked = policy.allowNonOwnerPhoneTasks,
                         onCheckedChange = { next ->
                             if (!next) {
@@ -126,7 +126,7 @@ internal fun ChannelGroupMentionSection(
         GroupCard(note = setupNote) {
             setupSteps.forEachIndexed { index, (title, subtitle) ->
                 ListRow(
-                    icon = MikaIcons.Info,
+                    icon = IYoungIcons.Info,
                     title = title,
                     subtitle = subtitle,
                     first = index == 0,
@@ -136,7 +136,7 @@ internal fun ChannelGroupMentionSection(
     }
 
     if (confirmPhoneTasks) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmPhoneTasks = false },
             title = { Text(stringResource(R.string.channel_group_phone_warn_title)) },
             text = { Text(stringResource(R.string.channel_group_phone_warn_body)) },

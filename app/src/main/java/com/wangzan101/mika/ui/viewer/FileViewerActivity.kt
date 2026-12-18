@@ -15,7 +15,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import kotlinx.coroutines.launch
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.ui.theme.systemBarsFor
 
@@ -39,7 +39,7 @@ class FileViewerActivity : ComponentActivity() {
         setContent {
             val dark = com.wangzan101.mika.ui.theme.appearanceDark()
             androidx.compose.runtime.LaunchedEffect(dark) { systemBarsFor(dark) }
-            MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            IYoungTheme(dark = dark, reduceMotion = animationsOff(this)) {
                 com.wangzan101.mika.ui.AdaptiveWindow {
                     FileViewerScreen(uri, name, kind, onBack = ::finish)
                 }
@@ -72,7 +72,7 @@ object FileViewer {
         start(context, Intent.createChooser(intent, name), tr(R.string.viewer_no_open_app))
     }
 
-    /** 分享:把文件发给别的 App(带读取授权)。[exclude] 是分享面板里不列的目标(比如 Mika 自己收不了的入口)。 */
+    /** 分享:把文件发给别的 App(带读取授权)。[exclude] 是分享面板里不列的目标(比如 iYoung 自己收不了的入口)。 */
     fun share(context: Context, uri: Uri, name: String, exclude: List<ComponentName> = emptyList()) {
         val intent = Intent(Intent.ACTION_SEND).setType(mimeOf(context, uri)).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -81,7 +81,7 @@ object FileViewer {
         start(context, chooser, tr(R.string.viewer_no_share_app))
     }
 
-    /** 存到手机:复制一份进「下载/Mika」,别的 App 也能打开;完了提示一句。 */
+    /** 存到手机:复制一份进「下载/iYoung」,别的 App 也能打开;完了提示一句。 */
     fun saveToPhone(context: Context, uri: Uri, name: String) {
         val app = context.applicationContext
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {

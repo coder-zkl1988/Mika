@@ -31,7 +31,7 @@ object SkillsSync {
     @VisibleForTesting
     @Volatile var extraForTests: Map<String, ByteArray> = emptyMap()
 
-    /** 用户导入的标准技能(在用、试用的)要放进 `imported/<name>/` 的文件;MikaApp 接上个人技能存储。 */
+    /** 用户导入的标准技能(在用、试用的)要放进 `imported/<name>/` 的文件;IYoungApp 接上个人技能存储。 */
     @Volatile var imported: () -> Map<String, ByteArray> = { emptyMap() }
 
     val bundled: Map<String, ByteArray> get() {

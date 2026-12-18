@@ -34,9 +34,9 @@ import com.wangzan101.mika.core.cap.sandbox.FolderFiles
 import com.wangzan101.mika.settings.DeviceDirectoryStore
 import com.wangzan101.mika.settings.DeviceDirectoryStore.WriteAccess
 import com.wangzan101.mika.ui.components.*
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -121,7 +121,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
             descriptions = (grants.map { it.path } + FolderFiles.DOWNLOAD).associateWith(store::description)
         }
     }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     PageScaffold(stringResource(R.string.device_dirs_title), onBack) {
         error?.let { NoticeBanner(stringResource(it), Modifier.padding(bottom = 8.dp)) }
         GroupLabel(stringResource(R.string.device_dirs_group))
@@ -134,7 +134,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                     else -> R.string.device_dirs_available
                 }
                 ListRow(
-                    MikaIcons.Folder, grant.name, folderLabel(grant.displayLocation, grant.name),
+                    IYoungIcons.Folder, grant.name, folderLabel(grant.displayLocation, grant.name),
                     first = index == 0, titleMaxLines = 2,
                     detail = descriptions[grant.path]?.preview(),
                     onClick = if (busy) null else ({ selected = grant.path }),
@@ -144,7 +144,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                 }
             }
             ListRow(
-                MikaIcons.Plus, stringResource(R.string.device_dirs_add), first = grants.isEmpty(),
+                IYoungIcons.Plus, stringResource(R.string.device_dirs_add), first = grants.isEmpty(),
                 tone = TileTone.Accent, titleColor = if (busy) c.ink3 else c.ink,
                 onClick = if (busy) null else ({ pick() }),
             )
@@ -159,15 +159,15 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
             }
             val label = stringResource(R.string.device_dirs_download)
             ListRow(
-                MikaIcons.Download, label, first = true,
+                IYoungIcons.Download, label, first = true,
                 detail = if (download && shell == null) stringResource(R.string.device_dirs_disconnected) else null,
                 detailColor = c.warn, onClick = if (busy) null else ({ change(!download) }),
             ) {
-                MikaSwitch(download, change, Modifier.semantics { contentDescription = label }, enabled = !busy)
+                IYoungSwitch(download, change, Modifier.semantics { contentDescription = label }, enabled = !busy)
             }
             if (download) {
                 ListRow(
-                    MikaIcons.Edit, stringResource(R.string.device_dirs_description),
+                    IYoungIcons.Edit, stringResource(R.string.device_dirs_description),
                     descriptions[FolderFiles.DOWNLOAD]?.preview(),
                     onClick = if (busy) null else ({ editing = FolderFiles.DOWNLOAD }),
                 ) { RowChevron() }
@@ -175,33 +175,33 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
         }
     }
     grants.find { it.path == selected }?.let { grant ->
-        MikaSheet(onDismissRequest = { selected = null }) {
+        IYoungSheet(onDismissRequest = { selected = null }) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
-                Text(grant.name, Modifier.padding(horizontal = 16.dp), style = MikaType.BodyStrong, color = c.ink,
+                Text(grant.name, Modifier.padding(horizontal = 16.dp), style = IYoungType.BodyStrong, color = c.ink,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(folderLabel(grant.displayLocation, grant.name), Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp),
-                    style = MikaType.Caption, color = c.ink3)
+                    style = IYoungType.Caption, color = c.ink3)
                 if (grant.available) {
                     val label = stringResource(R.string.device_dirs_allow_write)
                     val supported = grant.access != WriteAccess.ProviderReadOnly
                     val change: (Boolean) -> Unit = { enabled -> refresh { folders.setWriteEnabled(grant.path, enabled) } }
                     ListRow(
-                        MikaIcons.Shield, label, first = true,
+                        IYoungIcons.Shield, label, first = true,
                         subtitle = if (supported) null else stringResource(R.string.device_dirs_provider_read_only),
                         onClick = if (supported && !busy) ({ change(!grant.writable) }) else null,
                     ) {
-                        MikaSwitch(grant.writable, change, Modifier.semantics { contentDescription = label }, enabled = supported && !busy)
+                        IYoungSwitch(grant.writable, change, Modifier.semantics { contentDescription = label }, enabled = supported && !busy)
                     }
                 }
-                ListRow(MikaIcons.Edit, stringResource(R.string.device_dirs_description), first = !grant.available, onClick = {
+                ListRow(IYoungIcons.Edit, stringResource(R.string.device_dirs_description), first = !grant.available, onClick = {
                     selected = null
                     editing = grant.path
                 })
-                ListRow(MikaIcons.Folder, stringResource(R.string.device_dirs_repick), onClick = {
+                ListRow(IYoungIcons.Folder, stringResource(R.string.device_dirs_repick), onClick = {
                     selected = null
                     pick(grant.path)
                 })
-                ListRow(MikaIcons.Trash, stringResource(R.string.device_dirs_remove), titleColor = c.bad, onClick = {
+                ListRow(IYoungIcons.Trash, stringResource(R.string.device_dirs_remove), titleColor = c.bad, onClick = {
                     selected = null
                     removing = grant
                 })
@@ -209,12 +209,12 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
         }
     }
     removing?.let { grant ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { removing = null },
             title = { Text(grant.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             text = {
                 Column {
-                    Text(folderLabel(grant.displayLocation), Modifier.padding(bottom = 12.dp), style = MikaType.Caption, color = c.ink3)
+                    Text(folderLabel(grant.displayLocation), Modifier.padding(bottom = 12.dp), style = IYoungType.Caption, color = c.ink3)
                     Text(stringResource(R.string.device_dirs_remove_hint))
                 }
             },
@@ -234,16 +234,16 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
         return
     }
     var description by rememberSaveable(path) { mutableStateOf(store.description(path)) }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = { editing = null },
         title = { Text(grant?.name ?: "Download", maxLines = 2, overflow = TextOverflow.Ellipsis) },
         text = {
             KeyboardDismissArea {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     grant?.let {
-                        Text(folderLabel(it.displayLocation, it.name), Modifier.padding(bottom = 12.dp), style = MikaType.Caption, color = c.ink3)
+                        Text(folderLabel(it.displayLocation, it.name), Modifier.padding(bottom = 12.dp), style = IYoungType.Caption, color = c.ink3)
                     }
-                    MikaTextField(
+                    IYoungTextField(
                         description, { description = it.take(500) }, Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.device_dirs_description)) },
                         supportingText = { Text("${description.length} / 500") },

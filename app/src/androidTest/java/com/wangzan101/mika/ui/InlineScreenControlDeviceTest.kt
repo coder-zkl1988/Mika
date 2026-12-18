@@ -13,7 +13,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.geometry.Offset
 import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.DeviceTaskState
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.a11y.FieldsTestActivity
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport
 import com.wangzan101.mika.core.run.ManualControl
@@ -84,7 +84,7 @@ class InlineScreenControlDeviceTest {
     }
 
     @Test fun actualTaskCanBeControlledAndResumeWithFreshObservation() {
-        val vm = (ctx.applicationContext as MikaApp).chat
+        val vm = (ctx.applicationContext as IYoungApp).chat
         compose.runOnUiThread {
             vm.newConversation()
             assertTrue(vm.send("打开设置，供我测试手动接管，不修改设置", Prerequisites.Check(emptyList())))
@@ -139,9 +139,9 @@ class InlineScreenControlDeviceTest {
             it.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { node -> node.isEditable }
         }
         assertNotNull("search field must receive focus", DeviceSupport.pollUntil(5_000) { searchField() })
-        assertTrue(runBlocking { run.screenText(frame.width, frame.height, "Mika") })
+        assertTrue(runBlocking { run.screenText(frame.width, frame.height, "iYoung") })
         assertNotNull("typed text must appear in the focused search field", DeviceSupport.pollUntil(5_000) {
-            searchField()?.takeIf { it.text?.toString() == "Mika" }
+            searchField()?.takeIf { it.text?.toString() == "iYoung" }
         })
         assertTrue(runBlocking { run.screenBack(frame.width, frame.height) })
         compose.onNodeWithTag("screen-control-toggle").performClick()

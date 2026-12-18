@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
 import com.wangzan101.mika.core.proactive.NoticeFilter
@@ -45,8 +45,8 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.core.proactive.ObservedContact
 import com.wangzan101.mika.core.proactive.NoticeInbox
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -60,7 +60,7 @@ private const val HISTORY_SHOWN = 5
 @Composable
 fun ProactiveDiagScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val runtime = (context.applicationContext as MikaApp).proactive
+    val runtime = (context.applicationContext as IYoungApp).proactive
     val enabled by runtime.enabled.collectAsState()
     val connected by runtime.isConnected.collectAsState()
     val allowed by runtime.allowed.state.collectAsState()
@@ -195,20 +195,20 @@ private fun Diagnostics(
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Text(
                     "${label(r.packageName)} · ${timeFormat.format(java.util.Date(r.postedAtMs))}",
-                    style = MikaType.Hint, color = MikaTheme.colors.ink3,
+                    style = IYoungType.Hint, color = IYoungTheme.colors.ink3,
                 )
-                if (r.title.isNotBlank()) Text(r.title, style = MikaType.Body, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (r.title.isNotBlank()) Text(r.title, style = IYoungType.Body, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 // 同一条通知重发前显示过的话(最后一段就是下面的正文,不重复);只显示最近 HISTORY_SHOWN 段,更早的给个数
                 val earlier = inbox.history[r.key].orEmpty().dropLast(1)
                 if (earlier.size > HISTORY_SHOWN) {
-                    Text(stringResource(R.string.proactive_history_more, earlier.size - HISTORY_SHOWN), style = MikaType.Hint, color = MikaTheme.colors.ink3)
+                    Text(stringResource(R.string.proactive_history_more, earlier.size - HISTORY_SHOWN), style = IYoungType.Hint, color = IYoungTheme.colors.ink3)
                 }
                 earlier.takeLast(HISTORY_SHOWN).forEach { line ->
-                    Text(line.text, style = MikaType.Hint, color = MikaTheme.colors.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(line.text, style = IYoungType.Hint, color = IYoungTheme.colors.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                if (r.said.isNotBlank()) Text(r.said, style = MikaType.Body, color = MikaTheme.colors.ink2, maxLines = 6, overflow = TextOverflow.Ellipsis)
+                if (r.said.isNotBlank()) Text(r.said, style = IYoungType.Body, color = IYoungTheme.colors.ink2, maxLines = 6, overflow = TextOverflow.Ellipsis)
                 if (enabled) triageLabel(triage.marks, r)?.let { tag ->
-                    Text(tag, style = MikaType.Hint, color = MikaTheme.colors.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    Text(tag, style = IYoungType.Hint, color = IYoungTheme.colors.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.testTag("proactive-triage-label"))
                 }
             }

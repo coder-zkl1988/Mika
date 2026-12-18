@@ -1,6 +1,6 @@
 package com.wangzan101.mika.slack
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.channel.PendingChannelMessage
@@ -68,7 +68,7 @@ class SlackStore internal constructor(
         runCatching { File(dir, "unlock.json").delete() }
     }
 
-    /** 群里 @Mika 的开关;主人是绑定的那个用户。 */
+    /** 群里 @iYoung 的开关;主人是绑定的那个用户。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { _account.value?.ownerUserId }
 
     @Synchronized fun current(): SlackAccount? = _account.value
@@ -138,7 +138,7 @@ class SlackStore internal constructor(
     @Synchronized internal fun prepare(incoming: SlackIncoming, pending: PendingChannelMessage, account: SlackAccount): Boolean {
         if (current() != account || !accepts(pending.peer) || incoming !in state.incoming) return false
         val key = peerKey(pending.peer)
-        // 频道里的回复挂在 @Mika 那条消息的消息列里,不刷屏
+        // 频道里的回复挂在 @iYoung 那条消息的消息列里,不刷屏
         val threadTs = incoming.message.threadTs ?: incoming.message.ts.takeIf { pending.peer.group != null && it.isNotBlank() }
         val threads = if (threadTs.isNullOrBlank()) state.recentThreads - key else state.recentThreads + (key to threadTs)
         writeState(state.copy(incoming = state.incoming - incoming, pending = state.pending + pending, recentThreads = threads))
@@ -177,7 +177,7 @@ class SlackStore internal constructor(
     private fun readAccount(): SlackAccount? = runCatching {
         if (!accountFile.isFile) return@runCatching null
         json.decodeFromString(SlackAccount.serializer(), cipher.decrypt(accountFile.readBytes()).decodeToString())
-    }.onFailure { MikaLog.w(TAG, "Failed to read slack account", it) }.getOrNull()
+    }.onFailure { IYoungLog.w(TAG, "Failed to read slack account", it) }.getOrNull()
 
     private fun readState(): SlackState = runCatching {
         if (!stateFile.isFile) return@runCatching SlackState()

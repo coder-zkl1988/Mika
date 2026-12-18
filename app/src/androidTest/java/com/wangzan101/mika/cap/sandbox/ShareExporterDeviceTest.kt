@@ -15,7 +15,7 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.file.Files
 
-/** 导出到「下载/Mika」:经 MediaStore 查得到、大小一致;超限、工作区外、链接一律不导。 */
+/** 导出到「下载/iYoung」:经 MediaStore 查得到、大小一致;超限、工作区外、链接一律不导。 */
 @RunWith(AndroidJUnit4::class)
 class ShareExporterDeviceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -35,22 +35,22 @@ class ShareExporterDeviceTest {
     /** 和 AndroidSandbox.share 一样:经关口打开工作区里的 [rel],再从这个句柄导出。 */
     private suspend fun export(rel: String, name: String) = AndroidFdSys.gate.openRead(ws, rel).use { exporter.export(it, name) }
 
-    @Test fun exportsToDownloadsMika() = runBlocking {
+    @Test fun exportsToDownloadsIYoung() = runBlocking {
         val f = File(ws, "out.txt").apply { writeText("你好".repeat(1000)) }
         val name = "mika-test-${System.currentTimeMillis()}.txt"
         val card = export(f.name, name)
         exported += card.uri
         val saved = card.savedAs
-        assertTrue(saved, saved.startsWith("Download/Mika/"))
+        assertTrue(saved, saved.startsWith("Download/iYoung/"))
         assertEquals(f.length(), card.size)
         context.contentResolver.query(
             MediaStore.Downloads.EXTERNAL_CONTENT_URI,
             arrayOf(MediaStore.Downloads.SIZE, MediaStore.Downloads.RELATIVE_PATH),
-            "${MediaStore.Downloads.DISPLAY_NAME} = ?", arrayOf(saved.removePrefix("Download/Mika/")), null,
+            "${MediaStore.Downloads.DISPLAY_NAME} = ?", arrayOf(saved.removePrefix("Download/iYoung/")), null,
         )!!.use { c ->
             assertTrue("not found in MediaStore", c.moveToFirst())
             assertEquals(f.length(), c.getLong(0))
-            assertTrue(c.getString(1), c.getString(1).trimEnd('/').endsWith("Download/Mika"))
+            assertTrue(c.getString(1), c.getString(1).trimEnd('/').endsWith("Download/iYoung"))
         }
     }
 
@@ -86,7 +86,7 @@ class ShareExporterDeviceTest {
         assertTrue("took ${System.currentTimeMillis() - begin} ms", System.currentTimeMillis() - begin < 3_000)
     }
 
-    /** 有多个硬链接的文件不导(可能链着 Mika 自己的私有文件)。系统不让建硬链接时跳过。 */
+    /** 有多个硬链接的文件不导(可能链着 iYoung 自己的私有文件)。系统不让建硬链接时跳过。 */
     @Test fun hardLinkedFileRejected() {
         val secret = File(context.filesDir, "share-secret.txt").apply { writeText("secret") }
         val link = File(ws, "linked.txt")
@@ -105,7 +105,7 @@ class ShareExporterDeviceTest {
         val apkName = "mika-test-$suffix.apk"
         val apkCard = export(apk.name, apkName)
         exported += apkCard.uri
-        assertEquals("Download/Mika/$apkName", apkCard.savedAs)
+        assertEquals("Download/iYoung/$apkName", apkCard.savedAs)
         assertEquals(apk.length(), apkCard.size)
         assertEquals("PK", context.contentResolver.openInputStream(android.net.Uri.parse(apkCard.uri))!!.bufferedReader().use { it.readText() })
 
@@ -113,7 +113,7 @@ class ShareExporterDeviceTest {
         val aabName = "mika-test-$suffix.aab"
         val aabCard = export("out.txt", aabName)
         exported += aabCard.uri
-        assertEquals("Download/Mika/$aabName", aabCard.savedAs)
+        assertEquals("Download/iYoung/$aabName", aabCard.savedAs)
         assertEquals("a", context.contentResolver.openInputStream(android.net.Uri.parse(aabCard.uri))!!.bufferedReader().use { it.readText() })
     }
 }

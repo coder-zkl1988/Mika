@@ -4,7 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.web.UploadStaging
 import com.wangzan101.mika.core.workspace.SandboxPaths
@@ -16,9 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 聊天页在本机放的东西:工作区里生成的音频、视频,朗读回答,视频卡片的封面。整个进程一份,由 [MikaApp.chatMedia] 持有。
+ * 聊天页在本机放的东西:工作区里生成的音频、视频,朗读回答,视频卡片的封面。整个进程一份,由 [IYoungApp.chatMedia] 持有。
  */
-class ChatMedia(private val app: MikaApp) {
+class ChatMedia(private val app: IYoungApp) {
 
     /** 播放工作区里的一段音频(生成结果);读不到时什么都不做。 */
     suspend fun playWorkspaceAudio(conversationId: String, path: String) {

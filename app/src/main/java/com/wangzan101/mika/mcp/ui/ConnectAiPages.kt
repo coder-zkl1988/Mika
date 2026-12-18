@@ -57,21 +57,21 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /*
- * 「让 AI 用 Mika」各页。别的 AI 都经 MCP 连 Mika,路默认是远程连接(Tailscale),别的路(USB、Wi-Fi、自建网关)收在「其他连接方式」。
- * 一层一页:主页顶上一行是远程连接(就绪时一行,要处理时换成说明卡),下面「接一个新的 AI」「和 Mika 的对话」,
+ * 「让 AI 用 iYoung」各页。别的 AI 都经 MCP 连 iYoung,路默认是远程连接(Tailscale),别的路(USB、Wi-Fi、自建网关)收在「其他连接方式」。
+ * 一层一页:主页顶上一行是远程连接(就绪时一行,要处理时换成说明卡),下面「接一个新的 AI」「和 iYoung 的对话」,
  * 再下面已接入的 AI 一个一行(名字后面的小标签是接入方式),点进去是它自己那页;最底下「其他连接方式」。
  * 这里只是展示和用户动作回调,连法、鉴权都在 McpRuntime,页面不碰。
  */
@@ -103,7 +103,7 @@ internal data class ConnectAiUi(
     /** 凭令牌连进来过的 AI(MCP、命令行),最近用过的在前。 */
     val tokenClients: List<TokenClientInfo> = emptyList(),
     val code: String = "",
-    /** 「和 Mika 的对话」有几段。 */
+    /** 「和 iYoung 的对话」有几段。 */
     val conversations: Int = 0,
     /** 接入的 AI 交来的对话(新的在前),单个 AI 那页按名字挑出它的。 */
     val conversationList: List<ConversationSummary> = emptyList(),
@@ -241,13 +241,13 @@ internal fun ColumnScope.ConnectHome(ui: ConnectAiUi, a: ConnectActions, busy: B
     if (!setup || ais.isNotEmpty()) {
         Spacer(Modifier.height(4.dp))
         GroupCard {
-            ListRow(MikaIcons.Plus, stringResource(R.string.connect_add), stringResource(R.string.connect_add_sub), first = true,
+            ListRow(IYoungIcons.Plus, stringResource(R.string.connect_add), stringResource(R.string.connect_add_sub), first = true,
                 onClick = { a.go(ConnectPage.Add) }, modifier = Modifier.testTag("connect-add")) { RowChevron() }
         }
         if (ais.isNotEmpty() || ui.conversations > 0) {
             Spacer(Modifier.height(12.dp))
             GroupCard {
-                ListRow(MikaIcons.ListChecks, stringResource(R.string.mcp_external_title), first = true,
+                ListRow(IYoungIcons.ListChecks, stringResource(R.string.mcp_external_title), first = true,
                     onClick = { a.go(ConnectPage.Conversations) }, modifier = Modifier.testTag("external-conversations-open")) {
                     if (ui.conversations > 0) RowValue(stringResource(R.string.mcp_external_count, ui.conversations))
                     RowChevron()
@@ -269,7 +269,7 @@ internal fun ColumnScope.ConnectHome(ui: ConnectAiUi, a: ConnectActions, busy: B
     }
     Spacer(Modifier.height(12.dp))
     GroupCard {
-        ListRow(MikaIcons.Link, stringResource(R.string.connect_other), stringResource(R.string.connect_other_sub), first = true,
+        ListRow(IYoungIcons.Link, stringResource(R.string.connect_other), stringResource(R.string.connect_other_sub), first = true,
             onClick = { a.go(ConnectPage.Other) }, modifier = Modifier.testTag("connect-other")) { RowChevron() }
     }
 }
@@ -303,53 +303,53 @@ private fun Hero(ui: ConnectAiUi, a: ConnectActions, busy: Boolean) {
     GroupCard(Modifier.testTag("connect-hero")) {
         when (h) {
             // 就绪时只要一行:地址在「接一个新的 AI」里拿,账号、退出在点进去的那页
-            is ConnectHero.Ready -> ListRow(MikaIcons.Globe, stringResource(R.string.mcp_relay_row), first = true, tone = TileTone.Ok,
+            is ConnectHero.Ready -> ListRow(IYoungIcons.Globe, stringResource(R.string.mcp_relay_row), first = true, tone = TileTone.Ok,
                 onClick = { a.go(if (ui.tailscaleMode) ConnectPage.Remote else ConnectPage.Gateway) },
                 modifier = Modifier.testTag("connect-remote")) {
                 RowValue(stringResource(R.string.connect_ready_value), ValueTone.Ok)
                 RowChevron()
             }
             is ConnectHero.Login -> {
-                ListRow(MikaIcons.Globe, stringResource(R.string.ts_login_title), first = true, tone = TileTone.Warn)
+                ListRow(IYoungIcons.Globe, stringResource(R.string.ts_login_title), first = true, tone = TileTone.Warn)
                 HeroBody(stringResource(R.string.ts_login_sub)) {
-                    MikaButton(stringResource(R.string.ts_login), { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-login"))
+                    IYoungButton(stringResource(R.string.ts_login), { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-login"))
                     Cancel(busy, a.cancelTailscale)
                 }
             }
             is ConnectHero.Funnel -> {
-                ListRow(MikaIcons.Globe, stringResource(R.string.ts_funnel_pending), first = true, tone = TileTone.Warn)
+                ListRow(IYoungIcons.Globe, stringResource(R.string.ts_funnel_pending), first = true, tone = TileTone.Warn)
                 HeroBody(stringResource(R.string.ts_funnel_body, h.user)) {
-                    if (h.url.isNotEmpty()) MikaButton(stringResource(R.string.ts_funnel), { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-funnel"))
+                    if (h.url.isNotEmpty()) IYoungButton(stringResource(R.string.ts_funnel), { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-funnel"))
                 }
             }
             ConnectHero.Starting -> {
-                ListRow(MikaIcons.Globe, stringResource(R.string.ts_starting), first = true)
+                ListRow(IYoungIcons.Globe, stringResource(R.string.ts_starting), first = true)
                 HeroBody { Cancel(busy, a.cancelTailscale) }
             }
             ConnectHero.TailscaleFailed -> {
-                ListRow(MikaIcons.Globe, stringResource(R.string.ts_failed), stringResource(R.string.connect_down_body), first = true, tone = TileTone.Bad,
+                ListRow(IYoungIcons.Globe, stringResource(R.string.ts_failed), stringResource(R.string.connect_down_body), first = true, tone = TileTone.Bad,
                     onClick = { a.go(ConnectPage.Remote) }, modifier = Modifier.testTag("connect-remote")) { RowChevron() }
             }
             is ConnectHero.Gateway -> {
-                ListRow(MikaIcons.Globe, stringResource(relayStatus(h.state)), first = true,
+                ListRow(IYoungIcons.Globe, stringResource(relayStatus(h.state)), first = true,
                     tone = if (h.state == RelayState.Unauthorized || h.state == RelayState.Incompatible) TileTone.Bad else TileTone.Neutral,
                     onClick = { a.go(ConnectPage.Gateway) }, modifier = Modifier.testTag("connect-remote")) { RowChevron() }
             }
             is ConnectHero.LocalFailed -> {
-                ListRow(MikaIcons.Exclaim, stringResource(R.string.mcp_failed, h.message), first = true, tone = TileTone.Bad) {
+                ListRow(IYoungIcons.Exclaim, stringResource(R.string.mcp_failed, h.message), first = true, tone = TileTone.Bad) {
                     Pill(stringResource(R.string.mcp_change_port), a.fixPort, "connect-fix-port")
                 }
             }
-            is ConnectHero.Local -> ListRow(MikaIcons.Usb, stringResource(if (h.address == null) R.string.mcp_starting else R.string.connect_local_title),
+            is ConnectHero.Local -> ListRow(IYoungIcons.Usb, stringResource(if (h.address == null) R.string.mcp_starting else R.string.connect_local_title),
                 stringResource(R.string.connect_local_hint), first = true) {
                 Pill(stringResource(R.string.connect_go_open), open, "connect-open-remote", enabled = !busy)
             }
             ConnectHero.Off -> {
-                ListRow(MikaIcons.Globe, stringResource(R.string.connect_intro_title), first = true)
+                ListRow(IYoungIcons.Globe, stringResource(R.string.connect_intro_title), first = true)
                 HeroBody(stringResource(if (ui.tailscaleMode) R.string.connect_intro_body else R.string.connect_intro_body_gateway)) {
-                    if (ui.tailscaleMode) MikaButton(stringResource(R.string.ts_login_title), a.startTailscale,
+                    if (ui.tailscaleMode) IYoungButton(stringResource(R.string.ts_login_title), a.startTailscale,
                         Modifier.fillMaxWidth().testTag("ts-start"), enabled = !busy)
-                    else MikaButton(stringResource(R.string.connect_setup_remote), { a.go(ConnectPage.Gateway) },
+                    else IYoungButton(stringResource(R.string.connect_setup_remote), { a.go(ConnectPage.Gateway) },
                         Modifier.fillMaxWidth().testTag("connect-setup-gateway"))
                 }
             }
@@ -368,7 +368,7 @@ private fun relayStatus(state: RelayState): Int = when (state) {
 @Composable
 private fun HeroBody(text: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (text != null) Text(text, style = MikaType.Body, color = MikaTheme.colors.ink2)
+        if (text != null) Text(text, style = IYoungType.Body, color = IYoungTheme.colors.ink2)
         content()
     }
 }
@@ -376,15 +376,15 @@ private fun HeroBody(text: String? = null, content: @Composable ColumnScope.() -
 @Composable
 private fun Cancel(busy: Boolean, onCancel: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        MikaButton(stringResource(R.string.ts_cancel), onCancel, kind = ButtonKind.Text, size = ButtonSize.Small, enabled = !busy,
+        IYoungButton(stringResource(R.string.ts_cancel), onCancel, kind = ButtonKind.Text, size = ButtonSize.Small, enabled = !busy,
             modifier = Modifier.testTag("ts-cancel"))
     }
 }
 
-/** 行右边的灰胶囊:点了做一件事(复制、换一个、去打开)。整个「让 AI 用 Mika」只用这一种按钮样子。 */
+/** 行右边的灰胶囊:点了做一件事(复制、换一个、去打开)。整个「让 AI 用 iYoung」只用这一种按钮样子。 */
 @Composable
 private fun Pill(text: String, onClick: () -> Unit, tag: String? = null, enabled: Boolean = true) {
-    MikaButton(text, onClick, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = enabled,
+    IYoungButton(text, onClick, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = enabled,
         modifier = if (tag != null) Modifier.testTag(tag) else Modifier)
 }
 
@@ -392,18 +392,18 @@ private fun Pill(text: String, onClick: () -> Unit, tag: String? = null, enabled
 @Composable
 private fun Danger(text: String, onClick: () -> Unit, tag: String? = null) {
     Text(text, (if (tag != null) Modifier.testTag(tag) else Modifier).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick)
-        .padding(horizontal = 6.dp, vertical = 6.dp), style = MikaType.Body, color = MikaTheme.colors.bad)
+        .padding(horizontal = 6.dp, vertical = 6.dp), style = IYoungType.Body, color = IYoungTheme.colors.bad)
 }
 
 /** 一行:可选的标题,下面一个等宽的值(地址、令牌),右边「复制」。 */
 @Composable
 private fun ValueRow(title: String?, value: String, copy: (String) -> Unit, shown: String = value, tag: String? = null,
                      copyTag: String? = tag?.let { "$it-action" }, enabled: Boolean = true, more: @Composable () -> Unit = {}) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            if (title != null) Text(title, style = MikaType.Body, color = c.ink)
-            Text(shown, if (tag != null) Modifier.testTag(tag) else Modifier, style = MikaType.Hint, color = c.ink2,
+            if (title != null) Text(title, style = IYoungType.Body, color = c.ink)
+            Text(shown, if (tag != null) Modifier.testTag(tag) else Modifier, style = IYoungType.Hint, color = c.ink2,
                 fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -416,16 +416,16 @@ private fun ValueRow(title: String?, value: String, copy: (String) -> Unit, show
 /** 编号的一步:左边圆圈里的数,做什么,下面是要用的值,右边一个胶囊。不是第一步时上面一条从文字处开始的细线。 */
 @Composable
 private fun StepRow(n: String?, title: String, first: Boolean = false, value: (@Composable () -> Unit)? = null, action: @Composable () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column {
         if (!first) Box(Modifier.fillMaxWidth().padding(start = if (n != null) 48.dp else 16.dp).height(0.5.dp).background(c.hair))
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             // 没有序号时不留序号位:接法里要复制的几样不分先后
             if (n != null) Box(Modifier.padding(end = 12.dp).size(20.dp).border(1.dp, c.ink3.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
-                Text(n, style = MikaType.Hint.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = c.ink2)
+                Text(n, style = IYoungType.Hint.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = c.ink2)
             }
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(title, style = MikaType.Body, color = c.ink)
+                Text(title, style = IYoungType.Body, color = c.ink)
                 value?.invoke()
             }
             action()
@@ -435,7 +435,7 @@ private fun StepRow(n: String?, title: String, first: Boolean = false, value: (@
 
 @Composable
 private fun Mono(text: String, tag: String? = null) {
-    Text(text, if (tag != null) Modifier.testTag(tag) else Modifier, style = MikaType.Hint, color = MikaTheme.colors.ink2,
+    Text(text, if (tag != null) Modifier.testTag(tag) else Modifier, style = IYoungType.Hint, color = IYoungTheme.colors.ink2,
         fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
@@ -450,23 +450,23 @@ internal fun ColumnScope.ConnectRemote(ui: ConnectAiUi, a: ConnectActions, busy:
     GroupCard {
         when (ts) {
             is TailscaleNode.State.Ready -> {
-                ListRow(MikaIcons.Globe, stringResource(R.string.ts_ready_title), stringResource(R.string.ts_ready_sub, ts.user), first = true, tone = TileTone.Ok)
+                ListRow(IYoungIcons.Globe, stringResource(R.string.ts_ready_title), stringResource(R.string.ts_ready_sub, ts.user), first = true, tone = TileTone.Ok)
                 ListRow(null, stringResource(R.string.connect_mcp_address)) { Mono("${ts.url}/mcp", "ts-address") }
             }
-            is TailscaleNode.State.Failed -> ListRow(MikaIcons.Globe, stringResource(R.string.ts_failed), first = true, tone = TileTone.Bad)
-            is TailscaleNode.State.Funnel -> ListRow(MikaIcons.Globe, stringResource(R.string.ts_wait_funnel, ts.user), first = true, tone = TileTone.Warn)
-            else -> ListRow(MikaIcons.Globe, stringResource(R.string.ts_starting), first = true)
+            is TailscaleNode.State.Failed -> ListRow(IYoungIcons.Globe, stringResource(R.string.ts_failed), first = true, tone = TileTone.Bad)
+            is TailscaleNode.State.Funnel -> ListRow(IYoungIcons.Globe, stringResource(R.string.ts_wait_funnel, ts.user), first = true, tone = TileTone.Warn)
+            else -> ListRow(IYoungIcons.Globe, stringResource(R.string.ts_starting), first = true)
         }
     }
     if (ui.tailscaleOn) {
         Spacer(Modifier.height(12.dp))
         GroupCard {
-            ListRow(null, stringResource(R.string.ts_logout), first = true, titleColor = MikaTheme.colors.bad,
+            ListRow(null, stringResource(R.string.ts_logout), first = true, titleColor = IYoungTheme.colors.bad,
                 onClick = if (busy) null else ({ confirm = true }), modifier = Modifier.testTag("ts-logout"))
         }
         FooterNote(stringResource(R.string.ts_logout_sub))
     }
-    if (confirm) MikaDialog(onDismissRequest = { confirm = false },
+    if (confirm) IYoungDialog(onDismissRequest = { confirm = false },
         title = { Text(stringResource(R.string.ts_logout)) }, text = { Text(stringResource(R.string.ts_logout_body)) },
         confirmButton = { TextButton({ confirm = false; a.logoutTailscale() }) { Text(stringResource(R.string.ts_logout)) } },
         dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.cancel)) } })
@@ -519,13 +519,13 @@ internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now
         val sharing = if (ai.how == ConnectHow.Shared) ui.ais.filter { it.how == ConnectHow.Shared && it.key != ai.key } else emptyList()
         val label = aiLabel(ai)
         GroupCard {
-            ListRow(null, stringResource(R.string.connect_ai_remove, label), first = true, titleColor = MikaTheme.colors.bad,
+            ListRow(null, stringResource(R.string.connect_ai_remove, label), first = true, titleColor = IYoungTheme.colors.bad,
                 onClick = { if (sharing.isEmpty()) a.removeAi(ai.key) else confirm = true }, modifier = Modifier.testTag("connect-ai-remove"))
         }
         FooterNote(stringResource(R.string.connect_remove_foot))
         if (confirm) {
             val others = sharing.map { aiLabel(it) }.joinToString(stringResource(R.string.connect_list_sep))
-            MikaDialog(onDismissRequest = { confirm = false },
+            IYoungDialog(onDismissRequest = { confirm = false },
                 title = { Text(stringResource(R.string.connect_ai_remove, label)) },
                 text = { Text(stringResource(R.string.connect_shared_body, others)) },
                 confirmButton = { TextButton({ confirm = false; a.removeAi(ai.key) }) { Text(stringResource(R.string.relay_web_remove)) } },
@@ -559,11 +559,11 @@ private fun clientLabel(raw: String): String = when (raw.lowercase()) {
  */
 @Composable
 internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Text(stringResource(R.string.connect_add_intro), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
-        style = MikaType.Hint, color = c.ink2)
+        style = IYoungType.Hint, color = c.ink2)
     val mcp = ui.remoteMcp
-    Way(MikaIcons.Key, stringResource(R.string.connect_way_header), "connect-way-config") {
+    Way(IYoungIcons.Key, stringResource(R.string.connect_way_header), "connect-way-config") {
         val url = ui.configUrl
         val token = ui.token
         if (url != null && token != null) {
@@ -583,22 +583,22 @@ internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
         } else NeedRemote(a)
     }
     WayOr()
-    Way(MikaIcons.Link, stringResource(R.string.connect_way_url), "connect-way-url") {
+    Way(IYoungIcons.Link, stringResource(R.string.connect_way_url), "connect-way-url") {
         if (mcp != null) {
             StepRow(null, stringResource(R.string.connect_step_url), first = true, value = { Mono(mcp, "connect-web-address") }) {
                 Pill(stringResource(R.string.mcp_copy), { a.copy(mcp) }, "connect-web-address-action")
             }
             StepRow(null, stringResource(R.string.connect_step_code), value = {
                 Text(ui.code.chunked(3).joinToString(" "), Modifier.testTag("relay-web-code"),
-                    style = MikaType.Title.copy(fontSize = 20.sp, letterSpacing = 3.sp), color = c.ink)
+                    style = IYoungType.Title.copy(fontSize = 20.sp, letterSpacing = 3.sp), color = c.ink)
             }) { Pill(stringResource(R.string.relay_web_new_code), a.newCode, "relay-web-code-action") }
         } else NeedRemote(a)
     }
     WayOr()
-    Way(MikaIcons.Message, stringResource(R.string.connect_way_text), "connect-way-text") {
+    Way(IYoungIcons.Message, stringResource(R.string.connect_way_text), "connect-way-text") {
         StepRow(null, stringResource(R.string.connect_step_message), first = true, value = {
             Text(stringResource(if (ui.setupMessageHasAddress) R.string.connect_text_has_token else R.string.connect_text_token_only),
-                style = MikaType.Hint, color = c.ink3)
+                style = IYoungType.Hint, color = c.ink3)
         }) { Pill(stringResource(R.string.mcp_copy), { a.copy(ui.prompt); a.issue(TokenClients.FROM_MESSAGE) }, "computer-copy-ai-action") }
     }
 }
@@ -606,8 +606,8 @@ internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
 /** 两种接法之间的「或」:换一种接法,不是下一步。 */
 @Composable
 private fun WayOr() {
-    Text(stringResource(R.string.connect_or), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = MikaType.Hint,
-        color = MikaTheme.colors.ink3, textAlign = TextAlign.Center)
+    Text(stringResource(R.string.connect_or), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = IYoungType.Hint,
+        color = IYoungTheme.colors.ink3, textAlign = TextAlign.Center)
 }
 
 /** 别的 AI 填的请求头名:和 MCP 配置里的一样。 */
@@ -616,11 +616,11 @@ private const val HEADER = "Authorization"
 /** 「或者」:一段空白,一条中间写字的细线,下面是另一种用法,不像下一步。 */
 @Composable
 private fun OrSeparator(text: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(Modifier.fillMaxWidth().height(6.dp).background(c.fill))
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).height(0.5.dp).background(c.hair))
-        Text(text, Modifier.padding(horizontal = 10.dp), style = MikaType.Hint, color = c.ink3)
+        Text(text, Modifier.padding(horizontal = 10.dp), style = IYoungType.Hint, color = c.ink3)
         Box(Modifier.weight(1f).height(0.5.dp).background(c.hair))
     }
 }
@@ -633,11 +633,11 @@ private fun NeedRemote(a: ConnectActions) {
 /** 一种接法:图标和接法名(要你做什么),下面每样要复制的一行。 */
 @Composable
 private fun Way(icon: ImageVector, title: String, tag: String, content: @Composable ColumnScope.() -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     GroupCard(Modifier.testTag(tag)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 15.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, Modifier.size(18.dp), tint = c.ink2)
-            Text(title, Modifier.padding(start = 10.dp), style = MikaType.BodyStrong, color = c.ink)
+            Text(title, Modifier.padding(start = 10.dp), style = IYoungType.BodyStrong, color = c.ink)
         }
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         content()
@@ -650,18 +650,18 @@ private fun Way(icon: ImageVector, title: String, tag: String, content: @Composa
 internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
     GroupLabel(stringResource(R.string.connect_near_group))
     GroupCard(note = if (ui.wifi) stringResource(R.string.mcp_wifi_foot) else null) {
-        ListRow(MikaIcons.Usb, stringResource(R.string.mcp_usb_title), stringResource(R.string.mcp_usb_sub), first = true,
-            onClick = { a.usb(!ui.usb) }) { MikaSwitch(ui.usb, a.usb, Modifier.testTag("mcp-usb")) }
-        ListRow(MikaIcons.Wifi, stringResource(R.string.mcp_network_title), stringResource(R.string.mcp_wifi_sub),
-            onClick = { a.wifi(!ui.wifi) }) { MikaSwitch(ui.wifi, a.wifi, Modifier.testTag("mcp-enabled")) }
+        ListRow(IYoungIcons.Usb, stringResource(R.string.mcp_usb_title), stringResource(R.string.mcp_usb_sub), first = true,
+            onClick = { a.usb(!ui.usb) }) { IYoungSwitch(ui.usb, a.usb, Modifier.testTag("mcp-usb")) }
+        ListRow(IYoungIcons.Wifi, stringResource(R.string.mcp_network_title), stringResource(R.string.mcp_wifi_sub),
+            onClick = { a.wifi(!ui.wifi) }) { IYoungSwitch(ui.wifi, a.wifi, Modifier.testTag("mcp-enabled")) }
         (ui.server as? McpServerState.Failed)?.takeIf { ui.local }?.let { f ->
-            ListRow(MikaIcons.Exclaim, stringResource(R.string.mcp_failed, f.message), tone = TileTone.Bad) {
+            ListRow(IYoungIcons.Exclaim, stringResource(R.string.mcp_failed, f.message), tone = TileTone.Bad) {
                 Pill(stringResource(R.string.mcp_change_port), a.fixPort)
             }
         }
         // 开了 Wi-Fi:本机地址列在开关下面,点一下复制
         if (ui.wifi) {
-            if (ui.addresses.isEmpty()) ListRow(MikaIcons.Link, stringResource(R.string.mcp_no_address))
+            if (ui.addresses.isEmpty()) ListRow(IYoungIcons.Link, stringResource(R.string.mcp_no_address))
             ui.addresses.forEach { address ->
                 ValueRow(stringResource(R.string.connect_local_address), "http://$address:${ui.port}", a.copy, tag = "computer-address")
             }
@@ -669,7 +669,7 @@ internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
     }
     GroupLabel(stringResource(R.string.connect_far_group))
     GroupCard {
-        ListRow(MikaIcons.Cloud, stringResource(R.string.connect_gateway), stringResource(R.string.connect_gateway_sub), first = true,
+        ListRow(IYoungIcons.Cloud, stringResource(R.string.connect_gateway), stringResource(R.string.connect_gateway_sub), first = true,
             onClick = { a.go(ConnectPage.Gateway) }, modifier = Modifier.testTag("connect-gateway")) {
             if (!ui.tailscaleMode && ui.relayPaired) RowValue(stringResource(R.string.connect_in_use))
             RowChevron()
@@ -677,7 +677,7 @@ internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
     }
     Spacer(Modifier.height(12.dp))
     GroupCard {
-        ListRow(MikaIcons.Terminal, stringResource(R.string.connect_cli), stringResource(R.string.connect_cli_sub), first = true,
+        ListRow(IYoungIcons.Terminal, stringResource(R.string.connect_cli), stringResource(R.string.connect_cli_sub), first = true,
             onClick = { a.go(ConnectPage.Cli) }, modifier = Modifier.testTag("connect-cli")) { RowChevron() }
     }
 }

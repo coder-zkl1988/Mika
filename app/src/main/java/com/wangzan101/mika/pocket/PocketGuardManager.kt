@@ -1,6 +1,6 @@
 package com.wangzan101.mika.pocket
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
@@ -78,7 +78,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
     override fun start(): Boolean {
         if (monitoring) return true
         if (proximity == null || light == null) {
-            MikaLog.w(TAG, "pocket guard unavailable: missing sensors")
+            IYoungLog.w(TAG, "pocket guard unavailable: missing sensors")
             return false
         }
         detector = PocketDetector()
@@ -88,7 +88,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
         val l = sensors.registerListener(this, light, SensorManager.SENSOR_DELAY_NORMAL)
         if (!p || !l) {
             sensors.unregisterListener(this)
-            MikaLog.w(TAG, "pocket guard unavailable: sensor registration failed")
+            IYoungLog.w(TAG, "pocket guard unavailable: sensor registration failed")
             main.removeCallbacks(retryStart)
             main.postDelayed(retryStart, 10_000)
             return false
@@ -167,7 +167,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
                 if (gate.observe(true, idle() && needsLock(), isCovered(), SystemClock.elapsedRealtime())) {
                     val service = ScreenAccessibility.instance.value
                     if (service == null || !service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)) {
-                        MikaLog.w(TAG, "completion lock unavailable")
+                        IYoungLog.w(TAG, "completion lock unavailable")
                     } else {
                         guardSuspended = true
                         removeGuard()
@@ -204,7 +204,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
             owner = service
             true
         } catch (error: RuntimeException) {
-            MikaLog.w(TAG, "pocket guard could not attach", error)
+            IYoungLog.w(TAG, "pocket guard could not attach", error)
             false
         }
     }
@@ -217,7 +217,7 @@ class PocketGuardManager(private val context: Context) : SensorEventListener, Gu
     }
 
     companion object {
-        private const val TAG = "MikaPocketGuard"
+        private const val TAG = "IYoungPocketGuard"
 
         fun sensorsAvailable(context: Context): Boolean {
             val sensors = context.getSystemService(SensorManager::class.java) ?: return false

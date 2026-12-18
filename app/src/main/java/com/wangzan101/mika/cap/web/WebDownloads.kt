@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.workspace.SandboxTree
 import com.wangzan101.mika.core.workspace.GatedFile
 import com.wangzan101.mika.core.workspace.SandboxError
@@ -132,7 +132,7 @@ class WebDownloads(
                 fail(entry, "cancelled")
                 throw e
             } catch (e: Exception) {
-                MikaLog.w(TAG, "download failed", e)
+                IYoungLog.w(TAG, "download failed", e)
                 networkError(e)
             }
             if (unreached != null) fallBack(entry, url, unreached, viaPage)
@@ -186,7 +186,7 @@ class WebDownloads(
             } catch (e: BlobRefused) {
                 fail(entry, e.reason)
             } catch (e: Exception) {
-                MikaLog.w(TAG, "blob download failed", e)
+                IYoungLog.w(TAG, "blob download failed", e)
                 fail(entry, "unreadable")
             }
         }
@@ -378,7 +378,7 @@ class WebDownloads(
         private const val MAX_REDIRECTS = 10
         /** 名字是网页给的,交给模型前限长。 */
         const val MAX_NAME_CHARS = 80
-        private const val TAG = "MikaDownloads"
+        private const val TAG = "IYoungDownloads"
         private const val DIR = "downloads"
         private const val SANDBOX_DIR = "/workspace/downloads"
         private const val BUFFER = 64 * 1024

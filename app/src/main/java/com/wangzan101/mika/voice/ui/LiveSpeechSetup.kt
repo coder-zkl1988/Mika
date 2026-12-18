@@ -30,7 +30,7 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.InputRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RadioRow
@@ -38,10 +38,10 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.SelectChip
 import com.wangzan101.mika.ui.components.StatusPill
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.AsrLanguage
 import com.wangzan101.mika.voice.BailianProtocol
 import com.wangzan101.mika.voice.BailianRegion
@@ -63,7 +63,7 @@ internal fun LiveServiceRow(
     title: String, subtitle: String, selected: Boolean, configured: Boolean, first: Boolean, tag: String,
     onPick: () -> Unit, onOpen: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     RadioRow(
         title, selected = selected, first = first,
         onClick = { if (configured) onPick() else onOpen() },
@@ -71,10 +71,10 @@ internal fun LiveServiceRow(
         trailing = {
             if (configured) {
                 Row(
-                    Modifier.clip(MikaShapes.Pill).clickable(onClick = onOpen).padding(start = 8.dp, top = 6.dp, bottom = 6.dp).testTag(tag),
+                    Modifier.clip(IYoungShapes.Pill).clickable(onClick = onOpen).padding(start = 8.dp, top = 6.dp, bottom = 6.dp).testTag(tag),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr(R.string.speech_doubao_edit), style = MikaType.Value, color = c.ink2)
+                    Text(tr(R.string.speech_doubao_edit), style = IYoungType.Value, color = c.ink2)
                     RowChevron()
                 }
             } else {
@@ -157,7 +157,7 @@ internal fun AsrLanguageRow(selected: AsrLanguage, onSelect: (AsrLanguage) -> Un
         ActionSheet(
             title = title,
             actions = AsrLanguage.entries.map { l ->
-                SheetAction(asrLanguageName(l), icon = if (l == selected) MikaIcons.Check else null) { onSelect(l) }
+                SheetAction(asrLanguageName(l), icon = if (l == selected) IYoungIcons.Check else null) { onSelect(l) }
             },
             onDismiss = { picking = false },
         )
@@ -201,18 +201,18 @@ fun FunAsrSetupPage(
 
 @Composable
 private fun LocalFunAsr(savedUrl: String?, savedLanguage: AsrLanguage, probe: LiveProbeUi, onSave: (String, AsrLanguage) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var address by remember { mutableStateOf(savedUrl.orEmpty()) }
     var language by remember { mutableStateOf(savedLanguage) }
     val url = FunAsrProtocol.normalize(address)
     PageIntro(tr(R.string.speech_funasr_setup_hint))
-    // 两种模型各怎么部署写在仓库文档里;没有能打开网页的应用时 openUri 会抛错,这时什么都不做
-    val context = androidx.compose.ui.platform.LocalContext.current
+    var guideOpen by remember { mutableStateOf(false) }
+    if (guideOpen) com.wangzan101.mika.ui.LocalGuideSheet(FunAsrProtocol.DEPLOY_GUIDE) { guideOpen = false }
     Text(
         tr(R.string.speech_funasr_deploy_guide),
-        Modifier.clip(MikaShapes.Pill).clickable { runCatching { com.wangzan101.mika.ui.openInBrowser(context, FunAsrProtocol.DEPLOY_GUIDE) } }
+        Modifier.clip(IYoungShapes.Pill).clickable { guideOpen = true }
             .padding(vertical = 6.dp).testTag("speech-funasr-guide"),
-        style = MikaType.Body, color = c.ink,
+        style = IYoungType.Body, color = c.ink,
     )
     GroupLabel(tr(R.string.speech_funasr_server))
     val serverNote = when {
@@ -231,7 +231,7 @@ private fun LocalFunAsr(savedUrl: String?, savedLanguage: AsrLanguage, probe: Li
     }
     LanguagePicker(language) { language = it }
     FooterNote(tr(R.string.speech_funasr_privacy), Modifier.padding(top = 8.dp))
-    MikaButton(
+    IYoungButton(
         tr(if (probe.testing) R.string.speech_live_testing else R.string.speech_live_save),
         onClick = { url?.let { onSave(it, language) } },
         Modifier.fillMaxWidth().padding(top = 8.dp).testTag("speech-funasr-save"),
@@ -245,7 +245,7 @@ private fun BailianFunAsr(
     region: BailianRegion, configured: Boolean, savedModel: String, savedWorkspace: String, savedLanguage: AsrLanguage, probe: LiveProbeUi,
     onSave: (BailianInput) -> Unit, onClear: (BailianRegion) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var key by remember { mutableStateOf("") }
     var model by remember { mutableStateOf(savedModel) }
     var workspaceText by remember { mutableStateOf(savedWorkspace) }
@@ -283,7 +283,7 @@ private fun BailianFunAsr(
     }
     LanguagePicker(language) { language = it }
     FooterNote(tr(R.string.speech_bailian_privacy), Modifier.padding(top = 8.dp))
-    MikaButton(
+    IYoungButton(
         tr(if (probe.testing) R.string.speech_live_testing else R.string.speech_live_save),
         onClick = { workspace?.let { onSave(BailianInput(key.trim(), model.trim(), region, it, language)) }; key = "" },
         Modifier.fillMaxWidth().padding(top = 8.dp).testTag("speech-bailian-save"),
@@ -294,9 +294,9 @@ private fun BailianFunAsr(
         Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
             Text(
                 tr(R.string.speech_bailian_remove),
-                Modifier.clip(MikaShapes.Pill).clickable(onClick = { onClear(region) }).padding(horizontal = 16.dp, vertical = 12.dp)
+                Modifier.clip(IYoungShapes.Pill).clickable(onClick = { onClear(region) }).padding(horizontal = 16.dp, vertical = 12.dp)
                     .testTag("speech-bailian-remove"),
-                style = MikaType.Body, color = c.bad,
+                style = IYoungType.Body, color = c.bad,
             )
         }
     }

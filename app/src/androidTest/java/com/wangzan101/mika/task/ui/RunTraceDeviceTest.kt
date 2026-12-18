@@ -5,7 +5,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.ToolSpec
@@ -39,7 +39,7 @@ class RunTraceDeviceTest {
 
     @Test fun releaseIgnoresAPreviouslyEnabledRecordingPreference() {
         org.junit.Assume.assumeFalse(com.wangzan101.mika.record.DetailedTraces.supportedBuild)
-        val app = compose.activity.application as MikaApp
+        val app = compose.activity.application as IYoungApp
         val prefs = app.getSharedPreferences("trace_settings", android.content.Context.MODE_PRIVATE)
         val previous = prefs.getBoolean("enabled", false)
         try {
@@ -53,7 +53,7 @@ class RunTraceDeviceTest {
 
     @Test fun recordsAndViewsARequestFromTheSettingsSwitch() {
         org.junit.Assume.assumeTrue(com.wangzan101.mika.record.DetailedTraces.supportedBuild)
-        val app = compose.activity.application as MikaApp
+        val app = compose.activity.application as IYoungApp
         val previous = app.detailedTraces.enabled
         val previousLimit = app.detailedTraces.limitMiB
         MockWebServer().use { server ->

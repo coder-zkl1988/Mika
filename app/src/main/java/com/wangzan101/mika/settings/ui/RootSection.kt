@@ -22,14 +22,14 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.ValueTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.settings.ui.models.refresh
 
 /** 设置 › 高级与其他 › Root。只有高级页检测到 su 才能进入;打开时再刷新一次能力。 */
@@ -56,7 +56,7 @@ fun RootSection(
     val commandsTo = { on: Boolean -> if (on) warn = true else onCommands(false) }
     GroupCard {
         ListRow(
-            MikaIcons.Key, PhoneSetupCopy.ROOT_STATUS_TITLE, PhoneSetupCopy.rootStatusLine(state.startGrant), first = true,
+            IYoungIcons.Key, PhoneSetupCopy.ROOT_STATUS_TITLE, PhoneSetupCopy.rootStatusLine(state.startGrant), first = true,
         ) { RowValue(PhoneSetupCopy.ROOT_AVAILABLE, if (state.startGrant == RootGrant.Granted) ValueTone.Ok else ValueTone.Plain) }
     }
     if (helperRow) {
@@ -64,7 +64,7 @@ fun RootSection(
         GroupCard(note = PhoneSetupCopy.ROOT_NOTE) {
             val request = state.startGrant != RootGrant.Granted && state.startGrant != RootGrant.Pending
             ListRow(
-                MikaIcons.Refresh, PhoneSetupCopy.ROOT_START, PhoneSetupCopy.rootStartLine(state.startGrant), first = true,
+                IYoungIcons.Refresh, PhoneSetupCopy.ROOT_START, PhoneSetupCopy.rootStartLine(state.startGrant), first = true,
                 tone = if (state.startGrant == RootGrant.Denied || state.startGrant == RootGrant.NoAnswer) TileTone.Warn else TileTone.Neutral,
                 onClick = if (request) onRequestStart else null,
             ) { RowValue(PhoneSetupCopy.ROOT_AUTO, if (state.startGrant == RootGrant.Granted) ValueTone.Ok else ValueTone.Plain) }
@@ -73,11 +73,11 @@ fun RootSection(
     GroupLabel(PhoneSetupCopy.ROOT_COMMANDS_GROUP)
     GroupCard(note = PhoneSetupCopy.ROOT_COMMANDS_NOTE) {
         ListRow(
-            MikaIcons.Terminal, PhoneSetupCopy.ROOT_COMMANDS, PhoneSetupCopy.rootCommandsLine(state.commands, state.commandsGrant), first = true,
+            IYoungIcons.Terminal, PhoneSetupCopy.ROOT_COMMANDS, PhoneSetupCopy.rootCommandsLine(state.commands, state.commandsGrant), first = true,
             tone = if (state.commands) TileTone.Warn else TileTone.Neutral,
             onClick = if (state.commandsGrant == RootGrant.Pending) null else ({ commandsTo(!state.commands) }),
         ) {
-            MikaSwitch(
+            IYoungSwitch(
                 state.commands,
                 if (state.commandsGrant == RootGrant.Pending) ({ _ -> }) else commandsTo,
                 Modifier.testTag("root-commands"),
@@ -85,12 +85,12 @@ fun RootSection(
         }
     }
     if (warn) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { warn = false },
             title = { Text(PhoneSetupCopy.ROOT_COMMANDS_TITLE) },
             text = { Text(PhoneSetupCopy.ROOT_COMMANDS_WARNING) },
             confirmButton = {
-                TextButton({ warn = false; onCommands(true) }) { Text(PhoneSetupCopy.ROOT_COMMANDS_CONFIRM, color = MikaTheme.colors.bad) }
+                TextButton({ warn = false; onCommands(true) }) { Text(PhoneSetupCopy.ROOT_COMMANDS_CONFIRM, color = IYoungTheme.colors.bad) }
             },
             dismissButton = { TextButton({ warn = false }) { Text(stringResource(R.string.cancel)) } },
         )

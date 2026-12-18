@@ -10,7 +10,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.enterForeground
 import com.wangzan101.mika.ui.MainActivity
@@ -41,7 +41,7 @@ class CallStandbyService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val calls = (application as? MikaApp)?.calls
+        val calls = (application as? IYoungApp)?.calls
         runtime = calls
         val explicit = intent?.action == ACTION_START && calls?.isStandbyStartRequested(intent.getStringExtra(EXTRA_REQUEST_ID)) == true
         // Always acknowledge the OS start before rejecting a stale or cancelled request. Android may

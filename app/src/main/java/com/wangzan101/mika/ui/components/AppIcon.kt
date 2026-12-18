@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -36,7 +36,7 @@ fun AppIcon(pkg: String, size: Dp = 30.dp) {
         }
         val b = bitmap
         if (b != null) Image(b, null, Modifier.size(size))
-        else Box(Modifier.size(size).background(MikaTheme.colors.fill, RoundedCornerShape(size * 0.27f)))
+        else Box(Modifier.size(size).background(IYoungTheme.colors.fill, RoundedCornerShape(size * 0.27f)))
     }
 }
 

@@ -18,7 +18,7 @@ private val APP_KINDS = listOf(
 )
 
 /**
- * 内置知识 + [learnedNotes]:Mika 自学的 App 知识补充,按条目名附在对应条目正文后面并标明试用中还是已核实。
+ * 内置知识 + [learnedNotes]:iYoung 自学的 App 知识补充,按条目名附在对应条目正文后面并标明试用中还是已核实。
  * 匹配是确定性的字符串匹配,不调用模型。
  */
 class KnowledgeStore(private val bundled: List<KnowledgeEntry>, learnedNotes: Map<String, LearnedNote> = emptyMap()) {

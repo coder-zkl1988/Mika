@@ -13,7 +13,7 @@ import java.io.File
 /**
  * 项目级环境变量:项目里每个对话、它派出的任务和子任务在沙箱里跑的命令(一次性命令、后台命令、MCP 进程、终端)都带上。
  * 值多半是密钥,整份加密存在 `files/projects/env/<项目>.bin`;只经进程环境进沙箱,不进命令行、不写日志。
- * 名字按 [ProcRunner.isAllowedEnvName] 校验,Mika 自己填的那些(PATH、HOME、代理……)不能改。
+ * 名字按 [ProcRunner.isAllowedEnvName] 校验,iYoung 自己填的那些(PATH、HOME、代理……)不能改。
  */
 class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
     private val cache = HashMap<String, Map<String, String>>()

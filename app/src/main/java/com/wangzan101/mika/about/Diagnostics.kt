@@ -34,7 +34,7 @@ data class DiagnosticsSnapshot(
     val update: Update,
     /** 语音转文字:选了什么、手机自带识别的情况;旧的调用处不给就不写这一段。 */
     val speech: Speech? = null,
-    /** 最近的崩溃记录(Mika 自己记的和系统记下的退出),新的在前。 */
+    /** 最近的崩溃记录(iYoung 自己记的和系统记下的退出),新的在前。 */
     val crashes: List<Crash> = emptyList(),
     /** 这次进程起来时是不是因为连着崩跳过了自动拉起。 */
     val crashLoop: Boolean = false,
@@ -78,7 +78,7 @@ data class DiagnosticsSnapshot(
         val appCopies: String? = null,
         /** 配对钥匙在这个进程里的状况(没用过、读回、新建、读不出及原因);读不到为 null。 */
         val adbKey: String? = null,
-        /** 这个进程里最近一次任务结束时 Mika 屏上的 App 留下、关掉了几个(只有个数,不列包名);还没有过为 null。 */
+        /** 这个进程里最近一次任务结束时 iYoung 屏上的 App 留下、关掉了几个(只有个数,不列包名);还没有过为 null。 */
         val appsAfterTask: String? = null,
         /** 最近启动助手到达的固定阶段;这次进程还没启动过为 null。 */
         val helperLaunchStage: String? = null,
@@ -91,12 +91,12 @@ data class DiagnosticsSnapshot(
     data class Recovery(
         val consent: RecoveryConsent,
         val writeSecureSettings: Boolean,
-        /** 系统电池优化里 Mika 是不是不受限制;读不到为 null。 */
+        /** 系统电池优化里 iYoung 是不是不受限制;读不到为 null。 */
         val ignoringBatteryOptimizations: Boolean?,
         val lastRestore: String?,
-        /** 内置助手在 Mika 被杀后把它拉起来的记录(助手交接时报来);没有为 null。 */
+        /** 内置助手在 iYoung 被杀后把它拉起来的记录(助手交接时报来);没有为 null。 */
         val helperRestores: HelperRestoreReport? = null,
-        /** 上一次 Mika 启动时发现无障碍服务被拿掉或没绑定;没有为 null。 */
+        /** 上一次 iYoung 启动时发现无障碍服务被拿掉或没绑定;没有为 null。 */
         val lastA11yLoss: A11yLossRecord? = null,
         /** 自动打开没成功的几项和系统给的原因。 */
         val autoFailures: Map<RecoveryCapability, String> = emptyMap(),
@@ -146,7 +146,7 @@ data class DiagnosticsSnapshot(
 
 /** 把 [DiagnosticsSnapshot] 写成一段纯文本:分段顺序固定,英文键,发到微信或 GitHub 都好读。最后整段再过一遍脱敏。 */
 object Diagnostics {
-    const val HEADER = "Mika 诊断信息 / Mika diagnostics"
+    const val HEADER = "iYoung 诊断信息 / iYoung diagnostics"
 
     fun render(s: DiagnosticsSnapshot): String = sanitize(buildString {
         appendLine(HEADER)

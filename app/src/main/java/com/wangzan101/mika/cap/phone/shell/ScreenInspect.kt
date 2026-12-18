@@ -29,12 +29,12 @@ import kotlin.system.exitProcess
 
 /**
  * 只读读屏的 shell 入口:电脑经已授权的 ADB 运行
- * `CLASSPATH=<Mika base.apk> app_process /system/bin com.wangzan101.mika.shell.ScreenInspectMain`
+ * `CLASSPATH=<iYoung base.apk> app_process /system/bin com.wangzan101.mika.shell.ScreenInspectMain`
  * (稳定入口,只转到这里;CLI 只认那个全名),
  * 标准输出打一行 JSON(各显示屏的窗口和控件树,每个窗口带 `display_id`)。
  *
  * 只在 shell 身份(uid 2000)下运行。`UiAutomation` 一律用 [UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES] 连接:
- * 默认的连接(flags = 0,也就是系统自带的 `uiautomator dump`)会把 Mika 等其他无障碍服务断开。
+ * 默认的连接(flags = 0,也就是系统自带的 `uiautomator dump`)会把 iYoung 等其他无障碍服务断开。
  * 拿不到带 flags 的连接方式时报 `unsupported`,绝不退回默认连接。不点击、不输入、不改设置;
  * 密码框不输出文字和描述,控件数和深度有上限(见 [ScreenInspectTree])。整个过程不超过 [WATCHDOG_MS]。
  * 不写日志:屏幕内容只出现在这一行输出里。
@@ -123,7 +123,7 @@ object ScreenInspect {
         }
     }
 
-    /** 安卓 11(API 30)起有公开的 getWindowsOnAllDisplays,能读到 Mika 的虚拟屏;更早只有默认屏。 */
+    /** 安卓 11(API 30)起有公开的 getWindowsOnAllDisplays,能读到 iYoung 的虚拟屏;更早只有默认屏。 */
     private fun windowsByDisplay(automation: UiAutomation): List<Pair<Int, List<AccessibilityWindowInfo>>> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val all = automation.windowsOnAllDisplays
@@ -170,7 +170,7 @@ object ScreenInspect {
  * - `UiAutomation(Looper, IUiAutomationConnection)`:API 18 起,AOSP 里 `uiautomator` 的 shell 包装就这样建(安卓 10–15 的源码里都在,
  *   各版本真机仍需验收);找不到时试安卓 14(API 34)加的 `UiAutomation(Context, IUiAutomationConnection)`,
  *   Context 的主线程换成我们的 [Looper](连接回调排在这条线程上,不能用没在转的主线程);
- * - `connect(int flags)`:安卓 7.0(API 24)起;Mika 最低 API 29,正常都有;没有时绝不调无参的 `connect()`(会压制无障碍服务);
+ * - `connect(int flags)`:安卓 7.0(API 24)起;iYoung 最低 API 29,正常都有;没有时绝不调无参的 `connect()`(会压制无障碍服务);
  * - `disconnect()`:API 18 起。
  */
 @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "BlockedPrivateApi")

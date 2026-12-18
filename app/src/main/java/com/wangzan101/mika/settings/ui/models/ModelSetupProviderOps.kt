@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.core.model.ListFailure
 import com.wangzan101.mika.core.model.ListedModel
 import com.wangzan101.mika.core.model.ModelListResult
@@ -48,6 +49,7 @@ fun ModelSetupViewModel.updateBaseUrl(providerId: String, baseUrl: String): Base
 /** 重新列一次这个服务商的模型并记下;失败时记下原因。 */
 fun ModelSetupViewModel.refresh(providerId: String) {
     val p = store.provider(providerId) ?: return
+    if (p.isHarness) { store.enterprise?.refresh(); return }
     if (refreshJobs[providerId]?.isActive == true) return
     _state.update { it.copy(listing = it.listing + (providerId to ListState.Running)) }
     refreshJobs[providerId] = scope.launch {

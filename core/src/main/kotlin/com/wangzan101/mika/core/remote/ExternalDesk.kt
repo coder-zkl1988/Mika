@@ -1,7 +1,7 @@
 package com.wangzan101.mika.core.remote
 
 /**
- * 别的 AI(经 MCP)交给 Mika 的话走这里:进的是一段对话的前台,和用户在 Mika 里打字是同一条路、同一个回话队列,
+ * 别的 AI(经 MCP)交给 iYoung 的话走这里:进的是一段对话的前台,和用户在 iYoung 里打字是同一条路、同一个回话队列,
  * 派出去的任务、说的话、文件都在那段对话里,手机上打开就接着聊。实现在 app。
  * 授权过的来源就是机主本人:能做的事和在手机上一样。
  */
@@ -9,13 +9,13 @@ interface ExternalDesk {
     /**
      * 交一句话 [text](用户的原话)。[conversation] 为空时接着这个 AI 最近的那段对话([new] 为 true 时开一段新的)。
      * 等这一轮前台说完再返回,最多等 [waitMs](由 [holdMs] 定);没说完时 [Reply.replying] 为 true,用 [read] 接着拿。
-     * [attachments] 是传完的上传编号,带附件的一句和 Mika 里一样直接派成一件任务。
+     * [attachments] 是传完的上传编号,带附件的一句和 iYoung 里一样直接派成一件任务。
      */
     suspend fun send(caller: Caller, text: String, conversation: String?, new: Boolean, attachments: List<String>, waitMs: Long): Reply
 
     /**
      * 一段对话在游标 [cursor] 之后的新东西;没带游标时给整段。没有值得说的新东西就等,最多 [waitMs]:
-     * Mika 说了话、有事等用户、做完了时立刻返回;普通的一步步进展不单独叫醒,随下一次一起给,一步不少。
+     * iYoung 说了话、有事等用户、做完了时立刻返回;普通的一步步进展不单独叫醒,随下一次一起给,一步不少。
      */
     suspend fun read(caller: Caller, conversation: String, cursor: String?, waitMs: Long): Reply
 

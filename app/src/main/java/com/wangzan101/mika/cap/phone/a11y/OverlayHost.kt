@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.i18n.AppLanguage
 import android.annotation.SuppressLint
 import android.content.Context
@@ -181,7 +181,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
             window
         } catch (e: RuntimeException) {
             // 服务刚断开时窗口令牌已失效,或系统不允许这类窗口:当作没有浮层
-            MikaLog.w(TAG, "overlay unavailable", e)
+            IYoungLog.w(TAG, "overlay unavailable", e)
             owners.destroy()
             null
         }
@@ -202,7 +202,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }
 
     /**
-     * 用户屏幕上输入法的上边(屏幕坐标);没弹出时为 null。不论输入法是对着哪个 App 弹的(包括 Mika 自己的浮层),
+     * 用户屏幕上输入法的上边(屏幕坐标);没弹出时为 null。不论输入法是对着哪个 App 弹的(包括 iYoung 自己的浮层),
      * 胶囊和卡片都据此让开。窗口一变就重读,读不到窗口时当作没弹出。
      */
     fun imeTop(): Flow<Int?> = service.windowChanges().onStart { emit(Unit) }
@@ -271,7 +271,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }
 
     private companion object {
-        const val TAG = "MikaOverlay"
+        const val TAG = "IYoungOverlay"
         const val FALLBACK_INSET_DP = 24
     }
 }

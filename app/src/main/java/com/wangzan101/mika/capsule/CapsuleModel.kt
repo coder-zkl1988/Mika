@@ -83,7 +83,7 @@ data class CapsuleRun(
 )
 
 /**
- * 决定胶囊显示什么的全部输入:各任务([runs],含刚结束、状态已是终态的)、开关、Mika 自己的界面在不在前台、
+ * 决定胶囊显示什么的全部输入:各任务([runs],含刚结束、状态已是终态的)、开关、iYoung 自己的界面在不在前台、
  * 屏幕亮着且没锁、无障碍服务在运行且浮层画得出来、卡片是不是展开着([cardOpen])、任务结束后留在后台运行的那一页([kept])。
  */
 data class CapsuleInputs(
@@ -97,7 +97,7 @@ data class CapsuleInputs(
     val fullscreen: Boolean = false,
     /** 主动能力判为值得提醒、用户还没在提醒列表里看过的条数(只要个数,不带通知里的任何字)。 */
     val notices: Int = 0,
-    /** 用户在 Mika 里此刻开着的对话(见 [com.wangzan101.mika.chat.CurrentChat]);只在 [mikaInForeground] 时算看过它。 */
+    /** 用户在 iYoung 里此刻开着的对话(见 [com.wangzan101.mika.chat.CurrentChat]);只在 [mikaInForeground] 时算看过它。 */
     val viewing: String? = null,
 )
 
@@ -126,7 +126,7 @@ sealed interface CapsuleView {
     /**
      * 显示胶囊(或「你在处理」那一条):[text] 是那一行字(已拼好「共 N 件」),[detail] 只在 [CapsuleKind.HandedOver] 时有,
      * 是那条下面的小字。[count] 是进行中的任务数([CapsuleKind.Notice] 时是还没看的提醒条数),[needCount] 是其中要你处理的件数。
-     * [runKey]/[conversationId] 是胶囊说的那件事。平时是一颗 Mika 图标(状态画在圈和角标上),
+     * [runKey]/[conversationId] 是胶囊说的那件事。平时是一颗 iYoung 图标(状态画在圈和角标上),
      * [pill] 时展开成带这一行字的胶囊(有要你处理的、刚办完时)。[widthEpoch] 不变时胶囊只变宽不变窄,
      * 变了(换了状态或换了一件事)重新定宽。
      */
@@ -145,7 +145,7 @@ sealed interface CapsuleView {
 
 /**
  * 胶囊的纯逻辑:每次输入变了(或到了 [nextChangeAt])调 [update],得到此刻该显示什么。规则:
- * - 不显示:开关关着、无障碍服务不可用、Mika 自己的界面在前台、屏幕关着或锁着;
+ * - 不显示:开关关着、无障碍服务不可用、iYoung 自己的界面在前台、屏幕关着或锁着;
  * - 一次只显示最要紧的那件事,优先级见 [CapsuleKind];好几件事时拼上「共 N 件」,有要你处理的变橙:「1 件要你处理 · 共 2 件」;
  * - 平时是一颗图标:在跑、等条件时只在圈和角标上变,换了一步不展开;
  * - 有要你处理的、而用户还没在卡片里看过它时展开成胶囊,一直停着,直到打开卡片或那件事不再要你;
@@ -178,7 +178,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
     private val seen = HashSet<Mark>()
     /**
      * 办完了、用户还没看过的结果,最近结束的在前,最多 [UNSEEN_KEEP] 件:胶囊停完回到别的样子后,扇形里照样有它的「看结果」入口。
-     * 在卡片里看了那个对话、在 Mika 里开着那个对话([viewed])、对话删掉([forget])、关掉胶囊时拿掉。
+     * 在卡片里看了那个对话、在 iYoung 里开着那个对话([viewed])、对话删掉([forget])、关掉胶囊时拿掉。
      */
     private val unseenRuns = ArrayList<CapsuleRun>()
     /** 卡片展开起的时刻;展开着时结束的任务不往下计时。 */
@@ -215,7 +215,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
             unseenRuns.add(0, it)
             while (unseenRuns.size > UNSEEN_KEEP) unseenRuns.removeAt(unseenRuns.lastIndex)
         }
-        // 关掉了胶囊:留着的结果入口一起清掉;在 Mika 里开着那个对话就算看过了
+        // 关掉了胶囊:留着的结果入口一起清掉;在 iYoung 里开着那个对话就算看过了
         if (inputs.mode == CapsuleMode.Off) unseenRuns.clear()
         if (inputs.mikaInForeground) inputs.viewing?.let(::viewed)
         if (frozenSince == null) drop(ended.filterValues { now - it.at >= LINGER_MS }.keys)
@@ -248,7 +248,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         viewed(conversationId)
     }
 
-    /** 用户看过了对话 [conversationId](卡片里展开着它、在 Mika 里开着它):它办完的结果不再留入口。 */
+    /** 用户看过了对话 [conversationId](卡片里展开着它、在 iYoung 里开着它):它办完的结果不再留入口。 */
     fun viewed(conversationId: String) {
         unseenRuns.removeAll { it.conversationId == conversationId }
     }

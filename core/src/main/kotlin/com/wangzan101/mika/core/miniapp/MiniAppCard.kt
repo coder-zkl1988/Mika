@@ -58,7 +58,7 @@ object MiniAppCard {
     }.trimEnd()
 
     /**
-     * 还关着的数据来源要谁、在哪打开（`miniapp.feeds_off`，有通知类时 `miniapp.feeds_off_notification`）：只有用户能在小应用页的「数据来源」里打开，Mika 开不了；
+     * 还关着的数据来源要谁、在哪打开（`miniapp.feeds_off`，有通知类时 `miniapp.feeds_off_notification`）：只有用户能在小应用页的「数据来源」里打开，iYoung 开不了；
      * 通知类还要通知使用权。都开着（或没有数据来源）为 null。名片、存好的结果都带这一句，模型被要求打开时就告诉用户去哪点，不去试。
      */
     fun feedsOffNote(m: MiniAppManifest, states: Map<String, FeedState>): String? {

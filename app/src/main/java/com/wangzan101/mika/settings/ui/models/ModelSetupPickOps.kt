@@ -126,8 +126,8 @@ fun ModelSetupViewModel.pickFallback(role: ModelRole, slot: Int, providerId: Str
     })
 
 /**
- * [model] 在这家列出的模型目录里,且 Mika 用得上([ListedModel.usable]:目录写明只有别的接口的不算)。
- * 用不上的按手填处理,先试调用——目录里有、Mika 不会说的模型不能被静默设成看图/轻量/备援。
+ * [model] 在这家列出的模型目录里,且 iYoung 用得上([ListedModel.usable]:目录写明只有别的接口的不算)。
+ * 用不上的按手填处理,先试调用——目录里有、iYoung 不会说的模型不能被静默设成看图/轻量/备援。
  */
 internal fun ModelSetupViewModel.listed(p: Provider, model: String): Boolean = p.models.orEmpty().any { it.id == model && it.usable }
 

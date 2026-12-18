@@ -1,7 +1,7 @@
 package com.wangzan101.mika.voice.ui
 
 import android.content.Context
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.about.DownloadPhase
 import com.wangzan101.mika.about.UpdateMirrorStore
 import com.wangzan101.mika.download.DownloadProgress
@@ -71,6 +71,7 @@ interface VoicePackOps {
     fun cancel(entry: VoicePackEntry)
     suspend fun delete(entry: VoicePackEntry)
     /** 下载先走镜像(和关于页「使用镜像下载」是同一个设置,App 更新和语音包共用)。 */
+    val hasReleaseMirror: Boolean get() = true
     val mirrorEnabled: StateFlow<Boolean>
     /** 改这个开关;没存上返回 false。会写文件,不要在主线程调。 */
     fun setMirrorEnabled(on: Boolean): Boolean
@@ -91,6 +92,7 @@ class VoicePacksViewModel(
     private val packs = ops.packs.filter(ops::runnable)
         .sortedBy { if (it.id == recommended?.id) 0 else 1 }
 
+    val hasReleaseMirror: Boolean get() = ops.hasReleaseMirror
     val visible: Boolean get() = packs.isNotEmpty()
 
     private val tick = MutableStateFlow(0)
@@ -202,13 +204,14 @@ internal class AppVoicePackOps(
     override fun progress(entry: VoicePackEntry) = installer().progress(entry)
     override fun cancel(entry: VoicePackEntry) = installer().cancel(entry)
     override suspend fun delete(entry: VoicePackEntry) = installer().delete(entry)
+    override val hasReleaseMirror: Boolean get() = catalog?.release != null
     override val mirrorEnabled: StateFlow<Boolean> get() = mirrors.enabled
     override fun setMirrorEnabled(on: Boolean) = mirrors.setEnabled(on) == null
 
     companion object {
         fun from(context: Context): AppVoicePackOps {
             val env = VoiceModelEnvironment.get(context)
-            val mirrors = (context.applicationContext as MikaApp).updateMirrors.also { it.ensureLoaded() }
+            val mirrors = (context.applicationContext as IYoungApp).updateMirrors.also { it.ensureLoaded() }
             return AppVoicePackOps(env.voicePackCatalogOrNull(), env.voicePacks, env, { VoicePackInstaller.get(context) }, mirrors)
         }
     }

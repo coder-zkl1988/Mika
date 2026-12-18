@@ -20,11 +20,11 @@ internal class ProcOutcome(val exitCode: Int, val output: ByteArray, val dropped
 object ProcRunner {
     const val OUTPUT_LIMIT = 1 shl 20
     const val PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    /** 走代理时本机、局域网地址照旧直连(和 Mika 自己的连接同一套,见 [LocalHosts])。 */
+    /** 走代理时本机、局域网地址照旧直连(和 iYoung 自己的连接同一套,见 [LocalHosts])。 */
     const val NO_PROXY = LocalHosts.NO_PROXY
     /** 显式追加的环境变量名格式(和 preset 的 env 目标一致)。 */
     private val ENV_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
-    /** 基础 allowlist 里由 Mika 自己填的键,解析出的环境不得覆盖。 */
+    /** 基础 allowlist 里由 iYoung 自己填的键,解析出的环境不得覆盖。 */
     private val RESERVED_ENV = setOf(
         "PROOT_LOADER", "PROOT_TMP_DIR", "HOME", "PATH", "LANG", "TMPDIR", "TZ",
         "MIKA_BRIDGE", "MIKA_TOKEN", "MIKA_CONVERSATION", "TERM", "HISTFILE",
@@ -32,7 +32,7 @@ object ProcRunner {
         "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
     )
 
-    /** 用户、配置能加进沙箱环境的名字:格式合法,且不是 Mika 自己填的那些。 */
+    /** 用户、配置能加进沙箱环境的名字:格式合法,且不是 iYoung 自己填的那些。 */
     fun isAllowedEnvName(name: String): Boolean = ENV_NAME.matches(name) && name !in RESERVED_ENV
 
     /**

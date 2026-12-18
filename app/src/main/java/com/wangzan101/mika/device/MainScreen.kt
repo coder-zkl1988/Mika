@@ -10,7 +10,7 @@ import android.view.Display
 /**
  * 主屏(DEFAULT_DISPLAY,用户手里看着的那块屏)是否亮着。
  *
- * [PowerManager.isInteractive] 是「任意一个显示组醒着」:Mika 自己保活的虚拟屏(自成一组,见
+ * [PowerManager.isInteractive] 是「任意一个显示组醒着」:iYoung 自己保活的虚拟屏(自成一组,见
  * [com.wangzan101.mika.cap.phone.shell.DisplayAwake])、带副屏机型的副屏、外接显示醒着时它也是 true,
  * 主屏其实是黑的;这时也不会有 SCREEN_OFF 广播。所以「主屏亮没亮」按主屏自己的 [Display.getState] 判断,
  * 读不到(拿不到主屏、状态未知)时退回 [PowerManager.isInteractive]。

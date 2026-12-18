@@ -11,7 +11,7 @@ import com.wangzan101.mika.settings.ThemeMode
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.settings.SkinBlur
 import com.wangzan101.mika.settings.SkinSpec
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
@@ -74,7 +74,7 @@ internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
         null, stringResource(R.string.skin_accent_follow), note = stringResource(R.string.skin_accent_follow_sub),
         onClick = { onChange(skin.copy(accentFromImage = !skin.accentFromImage)) },
     ) {
-        MikaSwitch(skin.accentFromImage, { onChange(skin.copy(accentFromImage = it)) }, Modifier.testTag("skin-accent-follow"))
+        IYoungSwitch(skin.accentFromImage, { onChange(skin.copy(accentFromImage = it)) }, Modifier.testTag("skin-accent-follow"))
     }
 }
 

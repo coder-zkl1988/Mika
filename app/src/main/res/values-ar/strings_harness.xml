@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">تسجيل الدخول بحساب العمل</string>
+    <string name="harness_scope">سجّل الدخول عبر المتصفح لاستخدام نماذج الشركة. تتم مزامنة رسائل المحادثات الجديدة والمرفقات الأصلية حتى 200 ميغابايت لكل ملف. اختر المحادثات السابقة بشكل فردي.</string>
+    <string name="harness_server">خادم الشركة</string>
+    <string name="harness_models">نماذج الشركة</string>
+    <string name="harness_no_models">لا توجد نماذج متاحة للحساب.</string>
+    <string name="harness_vision">صور</string>
+    <string name="harness_no_tools">بلا أدوات</string>
+    <string name="harness_address_error">أدخل عنوان HTTPS بدون مسار.</string>
+    <string name="harness_version_error">لا يدعم الخادم تسجيل الدخول بحساب العمل.</string>
+    <string name="harness_denied">تعذر تسجيل الدخول. حاول مجددًا.</string>
+    <string name="harness_storage">تعذر حفظ بيانات الحساب.</string>
+    <string name="harness_unavailable">تحقق من الشبكة وحاول مجددًا.</string>
+    <string name="harness_logout_notice">ستُخفى نماذج الشركة والمحادثات المتزامنة. ستبقى المحادثات المحلية الأصلية.</string>
+    <string name="harness_logout_unconfirmed">تم تسجيل الخروج على هذا الهاتف. تعذر تأكيد تسجيل الخروج من الخادم.</string>
+</resources>

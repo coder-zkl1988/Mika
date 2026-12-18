@@ -23,7 +23,7 @@ import java.util.Base64
 data class OAuthClientInfo(val id: String, val name: String, val host: String, val approvedAt: Long, val lastUsedAt: Long?)
 
 /**
- * 网页版 AI(claude.ai、ChatGPT 等)经远程网关连 Mika 用的授权服务:OAuth 2.1 授权码 + PKCE(只认 S256)+ 动态登记客户端,
+ * 网页版 AI(claude.ai、ChatGPT 等)经远程网关连 iYoung 用的授权服务:OAuth 2.1 授权码 + PKCE(只认 S256)+ 动态登记客户端,
  * 照 MCP 授权规范提供两份元数据。授权页由这里出,网关只转发;令牌也在这里发、在这里认,网关不存任何令牌。
  *
  * 授权时要填手机上显示的 6 位授权码([code]),对上一次就换一个;全局连错 [maxFailures] 次先锁 [lockMs]。
@@ -191,7 +191,7 @@ class RemoteOAuth(
             "code_challenge" to auth.challenge, "code_challenge_method" to "S256") + (auth.state?.let { listOf("state" to it) } ?: emptyList())
         val locked = synchronized(this) { lockedUntil > clock() }
         val body = buildString {
-            append("<div class=\"brand\">Mika</div>")
+            append("<div class=\"brand\">iYoung</div>")
             append("<h1>").append(esc(t.title(auth.client.name))).append("</h1>")
             append("<p class=\"who\">").append(t.returnsTo(esc(host))).append("</p>")
             if (error == null) {
@@ -325,12 +325,12 @@ class RemoteOAuth(
     private fun texts(req: HttpRequest): Texts {
         val zh = req.header("accept-language").orEmpty().split(',').firstOrNull()?.trim()?.lowercase()?.startsWith("zh") == true
         return if (zh) Texts(
-            abilities = listOf("把事情交给 Mika 在手机上办，回答它的追问，拿回结果", "查看它自己交给 Mika 的任务；看不到你在手机上的对话",
+            abilities = listOf("把事情交给 iYoung 在手机上办，回答它的追问，拿回结果", "查看它自己交给 iYoung 的任务；看不到你在手机上的对话",
                 "付款和需要你确认的步骤仍只能在手机上处理"),
-            codeLabel = "授权码", codeHelp = "在手机 Mika 的 设置 › 连接电脑 › MCP › 远程 里。",
+            codeLabel = "授权码", codeHelp = "在手机 iYoung 的 设置 › 连接电脑 › MCP › 远程 里。",
             wrongCode = "授权码不对。看一下手机上现在显示的那组数字。", locked = "错的次数太多，等一分钟再试。",
             allow = "允许", deny = "拒绝", lang = "zh",
-            titleWith = { n -> if (n == null) "没法授权" else "允许「$n」使用你手机上的 Mika？" },
+            titleWith = { n -> if (n == null) "没法授权" else "允许「$n」使用你手机上的 iYoung？" },
             returns = { h -> "授权后会回到 $h。不认识这个网站就点拒绝。" },
             problems = { c -> when (c) {
                 "unknown_client" -> "这个 AI 的登记已失效。回到 AI 里重新连接。"
@@ -338,13 +338,13 @@ class RemoteOAuth(
                 else -> "授权请求不完整。回到 AI 里重新连接。"
             } },
         ) else Texts(
-            abilities = listOf("Hand tasks to Mika on your phone, answer its questions and get the results",
-                "See the tasks it gave Mika; it can’t see your conversations on the phone",
+            abilities = listOf("Hand tasks to iYoung on your phone, answer its questions and get the results",
+                "See the tasks it gave iYoung; it can’t see your conversations on the phone",
                 "Payments and steps that need your confirmation still happen only on the phone"),
-            codeLabel = "Authorization code", codeHelp = "Find it in Mika on your phone: Settings › Connect a computer › MCP › Remote.",
+            codeLabel = "Authorization code", codeHelp = "Find it in iYoung on your phone: Settings › Connect a computer › MCP › Remote.",
             wrongCode = "That code is wrong. Check the digits currently shown on your phone.", locked = "Too many wrong codes. Wait a minute and try again.",
             allow = "Allow", deny = "Deny", lang = "en",
-            titleWith = { n -> if (n == null) "Can’t authorize" else "Allow “$n” to use Mika on your phone?" },
+            titleWith = { n -> if (n == null) "Can’t authorize" else "Allow “$n” to use iYoung on your phone?" },
             returns = { h -> "You’ll return to $h afterwards. If you don’t recognize this site, choose Deny." },
             problems = { c -> when (c) {
                 "unknown_client" -> "This AI’s registration has expired. Go back to the AI and connect again."

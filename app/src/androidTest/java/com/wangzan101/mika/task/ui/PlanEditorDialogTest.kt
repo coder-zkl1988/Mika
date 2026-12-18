@@ -41,7 +41,7 @@ import kotlin.system.measureTimeMillis
 import com.wangzan101.mika.core.trigger.TriggerWindowState
 import com.wangzan101.mika.task.FileTriggerStore
 import com.wangzan101.mika.task.TriggerRuntime
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -62,7 +62,7 @@ class PlanEditorDialogTest {
 
     private fun show(original: TriggerDefinition? = null, saved: MutableList<TriggerDefinition>) {
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) {
+            IYoungTheme(dark = false, reduceMotion = true) {
                 PlanEditorDialog(original, "new-thread", onDismiss = {}, onSave = saved::add, use24Hour = use24Hour)
             }
         }
@@ -203,7 +203,7 @@ class PlanEditorDialogTest {
         val past = newPlanDraft(System.currentTimeMillis() - 3 * 3_600_000).copy(content = "测试")
         val saved = mutableListOf<TriggerDefinition>()
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) {
+            IYoungTheme(dark = false, reduceMotion = true) {
                 PlanEditorDialog(null, "new-thread", onDismiss = {}, onSave = saved::add, initialDraft = past, use24Hour = true)
             }
         }
@@ -369,7 +369,7 @@ class PlanEditorDialogTest {
                 LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalDensity provides Density(density.density, fontScale = 1.5f),
             ) {
-                MikaTheme(dark = true, reduceMotion = true) {
+                IYoungTheme(dark = true, reduceMotion = true) {
                     PlanEditorDialog(null, "new-thread", onDismiss = {}, onSave = saved::add, use24Hour = true)
                 }
             }
@@ -402,7 +402,7 @@ class PlanEditorDialogTest {
         try {
             TriggerRuntime.schedule(context, plan)
             compose.setContent {
-                MikaTheme(dark = false, reduceMotion = true) {
+                IYoungTheme(dark = false, reduceMotion = true) {
                     PlansScreen(context, onBack = {}, onOpenConversation = {})
                 }
             }
@@ -430,7 +430,7 @@ class PlanEditorDialogTest {
         try {
             TriggerRuntime.schedule(context, plan)
             compose.setContent {
-                MikaTheme(dark = false, reduceMotion = true) {
+                IYoungTheme(dark = false, reduceMotion = true) {
                     PlansScreen(context, onBack = {}, onOpenConversation = {})
                 }
             }
@@ -448,7 +448,7 @@ class PlanEditorDialogTest {
     @Test fun plansPageHasManualCreationEntry() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.setContent {
-            MikaTheme(dark = false, reduceMotion = true) {
+            IYoungTheme(dark = false, reduceMotion = true) {
                 PlansScreen(context, onBack = {}, onOpenConversation = {})
             }
         }
@@ -492,7 +492,7 @@ class PlanEditorDialogTest {
         try {
             TriggerRuntime.schedule(context, original)
             compose.setContent {
-                MikaTheme(dark = false, reduceMotion = true) {
+                IYoungTheme(dark = false, reduceMotion = true) {
                     PlansScreen(context, onBack = {}, onOpenConversation = {})
                 }
             }
@@ -541,7 +541,7 @@ class PlanEditorDialogTest {
             val latest = checkNotNull(store.claimNow(id, now))
             store.mark(latest.key, TriggerWindowState.Delivered)
             compose.setContent {
-                MikaTheme(dark = false, reduceMotion = true) {
+                IYoungTheme(dark = false, reduceMotion = true) {
                     PlansScreen(context, onBack = {}, onOpenConversation = {})
                 }
             }
@@ -563,7 +563,7 @@ class PlanEditorDialogTest {
         try {
             TriggerRuntime.schedule(context, original)
             compose.setContent {
-                MikaTheme(dark = false, reduceMotion = true) {
+                IYoungTheme(dark = false, reduceMotion = true) {
                     PlansScreen(context, onBack = {}, onOpenConversation = {})
                 }
             }

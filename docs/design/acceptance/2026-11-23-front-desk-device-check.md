@@ -76,7 +76,7 @@ adb shell am instrument -w -r -e class com.wangzan101.mika.acceptance.LiveRunTes
 1. 用 AI 电话打给自己的第二台手机(或让它打进来),接通后由「对方」问一个只能主人拿主意的问题,例如「明天下午三点方便吗?」。
    - [ ] 主人手机上收到一条带回复框的通知,问题原文在里面;对应会话里也有这条请示。
 2. 在通知的回复框里回「方便」。
-   - [ ] 通话里 Mika 用自己的话转告对方(不是逐字念),对方听得到。
+   - [ ] 通话里 iYoung 用自己的话转告对方(不是逐字念),对方听得到。
 3. 在会话里再回一次。
    - [ ] 已经答过的请示不再被重复转告。
 4. 让「对方」再问一个只能主人拿主意的问题(例如「那后天呢?」),主人这次先不回,直接挂断。
@@ -93,7 +93,7 @@ adb shell am instrument -w -r -e class com.wangzan101.mika.acceptance.LiveRunTes
 
 1. **(已修)刚派出的任务先显示「排队中」,前台跟着说「还在排队」。** 任务服务接手前状态是 `Idle`,任务板把 `Idle` 一律记成排队;派单结果其实是「已开始」。卡片会闪一下「排队中」,前台看任务板回话时也说「任务还在排队」。修法:`FrontDesk` 更新任务板时,`Idle` 而且端口说它不在开始队列里(`queuePosition == null`)的,记成在做;真排队的(端口给了位置)照旧。单测 `FrontDeskTest.startingTaskIsNotShownAsQueued` / `idleTaskWithAQueuePositionIsQueued`。
 2. **(已修)页面不在时同一件任务办完收到两条通知,排队的那件开始时也发一条「开始做了」。** 前台是它正跟着的那次运行的唯一声音:
-   - 只有一个前台此刻正跟着**这次运行**、会把结局说出来时,任务才不发自己的「任务完成」。判断在 `DeskRegistry.reportsEnding`:端口按运行编号认它跟的那次运行(`followedTaskOf`),再看还在的前台里有没有跟着这件(`FrontDesk.tracks`);用户自己取消的前台不说(`ReportPolicy.saysEnding`),任务照发。任务服务经 `MikaApp.deskReportsEnding` 这个谓词问,任务包不引用前台包。
+   - 只有一个前台此刻正跟着**这次运行**、会把结局说出来时,任务才不发自己的「任务完成」。判断在 `DeskRegistry.reportsEnding`:端口按运行编号认它跟的那次运行(`followedTaskOf`),再看还在的前台里有没有跟着这件(`FrontDesk.tracks`);用户自己取消的前台不说(`ReportPolicy.saysEnding`),任务照发。任务服务经 `IYoungApp.deskReportsEnding` 这个谓词问,任务包不引用前台包。
    - 其余情况任务照旧自己发:子会话里收尾后直接打字开的另一件、进程没了以后补送的结果(`restored`)、前台会话已删、不是前台派的任务。
    - 第一版按子会话上的 `deskParent` 标记判断,会把上面几种也压成零条通知;评审指出后改成按运行判断。
    - 兜底路径里开始、排队、进度只写回会话,不发通知;判断只在 `ReportPolicy.notifies`。

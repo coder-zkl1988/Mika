@@ -56,11 +56,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.StepItem
 import com.wangzan101.mika.ui.components.StepState
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.flow.first
 
 /**
@@ -70,7 +70,7 @@ import kotlinx.coroutines.flow.first
  */
 @Composable
 internal fun Steps(steps: List<String>, max: Dp, tags: List<String?> = emptyList()) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     // 倒着排:第 0 项是最新一步,贴在底下
     val state = rememberLazyListState()
     var following by remember { mutableStateOf(true) }
@@ -122,13 +122,13 @@ private val FadeEdge = 28.dp
 
 @Composable
 internal fun Action(text: String, kind: ButtonKind, onClick: () -> Unit) {
-    MikaButton(text, onClick, Modifier.fillMaxWidth(), kind = kind, size = ButtonSize.Medium)
+    IYoungButton(text, onClick, Modifier.fillMaxWidth(), kind = kind, size = ButtonSize.Medium)
 }
 
 @Composable
-internal fun TextLink(text: String, color: Color = MikaTheme.colors.accent, onClick: () -> Unit) {
+internal fun TextLink(text: String, color: Color = IYoungTheme.colors.accent, onClick: () -> Unit) {
     Text(
-        text, Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
+        text, Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
         style = Sub.copy(fontSize = 13.sp), color = color, textAlign = TextAlign.Center,
     )
 }
@@ -136,7 +136,7 @@ internal fun TextLink(text: String, color: Color = MikaTheme.colors.accent, onCl
 /** 虚拟屏小画面,点一下放大。 */
 @Composable
 internal fun MiniScreen(frame: Bitmap, onZoom: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val image = remember(frame) { frame.asImageBitmap() }
     Box(
         Modifier.testTag("capsule-screen").width(ScreenWidth).aspectRatio(ratio(frame)).clip(ScreenShape)
@@ -159,7 +159,7 @@ internal fun Zoomed(frame: Bitmap, actions: CardActions) {
     val image = remember(frame) { frame.asImageBitmap() }
     val width = minOf(ZoomWidth, (LocalConfiguration.current.screenWidthDp * 0.72f).dp)
     Box(
-        Modifier.testTag("capsule-zoom").width(width).aspectRatio(ratio(frame)).glass(MikaTheme.colors, CardShape, need = false)
+        Modifier.testTag("capsule-zoom").width(width).aspectRatio(ratio(frame)).glass(IYoungTheme.colors, CardShape, need = false)
             .clickable(role = Role.Image, onClickLabel = CardCopy.ZOOMED) { actions.zoom(false) }
             .semantics { contentDescription = CardCopy.ZOOMED },
     ) {

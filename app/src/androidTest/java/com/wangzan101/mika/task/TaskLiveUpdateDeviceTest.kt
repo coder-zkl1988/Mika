@@ -32,7 +32,7 @@ class TaskLiveUpdateDeviceTest {
         val goal = "先在铁路12306查余票，再去携程看酒店，最后去小红书找攻略，先问我哪天出发。"
         val model = ScriptedModel().apply { intent = "ACT" }
         val target = TaskService.openApp(context, thread)
-        // Optional time for an observer to inspect the OEM status bar outside Mika.
+        // Optional time for an observer to inspect the OEM status bar outside iYoung.
         val observeMs = InstrumentationRegistry.getArguments().getString("observeChipMs")?.toLongOrNull()?.coerceIn(0, 30_000) ?: 0
         fun progress() = nm.activeNotifications.firstOrNull {
             it.notification.channelId == TaskService.CHANNEL_PROGRESS && it.notification.contentIntent == target
@@ -42,7 +42,7 @@ class TaskLiveUpdateDeviceTest {
         }) { "Missing task notification with label " + text }.also {
             assertTrue(it.notification.hasPromotableCharacteristics())
             assertTrue(it.notification.extras.getBoolean("android.requestPromotedOngoing"))
-            Log.i("MikaLiveUpdateTest", "label=${it.notification.shortCriticalText} eligible=${it.notification.hasPromotableCharacteristics()} allowed=${nm.canPostPromotedNotifications()} promoted=${it.notification.flags and Notification.FLAG_PROMOTED_ONGOING != 0}")
+            Log.i("IYoungLiveUpdateTest", "label=${it.notification.shortCriticalText} eligible=${it.notification.hasPromotableCharacteristics()} allowed=${nm.canPostPromotedNotifications()} promoted=${it.notification.flags and Notification.FLAG_PROMOTED_ONGOING != 0}")
             if (observeMs > 0) SystemClock.sleep(observeMs)
         }
         val env = testTasks

@@ -57,10 +57,10 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.GlassBackdrop
 import com.wangzan101.mika.ui.components.GlassBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.VoiceSource
 import com.wangzan101.mika.i18n.trPlural
@@ -118,6 +118,7 @@ internal fun Composer(
     mainModel: MainModelUi = MainModelUi(),
     onMainModel: () -> Unit = {},
     onResetMainModel: () -> Unit = {},
+    onThinking: () -> Unit = {},
     editRequest: Int = 0,
     /** 输入栏后面那层内容的画面;为 null 时输入栏不做模糊、用不透明底。 */
     backdrop: GlassBackdrop? = null,
@@ -146,7 +147,7 @@ internal fun Composer(
     /** 点那行提示:滚回那件事的卡片。 */
     onTaskOpen: (String) -> Unit = {},
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
     // 底部从页面底色淡出到透明,输入栏是浮在上面的玻璃
     val fade = remember(c) { Brush.verticalGradient(0f to c.bg.copy(alpha = 0f), 0.25f to c.bg, 1f to c.bg) }
@@ -207,7 +208,7 @@ internal fun Composer(
             if (attachments.isNotEmpty()) PendingTray(attachments, onRemove, Modifier.padding(bottom = 2.dp))
             if (importing || rejected.isNotEmpty() || overLimit > 0) {
                 Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (importing) Text(AttachCopy.IMPORTING, style = MikaType.Caption, color = c.ink3)
+                    if (importing) Text(AttachCopy.IMPORTING, style = IYoungType.Caption, color = c.ink3)
                     if (rejected.isNotEmpty() || overLimit > 0) {
                         val attachmentLimitLabel = trPlural(R.plurals.settings_attachment_file_limit_mb_n,
                             (com.wangzan101.mika.cap.sandbox.Attachments.MAX_BYTES shr 20).toInt())
@@ -223,11 +224,14 @@ internal fun Composer(
                             overLimit.takeIf { it > 0 }?.let(AttachCopy::overLimit),
                         ).joinToString("\n")
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(why, Modifier.weight(1f), style = MikaType.Caption, color = c.warn)
+                            Text(why, Modifier.weight(1f), style = IYoungType.Caption, color = c.warn)
                             TextLink(stringResource(R.string.ok_got_it), onDismissRejected)
                         }
                     }
                 }
+            }
+            if (mainModel.canChooseEffort && editing == null && !voiceHolding) {
+                ThinkingLevelShortcut(mainModel, onThinking, Modifier.align(Alignment.End))
             }
             if (vh != null) {
                 val title = if (busy && !steerTarget.isNullOrBlank()) stringResource(R.string.voice_steer_to, steerTarget)
@@ -239,16 +243,15 @@ internal fun Composer(
             GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
-                // 空着(没点进去、没字、也没附件引用这些)时一行:＋ / 提示 / 话筒 / 发送;点进去或有字变两行:
-                // 第一行纯输入,第二行按钮,字再多按钮排布也不动。同一个输入框只挪位置,切换时不丢焦点
+                // 首页展开输入框和操作栏。已有消息时，空闲状态收成一行给对话留空间。
                 val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
-                val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
+                val oneLine = hasHistory && !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
                 ComposerLayout(oneLine, reduceMotion, Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth()) {
                         val converting = vState is HoldToTalk.State.Converting
                         if (text.isEmpty() && !converting) {
                             if (vh != null) VoicePlaceholder(mode)
-                            else Text(ChatCopy.placeholder(mode, hasHistory), style = MikaType.Body, color = c.ink3, maxLines = 1)
+                            else Text(ChatCopy.placeholder(mode, hasHistory), style = IYoungType.Body, color = c.ink3, maxLines = 1)
                         }
                         BasicTextField(
                             shownValue,
@@ -256,7 +259,7 @@ internal fun Composer(
                             Modifier.fillMaxWidth().testTag("composer-field").focusRequester(field)
                                 .alpha(if (converting) 0f else 1f)
                                 .onFocusChanged { fieldFocused = it.isFocused; onFieldFocusChanged(it.isFocused) },
-                            textStyle = MikaType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
+                            textStyle = IYoungType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
                             cursorBrush = SolidColor(c.accent),
                             maxLines = 5,
                             keyboardOptions = if (sendFromIme) KeyboardOptions(imeAction = ImeAction.Send) else KeyboardOptions.Default,
@@ -277,7 +280,7 @@ internal fun Composer(
                             val label = AttachCopy.ADD
                             val blockedHint = stringResource(R.string.attach_blocked_running)
                             Box(
-                                Modifier.size(MikaSize.IconButton).clip(CircleShape)
+                                Modifier.size(IYoungSize.IconButton).clip(CircleShape)
                                     .clickable(enabled = !importing, onClickLabel = label, onClick = {
                                         if (attachBlocked) {
                                             Toast.makeText(context, blockedHint, Toast.LENGTH_SHORT).show()
@@ -285,7 +288,7 @@ internal fun Composer(
                                     }),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MikaIcons.Plus, label, Modifier.size(20.dp), tint = c.ink)
+                                Icon(IYoungIcons.Plus, label, Modifier.size(20.dp), tint = c.ink)
                             }
                         }
                         MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
@@ -295,32 +298,32 @@ internal fun Composer(
                         if (vh != null) {
                             val hint = stringResource(R.string.voice_hold_to_talk)
                             Box(
-                                Modifier.size(MikaSize.IconButton).testTag("composer-mic").holdToTalk(vh) { if (vh.engineUsable) vh.toast = hint else vh.explainUnavailable() },
+                                Modifier.size(IYoungSize.IconButton).testTag("composer-mic").holdToTalk(vh) { if (vh.engineUsable) vh.toast = hint else vh.explainUnavailable() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MikaIcons.Mic, hint, Modifier.size(MikaSize.Icon), tint = c.ink)
+                                Icon(IYoungIcons.Mic, hint, Modifier.size(IYoungSize.Icon), tint = c.ink)
                             }
                         }
-                        // 在干活时(任务在跑、Mika 在回话或派出的事在跑)没字就停止;写了字停止让位给发送,发出去的话交给 Mika
+                        // 在干活时(任务在跑、iYoung 在回话或派出的事在跑)没字就停止;写了字停止让位给发送,发出去的话交给 iYoung
                         if ((busy || working) && !canSend) {
                             Box(
-                                Modifier.size(MikaSize.IconButton).clip(CircleShape)
+                                Modifier.size(IYoungSize.IconButton).clip(CircleShape)
                                     .clickable(onClickLabel = stringResource(R.string.chat_stop), onClick = onStop),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MikaIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
+                                Icon(IYoungIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
                             }
                         }
                         if (!(busy || working) || canSend) {
                             // 可发时黑底白箭头(主操作);空输入灰底灰箭头——发送是主行动,空态也有圆底和＋/话筒拉开层级,但灰箭头表明还不可用。全用 token,深色主题自动反转
                             Box(
-                                Modifier.size(MikaSize.IconButton)
+                                Modifier.size(IYoungSize.IconButton)
                                     .clip(CircleShape)
                                     .background(if (canSend) c.ink else c.neutralSoft)
                                     .clickable(enabled = canSend, onClickLabel = stringResource(R.string.chat_send)) { onSend() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(MikaIcons.Up, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
+                                Icon(IYoungIcons.Up, stringResource(R.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
                             }
                         }
                     }
@@ -349,11 +352,11 @@ private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Mo
         val w = cs.maxWidth
         val lead = ms[1].measure(cs.copy(minWidth = 0, minHeight = 0))
         val trail = ms[2].measure(cs.copy(minWidth = 0, minHeight = 0))
-        val row = maxOf(lead.height, trail.height, MikaSize.IconButton.roundToPx())
-        // 两行时文字左缘对齐＋图标可视左缘(40dp 按钮内 20dp 图标居中,字形自身再内缩约 4dp),上面留 4
+        val row = maxOf(lead.height, trail.height, IYoungSize.IconButton.roundToPx())
+        // 两行时文字左缘对齐＋图标可视左缘(40dp 按钮内 20dp 图标居中,字形自身再内缩约 4dp),上下各留 8
         val twoStart = 14.dp.roundToPx()
         val twoEnd = 8.dp.roundToPx()
-        val twoTop = 4.dp.roundToPx()
+        val twoTop = 8.dp.roundToPx()
         val oneStart = lead.width + 4.dp.roundToPx()
         val oneEnd = trail.width + 4.dp.roundToPx()
         fun mix(a: Int, b: Int) = (a + (b - a) * t).toInt()
@@ -361,11 +364,11 @@ private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Mo
         val fieldW = (w - start - mix(oneEnd, twoEnd)).coerceAtLeast(0)
         val field = ms[0].measure(androidx.compose.ui.unit.Constraints(minWidth = fieldW, maxWidth = fieldW))
         val oneH = maxOf(row, field.height)
-        val twoH = twoTop + field.height + row
+        val twoH = twoTop * 2 + field.height + row
         val h = mix(oneH, twoH)
         layout(w, h) {
             field.placeRelative(start, mix((oneH - field.height) / 2, twoTop))
-            val rowTop = mix((oneH - row) / 2, twoTop + field.height)
+            val rowTop = mix((oneH - row) / 2, twoTop * 2 + field.height)
             lead.placeRelative(0, rowTop + (row - lead.height) / 2)
             trail.placeRelative(w - trail.width, rowTop + (row - trail.height) / 2)
         }

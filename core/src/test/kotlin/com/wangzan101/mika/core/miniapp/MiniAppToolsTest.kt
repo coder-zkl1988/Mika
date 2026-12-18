@@ -48,7 +48,7 @@ class MiniAppToolsTest {
 
     private object NoHost : MiniAppHost {
         override fun scriptsAvailable() = false
-        override suspend fun askMika(appId: String, goal: String) = error("not used")
+        override suspend fun askIYoung(appId: String, goal: String) = error("not used")
         override suspend fun ai(appId: String, prompt: String) = error("not used")
         override suspend fun script(appId: String, file: File, input: String) = error("not used")
     }

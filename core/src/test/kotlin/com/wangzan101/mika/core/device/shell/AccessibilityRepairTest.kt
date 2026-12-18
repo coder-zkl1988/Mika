@@ -97,7 +97,7 @@ class AccessibilityRepairTest {
 
     @Test
     fun turnsItBackOnWhenRemovedFromTheSystemList() = runTest {
-        // 强行停止时系统会把 Mika 从无障碍列表里拿掉:一样自动打开
+        // 强行停止时系统会把 iYoung 从无障碍列表里拿掉:一样自动打开
         val rig = Rig(initial = off).also { it.start(this) }
         advanceTimeBy(60_000)
         assertEquals(1, rig.restarts.size)
@@ -105,7 +105,7 @@ class AccessibilityRepairTest {
     }
 
     @Test
-    fun noRepairWhenDeclinedInMika() = runTest {
+    fun noRepairWhenDeclinedInIYoung() = runTest {
         val rig = Rig(consent = RecoveryConsent(declined = setOf(RecoveryCapability.Accessibility))).also { it.start(this) }
         advanceTimeBy(60_000)
         assertEquals(emptyList<Long>(), rig.restarts)
@@ -183,7 +183,7 @@ class AccessibilityRepairTest {
     }
 
     @Test
-    fun stopsRetryingWhenDeclinedInMikaBetweenAttempts() = runTest {
+    fun stopsRetryingWhenDeclinedInIYoungBetweenAttempts() = runTest {
         val rig = Rig(comesBack = false).also { it.start(this) }
         advanceTimeBy(AccessibilityRepair.GRACE_MS + 1)
         assertEquals(1, rig.restarts.size)
@@ -208,7 +208,7 @@ class AccessibilityRepairTest {
         assertEquals(RepairPhase.Repairing, rig.repair.phase.value)
         advanceTimeBy(10_000)
         assertEquals(RepairPhase.Idle, rig.repair.phase.value)
-        // 被拿掉了也要修;只有在 Mika 里关掉了替我打开才一直是 Idle
+        // 被拿掉了也要修;只有在 iYoung 里关掉了替我打开才一直是 Idle
         assertEquals(RepairPhase.Pending, Rig(initial = off).also { it.start(this) }.repair.phase.value)
         val declined = RecoveryConsent(declined = setOf(RecoveryCapability.Accessibility))
         assertEquals(RepairPhase.Idle, Rig(initial = off, consent = declined).also { it.start(this) }.repair.phase.value)

@@ -1,7 +1,7 @@
 package com.wangzan101.mika.cap.phone.a11y
 
 import com.wangzan101.mika.device.SystemPackages
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
-/** Mika 的无障碍服务:操作和事件转给当前已连接实例,任务持有旧实例时也能在重连后恢复。 */
+/** iYoung 的无障碍服务:操作和事件转给当前已连接实例,任务持有旧实例时也能在重连后恢复。 */
 open class ScreenAccessibility : AccessibilityService() {
     /** 原始事件的订阅方,见 [addEventListener]。 */
     fun interface EventListener {
@@ -47,7 +47,7 @@ open class ScreenAccessibility : AccessibilityService() {
         }
         _instance.value = this
         splash = MainSplashSkip(this) { pkg ->
-            val app = application as? com.wangzan101.mika.MikaApp
+            val app = application as? com.wangzan101.mika.IYoungApp
             app != null && com.wangzan101.mika.settings.FeatureFlags.get(this).splashSkip() &&
                 app.appAccess.current().denial(pkg) == null
         }
@@ -96,7 +96,7 @@ open class ScreenAccessibility : AccessibilityService() {
         // 只数主屏上的用户交互,不留文字等内容;回锁义务据此判断用户有没有接着用手机
         if (event.eventType in MAIN_INTERACTIONS && displayOf(event) == Display.DEFAULT_DISPLAY) {
             mainInteractions.incrementAndGet()
-            // 用户在主屏上点了能开出 App 的地方(通知栏、桌面、最近任务):只有这几处开的 App 会落到焦点所在的 Mika 屏上。
+            // 用户在主屏上点了能开出 App 的地方(通知栏、桌面、最近任务):只有这几处开的 App 会落到焦点所在的 iYoung 屏上。
             // 用户在自己的 App 里点来点去不算,不然任务这时开的 App 会被当成用户开的(挪到主屏、不静音)
             if (event.eventType in MAIN_TAPS && event.packageName?.toString() in launchSurfaces) lastMainTapAt = android.os.SystemClock.uptimeMillis()
         }
@@ -105,7 +105,7 @@ open class ScreenAccessibility : AccessibilityService() {
             windowGeneration.incrementAndGet()
         }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && splash != null && displayOf(event) == Display.DEFAULT_DISPLAY) splash?.onWindowState()
-        val app = application as? com.wangzan101.mika.MikaApp
+        val app = application as? com.wangzan101.mika.IYoungApp
         // Do not copy local consent fields into teaching/observers.
         if (app != null && app.appAccess.sensitiveUi && event.packageName?.toString() == app.packageName) return
         val access = app?.appAccess?.current()
@@ -179,13 +179,13 @@ open class ScreenAccessibility : AccessibilityService() {
             // 等过余量仍没回音:先看服务是不是在这期间被重新绑定/清掉了——若是,这次手势其实被系统丢了,
             // 报失败让调用方换通道再试,而不是当成已下发、成没成只看画面(画面没变会让「能点不能滚」静默成 ok)
             if (instance.value !== service) {
-                MikaLog.w(TAG, "gesture dropped: accessibility service disconnected while dispatching")
+                IYoungLog.w(TAG, "gesture dropped: accessibility service disconnected while dispatching")
                 return false
             }
-            MikaLog.w(TAG, "gesture result not reported within $waitMs ms; continuing as delivered")
+            IYoungLog.w(TAG, "gesture result not reported within $waitMs ms; continuing as delivered")
             return true
         }
-        // 注入是在用户屏幕上操作别的 App,不是操作 Mika 自己的浮层;所有单点、双击和拖动统一隔离
+        // 注入是在用户屏幕上操作别的 App,不是操作 iYoung 自己的浮层;所有单点、双击和拖动统一隔离
         return service.overlayHost?.passInjectedGesturesThrough { send() } ?: send()
     }
 
@@ -197,7 +197,7 @@ open class ScreenAccessibility : AccessibilityService() {
     }
 
     /**
-     * 截一张主屏(用户看着的那块屏,包括 Mika 自己的浮层:要不要藏起来由调用方定)。系统限制两次截图至少隔一会儿,
+     * 截一张主屏(用户看着的那块屏,包括 iYoung 自己的浮层:要不要藏起来由调用方定)。系统限制两次截图至少隔一会儿,
      * 太快时等一秒再截一次。画面是软件位图(可以读像素、编码)。
      */
     suspend fun takeMainScreenshot(): MainShot {
@@ -234,7 +234,7 @@ open class ScreenAccessibility : AccessibilityService() {
             })
         }
         if (shot != null) return shot
-        MikaLog.w(TAG, "screenshot result not reported within $SYSTEM_CALLBACK_GRACE_MS ms")
+        IYoungLog.w(TAG, "screenshot result not reported within $SYSTEM_CALLBACK_GRACE_MS ms")
         return MainShot.Failed(SHOT_TIMED_OUT)
     }
 
@@ -317,12 +317,12 @@ open class ScreenAccessibility : AccessibilityService() {
         private val listeners = java.util.concurrent.CopyOnWriteArrayList<EventListener>()
 
         /**
-         * 订阅原始事件(来电标签、教 Mika 等别的功能各自注册):已按 App 访问名单滤掉不许看的,在系统回调线程上同步调用,
+         * 订阅原始事件(来电标签、教 iYoung 等别的功能各自注册):已按 App 访问名单滤掉不许看的,在系统回调线程上同步调用,
          * 事件对象回调返回后可能被回收,要在回调里读完。
          */
         fun addEventListener(listener: EventListener) { listeners += listener }
 
-        private const val TAG = "MikaA11y"
+        private const val TAG = "IYoungA11y"
         private val _instance = MutableStateFlow<ScreenAccessibility?>(null)
         /** 已连接的服务实例;服务未开启或已断开时为 null。 */
         val instance: StateFlow<ScreenAccessibility?> = _instance.asStateFlow()

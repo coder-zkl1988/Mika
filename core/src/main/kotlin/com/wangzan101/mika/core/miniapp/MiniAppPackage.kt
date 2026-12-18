@@ -35,7 +35,7 @@ enum class PackageProblem {
     /** 包本身或解开后超过 5 MB。 */
     TooLarge,
 
-    /** 包的格式比这一版 Mika 认得的新。 */
+    /** 包的格式比这一版 iYoung 认得的新。 */
     NewerFormat,
 
     /** 这个地址不让从这里打开（应用层用）。 */
@@ -187,7 +187,7 @@ object MiniAppPackage {
         val format = obj["format"]?.let { e -> runCatching { e.jsonPrimitive.int }.getOrElse { fail("meta.json format is not a number") } } ?: FORMAT
         if (format < 1) fail("meta.json format $format is not valid")
         if (format > FORMAT) {
-            fail("package format $format is newer than this version of Mika supports ($FORMAT); update Mika to import it", PackageProblem.NewerFormat)
+            fail("package format $format is newer than this version of iYoung supports ($FORMAT); update iYoung to import it", PackageProblem.NewerFormat)
         }
         return runCatching { META_CODEC.decodeFromJsonElement(PackageMeta.serializer(), obj) }
             .getOrElse { fail("meta.json is invalid: ${it.message}") }

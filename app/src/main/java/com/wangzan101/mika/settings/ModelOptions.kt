@@ -30,7 +30,7 @@ data class ModelOption(
 object ModelOptions {
     /**
      * 把列出的模型和预设能力合并。可当主模型的排前面,其余保持服务商给的顺序。
-     * 只写了 Mika 不会说的接口协议的模型(见 [ListedModel.usable])对话调用必然失败,默认不列;
+     * 只写了 iYoung 不会说的接口协议的模型(见 [ListedModel.usable])对话调用必然失败,默认不列;
      * [includeUnsupported] 为真时也列(服务商详情、声音模型要看完整目录)。
      */
     fun merge(listed: List<ListedModel>, base: Capabilities, includeUnsupported: Boolean = false): List<ModelOption> =
@@ -110,7 +110,7 @@ object ModelOptions {
     /**
      * 一个服务商可选的全部模型:记住的列表(合并能力初值;已有配置的用配置里的能力),
      * 再加上已有配置、但列表里没有的模型(例如手动填的),和手填过、还没有配置的([Provider.typedModels])。
-     * [includeTts] 为真时也列列表里写明 Mika 不会说的接口协议的模型(服务商详情要看完整目录)。
+     * [includeTts] 为真时也列列表里写明 iYoung 不会说的接口协议的模型(服务商详情要看完整目录)。
      * 用户说过能不能看图的([Provider.visionOverrides])按用户说的。
      */
     fun ofProvider(p: Provider, configs: List<ProviderConfig>, includeTts: Boolean = false): List<ModelOption> =

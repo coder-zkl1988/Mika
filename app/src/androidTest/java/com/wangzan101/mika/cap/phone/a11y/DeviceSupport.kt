@@ -14,7 +14,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import com.wangzan101.mika.a11y.MikaAccessibilityService
 
-/** 真机测试共用:shell 连接、无障碍服务、虚拟屏上的 AndroidScreen。需要内置助手在运行(已配对、无线调试开着)且 Mika 无障碍服务已开启。 */
+/** 真机测试共用:shell 连接、无障碍服务、虚拟屏上的 AndroidScreen。需要内置助手在运行(已配对、无线调试开着)且 iYoung 无障碍服务已开启。 */
 object DeviceSupport {
     const val SETTINGS = "com.android.settings"
     /**
@@ -42,8 +42,8 @@ object DeviceSupport {
     fun awaitShell(c: ShellBinding, timeoutMs: Long = 30_000): IMikaShell = runBlocking {
         withTimeoutOrNull(timeoutMs) { c.shell.filterNotNull().first { it.asBinder().pingBinder() } }
     } ?: error(
-        "Mika's phone helper is not running (status=${phone.shellControl.status.value}): " +
-            "pair it once in Mika (设置手机操作) with Wireless debugging on, keep Wireless debugging on, then rerun",
+        "iYoung's phone helper is not running (status=${phone.shellControl.status.value}): " +
+            "pair it once in iYoung (设置手机操作) with Wireless debugging on, keep Wireless debugging on, then rerun",
     )
 
     /** 服务掉线(前面的测试结束了本进程的绑定等)时先促使系统重绑,再等它连上。 */
@@ -51,7 +51,7 @@ object DeviceSupport {
         if (ScreenAccessibility.instance.value == null) rebindAccessibility()
         return runBlocking {
             withTimeoutOrNull(10_000) { ScreenAccessibility.instance.filterNotNull().first() }
-        } ?: error("Mika accessibility service is not enabled")
+        } ?: error("iYoung accessibility service is not enabled")
     }
 
     class Agent(val display: AgentDisplay, val screen: AndroidScreen) {
@@ -89,7 +89,7 @@ object DeviceSupport {
     }
 
     fun sh(cmd: String): String {
-        // 不压制其他无障碍服务,否则 Mika 的服务会在测试期间被暂停
+        // 不压制其他无障碍服务,否则 iYoung 的服务会在测试期间被暂停
         val ua = InstrumentationRegistry.getInstrumentation()
             .getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         val pfd = ua.executeShellCommand(cmd)
@@ -129,17 +129,17 @@ object DeviceSupport {
     }
 
     /**
-     * 在 [displayId] 上替用户按坐标点 [x],[y]。落点被 Mika 自己的窗口(悬浮胶囊、提示条)盖住时不点、返回 false:
-     * 按坐标点下去会点到 Mika 的按钮上(胶囊上的「停止」会把任务取消),而真人看得见胶囊,不会这样点。
+     * 在 [displayId] 上替用户按坐标点 [x],[y]。落点被 iYoung 自己的窗口(悬浮胶囊、提示条)盖住时不点、返回 false:
+     * 按坐标点下去会点到 iYoung 的按钮上(胶囊上的「停止」会把任务取消),而真人看得见胶囊,不会这样点。
      */
     fun tapAsUser(displayId: Int, x: Int, y: Int): Boolean {
-        if (coveredByMika(displayId, x, y)) return false
+        if (coveredByIYoung(displayId, x, y)) return false
         sh("input -d $displayId tap $x $y")
         return true
     }
 
-    /** [x],[y] 是否落在 Mika 自己的窗口里。 */
-    fun coveredByMika(displayId: Int, x: Int, y: Int): Boolean {
+    /** [x],[y] 是否落在 iYoung 自己的窗口里。 */
+    fun coveredByIYoung(displayId: Int, x: Int, y: Int): Boolean {
         val mika = InstrumentationRegistry.getInstrumentation().targetContext.packageName
         return service().windowsOn(displayId).any { w ->
             w.root?.packageName?.toString() == mika && android.graphics.Rect().also(w::getBoundsInScreen).contains(x, y)
@@ -148,7 +148,7 @@ object DeviceSupport {
 
     /**
      * [displayId] 上 [packageName] 的窗口里,用户会去点的第一行:可点、不是开关或输入框、看得见字(字常在子节点上,
-     * 可点的是外面那一行),且没被 Mika 的窗口盖住。返回它在屏上的范围;没有返回 null。
+     * 可点的是外面那一行),且没被 iYoung 的窗口盖住。返回它在屏上的范围;没有返回 null。
      * 只认自己带字的节点会漏掉大多数列表行,只剩搜索框这类输入框;包着输入框的那一行(设置首页的搜索栏)也不算,
      * 点下去是进搜索、弹键盘,返回只收起键盘,页面停在搜索里。
      */
@@ -163,7 +163,7 @@ object DeviceSupport {
         fun find(n: android.view.accessibility.AccessibilityNodeInfo): android.graphics.Rect? {
             if (n.isClickable && !n.isCheckable && n.isVisibleToUser && !hasField(n) && label(n) != null) {
                 val r = android.graphics.Rect().also(n::getBoundsInScreen)
-                if (!r.isEmpty && !coveredByMika(displayId, r.centerX(), r.centerY())) return r
+                if (!r.isEmpty && !coveredByIYoung(displayId, r.centerX(), r.centerY())) return r
             }
             for (i in 0 until n.childCount) n.getChild(i)?.let { c -> find(c)?.let { return it } }
             return null
@@ -171,7 +171,7 @@ object DeviceSupport {
         return find(root)
     }
 
-    /** [userTappable] 找不到时的说明:[packageName] 窗口里每个可点节点的字、标志和是否被 Mika 盖住。 */
+    /** [userTappable] 找不到时的说明:[packageName] 窗口里每个可点节点的字、标志和是否被 iYoung 盖住。 */
     fun describeClickables(displayId: Int, packageName: String): String {
         val root = service().windowsOn(displayId).mapNotNull { it.root }.firstOrNull { it.packageName?.toString() == packageName }
             ?: return "no $packageName window"
@@ -181,7 +181,7 @@ object DeviceSupport {
                 val r = android.graphics.Rect().also(n::getBoundsInScreen)
                 out += "${n.className?.toString()?.substringAfterLast('.')}'${n.text ?: n.contentDescription ?: ""}'${r.toShortString()}" +
                     (if (n.isCheckable) " checkable" else "") + (if (n.isEditable) " editable" else "") +
-                    (if (!n.isVisibleToUser) " hidden" else "") + (if (coveredByMika(displayId, r.centerX(), r.centerY())) " underMika" else "")
+                    (if (!n.isVisibleToUser) " hidden" else "") + (if (coveredByIYoung(displayId, r.centerX(), r.centerY())) " underIYoung" else "")
             }
             for (i in 0 until n.childCount) n.getChild(i)?.let(::walk)
         }

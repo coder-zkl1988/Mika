@@ -36,7 +36,7 @@ data class VideoService(val id: String, val name: String, val baseUrl: String, v
 
 /**
  * 视频生成设置:选了服务、填了模型就提供 video_generate;[choice] 为 null 是「不使用」。
- * 时长、比例、清晰度由 Mika 每次按用户的话传给工具,没说时用这里的兜底值(模型不支持时工具退到它支持的值);
+ * 时长、比例、清晰度由 iYoung 每次按用户的话传给工具,没说时用这里的兜底值(模型不支持时工具退到它支持的值);
  * 每个任务最多 [MAX_PER_TASK] 个。这些都不再是设置。
  */
 data class VideoSettingsState(

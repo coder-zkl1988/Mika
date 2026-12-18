@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Синхронизированные чаты</string>
+    <string name="harness_choose">Выбрать локальный чат</string>
+    <string name="harness_select_notice">Чат и вложения появятся на ваших устройствах. Оригинал останется здесь.</string>
+    <string name="harness_empty">Здесь появятся новые рабочие чаты и выбранные старые чаты.</string>
+    <string name="harness_sync">Синхронизировать</string>
+    <string name="harness_pending">Ожидает синхронизации</string>
+    <string name="harness_remove">Удалить копию из облака</string>
+    <string name="harness_remove_notice">Чат и вложения будут удалены из облака и кеша. Исходные чаты и отдельно сохранённые файлы останутся.</string>
+    <string name="harness_sync_error">Проверьте сеть и исходные файлы и обновите.</string>
+    <string name="harness_history_disabled">Сервер не поддерживает синхронизацию.</string>
+    <string name="harness_file_error">Не удалось открыть или сохранить файл.</string>
+    <string name="harness_download_help">Нажмите на файл, чтобы открыть его после загрузки даже без сети. Кнопка загрузки сохраняет отдельную копию.</string>
+    <string name="harness_offline">Показаны сохранённые чаты. Синхронизация возобновится при подключении.</string>
+    <string name="harness_deleting">Чат и оригиналы вложений будут удалены из облака после синхронизации.</string>
+</resources>

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web.cdp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.util.Log
 import com.wangzan101.mika.core.cap.web.cdp.CdpSession
 import com.wangzan101.mika.core.cap.web.CapturedResponse
@@ -62,7 +62,7 @@ class NetworkTracker private constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "Network.enable failed: ${e.message}")
+            IYoungLog.w(TAG, "Network.enable failed: ${e.message}")
             false
         }
         if (!enabled) scope.cancel()
@@ -127,7 +127,7 @@ class NetworkTracker private constructor(
     }
 
     companion object {
-        private const val TAG = "MikaNetTrack"
+        private const val TAG = "IYoungNetTrack"
         private const val NETWORK = "Network."
         private const val POLL_MS = 100L
         private const val CALL_TIMEOUT_MS = 3_000L

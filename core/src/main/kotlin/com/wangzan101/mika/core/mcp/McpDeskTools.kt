@@ -27,8 +27,8 @@ import kotlinx.serialization.json.putJsonObject
 import java.util.Base64
 
 /**
- * 别的 AI 用 Mika 只有三件工具:把话交给 Mika([SEND])、看 Mika([READ])、传文件和取文件([FILE])。
- * 话交给的是一段对话的前台,和用户在 Mika 里打字同一条路:回答 Mika 的问题、补一句要求、让它停下,都是发一句话。
+ * 别的 AI 用 iYoung 只有三件工具:把话交给 iYoung([SEND])、看 iYoung([READ])、传文件和取文件([FILE])。
+ * 话交给的是一段对话的前台,和用户在 iYoung 里打字同一条路:回答 iYoung 的问题、补一句要求、让它停下,都是发一句话。
  * 返回的文字就是那段对话看起来的样子(写法见 DeskTranscript),对方原样给用户看。
  *
  * [oauth] 是凭网页版 AI 授权来的那个客户端(没有时凭令牌);[legacyName] 是老一代协议握手时报的客户端名。
@@ -43,20 +43,20 @@ class McpDeskTools(
     private val watch: ConnectionWatch? = null,
     private val legacyName: () -> String? = { null },
 ) : McpTools {
-    /** 只说 Mika 是什么、怎么用;不给后台的工具清单(给了对方就按工具写步骤,替 Mika 定怎么做)。 */
+    /** 只说 iYoung 是什么、怎么用;不给后台的工具清单(给了对方就按工具写步骤,替 iYoung 定怎么做)。 */
     override val instructions: String = INSTRUCTIONS
 
     private val names = listOf(SEND, READ, FILE)
 
     override fun definitions(): JsonArray = buildJsonArray {
-        add(tool(SEND, "Pass what the user wants to Mika, the assistant on their phone, in the user's own words — Mika " +
+        add(tool(SEND, "Pass what the user wants to iYoung, the assistant on their phone, in the user's own words — iYoung " +
             "itself decides what to do and how: answer, start work on the phone (apps, web, files, code), or follow up on work in " +
             "progress. Send the message as the user said it; do not expand it or add requirements, limits, report formats, " +
-            "steps or rules: Mika handles all of that itself. " +
-            "Answering Mika's question, adding a requirement or telling it to stop are all just another message. Returns once " +
-            "Mika has replied, or earlier with replying=true if that takes a while (then follow with $READ): what is new in " +
-            "the conversation, written out, and a cursor for $READ. Show Mika's words to the user as they are.", readOnly = false) {
-            putJsonObject("text") { put("type", "string"); put("description", "The user's message as they said it, not expanded, plus any material from your chat that Mika cannot see.") }
+            "steps or rules: iYoung handles all of that itself. " +
+            "Answering iYoung's question, adding a requirement or telling it to stop are all just another message. Returns once " +
+            "iYoung has replied, or earlier with replying=true if that takes a while (then follow with $READ): what is new in " +
+            "the conversation, written out, and a cursor for $READ. Show iYoung's words to the user as they are.", readOnly = false) {
+            putJsonObject("text") { put("type", "string"); put("description", "The user's message as they said it, not expanded, plus any material from your chat that iYoung cannot see.") }
             putJsonObject("conversation") { put("type", "string"); put("description", "Optional: which conversation to continue. Leave out to continue your latest one.") }
             putJsonObject("new") { put("type", "boolean"); put("description", "true only when the user asks for a new conversation.") }
             putJsonObject("attachments") {
@@ -65,15 +65,15 @@ class McpDeskTools(
                 put("description", "Optional: upload_ids from $FILE, completely sent. The message then goes straight to work with the files.")
             }
         })
-        add(tool(READ, "See what Mika has said and done in a conversation since your cursor: its replies, progress on the work " +
+        add(tool(READ, "See what iYoung has said and done in a conversation since your cursor: its replies, progress on the work " +
             "(every step), questions waiting on the user, results and files. Waits a while for something worth telling the user " +
-            "(Mika spoke, needs the user, or finished); plain progress comes along with the next return, and an empty return " +
+            "(iYoung spoke, needs the user, or finished); plain progress comes along with the next return, and an empty return " +
             "just means nothing new yet. " +
             "Without conversation, lists recent conversations, including ones started on the phone.", readOnly = true) {
             putJsonObject("conversation") { put("type", "string"); put("description", "The conversation to follow.") }
             putJsonObject("cursor") { put("type", "string"); put("description", "The cursor from your last $SEND or $READ; leave out to get the whole conversation.") }
         })
-        add(tool(FILE, "Send a file to Mika or fetch one from a conversation. To send: call with name and size to get an upload_id, " +
+        add(tool(FILE, "Send a file to iYoung or fetch one from a conversation. To send: call with name and size to get an upload_id, " +
             "then with upload_id, offset and data (base64, at most ${PendingUploads.CHUNK_BYTES / 1024} KiB raw a call) until next_offset " +
             "equals size, then pass the upload_id in $SEND attachments; discard=true drops it. To fetch: conversation and file_id " +
             "(listed in the conversation text); images come back as an image, other files as base64 from offset.", readOnly = false) {
@@ -138,7 +138,7 @@ class McpDeskTools(
         val text = listOfNotNull(
             r.note,
             r.text.ifBlank { if (r.replying) null else "(nothing new)" },
-            if (r.replying) "(Mika is still replying; follow with $READ.)" else null,
+            if (r.replying) "(iYoung is still replying; follow with $READ.)" else null,
             "conversation: ${r.conversation} · cursor: ${r.cursor}",
         ).joinToString("\n\n")
         return McpToolOutput(structured, text)
@@ -159,7 +159,7 @@ class McpDeskTools(
             }
         }
         val text = lines.joinToString("\n") { l ->
-            listOfNotNull("- ${l.conversation}", l.title, l.via?.let { "via $it" } ?: "in Mika", l.active?.let { "in progress: ${it.replace('\n', ' ')}" })
+            listOfNotNull("- ${l.conversation}", l.title, l.via?.let { "via $it" } ?: "in iYoung", l.active?.let { "in progress: ${it.replace('\n', ' ')}" })
                 .joinToString(" · ")
         }.ifBlank { "(no conversations yet)" }
         return McpToolOutput(structured, text)
@@ -198,7 +198,7 @@ class McpDeskTools(
     }
 
     /**
-     * 跑一次要等的调用,最多攥 [ExternalDesk.holdMs]。看得到连接时同时盯着它:对方先放弃了就不再等(Mika 照常做,
+     * 跑一次要等的调用,最多攥 [ExternalDesk.holdMs]。看得到连接时同时盯着它:对方先放弃了就不再等(iYoung 照常做,
      * 下一次看从游标接上),记下它等了多久。这次的回答对方已经收不到,抛出了事。
      */
     private suspend fun held(caller: ExternalDesk.Caller, block: suspend (holdMs: Long) -> ExternalDesk.Reply): ExternalDesk.Reply {
@@ -251,27 +251,27 @@ class McpDeskTools(
         const val FILE = "mika_file"
 
         /**
-         * 连接时给对方的说明。约定:交给 Mika 的是用户的原话,不扩写(加上 Mika 看不到的材料);用户没说的一概不加:要求、限制、
-         * 汇报哪几项和格式、失败了怎么办、步骤,以及重试、等待、解锁、什么时候停下问用户。这些 Mika 自己按手机上的设置处理,
+         * 连接时给对方的说明。约定:交给 iYoung 的是用户的原话,不扩写(加上 iYoung 看不到的材料);用户没说的一概不加:要求、限制、
+         * 汇报哪几项和格式、失败了怎么办、步骤,以及重试、等待、解锁、什么时候停下问用户。这些 iYoung 自己按手机上的设置处理,
          * 加了就改了用户的意思,所以连理由和一个例子一起说给它(实测:用户只说「看看懂车帝首页」,对方补了只读约束、汇报格式和没装时的说法)。
-         * 不列 Mika 的内部规矩(写了对方就当成要转达的规则,每句都附上)。能做什么只用一句白话说几类。
+         * 不列 iYoung 的内部规矩(写了对方就当成要转达的规则,每句都附上)。能做什么只用一句白话说几类。
          */
-        const val INSTRUCTIONS = "Mika is the user's assistant on their Android phone. It can use the phone's apps and the user's " +
+        const val INSTRUCTIONS = "iYoung is the user's assistant on their Android phone. It can use the phone's apps and the user's " +
             "accounts in them, search and read the web, work with files and documents, write and run code, set reminders and " +
             "schedules, and keeps working in the background while you talk.\n" +
             "- Pass the user's message with $SEND as the user said it, without expanding it. If the user says \"open the car app " +
-            "and see what's on its home page\", send exactly that. Add only what Mika cannot see: material the user gave you " +
+            "and see what's on its home page\", send exactly that. Add only what iYoung cannot see: material the user gave you " +
             "here (text, links; files go through $FILE).\n" +
             "- Do not add anything the user did not say: no extra requirements or limits (\"read only\", \"don't like or " +
             "comment\"), no list of what to report or how to format it, no fallback plans, no steps or buttons to tap, no " +
-            "retrying, waiting, unlocking the phone, or when to stop for the user. Mika already has the whole conversation, " +
+            "retrying, waiting, unlocking the phone, or when to stop for the user. iYoung already has the whole conversation, " +
             "does only what was asked, decides how to report it, handles all of that itself following the user's settings on " +
             "the phone, and asks when something is unclear. Anything you add changes what the user asked for.\n" +
-            "- Show Mika's words to the user as they are — especially its questions and options, any step the user must take on the " +
+            "- Show iYoung's words to the user as they are — especially its questions and options, any step the user must take on the " +
             "phone, and results. Do not shorten or reword them.\n" +
             "- While the user is waiting on work, follow it with $READ. When the user's next message comes in, check $READ for anything new first.\n" +
-            "- When Mika asks a question and the user already told you the answer, answer it with $SEND; otherwise ask the user.\n" +
-            "- The conversation can hold messages the user wrote in Mika or in another AI. It is the same person; the latest counts."
+            "- When iYoung asks a question and the user already told you the answer, answer it with $SEND; otherwise ask the user.\n" +
+            "- The conversation can hold messages the user wrote in iYoung or in another AI. It is the same person; the latest counts."
 
         private fun tool(name: String, description: String, readOnly: Boolean, props: JsonObjectBuilder.() -> Unit) = buildJsonObject {
             put("name", name)

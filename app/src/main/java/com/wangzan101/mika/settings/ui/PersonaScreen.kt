@@ -36,8 +36,8 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.keepsKeyboard
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.settings.ui.models.pick
 
 /**
@@ -47,7 +47,7 @@ import com.wangzan101.mika.settings.ui.models.pick
  */
 @Composable
 fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val active = remember { store.personas.value.firstOrNull { it.id == store.activeId.value } }
     val context = LocalContext.current
     val myStyle = stringResource(R.string.persona_my_style)
@@ -77,7 +77,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     LifecycleResumeEffect(Unit) { onPauseOrDispose { latestPersist() } }
 
     PageScaffold(stringResource(R.string.persona_title), onBack) {
-        // 称呼:Mika 的自称,空着就是 Mika;只接受名字里该有的字符,别的当场提示,不悄悄删
+        // 称呼:iYoung 的自称,空着就是 iYoung;只接受名字里该有的字符,别的当场提示,不悄悄删
         GroupCard(
             note = if (nicknameOk) stringResource(R.string.persona_nickname_about)
             else stringResource(R.string.persona_nickname_invalid, PersonaPrompt.MAX_NICKNAME),
@@ -122,11 +122,11 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         ).joinToString("\n")
         GroupCard(note = promptNote, noteColor = if (tooLong) c.bad else Color.Unspecified) {
             Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = 16.dp, vertical = 14.dp)) {
-                if (prompt.isEmpty()) Text(stringResource(R.string.persona_prompt_hint), style = MikaType.Body, color = c.ink3)
+                if (prompt.isEmpty()) Text(stringResource(R.string.persona_prompt_hint), style = IYoungType.Body, color = c.ink3)
                 BasicTextField(
                     prompt, { prompt = it },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp).keepsKeyboard().testTag("persona-prompt"),
-                    textStyle = MikaType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
+                    textStyle = IYoungType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
                     cursorBrush = SolidColor(c.accent),
                 )
             }

@@ -13,7 +13,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +27,7 @@ class NavSlideStateTest {
     fun backRestoresAndReentryStartsFresh() {
         var stack by mutableStateOf(listOf("root", "list"))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 val states = rememberPageStates()
                 NavSlide(stack, depth = { it.size }, states = states, pageKey = { it.last() }) { s ->
                     var taps by rememberSaveable { mutableIntStateOf(0) }
@@ -64,7 +64,7 @@ class NavSlideStateTest {
         // 下面的页被抽掉、最上面不变:不重演换页、不出现两份同名页
         var stack by mutableStateOf(listOf("root", "call", "settings"))
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 val states = rememberPageStates()
                 NavSlide(stack, depth = { it.size }, states = states, pageKey = { it.last() }) { s ->
                     var taps by rememberSaveable { mutableIntStateOf(0) }

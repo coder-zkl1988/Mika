@@ -96,7 +96,7 @@ class ImportedDataTest {
     }
 
     @Test fun copyTakesOnlyTheRowsNotTheSchemaTricks() {
-        // 来源库里自带的触发器、多出来的表和列、自称来自 Mika 的来源标记，都不该进新库
+        // 来源库里自带的触发器、多出来的表和列、自称来自 iYoung 的来源标记，都不该进新库
         val source = handMade(
             entriesTable.replace("\"note\" TEXT", "\"note\" TEXT, \"extra\" TEXT"),
             "CREATE TABLE secrets (x TEXT)",

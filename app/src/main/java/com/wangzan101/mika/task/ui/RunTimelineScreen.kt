@@ -9,7 +9,7 @@ import android.content.ClipData
 import android.content.Intent
 import androidx.core.content.FileProvider
 import com.wangzan101.mika.diag.CrashGuard
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -71,11 +71,11 @@ import com.wangzan101.mika.ui.components.StepState
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.components.ValueTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -128,14 +128,14 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
             scope.launch {
                 val uri = withContext(Dispatchers.IO) {
                     runCatching {
-                        MikaLog.flush()
-                        MikaLog.snapshotLogcat()
+                        IYoungLog.flush()
+                        IYoungLog.snapshotLogcat()
                         val crashes = runCatching { CrashGuard.records(context.applicationContext as android.app.Application).list().map { it.file } }.getOrDefault(emptyList())
                         val dir = java.io.File(context.cacheDir, "report-share").apply { mkdirs() }
-                        val file = java.io.File(dir, "Mika-run-${vm.runId}.zip")
-                        file.outputStream().use { vm.exportRecord(java.io.File(context.cacheDir, "run-export"), it, MikaLog.files(), crashes) }
+                        val file = java.io.File(dir, "iYoung-run-${vm.runId}.zip")
+                        file.outputStream().use { vm.exportRecord(java.io.File(context.cacheDir, "run-export"), it, IYoungLog.files(), crashes) }
                         FileProvider.getUriForFile(context, "${context.packageName}.reportfiles", file)
-                    }.onFailure { MikaLog.w("MikaTimeline", "could not export run ${vm.runId}", it) }.getOrNull()
+                    }.onFailure { IYoungLog.w("IYoungTimeline", "could not export run ${vm.runId}", it) }.getOrNull()
                 }
                 sharing = false
                 if (uri == null) {
@@ -153,7 +153,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
 
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.timeline_title), left = MikaIcons.Back, leftLabel = stringResource(R.string.back), onLeft = onBack)
+            TopBar(stringResource(R.string.timeline_title), left = IYoungIcons.Back, leftLabel = stringResource(R.string.back), onLeft = onBack)
             when (val u = ui) {
                 TimelineUi.Loading -> Unit
                 TimelineUi.Expired -> EmptyNote(TimelineUi.EXPIRED_TEXT, Modifier.padding(top = 80.dp))
@@ -191,7 +191,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> Unit, onExport: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var more by rememberSaveable { mutableStateOf(false) }
     // 1. 结果总览:一眼看清办没办成 + 目标 + 用时/步数/Token
     ResultSummaryCard(h, stepCount)
@@ -201,11 +201,11 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 13.dp)) {
                 val ids = h.confirmedIds
                 Text(if (ids == null) stringResource(R.string.timeline_criteria) else
-                    stringResource(R.string.chat_confirmed_goals, ids.size, h.criteria.size), style = MikaType.Label, color = c.ink3)
+                    stringResource(R.string.chat_confirmed_goals, ids.size, h.criteria.size), style = IYoungType.Label, color = c.ink3)
                 h.criteria.forEachIndexed { i, text ->
                     Text(
                         if (ids != null) "${if (i + 1 in ids) "✓" else "○"}  $text" else if (h.criteria.size > 1) "${i + 1}. $text" else text, Modifier.padding(top = 4.dp),
-                        style = MikaType.Caption, color = c.ink2,
+                        style = IYoungType.Caption, color = c.ink2,
                     )
                 }
             }
@@ -237,7 +237,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
                 ListRow(null, stringResource(R.string.timeline_memory_used)) { RowValue(trPlural(R.plurals.items, h.usedMemory.size)) }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                     h.usedMemory.forEach { memory ->
-                        Text("· $memory", Modifier.padding(top = 3.dp), style = MikaType.Hint, color = c.ink2)
+                        Text("· $memory", Modifier.padding(top = 3.dp), style = IYoungType.Hint, color = c.ink2)
                     }
                 }
             }
@@ -246,7 +246,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             Text(
                 stringResource(R.string.timeline_timing_note),
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
-                style = MikaType.Hint, color = c.ink3,
+                style = IYoungType.Hint, color = c.ink3,
             )
         }
     }
@@ -255,11 +255,11 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
 /** 结果总览卡:左边圆形状态图标 + 结局一句 + 目标,下面分隔线和用时/步数/Token 三栏,一眼看清办没办成。 */
 @Composable
 private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val icon = when (h.outcomeTone) {
-        TileTone.Ok -> MikaIcons.Check
-        TileTone.Bad -> MikaIcons.Close
-        else -> MikaIcons.Info
+        TileTone.Ok -> IYoungIcons.Check
+        TileTone.Bad -> IYoungIcons.Close
+        else -> IYoungIcons.Info
     }
     val title = if (h.running) stringResource(R.string.timeline_running) else h.outcome
     GroupCard {
@@ -273,10 +273,10 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
                 Icon(icon, null, Modifier.size(20.dp), tint = fg)
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = MikaType.BodyStrong, color = c.ink)
+                Text(title, style = IYoungType.BodyStrong, color = c.ink)
                 if (h.goal.isNotBlank()) Text(
                     MarkdownModel.toPlainText(h.goal), Modifier.padding(top = 2.dp),
-                    style = MikaType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = IYoungType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -291,17 +291,17 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
 
 @Composable
 private fun RowScope.SummaryStat(label: String, value: String) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.weight(1f)) {
-        Text(label, style = MikaType.Hint, color = c.ink3)
-        Text(value, Modifier.padding(top = 2.dp), style = MikaType.BodyStrong, color = c.ink, maxLines = 1)
+        Text(label, style = IYoungType.Hint, color = c.ink3)
+        Text(value, Modifier.padding(top = 2.dp), style = IYoungType.BodyStrong, color = c.ink, maxLines = 1)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunTimelineViewModel) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var open by rememberSaveable(s.step) { mutableStateOf(false) }
     val shot = s.screenshotId
     val failed = s.result?.startsWith(stringResource(R.string.result_error_prefix)) == true
@@ -326,10 +326,10 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     ) {
         Column(Modifier.fillMaxWidth().padding(end = 16.dp, top = 11.dp, bottom = 11.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.step_number, s.step), style = MikaType.Label, color = c.ink3)
+                Text(stringResource(R.string.step_number, s.step), style = IYoungType.Label, color = c.ink3)
                 Text(
                     title, Modifier.weight(1f).padding(start = 8.dp),
-                    style = MikaType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = IYoungType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 if (showResult) s.result?.let { result ->
                     val (bg, fg) = when {
@@ -338,23 +338,23 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                         else -> c.neutralSoft to c.ink2
                     }
                     Text(
-                        result, Modifier.padding(start = 8.dp).widthIn(max = 120.dp).background(bg, MikaShapes.Pill).padding(horizontal = 8.dp, vertical = 2.dp),
-                        style = MikaType.Hint, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        result, Modifier.padding(start = 8.dp).widthIn(max = 120.dp).background(bg, IYoungShapes.Pill).padding(horizontal = 8.dp, vertical = 2.dp),
+                        style = IYoungType.Hint, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (hasMore) Icon(MikaIcons.Chevron, null, Modifier.size(16.dp).padding(start = 2.dp), tint = c.ink3)
+                if (hasMore) Icon(IYoungIcons.Chevron, null, Modifier.size(16.dp).padding(start = 2.dp), tint = c.ink3)
             }
-            Text(RunTimelineViewModel.timingLabel(s.timing), Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
+            Text(RunTimelineViewModel.timingLabel(s.timing), Modifier.padding(top = 2.dp), style = IYoungType.Hint, color = c.ink3)
             if (open && hasMore) {
                 if (s.said.isNotEmpty()) {
-                    MarkdownText(s.said, MikaType.Caption.copy(color = c.ink2), Modifier.padding(top = 9.dp))
+                    MarkdownText(s.said, IYoungType.Caption.copy(color = c.ink2), Modifier.padding(top = 9.dp))
                 }
                 s.activities.forEach { a ->
                     val action = if (a.count > 1) trPlural(R.plurals.timeline_viewed_times, a.count) else a.label
                     val effect = ChatCopy.effectLabel(a.effect)
                     Text(
                         listOfNotNull(action, a.target?.takeIf(String::isNotBlank), effect.takeIf(String::isNotBlank)).joinToString(" · "),
-                        Modifier.padding(top = 3.dp), style = MikaType.Caption, color = c.ink2,
+                        Modifier.padding(top = 3.dp), style = IYoungType.Caption, color = c.ink2,
                     )
                 }
                 if (s.tags.isNotEmpty()) {
@@ -380,15 +380,15 @@ private fun packageLabel(context: android.content.Context, detail: String): Stri
 
 @Composable
 private fun TagChip(t: Tag) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val (bg, fg) = when (t.tone) {
         TagTone.Ok -> c.okSoft to c.ok
         TagTone.Warn -> c.warnSoft to c.warn
         TagTone.Bad -> c.badSoft to c.bad
     }
     Text(
-        t.text, Modifier.background(bg, MikaShapes.Pill).padding(horizontal = 8.dp, vertical = 2.dp),
-        style = MikaType.Hint, fontWeight = FontWeight.SemiBold, color = fg,
+        t.text, Modifier.background(bg, IYoungShapes.Pill).padding(horizontal = 8.dp, vertical = 2.dp),
+        style = IYoungType.Hint, fontWeight = FontWeight.SemiBold, color = fg,
     )
 }
 
@@ -398,11 +398,11 @@ private fun Shot(vm: RunTimelineViewModel, id: Int, step: Int) {
     val image by produceState<ImageBitmap?>(null, id) {
         value = withContext(Dispatchers.IO) { vm.screen(id)?.let { BitmapFactory.decodeFile(it.path) }?.asImageBitmap() }
     }
-    val shape = MikaShapes.Chip
+    val shape = IYoungShapes.Chip
     image?.let {
         Image(
             it, stringResource(R.string.timeline_step_screen, step),
-            Modifier.padding(top = 8.dp).widthIn(max = 220.dp).clip(shape).background(MikaTheme.colors.fill, shape),
+            Modifier.padding(top = 8.dp).widthIn(max = 220.dp).clip(shape).background(IYoungTheme.colors.fill, shape),
             contentScale = ContentScale.FillWidth,
         )
     }

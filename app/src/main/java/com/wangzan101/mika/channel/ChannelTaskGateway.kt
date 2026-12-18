@@ -1,7 +1,7 @@
 package com.wangzan101.mika.channel
 
 import android.content.Context
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.ChannelGateway
@@ -16,7 +16,7 @@ import com.wangzan101.mika.task.replyStopped
  * 和应用的任务状态。各渠道只交出自己的 [Channel] 和主人身份,不再各写一份同样的路由。
  */
 fun channelTaskGateway(context: Context, owners: OwnerIdentity, channel: () -> Channel): ChannelGateway {
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     return ChannelGateway(
         owners,
         { threadId -> app.taskState.asking(threadId)?.activeAsk },

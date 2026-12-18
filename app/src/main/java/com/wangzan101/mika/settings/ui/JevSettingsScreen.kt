@@ -35,12 +35,12 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.SelectChip
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -195,8 +195,8 @@ fun JevSettingsContent(
     var showKey by remember { mutableStateOf(false) }
     PageScaffold(stringResource(R.string.jev_title), onBack, Modifier.imePadding()) {
         GroupCard(note = stringResource(R.string.jev_privacy)) {
-            ListRow(MikaIcons.Route, stringResource(R.string.jev_enabled), first = true) {
-                MikaSwitch(config.enabled, { onConfig(config.copy(enabled = it)) }, Modifier.testTag("jev-enabled"), enabled = !busy)
+            ListRow(IYoungIcons.Route, stringResource(R.string.jev_enabled), first = true) {
+                IYoungSwitch(config.enabled, { onConfig(config.copy(enabled = it)) }, Modifier.testTag("jev-enabled"), enabled = !busy)
             }
         }
         GroupLabel(stringResource(R.string.jev_provider))
@@ -229,7 +229,7 @@ fun JevSettingsContent(
             FooterNote(
                 stringResource(if (aiPlatformUnsupported) R.string.jev_aiplatform_unsupported else R.string.jev_invalid),
                 Modifier.testTag("jev-invalid"),
-                color = MikaTheme.colors.warn,
+                color = IYoungTheme.colors.warn,
             )
         }
         if (keys.isNotEmpty()) {
@@ -237,13 +237,13 @@ fun JevSettingsContent(
                 rejected = rejectedKeys, onReactivate = onReactivate)
         }
         FooterNote(stringResource(R.string.jev_apply_note))
-        MikaButton(stringResource(R.string.save), onSave, Modifier.fillMaxWidth().testTag("jev-save"), enabled = canSave && !busy)
+        IYoungButton(stringResource(R.string.save), onSave, Modifier.fillMaxWidth().testTag("jev-save"), enabled = canSave && !busy)
         Spacer(Modifier.height(10.dp))
-        MikaButton(stringResource(R.string.jev_test), onTest,
+        IYoungButton(stringResource(R.string.jev_test), onTest,
             Modifier.fillMaxWidth().testTag("jev-test"), kind = ButtonKind.Secondary, enabled = canTest && !busy)
         Spacer(Modifier.height(10.dp))
         FooterNote(stringResource(R.string.jev_test_note))
         notice?.let { FooterNote(stringResource(it), Modifier.testTag("jev-result"),
-            color = if (it == R.string.jev_test_failed || it == R.string.jev_save_failed) MikaTheme.colors.warn else MikaTheme.colors.ok) }
+            color = if (it == R.string.jev_test_failed || it == R.string.jev_save_failed) IYoungTheme.colors.warn else IYoungTheme.colors.ok) }
     }
 }

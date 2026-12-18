@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.Notification
 import android.content.Context
 import android.os.Bundle
@@ -56,7 +56,7 @@ class NoticeFeedDispatcher(
     private val port: LocalMiniAppPort,
     private val extract: suspend (String) -> String?,
     private val scope: CoroutineScope,
-    /** Mika 自己的包名：自己发的通知不算。 */
+    /** iYoung 自己的包名：自己发的通知不算。 */
     private val ownPackage: String? = null,
     private val log: (String) -> Unit = {},
     private val matchBudgetMs: Long = MATCH_BUDGET_MS,
@@ -249,7 +249,7 @@ class NoticeFeedDispatcher(
                     scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
                     ownPackage = app.packageName,
                     log = { Log.i(TAG, it) },
-                    warn = { MikaLog.w(TAG, it) },
+                    warn = { IYoungLog.w(TAG, it) },
                 )
             }.also { instance = it }
         }

@@ -1,12 +1,12 @@
 package com.wangzan101.mika.cap.phone.shell
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import java.lang.reflect.Method
 
 /**
  * 按屏号唤醒一块屏所在的显示组(power group),别的组不动。两种用法:
  * - 主屏(DEFAULT_DISPLAY):解锁前点亮用户的屏,见 [DeviceUnlockInput.wake]。
- * - Mika 自己的虚拟屏(自成一组):锁屏、主屏灭时系统把这组一起放睡,InputDispatcher 把它当 non-interactive,
+ * - iYoung 自己的虚拟屏(自成一组):锁屏、主屏灭时系统把这组一起放睡,InputDispatcher 把它当 non-interactive,
  *   注入的触摸被静默丢掉;按屏报用户操作([DisplayAwake])唤不醒已经睡下的组,不带屏号的唤醒只点亮主屏。
  *   只唤醒虚拟屏这一组,主屏保持黑着。见 [DisplayAwake.beforeUse]。
  *
@@ -18,7 +18,7 @@ import java.lang.reflect.Method
 internal object DisplayWake {
     /** PowerManager.WAKE_REASON_APPLICATION(隐藏常量) */
     const val WAKE_REASON_APPLICATION = 2
-    private const val TAG = "MikaShell"
+    private const val TAG = "IYoungShell"
 
     private val SIGNATURE = arrayOf<Class<*>>(Long::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!,
         String::class.java, String::class.java, Int::class.javaPrimitiveType!!)
@@ -55,7 +55,7 @@ internal object DisplayWake {
             method.invoke(power, now, WAKE_REASON_APPLICATION, "mika:wake", opPackageName, displayId)
             true
         } catch (t: Throwable) {
-            MikaLog.w(TAG, "wakeUpWithDisplayId($displayId) failed", t)
+            IYoungLog.w(TAG, "wakeUpWithDisplayId($displayId) failed", t)
             false
         }
     }

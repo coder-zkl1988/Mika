@@ -150,7 +150,7 @@ class ChannelOutboxTest {
         assertEquals(listOf("stop:thread", "stop:thread"), events)
         assertEquals(listOf("m1", "m2"), channel.acknowledged)
 
-        // 明确回复 Mika 的提问时仍是回答;句子里带「停止」的普通消息照常开任务
+        // 明确回复 iYoung 的提问时仍是回答;句子里带「停止」的普通消息照常开任务
         events.clear()
         channel.receive(ChannelInput.Text(peer, "m3", "停止", replyToAskId = "a1"))
         ask = null

@@ -1,6 +1,6 @@
 package com.wangzan101.mika.voice.cascade
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.frontdesk.DeskBackground
@@ -111,7 +111,7 @@ class CascadeEngine(private val context: Context, private val environment: Voice
         background: DeskBackground?,
         judge: ChatModel?,
         recordRequest: Boolean,
-    ): LlmBrain = LlmBrain(think, system, tools, background = background, log = { MikaLog.w(TAG, it) }, recordRequest = recordRequest,
+    ): LlmBrain = LlmBrain(think, system, tools, background = background, log = { IYoungLog.w(TAG, it) }, recordRequest = recordRequest,
         judge = judge ?: think)
 
     /** The first thing missing, or null when a standard call can start. Reads no secrets. */
@@ -183,7 +183,7 @@ class CascadeEngine(private val context: Context, private val environment: Voice
             silenceMs = (if (use == CallUse.Phone) minOf(s.silenceMs, PHONE_SILENCE_MS) else s.silenceMs)
                 .coerceIn(VoiceSelections.MIN_SILENCE_MS, VoiceSelections.MAX_SILENCE_MS),
             bargeIn = s.bargeIn,
-            // 运营商电话会把 Mika 自己的声音晚一点传回来:真正播完(播放端回报进度)后这段时间内的声音仍按 Mika 在说判断,
+            // 运营商电话会把 iYoung 自己的声音晚一点传回来:真正播完(播放端回报进度)后这段时间内的声音仍按 iYoung 在说判断,
             // 再过 [PHONE_STRICT_TAIL_MS] 只认更响、更长的声音(开口门槛放低后,迟到的回声更容易被当成对方开口)
             echoTailMs = if (use == CallUse.Phone) PHONE_ECHO_TAIL_MS else 0L,
             strictTailMs = if (use == CallUse.Phone) PHONE_STRICT_TAIL_MS else 0L,
@@ -219,11 +219,11 @@ class CascadeEngine(private val context: Context, private val environment: Voice
     }
 
     internal companion object {
-        const val TAG = "MikaCascade"
+        const val TAG = "IYoungCascade"
         /**
          * 线路回声晚到的量。播放进度到的是本机播放轨,声音还要经基带编码、网络到对方(对方话机或网络里的二四线转换处反射)再回来:
          * 移动网络单程口到耳延迟常在 150–250ms(ITU-T G.114 建议单程不超过 150ms),往返 300–500ms,
-         * 再加下行录音缓冲和进度回报的间隔(约 100ms),取 600ms。对方在 Mika 说完 600ms 后开口不受影响。
+         * 再加下行录音缓冲和进度回报的间隔(约 100ms),取 600ms。对方在 iYoung 说完 600ms 后开口不受影响。
          */
         const val PHONE_ECHO_TAIL_MS = 600L
         /**

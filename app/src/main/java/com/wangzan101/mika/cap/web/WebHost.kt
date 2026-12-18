@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Bitmap
@@ -76,7 +76,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
                     addedWindow = it
                 }
                 if (box == null) {
-                    MikaLog.w(TAG, "web tabs run detached: pages may not fully render")
+                    IYoungLog.w(TAG, "web tabs run detached: pages may not fully render")
                     box = FrameLayout(context).apply { layoutParams = ViewGroup.LayoutParams(width, height) }
                 }
                 virtualDisplay = vd
@@ -107,7 +107,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
                 presentation = p
                 c
             } catch (e: Exception) {
-                MikaLog.w(TAG, "Presentation on private display failed, trying WindowManager", e)
+                IYoungLog.w(TAG, "Presentation on private display failed, trying WindowManager", e)
                 runCatching { p?.dismiss() }
                 null
             }
@@ -132,7 +132,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
                 windowManager = wm
                 c
             } catch (e: Exception) {
-                MikaLog.w(TAG, "WindowManager on private display failed, falling back to detached WebView", e)
+                IYoungLog.w(TAG, "WindowManager on private display failed, falling back to detached WebView", e)
                 null
             }
         }
@@ -167,7 +167,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
                     frameHandler.postDelayed(::copyPending, wait)
                 }
             } catch (e: Throwable) {
-                MikaLog.w(TAG, "frame acquire failed", e)
+                IYoungLog.w(TAG, "frame acquire failed", e)
             }
         }
 
@@ -189,7 +189,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
                 }
                 lastCopyAt = SystemClock.uptimeMillis()
             } catch (e: Throwable) {
-                MikaLog.w(TAG, "frame copy failed", e)
+                IYoungLog.w(TAG, "frame copy failed", e)
             } finally {
                 image.close()
             }
@@ -264,7 +264,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         return try {
             Layer(phoneWidth, phoneHeight, phoneDpi, PHONE_NAME).also { phone = it }
         } catch (e: Throwable) {
-            MikaLog.w(TAG, "phone-size web display failed; mobile pages use the desktop-size display", e)
+            IYoungLog.w(TAG, "phone-size web display failed; mobile pages use the desktop-size display", e)
             phoneFailed = true
             null
         }
@@ -276,7 +276,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         return try {
             Layer(DesktopProfile.HOST_WIDTH, DesktopProfile.HOST_HEIGHT, DesktopProfile.HOST_DPI, "mika-web-desktop").also { desktop = it }
         } catch (e: Throwable) {
-            MikaLog.w(TAG, "desktop-size web display failed; desktop pages use the phone-size display", e)
+            IYoungLog.w(TAG, "desktop-size web display failed; desktop pages use the phone-size display", e)
             desktopFailed = true
             null
         }
@@ -323,7 +323,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
     private fun checkMain() = check(Looper.myLooper() == Looper.getMainLooper()) { "WebHost must be used on the main thread" }
 
     companion object {
-        private const val TAG = "MikaWebHost"
+        private const val TAG = "IYoungWebHost"
         private const val FRAME_INTERVAL_MS = 100L
         private const val PHONE_NAME = "mika-web"
 

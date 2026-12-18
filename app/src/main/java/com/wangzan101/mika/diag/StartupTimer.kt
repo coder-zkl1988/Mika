@@ -1,7 +1,7 @@
 package com.wangzan101.mika.diag
 
 /**
- * 冷启动度量:[com.wangzan101.mika.MikaApp.onCreate] 主线程上的每一步记一次耗时,结束时留一份 [StartupReport]
+ * 冷启动度量:[com.wangzan101.mika.IYoungApp.onCreate] 主线程上的每一步记一次耗时,结束时留一份 [StartupReport]
  * 给诊断信息(总耗时和最慢的几步)。只量不改:哪一步该挪到后台,等有了真机上的数据再定。
  *
  * [nanoTime] 是计时用的时钟,测试换成可控的。

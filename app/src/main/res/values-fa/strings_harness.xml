@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">ورود با حساب سازمانی</string>
+    <string name="harness_scope">برای استفاده از مدل‌های سازمان با مرورگر وارد شوید. پیام‌ها و پیوست‌های اصلی تا ۲۰۰ مگابایت برای هر فایل در گفتگوهای جدید همگام می‌شوند. گفتگوهای گذشته را جداگانه انتخاب کنید.</string>
+    <string name="harness_server">سرور سازمان</string>
+    <string name="harness_models">مدل‌های سازمان</string>
+    <string name="harness_no_models">مدلی برای این حساب در دسترس نیست.</string>
+    <string name="harness_vision">تصویر</string>
+    <string name="harness_no_tools">بدون ابزار</string>
+    <string name="harness_address_error">نشانی HTTPS بدون مسیر وارد کنید.</string>
+    <string name="harness_version_error">سرور از ورود سازمانی پشتیبانی نمی‌کند.</string>
+    <string name="harness_denied">ورود انجام نشد. دوباره تلاش کنید.</string>
+    <string name="harness_storage">ذخیره اطلاعات حساب ممکن نیست.</string>
+    <string name="harness_unavailable">شبکه را بررسی و دوباره تلاش کنید.</string>
+    <string name="harness_logout_notice">مدل‌های سازمان و سابقه همگام‌شده پنهان می‌شوند. گفتگوهای اصلی دستگاه باقی می‌مانند.</string>
+    <string name="harness_logout_unconfirmed">از این گوشی خارج شدید. خروج از سرور تأیید نشد.</string>
+</resources>

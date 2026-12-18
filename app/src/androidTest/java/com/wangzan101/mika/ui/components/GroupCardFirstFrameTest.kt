@@ -10,8 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +27,7 @@ class GroupCardFirstFrameTest {
 
     private fun firstFrame(content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
-        compose.setContent { MikaTheme { PlainListTheme { Column { content() } } } }
+        compose.setContent { IYoungTheme { PlainListTheme { Column { content() } } } }
     }
 
     /** 标题离卡片左边多远:有图标 60dp,没有 16dp。 */
@@ -42,14 +42,14 @@ class GroupCardFirstFrameTest {
         firstFrame {
             // 有的行有图标有的没有
             GroupCard(Modifier.testTag("mixed")) {
-                ListRow(MikaIcons.Info, "mixed-a", first = true)
+                ListRow(IYoungIcons.Info, "mixed-a", first = true)
                 ListRow(null, "mixed-b")
             }
             // 同一个图标出现三次
             GroupCard(Modifier.testTag("repeated")) {
-                ListRow(MikaIcons.Info, "rep-a", first = true)
-                ListRow(MikaIcons.Info, "rep-b")
-                ListRow(MikaIcons.Info, "rep-c")
+                ListRow(IYoungIcons.Info, "rep-a", first = true)
+                ListRow(IYoungIcons.Info, "rep-b")
+                ListRow(IYoungIcons.Info, "rep-c")
             }
         }
         listOf("mixed" to "mixed-a", "mixed" to "mixed-b", "repeated" to "rep-a", "repeated" to "rep-c").forEach { (card, title) ->
@@ -61,9 +61,9 @@ class GroupCardFirstFrameTest {
     fun iconsThatHelpAreShownOnFirstFrame() {
         firstFrame {
             GroupCard(Modifier.testTag("distinct")) {
-                ListRow(MikaIcons.Info, "dist-a", first = true)
-                ListRow(MikaIcons.Check, "dist-b")
-                ListRow(MikaIcons.Info, "dist-c")
+                ListRow(IYoungIcons.Info, "dist-a", first = true)
+                ListRow(IYoungIcons.Check, "dist-b")
+                ListRow(IYoungIcons.Info, "dist-c")
             }
         }
         listOf("dist-a", "dist-b", "dist-c").forEach { title ->

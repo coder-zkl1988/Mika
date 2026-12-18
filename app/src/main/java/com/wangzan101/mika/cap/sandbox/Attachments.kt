@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.sandbox
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.workspace.SandboxTree
 import android.content.Context
 import android.net.Uri
@@ -49,7 +49,7 @@ object Attachments {
     const val MIN_FREE = 500L shl 20
     private const val CHECK_EVERY = 16L shl 20
     private const val MAX_NAME = 120
-    private const val TAG = "MikaAttachments"
+    private const val TAG = "IYoungAttachments"
 
     /** 去掉路径分隔符、控制字符和格式字符,保留中文与空格,不超过 120 字;什么都不剩时叫 attachment。 */
     fun safeName(display: String): String {
@@ -102,7 +102,7 @@ object Attachments {
             }
         }
         val result = importBatch(workspace, gate, sources, freeBytes, workspaceBytes, limits, logFailure = { base, e ->
-            MikaLog.w(TAG, "Attachment import failed for \"$base\" (${e.javaClass.simpleName}: ${e.message})")
+            IYoungLog.w(TAG, "Attachment import failed for \"$base\" (${e.javaClass.simpleName}: ${e.message})")
         })
         result.copy(discard = { tree.shared { withContext(Dispatchers.IO) { result.discard() } } })
     } }

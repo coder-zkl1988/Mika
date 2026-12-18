@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.sandbox
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.net.ConnectivityManager
 import com.wangzan101.mika.cap.OutputCollector
@@ -92,7 +92,7 @@ internal class ShareQuota(private val maxFiles: Int = SHARE_MAX_FILES, private v
 
 /**
  * 启动沙箱进程的专用线程,进程存活期间一直在。启动器设了 PR_SET_PDEATHSIG,
- * 它跟的是 fork 出它的那个线程:线程池回收空闲线程时,那条线程起的命令会被当成「Mika 死了」而杀掉。
+ * 它跟的是 fork 出它的那个线程:线程池回收空闲线程时,那条线程起的命令会被当成「iYoung 死了」而杀掉。
  * 协程调度器把 start() 的异常交回调用方,线程本身不会因异常退出。
  */
 private val launcherThread = Executors.newSingleThreadExecutor { r -> Thread(r, "mika-sandbox-launcher").apply { isDaemon = true } }
@@ -106,9 +106,9 @@ class AndroidSandbox internal constructor(
     /** 每次运行开一个桥会话;JVM 测试里没有安卓套接字,传 false。 */
     private val bridges: Boolean = false,
     private val version: String = "",
-    /** 存到「下载/Mika」:(已过关口核实的文件, 保存名) → 导出的文件;为空时不能导出。 */
+    /** 存到「下载/iYoung」:(已过关口核实的文件, 保存名) → 导出的文件;为空时不能导出。 */
     private val exporter: (suspend (GatedFile, String) -> SharedFile)? = null,
-    /** 放进对话:(已过关口核实的文件, 保存名) → 对话里的文件;为空(没有对话)时交文件一律存到「下载/Mika」。 */
+    /** 放进对话:(已过关口核实的文件, 保存名) → 对话里的文件;为空(没有对话)时交文件一律存到「下载/iYoung」。 */
     private val keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
     /** 导出成功后告诉任务(文件卡片)。 */
     private val onShared: (SharedFile) -> Unit = {},
@@ -132,7 +132,7 @@ class AndroidSandbox internal constructor(
 ) : SandboxPort {
     override val tree get() = dirs.tree
 
-    /** [keeper] 把交给用户的文件放进任务所在的对话;不给时存到「下载/Mika」。 */
+    /** [keeper] 把交给用户的文件放进任务所在的对话;不给时存到「下载/iYoung」。 */
     constructor(
         context: Context, state: SandboxState,
         keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
@@ -148,7 +148,7 @@ class AndroidSandbox internal constructor(
         proxy = { NetProxyStore.get(context).get() },
         clientScript = { context.assets.open("sandbox/mika").use { it.readBytes() } },
         folderFiles = GrantedFolderFiles(context.applicationContext),
-        workspaceEnv = { ws -> (context.applicationContext as? com.wangzan101.mika.MikaApp)?.workspaceEnv(ws).orEmpty() },
+        workspaceEnv = { ws -> (context.applicationContext as? com.wangzan101.mika.IYoungApp)?.workspaceEnv(ws).orEmpty() },
     )
 
     override fun workspaceMaxBytes(): Long =
@@ -379,7 +379,7 @@ class AndroidSandbox internal constructor(
 
     /**
      * [file] 已由 ShareRules 按工作区检查过;导出时经关口打开一次(根目录是它所在的那个工作区),额度按句柄上的大小算,
-     * 复制也从这个句柄读。意外的错误只记在 Mika 这边,交出去的只有错误码和一句话,不带 Mika 的私有路径。
+     * 复制也从这个句柄读。意外的错误只记在 iYoung 这边,交出去的只有错误码和一句话,不带 iYoung 的私有路径。
      */
     override suspend fun share(file: File, name: String, download: Boolean): String {
         val keep = keeper.takeIf { !download }
@@ -406,7 +406,7 @@ class AndroidSandbox internal constructor(
         is CancellationException, is SandboxError -> e
         is FileTooLarge -> SandboxError("file_too_large", "At most ${ShareRules.MAX_BYTES shr 20} MB can be shared.", recoverable = true)
         is Exception -> {
-            MikaLog.w(TAG, "export to Downloads failed", e)
+            IYoungLog.w(TAG, "export to Downloads failed", e)
             SandboxError("share_failed", "Saving to Downloads failed.", recoverable = true)
         }
         else -> e
@@ -467,7 +467,7 @@ class AndroidSandbox internal constructor(
     }
 
     override suspend fun prepare() {
-        try { sync() } catch (e: CancellationException) { throw e } catch (e: Exception) { MikaLog.w(TAG, "skill sync failed", e) }
+        try { sync() } catch (e: CancellationException) { throw e } catch (e: Exception) { IYoungLog.w(TAG, "skill sync failed", e) }
     }
 
     private val bundledClient: ByteArray? by lazy(clientScript)
@@ -496,7 +496,7 @@ class AndroidSandbox internal constructor(
         onProgress = onProgress,
         onShare = { path, name ->
             val (f, n) = withContext(Dispatchers.IO) { ShareRules.check(this@AndroidSandbox, workspace, path, name) }
-            // `mika share` 照旧存到「下载/Mika」(脚本和技能按这个写的)
+            // `mika share` 照旧存到「下载/iYoung」(脚本和技能按这个写的)
             share(f, n, download = true)
         },
         info = {
@@ -597,7 +597,7 @@ class AndroidSandbox internal constructor(
     }
 }
 
-/** 沙箱进程的 ProcessBuilder:环境变量只用 [env](不继承 Mika 的);[mergeStderr] 为真时标准错误并进标准输出。 */
+/** 沙箱进程的 ProcessBuilder:环境变量只用 [env](不继承 iYoung 的);[mergeStderr] 为真时标准错误并进标准输出。 */
 private fun sandboxProcess(cmd: List<String>, env: Map<String, String>, mergeStderr: Boolean): ProcessBuilder =
     ProcessBuilder(cmd).redirectErrorStream(mergeStderr).apply {
         environment().clear()

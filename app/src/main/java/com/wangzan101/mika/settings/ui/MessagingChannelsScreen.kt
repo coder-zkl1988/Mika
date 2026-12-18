@@ -22,7 +22,7 @@ import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.wechat.ui.WechatEntryStatus
 
 /**
@@ -54,7 +54,7 @@ internal fun MessagingChannelsScreen(
         GroupLabel(stringResource(R.string.messaging_channels_section))
         GroupCard {
             ListRow(
-                MikaIcons.Chats,
+                IYoungIcons.Chats,
                 stringResource(R.string.wechat_title),
                 subtitle = stringResource(R.string.messaging_wechat_subtitle),
                 first = true,
@@ -64,7 +64,7 @@ internal fun MessagingChannelsScreen(
                 RowChevron()
             }
             ListRow(
-                MikaIcons.Message,
+                IYoungIcons.Message,
                 stringResource(R.string.telegram_title),
                 subtitle = stringResource(R.string.messaging_telegram_subtitle),
                 onClick = onOpenTelegram,
@@ -74,7 +74,7 @@ internal fun MessagingChannelsScreen(
             }
             if (discord != null) {
                 ListRow(
-                    MikaIcons.Message,
+                    IYoungIcons.Message,
                     stringResource(R.string.discord_title),
                     subtitle = stringResource(R.string.discord_entry_subtitle),
                     onClick = onOpenDiscord,
@@ -85,7 +85,7 @@ internal fun MessagingChannelsScreen(
             }
             if (slack != null) {
                 ListRow(
-                    MikaIcons.Message,
+                    IYoungIcons.Message,
                     stringResource(R.string.slack_title),
                     subtitle = stringResource(R.string.slack_entry_subtitle),
                     onClick = onOpenSlack,

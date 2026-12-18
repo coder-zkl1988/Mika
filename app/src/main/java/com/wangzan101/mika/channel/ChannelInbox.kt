@@ -56,7 +56,7 @@ class ChannelInbox(
         askId.takeUnless { !quotesMessage && ChannelCommands.isStop(text) }
 
     /**
-     * Mika 收不了的消息:带了文件、语音、视频这类不是图片的附件,或者既没字也没图(贴纸、位置……)。
+     * iYoung 收不了的消息:带了文件、语音、视频这类不是图片的附件,或者既没字也没图(贴纸、位置……)。
      * [text] 是渠道拼好的提示词正文(含引用);[hasImages] 带不带图片(引用里的图也算,只用来判断有没有内容);
      * [otherAttachments] 带不带别的附件。
      */

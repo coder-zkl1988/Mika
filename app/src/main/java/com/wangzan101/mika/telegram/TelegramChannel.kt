@@ -219,7 +219,7 @@ class TelegramChannel(
                 body = userText
             }
             "group", "supergroup" -> {
-                // 群里只认 @Mika 或回复 Mika 的消息;别的消息不落盘、不回话
+                // 群里只认 @iYoung 或回复 iYoung 的消息;别的消息不落盘、不回话
                 body = ChannelGroupMentions.extractTelegramGroupText(userText, account.botUsername,
                     isReplyToBot = parts.any { it.replyToMessage?.from?.id == account.botId }) ?: return true
                 if (ChannelGroupMentions.isBareMention(body,
@@ -305,7 +305,7 @@ class TelegramChannel(
         return true
     }
 
-    /** [body] 是去掉群里的 @Mika 之后的那段;引用了别人的消息时把那段接在后面。 */
+    /** [body] 是去掉群里的 @iYoung 之后的那段;引用了别人的消息时把那段接在后面。 */
     private fun composePromptText(body: String, quoted: String?): String =
         if (quoted.isNullOrBlank()) body else if (body.isBlank()) quoted else "$body\n\n[Quoted: $quoted]"
 
@@ -345,7 +345,7 @@ class TelegramChannel(
 
     companion object {
         const val ID = "telegram"
-        private const val TAG = "MikaTelegram"
+        private const val TAG = "IYoungTelegram"
         /** 相册的几条几乎同时到，稍等后再看有没有余下的几张。 */
         private const val ALBUM_SETTLE_MS = 500L
         /** 最多再看几次:余下的几张一直不来时也别把这一轮拖太久。 */

@@ -45,7 +45,7 @@ object SkillRedactor {
 
     /**
      * 长的先换,免得短值把长值拆开;纯数字只换整段数字(「12」不动「12306」)。
-     * 按原字找、在带标记的字里换([PageValues.replace]):占位符是 Mika 自己的字,别的页面值照样标着。
+     * 按原字找、在带标记的字里换([PageValues.replace]):占位符是 iYoung 自己的字,别的页面值照样标着。
      */
     fun redact(md: String, literals: Set<String>): String {
         var out = NumberText.collapse(md)

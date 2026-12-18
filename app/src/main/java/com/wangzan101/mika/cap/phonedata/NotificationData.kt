@@ -2,7 +2,7 @@ package com.wangzan101.mika.cap.phonedata
 
 import android.app.Notification
 import android.content.Context
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -17,7 +17,7 @@ internal class NotificationData(private val context: Context, private val shell:
         val q = args.s("query")
         val pkg = args.s("key")
         val limit = args.limit(50)
-        val active = runCatching { (context.applicationContext as MikaApp).proactive.activeNotifications() }.getOrNull()
+        val active = runCatching { (context.applicationContext as IYoungApp).proactive.activeNotifications() }.getOrNull()
         if (active != null) {
             val items = active.asSequence()
                 .filter { pkg == null || it.packageName == pkg }
@@ -38,7 +38,7 @@ internal class NotificationData(private val context: Context, private val shell:
         }
         val out = shell.run("dumpsys notification --noredact")?.takeIf { it.first == 0 }?.second
             ?: return failResult("notifications_unavailable",
-                "Mika has no notification access and the built-in helper is not running. Pull down the notification shade on screen instead.")
+                "iYoung has no notification access and the built-in helper is not running. Pull down the notification shade on screen instead.")
         // dumpsys 的格式各家不一:按 NotificationRecord 切段,只挑包名、标题、正文几行
         val items = out.split("NotificationRecord(").drop(1).mapNotNull { block ->
             val p = Regex("pkg=(\\S+)").find(block)?.groupValues?.get(1) ?: return@mapNotNull null

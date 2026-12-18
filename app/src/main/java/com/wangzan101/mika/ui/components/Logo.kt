@@ -1,9 +1,28 @@
 package com.wangzan101.mika.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -33,11 +52,11 @@ import com.wangzan101.mika.ui.theme.LogoImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Mika 的标志:圆角方块里的图标画。圆角默认按边长的 0.28(36dp 约 10,76dp 约 22)。用户换过 logo 就画用户的图。 */
+/** iYoung 的标志:圆角方块里的图标画。圆角默认按边长的 0.28(36dp 约 10,76dp 约 22)。用户换过 logo 就画用户的图。 */
 @Composable
-fun MikaLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f, shape: Shape = RoundedCornerShape(corner)) {
+fun IYoungLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f, shape: Shape = RoundedCornerShape(corner)) {
     Image(
-        rememberMikaLogoPainter(), contentDescription = null,
+        rememberIYoungLogoPainter(), contentDescription = null,
         modifier.size(size).clip(shape),
         contentScale = ContentScale.Crop,
     )
@@ -45,16 +64,24 @@ fun MikaLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f,
 
 /** 此刻的 logo:用户在设置里换过就是那张图,否则是原 logo。换图或恢复默认时当场跟着变。关于页不用它,始终原 logo。 */
 @Composable
-fun rememberMikaLogoPainter(): Painter {
+internal fun rememberCustomLogoPainter(): Painter? {
     val context = LocalContext.current
     val flags = remember(context) { FeatureFlags.get(context) }
     val version by remember(flags) { flags.logoVersionChanges() }.collectAsState(flags.logoVersion())
     val image by produceState(LogoImage.cachedFor(version), version) {
         value = withContext(Dispatchers.IO) { LogoImage.load(context, version) }
     }
-    val fallback = painterResource(R.drawable.mika_launcher_art)
-    val custom = image ?: return fallback
-    return remember(custom) { BitmapPainter(custom) }
+    return remember(image) { image?.let { BitmapPainter(it) } }
+}
+
+@Composable
+fun rememberIYoungLogoPainter(bare: Boolean = false): Painter {
+    val custom = rememberCustomLogoPainter()
+    return custom ?: painterResource(when {
+        !bare -> R.drawable.iyoung_launcher_art
+        IYoungTheme.colors.isDark -> R.drawable.iyoung_mark_dark
+        else -> R.drawable.iyoung_mark_light
+    })
 }
 
 /**
@@ -77,5 +104,68 @@ object SquircleShape : Shape {
         }
         path.close()
         return Outline.Generic(path)
+    }
+}
+
+/** Only the dot uses the light green. Text and primary actions follow the Harness ink palette. */
+internal val HarnessLime = Color(0xFFA9EA6A)
+
+@Composable
+fun IYoungMark(size: Dp, modifier: Modifier = Modifier) {
+    Image(
+        rememberIYoungLogoPainter(bare = true), contentDescription = null,
+        modifier.size(size).clip(SquircleShape), contentScale = ContentScale.Crop,
+    )
+}
+
+/** Keep the title optically centered, with room below the baseline for the g. */
+@Composable
+fun IYoungTitle(modifier: Modifier = Modifier) {
+    val height = with(LocalDensity.current) { (IYoungType.Title.fontSize.toDp() * (20f / 17f)).coerceAtMost(25.dp) }
+    val title = painterResource(R.drawable.iyoung_title)
+    Image(
+        title,
+        contentDescription = stringResource(R.string.iyoung_name),
+        modifier = modifier.height(height).aspectRatio(title.intrinsicSize.width / title.intrinsicSize.height),
+        colorFilter = ColorFilter.tint(IYoungTheme.colors.ink),
+    )
+}
+
+/** Expose the complete name as one accessible label in every layout direction. */
+@Composable
+fun IYoungWordmark(modifier: Modifier = Modifier, large: Boolean = false, drawer: Boolean = false) {
+    val c = IYoungTheme.colors
+    val name = if (drawer) "SoYoung" else stringResource(R.string.iyoung_name)
+    val badge = stringResource(R.string.harness_badge)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier.clearAndSetSemantics { contentDescription = "$name $badge" },
+            verticalAlignment = Alignment.Top,
+        ) {
+            val size = if (large) 44.dp else 30.dp
+            if (large) {
+                Image(
+                    painterResource(if (c.isDark) R.drawable.iyoung_mark_dark else R.drawable.iyoung_mark_light),
+                    contentDescription = null, modifier = Modifier.size(size),
+                )
+            } else IYoungMark(size)
+            // The top 32 units of the 40-unit wordmark align capital Y with the mark.
+            // Resolve the mark to pixels first, so fractional densities share one baseline.
+            val fullHeight = with(LocalDensity.current) { (size.roundToPx() * 1.25f).toDp() }
+            val young = painterResource(if (drawer) R.drawable.soyoung_letters else R.drawable.iyoung_letters)
+            Image(
+                young, contentDescription = if (drawer) name else stringResource(R.string.iyoung_wordmark_suffix),
+                modifier = Modifier.height(fullHeight).aspectRatio(young.intrinsicSize.width / young.intrinsicSize.height),
+                contentScale = ContentScale.FillHeight,
+                colorFilter = if (c.isDark) ColorFilter.tint(Color(0xFFF7F7F7)) else null,
+            )
+            Box(Modifier.height(if (drawer) fullHeight else size).padding(start = if (large) 9.dp else 7.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    badge,
+                    Modifier.background(c.ink, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 2.dp),
+                    style = IYoungType.Badge, color = c.surface, maxLines = 1,
+                )
+            }
+        }
     }
 }

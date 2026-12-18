@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">ماسقەدەملەنگەن سۆھبەتلەر</string>
+    <string name="harness_choose">يەرلىك سۆھبەت تاللاڭ</string>
+    <string name="harness_select_notice">بۇ سۆھبەت ۋە قوشۇمچىلارنى ئوخشاش ھېساباتتىكى ئۈسكۈنىلەرگە ماسقەدەملەيدۇ. ئەسلى نۇسخا ساقلىنىدۇ.</string>
+    <string name="harness_empty">يېڭى كارخانا سۆھبەتلىرى ۋە تاللانغان كونا سۆھبەتلەر بۇ يەردە كۆرۈنىدۇ.</string>
+    <string name="harness_sync">ماسقەدەملەش</string>
+    <string name="harness_pending">ساقلاۋاتىدۇ</string>
+    <string name="harness_remove">بۇلۇت نۇسخىسىنى ئۆچۈرۈش</string>
+    <string name="harness_remove_notice">بۇلۇت ۋە غەملەكتىكى سۆھبەت بىلەن قوشۇمچىلار ئۆچۈرۈلىدۇ. ئەسلى سۆھبەت ۋە ئايرىم ساقلانغان ھۆججەت قالىدۇ.</string>
+    <string name="harness_sync_error">تور ۋە ئەسلى ھۆججەتنى تەكشۈرۈپ يېڭىلاڭ.</string>
+    <string name="harness_history_disabled">مۇلازىمىتېر قوللىمايدۇ.</string>
+    <string name="harness_file_error">ھۆججەتنى ئاچقىلى ياكى ساقلىغىلى بولمىدى.</string>
+    <string name="harness_download_help">ھۆججەتنى چېكىپ چۈشۈرگەندىن كېيىن تورسىزمۇ كۆرەلەيسىز. چۈشۈرۈش كۇنۇپكىسى بىلەن ئايرىم ساقلاڭ.</string>
+    <string name="harness_offline">ساقلانغان سۆھبەتلەر كۆرسىتىلىۋاتىدۇ. تورغا ئۇلانغاندا قايتا سىنايدۇ.</string>
+    <string name="harness_deleting">ماسقەدەملەش تاماملانغاندا بۇلۇتتىكى خاتىرە ۋە ئەسلى ھۆججەت ئۆچۈرۈلىدۇ.</string>
+</resources>

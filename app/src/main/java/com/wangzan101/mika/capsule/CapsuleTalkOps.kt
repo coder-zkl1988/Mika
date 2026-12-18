@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.voice.ui.VoiceCopy
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.SpeechChoice
@@ -19,7 +19,7 @@ import com.wangzan101.mika.capsule.CapsuleController.Companion.NOTE_LONG_MS
 // 胶囊:按住说话与说话结果、提示条
 /** 此刻能不能在胶囊上说话:有面板窗口、不是「你来处理」那一条、语音输入没设成不用。 */
 internal fun CapsuleController.canTalk(): Boolean = panelWindow != null && !isBar() && !edgeHidden &&
-    (context.applicationContext as MikaApp).speech.choice.value != SpeechChoice.Off
+    (context.applicationContext as IYoungApp).speech.choice.value != SpeechChoice.Off
 
 /** 扇形「说话」在听:没有手指按着,面板上有能点的「取消」([cancelTalk])。 */
 internal fun CapsuleController.talkCancellable(): Boolean = talk.active && !talk.byTouch && !talk.released && talkInto != null
@@ -42,7 +42,7 @@ internal fun CapsuleController.toggleTalk() {
 /**
  * 开始说。说给谁按 [expand] 会展开的那张卡片(空闲图标上先去读最近那段对话,读到后面板顶上那句跟着换);
  * 扇形「说话」给了 [into] 时就是那张聊天卡片(有任务在进行时是新对话),记在 [talkInto],说完发给它。
- * 没有录音权限(胶囊弹不了权限框)、语音输入用不了时不录,胶囊上说一句,点一下打开 Mika。
+ * 没有录音权限(胶囊弹不了权限框)、语音输入用不了时不录,胶囊上说一句,点一下打开 iYoung。
  */
 internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? = null) {
     val v = view ?: return
@@ -66,11 +66,11 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
         }
         CapsuleTalk.Begin.NoPermission -> {
             loading?.cancel()
-            showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensMika = true, NOTE_LONG_MS)
+            showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensIYoung = true, NOTE_LONG_MS)
         }
         is CapsuleTalk.Begin.Unavailable -> {
             loading?.cancel()
-            showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensMika = true, NOTE_LONG_MS)
+            showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensIYoung = true, NOTE_LONG_MS)
         }
     }
 }
@@ -89,13 +89,13 @@ internal fun CapsuleController.spoken(drop: CapsuleVoice.Drop, state: HoldToTalk
         is HoldToTalk.State.Problem -> {
             idleJob?.cancel()
             when (val why = state.why) {
-                null -> showNote(VoiceCopy.NO_MATCH, CapsuleKind.Failed, opensMika = false, NOTE_SHORT_MS)
-                SpeechFailure.NoPermission -> showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensMika = true, NOTE_LONG_MS)
-                // 缺权限的是识别服务:胶囊上说不清,带到 Mika 里(在那里按住说话会有说明和去它设置页的按钮)
+                null -> showNote(VoiceCopy.NO_MATCH, CapsuleKind.Failed, opensIYoung = false, NOTE_SHORT_MS)
+                SpeechFailure.NoPermission -> showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensIYoung = true, NOTE_LONG_MS)
+                // 缺权限的是识别服务:胶囊上说不清,带到 iYoung 里(在那里按住说话会有说明和去它设置页的按钮)
                 is SpeechFailure.ServiceNoPermission ->
-                    showNote(tr(R.string.capsule_voice_service_need_mic), CapsuleKind.Failed, opensMika = true, NOTE_LONG_MS)
-                is SpeechFailure.Unavailable -> showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensMika = true, NOTE_LONG_MS)
-                else -> showNote(VoiceCopy.failure(why), CapsuleKind.Failed, opensMika = false, NOTE_LONG_MS)
+                    showNote(tr(R.string.capsule_voice_service_need_mic), CapsuleKind.Failed, opensIYoung = true, NOTE_LONG_MS)
+                is SpeechFailure.Unavailable -> showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensIYoung = true, NOTE_LONG_MS)
+                else -> showNote(VoiceCopy.failure(why), CapsuleKind.Failed, opensIYoung = false, NOTE_LONG_MS)
             }
         }
         else -> idleJob?.cancel()
@@ -116,7 +116,7 @@ internal fun CapsuleController.sendSpoken(text: String, into: CardView.Chat? = n
         return
     }
     submit(target, kind, text, CapsuleCards.conversationOf(target), inputUi.followUpMode)
-    showNote(CapsuleVoice.sent(kind, text), CapsuleKind.Done, opensMika = false, NOTE_SENT_MS)
+    showNote(CapsuleVoice.sent(kind, text), CapsuleKind.Done, opensIYoung = false, NOTE_SENT_MS)
     refresh()
 }
 
@@ -129,8 +129,8 @@ internal fun CapsuleController.editSpoken(text: String, into: CardView.Chat? = n
     if (card?.let(CapsuleCards::input) != null) openInput()
 }
 
-internal fun CapsuleController.showNote(text: String, kind: CapsuleKind, opensMika: Boolean, ms: Long) {
-    note = CapsuleNote(text, kind, opensMika, ++noteCount)
+internal fun CapsuleController.showNote(text: String, kind: CapsuleKind, opensIYoung: Boolean, ms: Long) {
+    note = CapsuleNote(text, kind, opensIYoung, ++noteCount)
     wake()
     noteJob?.cancel()
     noteJob = scope.launch {

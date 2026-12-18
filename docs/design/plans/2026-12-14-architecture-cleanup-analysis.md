@@ -1,4 +1,4 @@
-# Mika 全面梳理：架构、清理与补丁式实现（2026-12-14）
+# iYoung 全面梳理：架构、清理与补丁式实现（2026-12-14）
 
 基于提交 `6d5885c9a`（0.1.61）。这份文档是给后续动手的人和 Agent 用的工作底稿：每条有编号、位置、证据、改法、风险和把握，可以按编号单独领走。
 
@@ -74,13 +74,13 @@
 | PATCH-14 | `2018d878a`、`ee14c5e13` | `build_catalog.py --check` 进 CI；`build_logos.py --check` 要联网拉 unpkg，没放进 CI |
 | ARCH-26 | `f47bf35b2` | HTTP 客户端走 `mcpHandshake`，版本常量在 `McpProtocol.kt`；手机工具挪进 `core/remote`（`DeviceTools` 等、`RemoteTool`、`RemoteToolError`），remote 经 `ProtocolEndpoint` 接口，`PackageDependencyTest.remoteDoesNotKnowMcp` 守着 |
 | ARCH-31 | `6984eb60e` | 导出契约的无读者字段删掉，格式→后端就是 `ExportProcessor` 里一张表；`ExportWarning.Code` 枚举，`ExportLabels.line/time` 在 core 共用 |
-| ARCH-9 | `f339b09a7` | `RunRecordStore`，MikaApp 持有一份，静态 `dirStates` 改成实例字段 |
+| ARCH-9 | `f339b09a7` | `RunRecordStore`，IYoungApp 持有一份，静态 `dirStates` 改成实例字段 |
 | ARCH-13 | `ce1ae6c3f` | `media/ChatMedia`、`chat/ChatAssembly`、`StartupChores`（清单形式，各条仍各自 launch） |
 | CLEAN-22 | `50b7c66aa`、`efb32047d` | 设备信息走 `DeviceIdentity` / `DeviceProfiles.identity`；按对话找任务改用 `TaskCenterState.run`；pocket 三个 Java 改 Kotlin；下载文件名只留 `WebDownloads.cleanName`；`SystemPackages.SYSTEM_UI`。`ON_PHONE_NOTE` 合并碰对外文案，没做 |
 | PATCH-17 | `e4636e499` | 收尾改等运行流（口径仍是 `hasActiveRuns`）；`AutomaticUpdates` 的下载器没有状态流，保留轮询 |
 | ARCH-29 | `1c6fbdf3d` | 文案挪进 cap、按组件名开主界面、无障碍事件订阅分发、沙箱不再认 chat 类型；`PackageDependencyTest.appCapabilitiesDoNotKnowFeatures` 守着 |
 | ARCH-32 | `525c535a1` | `core/model/Pcm16.kt`：WAV 头、解码、音量（刻度作参数）；重采样和分句算法不同，只搬到一处不合并 |
-| CLEAN-20 | `dccfb881a` | `Log.w/e` 全换 `MikaLog`，`diag/LogRuleTest` 守着 |
+| CLEAN-20 | `dccfb881a` | `Log.w/e` 全换 `IYoungLog`，`diag/LogRuleTest` 守着 |
 
 ### 行为变化（需要维护者知道）
 
@@ -107,13 +107,13 @@
 
 - 同类「有状态却轮询」还有 `task/RunPhoneStage.kt` 的 `while (otherRunHasDisplay) delay(...)`、`selfcheck/AndroidSelfCheck.kt` 的 `taskBusy()`。
 - 还各有一套文件名清洗：`cap/sandbox/Attachments.safeName`、`channel/ChannelImages.safeName`。
-- `AndroidSandbox.workspaceEnv`、`NotificationData`、`ScreenAccessibility` 的访问名单过滤经 `(applicationContext as MikaApp)` 取业务对象，包级规则拦不住，要在装配层改成注入。
+- `AndroidSandbox.workspaceEnv`、`NotificationData`、`ScreenAccessibility` 的访问名单过滤经 `(applicationContext as IYoungApp)` 取业务对象，包级规则拦不住，要在装配层改成注入。
 - `CallRecorder` 里第三个重采样器、`TtsModel.finalizeStreamingWavHeader` 自己的找块循环没并进 `Pcm16`（算法或停止条件不同）。
 - 网关控制台把 `statusClass` 也用在对话轮次上，轮次状态（succeeded、unverified）不在映射里，一直没颜色。
 - `ExportLabels` 的 `answer`、`screens` 没人读，删要连带 13 种语言的字符串。
 - `cap/phonedata/DeviceData.kt` 的机型拼法和 `DeviceIdentity.modelName` 不一致，是工具输出，没动。
 
-### 真机回归（2026-12-15，荣耀 Android 14，Mika Dev）
+### 真机回归（2026-12-15，荣耀 Android 14，iYoung Dev）
 
 - 挑了和这三批改动相关的 34 个真机测试类（任务、静音、确认、接管、报告与时间线、导出、开关、自检、无障碍、沙箱、朗读、对话页、小窗、浏览器、备份对话框、配对页、渠道收图），187 条里 12 条失败；在改动前的 `70e20870f` 上跑同样几组，失败的就是这 12 条、原因一样，都是原来就有的：`TaskServiceTest` 的 `scheduledPartialOutcomeKeepsOneShotPlan`、`stopLeavesASummaryAsTheAnswer`，`CancelLeakDeviceTest.quickCancelLeavesNoDisplay`，`TakeoverTest.handOverMovesToMainAndBack`，`TaskReportScreenTest` 三条，`RunTimelineDeviceTest.opensFromTaskCard`，`ChatScreenDeviceTest` 四条。
 - 手动跑了一个真实任务：冷启动、手机助手交接、在副屏打开设置、停下来问问题、停止、运行过程页都正常。
@@ -198,7 +198,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 ### ARCH-4 语音保留「旧配置 / 语音目录」两条完整运行路径
 
-- **位置**：按 `.migrated` 分叉 27 处（已复核计数）。`A/MikaApp.kt:509-524`、`A/voice/VoiceInput.kt:55,103`、`A/task/TaskRun.kt:100,631`、`A/media/AndroidTranscribePort.kt:44`、`A/calls/CallVoiceOps.kt:22-166`、`A/calls/CallWorkRun.kt:96`、`A/voicecall/ui/VoiceCallController.kt:138-148,339`、`A/voice/ui/VoiceModelScreen.kt:61`、`A/voice/ui/SpeechModelScreen.kt:223`、`A/settings/ProviderServices.kt:207`、`A/settings/VoiceSettings.kt:22-48`。
+- **位置**：按 `.migrated` 分叉 27 处（已复核计数）。`A/IYoungApp.kt:509-524`、`A/voice/VoiceInput.kt:55,103`、`A/task/TaskRun.kt:100,631`、`A/media/AndroidTranscribePort.kt:44`、`A/calls/CallVoiceOps.kt:22-166`、`A/calls/CallWorkRun.kt:96`、`A/voicecall/ui/VoiceCallController.kt:138-148,339`、`A/voice/ui/VoiceModelScreen.kt:61`、`A/voice/ui/SpeechModelScreen.kt:223`、`A/settings/ProviderServices.kt:207`、`A/settings/VoiceSettings.kt:22-48`。
 - **证据**：`LegacyVoiceMigration`（11-22 加入）启动时一次性迁移，失败就一直走旧路。旧路整套还在：`A/voice/SpeechChoice.kt` 与 `SpeechSettings`（334 行）、`VoiceChoice` 与旧版 `readAloud`（`A/media/ReadAloud.kt:13`）、`ProviderStore.ttsModel`、`CallVoiceProfiles` 和它的页面、`VoiceModelContent`、`LiveSpeechSetup`。`VoiceSettingsState` 里 `choice.voice/speed` 和 `voice/speed` 各存一份。有两个同名的 `TtsProtocol` 枚举（settings 包和 voice.model 包）。新路还借旧形状：`CallRealtimeProvider.connect(profile, credentials…)` 的参数在目录路径里被忽略，`CallVoiceOps.kt:177` 直接传空的 `CallVoiceProfile()`。
 - **改法**：旧存储只当迁移的输入，运行期只认目录。迁移失败改成「目录为空，提示重试」，然后删掉旧分支、旧页面和旧存储的读写。
 - **风险**：中到大。只影响迁移失败的旧安装，正常用户行为不变。**把握**：现状高，能否一次删净中。**需维护者拍板**（见第 7 节）。
@@ -223,30 +223,30 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 ### ARCH-7 取依赖有四种写法，同名 `get(context)` 的实例语义不一致
 
-- **位置**：`A/MikaApp.kt:85-91`（类注释称「其余代码经构造参数拿到」）、`A/chat/ConversationStore.kt:1068`、`A/settings/FeatureFlags.kt:418`、`A/voice/SpeechChoice.kt:330`、`A/settings/VideoSettings.kt:131`、`A/settings/ImageModelSettings.kt:176`、`A/settings/NetProxyStore.kt:81`、`A/settings/ProviderStore.kt:255`。
+- **位置**：`A/IYoungApp.kt:85-91`（类注释称「其余代码经构造参数拿到」）、`A/chat/ConversationStore.kt:1068`、`A/settings/FeatureFlags.kt:418`、`A/voice/SpeechChoice.kt:330`、`A/settings/VideoSettings.kt:131`、`A/settings/ImageModelSettings.kt:176`、`A/settings/NetProxyStore.kt:81`、`A/settings/ProviderStore.kt:255`。
 - **证据**：
   - Owner 接口：ProviderStore、SandboxState、VoiceSettings。
   - 静态 `instance`：NetProxyStore、DecisionSettings、EnvVarStore、MiniApps。
-  - 每次 new 一份：FeatureFlags、SpeechSettings、VideoSettings、ImageModelSettings、DeviceImportStore。后三个设置类内部有 `MutableStateFlow`，`MikaApp.kt:249` 的注释已记下「两份实例互相看不到对方的 set」。
-  - 直接强转：`as MikaApp` 全 app 137 处；`ConversationStore.shared()` 38 处，与 `app.conversations` 14 处并存。
-  - MikaApp 自己也绕路：`:118` 用 `PhoneServices.of(this)`，`:521` 用 `ProviderStore.get(this)`。
-- **改法**：定一条规则。有内存状态的一律由 MikaApp 持有一份，`get()` 只做查找；纯 prefs 读写的才允许随手 new。先收掉「每次 new 且带 StateFlow」这一类。
+  - 每次 new 一份：FeatureFlags、SpeechSettings、VideoSettings、ImageModelSettings、DeviceImportStore。后三个设置类内部有 `MutableStateFlow`，`IYoungApp.kt:249` 的注释已记下「两份实例互相看不到对方的 set」。
+  - 直接强转：`as IYoungApp` 全 app 137 处；`ConversationStore.shared()` 38 处，与 `app.conversations` 14 处并存。
+  - IYoungApp 自己也绕路：`:118` 用 `PhoneServices.of(this)`，`:521` 用 `ProviderStore.get(this)`。
+- **改法**：定一条规则。有内存状态的一律由 IYoungApp 持有一份，`get()` 只做查找；纯 prefs 读写的才允许随手 new。先收掉「每次 new 且带 StateFlow」这一类。
 - **同因**：ARCH-8、ARCH-9 是同一规则下的两个具体实例。
 - **风险**：中，不碰对外行为。**把握**：高。
 
-### ARCH-8 定时计划存储是唯一不由 MikaApp 持有的账本
+### ARCH-8 定时计划存储是唯一不由 IYoungApp 持有的账本
 
 - **位置**：`A/task/TriggerRuntime.kt:44-45,205-212,276-277`；`A/task/FileTriggerStore.kt:23-123`。
-- **证据**：`store(context)` 每次调用都 new `FileTriggerStore`（重读两个文件、算 sha256），靠 `object` 级 `@Synchronized` 和静态 `recovered` 标记维持。`runStore` / `outbox` / `followUpQueue` 都是 MikaApp 一份（`MikaApp.kt:268` 注明「同一个文件不能有两份实例」）。`TriggerDefinition` 拆成主文件加 `.conditions` sidecar，用 hash 和 `previous` 对账，每加一个字段要改四处，现已 14 个字段。
-- **改法**：MikaApp 持有一份 store 和 engine。sidecar 合回单文件是第二步（需一次性迁移）。
+- **证据**：`store(context)` 每次调用都 new `FileTriggerStore`（重读两个文件、算 sha256），靠 `object` 级 `@Synchronized` 和静态 `recovered` 标记维持。`runStore` / `outbox` / `followUpQueue` 都是 IYoungApp 一份（`IYoungApp.kt:268` 注明「同一个文件不能有两份实例」）。`TriggerDefinition` 拆成主文件加 `.conditions` sidecar，用 hash 和 `previous` 对账，每加一个字段要改四处，现已 14 个字段。
+- **改法**：IYoungApp 持有一份 store 和 engine。sidecar 合回单文件是第二步（需一次性迁移）。
 - **未核实**：sidecar 是为「旧版本能读主文件」留的，是否仍有备份恢复到旧版的场景。
 - **风险**：中，第二步改盘上格式。**把握**：实例问题高，sidecar 可合并中。
 
 ### ARCH-9 两个 `RunStore` 同名，运行记录那个到处 new
 
-- **位置**：`A/record/RunStore.kt:44`（运行记录）与 `C/run/RunStore`（运行账本，`MikaApp.kt:269`）；`RunStore(context)` 共 13 处：`MikaApp.kt:171,294`、`A/ui/MainActivity.kt:965,972,981`、`A/task/RunPrepStages.kt:75`、`A/task/RunToolStage.kt:230`、`A/capsule/CapsuleController.kt:169` 等。
-- **证据**：靠 companion 里的 `dirStates` 静态表让多份实例共享状态；MikaApp 里只能用全限定名区分两个类。
-- **改法**：记录那个改名（如 `RunRecordStore`），MikaApp 持有一份。
+- **位置**：`A/record/RunStore.kt:44`（运行记录）与 `C/run/RunStore`（运行账本，`IYoungApp.kt:269`）；`RunStore(context)` 共 13 处：`IYoungApp.kt:171,294`、`A/ui/MainActivity.kt:965,972,981`、`A/task/RunPrepStages.kt:75`、`A/task/RunToolStage.kt:230`、`A/capsule/CapsuleController.kt:169` 等。
+- **证据**：靠 companion 里的 `dirStates` 静态表让多份实例共享状态；IYoungApp 里只能用全限定名区分两个类。
+- **改法**：记录那个改名（如 `RunRecordStore`），IYoungApp 持有一份。
 - **风险**：小。**把握**：高。
 
 ### ARCH-10 备份和迁移清单分散在五处手工维护
@@ -266,14 +266,14 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 ### ARCH-12 单任务时代的「显示中的任务」模型与按对话取任务并存
 
-- **位置**：`A/task/TaskCenterState.kt:70-145`、`A/task/TaskRunState.kt:20-45,97`、`A/chat/ui/ChatActions.kt:20-45`、`A/MikaApp.kt:580-603,616`。
-- **证据**：14 个 `Mirrored` 流加 `shownLock` 把每个 Run 的状态再抄到全局。全局那份里，`state` / `takeoverStage` / `sharedFiles` / `audios` / `photos` / `videos` / `miniapps` / `endedRunId` / `activities` / `steers` / `shownTask` 各只有 MikaApp 装配 ChatViewModel 一处在读，`frames` / `pipInput` / `pipSoundOn` 只有 MainActivity 在读。同一个 ChatViewModel 又收 `runState` / `runStage` / `runActivities` 这组按对话取的入口。`TaskCenterState` 的 `_runs` / `_state` 等可变流是 public。
+- **位置**：`A/task/TaskCenterState.kt:70-145`、`A/task/TaskRunState.kt:20-45,97`、`A/chat/ui/ChatActions.kt:20-45`、`A/IYoungApp.kt:580-603,616`。
+- **证据**：14 个 `Mirrored` 流加 `shownLock` 把每个 Run 的状态再抄到全局。全局那份里，`state` / `takeoverStage` / `sharedFiles` / `audios` / `photos` / `videos` / `miniapps` / `endedRunId` / `activities` / `steers` / `shownTask` 各只有 IYoungApp 装配 ChatViewModel 一处在读，`frames` / `pipInput` / `pipSoundOn` 只有 MainActivity 在读。同一个 ChatViewModel 又收 `runState` / `runStage` / `runActivities` 这组按对话取的入口。`TaskCenterState` 的 `_runs` / `_state` 等可变流是 public。
 - **改法**：分两步。第一步见 CLEAN-9（删无参动作，小）。第二步让 ChatViewModel 只按屏上对话从 `runs` 派生，去掉镜像和 `shownLock`。
 - **风险**：第二步大，单独排期。**把握**：中。
 
-### ARCH-13 MikaApp 除了容器还装着业务和装配
+### ARCH-13 IYoungApp 除了容器还装着业务和装配
 
-- **位置**：`A/MikaApp.kt:486-557`（工作区音频、视频播放、朗读、封面）；`:565-724`（ChatViewModel 约 60 个参数、160 行装配，含前台 brain 和标题逻辑）；`:757-855`（约 15 条启动清理各 launch 一次）。
+- **位置**：`A/IYoungApp.kt:486-557`（工作区音频、视频播放、朗读、封面）；`:565-724`（ChatViewModel 约 60 个参数、160 行装配，含前台 brain 和标题逻辑）；`:757-855`（约 15 条启动清理各 launch 一次）。
 - **改法**：媒体播放挪到 chat 或 media 的一个类；聊天装配挪到 `chat/` 下的装配函数；启动清理收成一张列表。纯移动。
 - **风险**：小。**把握**：高。
 
@@ -434,7 +434,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
   - `A/proactive/LearnJournalOps.kt:127`（`rawFor`）
   - `A/proactive/LearnRunner.kt:120-144`（`digestDays` / `Weeks` / `Months` / `Removed` / `RemovedDays` / `topicsBlocked` / `digestNotes` 七个 StateFlow）
   - `C/proactive/TopicPool.kt:363`（`mergeCandidates`）、`C/proactive/ContactIdentity.kt` 的 `ContactIdStrategy.Key`
-- **证据**：main 里没有调用方，只有 `LearnRunnerTest.kt`（3384 行，约 80–130 处引用）在用。「Mika 知道了什么」页在 `29109aac4` 下线，架构文档 §21 写明话题、联系人、归纳不在界面上。
+- **证据**：main 里没有调用方，只有 `LearnRunnerTest.kt`（3384 行，约 80–130 处引用）在用。「iYoung 知道了什么」页在 `29109aac4` 下线，架构文档 §21 写明话题、联系人、归纳不在界面上。
 - **同因**：`A/proactive/ProactiveRuntime.kt:133` 的 `sensitive = { false }` 和 `:136` 的 `digest = { true }` 是写死的，所以 `allowSensitive` / `includeSensitive` / `PURGE_SENSITIVE` 整条分支永远走不到。
 - **改法**：删掉无调用方的操作和对应测试；敏感开关去掉参数，按「不做」写死。
 - **未核实**：删除后 `purge` / `LearnPurges` 还剩哪些 mark 真有来源。
@@ -526,8 +526,8 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 ### CLEAN-9 `TaskActions` 的十个无参方法
 
-- **位置**：`A/chat/ui/ChatActions.kt:20-45`；`A/MikaApp.kt:580-603` 的实现。
-- **证据**：`cancel()` / `resume()` / `takeOver()` / `handBack()` / `finishedMyself()` / `skip()` / `answer()` / `approve()` / `approveForTask()` / `decline()` 是接口的抽象方法，`xxxIn(conversationId)` 版本默认回退到它们。`A/chat/ui/ChatSendOps.kt:556-584` 全走 `xxxIn`，无参版只剩接口默认回退、MikaApp 的实现和测试假对象。
+- **位置**：`A/chat/ui/ChatActions.kt:20-45`；`A/IYoungApp.kt:580-603` 的实现。
+- **证据**：`cancel()` / `resume()` / `takeOver()` / `handBack()` / `finishedMyself()` / `skip()` / `answer()` / `approve()` / `approveForTask()` / `decline()` 是接口的抽象方法，`xxxIn(conversationId)` 版本默认回退到它们。`A/chat/ui/ChatSendOps.kt:556-584` 全走 `xxxIn`，无参版只剩接口默认回退、IYoungApp 的实现和测试假对象。
 - **改法**：把 `xxxIn` 改成抽象方法，删无参版；测试假对象跟着改。这是 ARCH-12 的第一步。
 - **风险**：小。**把握**：高。
 
@@ -599,8 +599,8 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 **小毛病：**
 
 - `A/settings/ui/models/ModelSetupForm.kt:107`：`if (!f.urlEditable) 0.dp else 0.dp`。
-- 悬空 KDoc（下面没有声明）：`A/MikaApp.kt:412,444,451`（`:451` 是个人助手残留的「长期个人主会话」）、`A/settings/ProviderServices.kt:225`。
-- `A/MikaApp.kt:822` 的「微信渠道」注释对应的已是通用 `channels`。
+- 悬空 KDoc（下面没有声明）：`A/IYoungApp.kt:412,444,451`（`:451` 是个人助手残留的「长期个人主会话」）、`A/settings/ProviderServices.kt:225`。
+- `A/IYoungApp.kt:822` 的「微信渠道」注释对应的已是通用 `channels`。
 - 6 处 `@Suppress("UNUSED_PARAMETER")`：`A/settings/ProviderServices.kt:116,123`（`source`）、`VoiceCallFeed.kt:62`、`Surfaces.kt:282`（`icon`）、`MiniAppIndex.kt:36`（`bound`）、`ToolDispatcher.kt:234`。
 - `C/proactive/ContactIdentity.kt:12`：注释标「不再用」的字段。
 - 四个渠道 Runtime 留着抽基类前的无用 import：`channelTaskGateway`、`startChannelService`、`MemoryOwnerIdentity`、`MutableStateFlow` 四家都只出现在 import 行；`ChannelNetworkWatch` 三家、`kotlin.math.min` 两家同样。位置：`A/telegram/TelegramRuntime.kt:3-40`、`A/discord/DiscordRuntime.kt`、`A/slack/SlackRuntime.kt`、`A/wechat/WechatRuntime.kt`。
@@ -627,7 +627,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 ### CLEAN-15 `lint-baseline.xml` 过期
 
 - **位置**：`app/lint-baseline.xml`，共 381 条。
-- **证据**：4 条指向已删除的文件（`proactive/ProactiveLearnScreen.kt` ×2、`strings_checklists.xml`、`strings_pause.xml`）；16 条带个人 worktree 路径（`:1189` 起，`$HOME/coding-projects/Mika/.claude/worktrees/agent-a3702b…`）；`:139,150` 留着已删代码的条目；3 条 UnusedResources 里 `mcp_servers_help` 现在已有引用。
+- **证据**：4 条指向已删除的文件（`proactive/ProactiveLearnScreen.kt` ×2、`strings_checklists.xml`、`strings_pause.xml`）；16 条带个人 worktree 路径（`:1189` 起，`$HOME/coding-projects/iYoung/.claude/worktrees/agent-a3702b…`）；`:139,150` 留着已删代码的条目；3 条 UnusedResources 里 `mcp_servers_help` 现在已有引用。
 - **改法**：做完 CLEAN-14 后重新生成一次基线。
 - **风险**：无。**把握**：高。
 
@@ -644,14 +644,14 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 | `app/src/test/java/com/wangzan101/mika/settings/ui/models/ModelSetupViewModelTest.kt:320,418` | `192.168.2.231:8091`，像真实局域网机器，换成示例地址 |
 | `app/lint-baseline.xml:1189` 起 | 见 CLEAN-15 |
 
-不算问题：`C/model/oauth/XaiAuth.kt:173` 的 xAI OAuth client id 是公开客户端 id；`res/drawable-nodpi/wechat_qr.jpg` 是关于页的二维码；`app/signing/mika.lineage` 是有意跟踪的签名沿袭证明，不含私钥。
+不算问题：`C/model/oauth/XaiAuth.kt:173` 的 xAI OAuth client id 是公开客户端 id；`app/signing/mika.lineage` 是有意跟踪的签名沿袭证明，不含私钥。
 
 - **风险**：无。**把握**：高。
 
 ### CLEAN-17 大文件和没人引用的媒体
 
 - `docs/media`：108 个文件 23.6MB，其中 12 个没被任何 .md / .html / .kt 引用，共 13.8MB：`wechat-group.gif`、`xhs-summary.gif`、`amazon-cart.gif`、`boss-greet.gif`、`google-flights.gif`、`hacker-news.gif`、`wechat-send-side.gif`、`conversation-usage.png`、`food-order.jpg`、`job-greet.jpg`、`music-vip.jpg`、`star-banner-v2.png`。**只查了仓库内引用**，外部 issue 或发布说明若用 raw 链接引用，删了会断。
-- `docs/design/prototypes`：111 个文件 18.4MB。`2026-11-25-empty-chat-greeting.html` 一个就 11MB（内嵌了图片）；`2026-11-25-empty-chat-ideas.html` 1.4MB、`2026-12-12-visual-pass.html` 1.1MB、`readme-draft/hero/hero.mp4` 1.7MB。除 readme-draft 外的 107 个里有 100 个没被任何地方引用。
+- 产品原型保存在 `docs/design/prototypes`。
 - `openspec/changes/fix-workspace-ref-percent-decode/evidence/*.png` 两张共 1.2MB。
 - `app/src/main/jniLibs` 下的 `libmikarun.so` 源码在 `app/src/main/cpp/mikarun/mikarun.c`，但 gradle 里没有 NDK 构建，是手工编好提交的。只登记，不建议这轮动。
 - `.git` 打包后 372MB，主要来自 `rootfs.tar.xz`（57.8MB，6 个历史版本）和 `sherpa-onnx-2.0.3-static.aar`（38.1MB）。瘦身要改写历史，不建议这轮动。
@@ -705,8 +705,8 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 ### CLEAN-20 日志两条路
 
-- **证据**：App 主干裸 `Log.*` 41 处、`MikaLog.*` 41 处；裸的集中在任务核心：`A/task/TriggerRuntime.kt` 8 处、`RemoteTaskHub.kt` 4 处、`PhoneRuntime.kt` 4 处、`TaskRun.kt` 3 处。这些警告进不了诊断包。
-- **改法**：w 和 e 统一换成 `MikaLog`。
+- **证据**：App 主干裸 `Log.*` 41 处、`IYoungLog.*` 41 处；裸的集中在任务核心：`A/task/TriggerRuntime.kt` 8 处、`RemoteTaskHub.kt` 4 处、`PhoneRuntime.kt` 4 处、`TaskRun.kt` 3 处。这些警告进不了诊断包。
+- **改法**：w 和 e 统一换成 `IYoungLog`。
 - **风险**：小。**把握**：高。
 
 ### CLEAN-21 测试留在旧包位置
@@ -718,7 +718,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 - `"com.android.systemui"` 字面量写了 8 处（`DeviceUnlockInput.kt:168`、`ScreenAccessibility.kt:302`、`AndroidDeviceAccess.kt:310`、`ScreenSpill.kt:78`、`MainSplashSkip.kt:38`、`UserAppHandoff.kt:31`、两个 Navigator），收成一个常量。
 - 设备信息拼了三遍：`A/ui/MainActivity.kt:907`、`A/about/DiagnosticsCollector.kt:76`、`A/selfcheck/AndroidSelfCheck.kt:109`。
-- 同一查找散写：`A/MikaApp.kt:363,398`、`A/ui/MainActivity.kt` 的 `liveRun` 和 `frames` 两处都手写 `taskState.runs.value.firstOrNull { it.conversationId == id }`，而 `TaskCenterState.run(id)` 已存在。
+- 同一查找散写：`A/IYoungApp.kt:363,398`、`A/ui/MainActivity.kt` 的 `liveRun` 和 `frames` 两处都手写 `taskState.runs.value.firstOrNull { it.conversationId == id }`，而 `TaskCenterState.run(id)` 已存在。
 - `A/pocket/` 下的 `PocketDetector.java`、`GuardLifecycle.java`、`CompletionLockGate.java` 是全仓库主代码仅有的三个 Java 文件（贡献者 PR #679 带入，每个约 20 行纯逻辑，不是外部拷入的库）。改成 Kotlin，时长 500 / 2000 毫秒提成具名常量。
 - `C/mcp/McpTaskTools.kt:276` 私有的 `ON_PHONE_NOTE` 与 `C/remote/RemoteTasks.kt:83` 是同一句话的两份文案。合并会改 MCP 返回的提示文字，**碰对外文案**，由维护者定。
 - 下载文件名清洗两套规则串联：`A/browser/BrowserDownloads.kt:203-232`（`DownloadNames`，100 字符上限）、`A/cap/web/WebDownloads.kt:406-438`（80 字、按字节截）、`A/browser/PageDownloads.kt:42-43`（先后各过一遍）。留一套。**未核实**：`A/browser/*Downloads*`（约 500 行）与 `cap/web/WebDownloads.kt` 在带 Cookie 下载上是否还有可合并的重复。
@@ -939,7 +939,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 
 1. **收尾核查**（CLEAN-2）：删掉，还是留着等恢复？留的话写进 roadmap 并写明恢复条件。
 2. **语音旧路径**（ARCH-4）：迁移失败的旧安装改成「目录为空，提示重试」，可以吗？这是删掉 27 处分叉的前提。
-3. **主动学习的管理操作**（CLEAN-1）：确认不再做「Mika 知道了什么」这类界面就删。
+3. **主动学习的管理操作**（CLEAN-1）：确认不再做「iYoung 知道了什么」这类界面就删。
 4. **「解除配对」**（CLEAN-5）：生产里已没有入口，是有意下线还是入口丢了？
 5. **`persona` 开关**（CLEAN-7）：以前手动关过的旧安装怎么办？直接按开处理，还是在开发者选项里接上？
 6. **拦截范围会变的几项**：PATCH-1（数字键盘放宽）、PATCH-5（不可逆判定）、PATCH-6（敏感词和记忆意图合并）、PATCH-7（记忆意图交给模型）。这几项超出「不改后端功能」，做不做、做到哪一步需要拍板。

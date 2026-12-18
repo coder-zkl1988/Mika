@@ -16,7 +16,7 @@ data class FileEdit(val find: String, val replace: String, val expect: Int = 1)
 data class FileChange(val path: String, val content: String? = null, val edits: List<FileEdit> = emptyList(), val delete: Boolean = false)
 
 /**
- * Mika 迭代小应用时的增量补丁：清单用 JSON Patch（RFC 6902）的 add / replace / remove / move 子集，
+ * iYoung 迭代小应用时的增量补丁：清单用 JSON Patch（RFC 6902）的 add / replace / remove / move 子集，
  * 文件用查找替换。都按顺序作用在逐步改过的内容上，任何一处失败整次失败、不给半截结果；
  * 失败消息是英文，指明第几个 op 或哪个文件的第几处 edit。路径是否安全不在这里查，交给 [MiniAppStore.commit]。
  */

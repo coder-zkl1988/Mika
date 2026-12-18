@@ -41,12 +41,12 @@ import com.wangzan101.mika.proactive.LazyPage
 import com.wangzan101.mika.proactive.card
 import com.wangzan101.mika.ui.components.AppIcon
 import com.wangzan101.mika.ui.components.FooterNote
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.SearchField
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 读取通知 › 读哪些 App:上面搜索,下面「在读」「其他 App」两组,每行 App 图标、名字和圆圈勾选。
@@ -103,13 +103,13 @@ internal fun ProactiveAppsScreen(
     }
 
     confirmOff?.let { pkgs ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmOff = null },
             title = { Text(pluralStringResource(R.plurals.proactive_apps_none_q, pkgs.size, pkgs.size)) },
             text = { Text(stringResource(R.string.proactive_apps_none_body)) },
             confirmButton = {
                 TextButton({ pkgs.forEach { onReading(it, false) }; confirmOff = null }, Modifier.testTag("proactive-apps-none-confirm")) {
-                    Text(stringResource(R.string.proactive_apps_none), color = MikaTheme.colors.bad)
+                    Text(stringResource(R.string.proactive_apps_none), color = IYoungTheme.colors.bad)
                 }
             },
             dismissButton = { TextButton({ confirmOff = null }) { Text(stringResource(R.string.cancel)) } },
@@ -126,12 +126,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
     if (rows.isEmpty()) return
     item(key = "label:$id", contentType = 2) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f).padding(vertical = 8.dp), style = MikaType.Label, color = MikaTheme.colors.ink3)
+            Text(title, Modifier.weight(1f).padding(vertical = 8.dp), style = IYoungType.Label, color = IYoungTheme.colors.ink3)
             if (action != null) {
                 Text(
                     action,
                     Modifier.clickable(role = Role.Button, onClick = onAction).padding(horizontal = 4.dp, vertical = 8.dp).testTag("proactive-apps-$id-action"),
-                    style = MikaType.Label, color = MikaTheme.colors.ink,
+                    style = IYoungType.Label, color = IYoungTheme.colors.ink,
                 )
             }
         }
@@ -146,21 +146,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
 /** 一个 App:图标、名字、圆圈勾选;整行点一下切换。 */
 @Composable
 private fun AppPickRow(pkg: String, name: String, on: Boolean, first: Boolean, onChange: (Boolean) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val hairStart = with(LocalDensity.current) { 60.dp.toPx() }
     Row(
         Modifier.fillMaxWidth()
             .drawBehind { if (!first) drawLine(c.hair, Offset(hairStart, 0f), Offset(size.width, 0f), strokeWidth = 1f) }
             .clickable(role = Role.Checkbox) { onChange(!on) }
             .semantics { selected = on }
-            .heightIn(min = MikaSize.RowMin)
+            .heightIn(min = IYoungSize.RowMin)
             .padding(horizontal = 16.dp)
             .testTag("proactive-app-$pkg"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(pkg)
         Spacer(Modifier.width(14.dp))
-        Text(name, Modifier.weight(1f).padding(vertical = 11.dp), style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, Modifier.weight(1f).padding(vertical = 11.dp), style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(12.dp))
         CheckCircle(on)
     }
@@ -169,10 +169,10 @@ private fun AppPickRow(pkg: String, name: String, on: Boolean, first: Boolean, o
 /** 多选的圆圈:选中是实心黑底白勾,没选是空心圈。 */
 @Composable
 private fun CheckCircle(on: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     if (on) {
         Box(Modifier.size(24.dp).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(MikaIcons.Check, null, Modifier.size(15.dp), tint = c.surface)
+            Icon(IYoungIcons.Check, null, Modifier.size(15.dp), tint = c.surface)
         }
     } else {
         Box(Modifier.size(24.dp).border(1.8.dp, c.ink3.copy(alpha = 0.5f), CircleShape))

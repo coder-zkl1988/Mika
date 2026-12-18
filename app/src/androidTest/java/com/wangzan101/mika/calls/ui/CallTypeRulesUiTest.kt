@@ -12,7 +12,7 @@ import com.wangzan101.mika.calls.CallConfig
 import com.wangzan101.mika.calls.CallRuntimeState
 import com.wangzan101.mika.calls.IncomingCallType
 import com.wangzan101.mika.calls.IncomingScope
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +23,7 @@ class CallTypeRulesUiTest {
     @Test fun ruleRowsOpenTheirEditorWithOneTap() {
         val opened = mutableListOf<String>()
         compose.setContent {
-            MikaTheme(dark = false) {
+            IYoungTheme(dark = false) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     CallReceivePage(CallConfig(incomingScope = IncomingScope.STRANGERS), CallRuntimeState(),
                         ready = true, missing = emptyList(), controlsEnabled = true, canStartStandby = false, standbyNeedsSetup = false,
@@ -41,7 +41,7 @@ class CallTypeRulesUiTest {
         val original = CallConfig(incomingScope = IncomingScope.LIST, allowedIncomingNumbers = setOf("13800138000"))
         var saved: CallConfig? = null
         compose.setContent {
-            MikaTheme(dark = false) {
+            IYoungTheme(dark = false) {
                 CallNumberRuleEditor(original, personal = false, onDismiss = {}) { mode, numbers, types, delay ->
                     saved = original.copy(incomingScope = mode, allowedIncomingNumbers = numbers,
                         allowedCallTypes = types, autoAnswerDelaySeconds = delay)

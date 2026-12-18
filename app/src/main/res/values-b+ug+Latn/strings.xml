@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="a11y_service_description">Bu sistëma ijaziti Mukaning her qandaq ëkrandiki mezmunni oqushi we meshghulat qilishigha imkan bëridu. Muka uni peqet özining mewhum ëkranida siz tapshurghan wezipilerni tamamlash üchünla ishlitidu; peqet siz asasiy ëkrandiki wezipini uninggha tapshurghandila andin asasiy ëkranda meshghulat qilidu.</string>
+    <string name="a11y_service_description">Bu sistëma ijaziti iYoung ning her qandaq ëkrandiki mezmunni oqushi we meshghulat qilishigha imkan bëridu. iYoung uni peqet özining mewhum ëkranida siz tapshurghan wezipilerni tamamlash üchünla ishlitidu; peqet siz asasiy ëkrandiki wezipini uninggha tapshurghandila andin asasiy ëkranda meshghulat qilidu.</string>
     <string name="channel_attention">Siz bir terep qilishingiz kërek</string>
     <string name="takeover_title">Siz bir terep qilishingiz kërek</string>
     <string name="takeover_title_reason">Siz bir terep qilishingiz kërek: %1$s</string>
@@ -12,7 +12,7 @@
     <string name="takeover_handed_over_hint">Bu ep asasiy ëkran\'gha qoyuldi. Bir terep qilip bolghandin këyin «bir terep qilip boldum» ni chëking; eger ishni özingiz püttürüp bolghan bolsingiz, «özüm qilip boldum» ni chëking.</string>
     <string name="takeover_web_busy">Tengshekte tor bëketke kiriliwatidu, awwal u yerde «tamam» ni chëkip, andin «özüm bir terep qilimen» ni chëking.</string>
     <string name="takeover_move_to_main_failed">Epni asasiy ëkran\'gha yötkigili bolmidi, «özüm bir terep qilimen» ni yene bir qëtim chëkip sinang.</string>
-    <string name="takeover_move_back_failed">Epni Mukaning ëkranigha qayturghili bolmidi, yene bir qëtim chëkip sinang.</string>
+    <string name="takeover_move_back_failed">Epni iYoung ning ëkranigha qayturghili bolmidi, yene bir qëtim chëkip sinang.</string>
     <string name="action_take_over">Özüm bir terep qilimen</string>
     <string name="action_hand_back">Bir terep qilip boldum</string>
     <string name="action_finished_myself">Özüm qilip boldum</string>
@@ -20,7 +20,7 @@
     <string name="action_cancel_task">Wezipini bikar qilish</string>
     <string name="input_title">Siz jawab bërishingiz kërek</string>
     <string name="no_answer_note">%1$d minut ichide jawab bërilmise, jawab bërilmidi dep bir terep qilinidu.</string>
-    <string name="input_too_late">Jawab këchikti: %1$d minut ötüp ketti, Muka jawab bërilmidi dep dawamlashturdi.</string>
+    <string name="input_too_late">Jawab këchikti: %1$d minut ötüp ketti, iYoung jawab bërilmidi dep dawamlashturdi.</string>
     <string name="action_approve">Qoshulimen</string>
     <string name="action_decline">Qoshulmaymen</string>
     <string name="confirmation_locked_hint">Qulupni achqandin këyin obyëkt we mezmunni körüng</string>
@@ -125,7 +125,7 @@
     <string name="terminal_close_body">Ijra boluwatqan programmilarmu bille axirlishidu.</string>
     <string name="terminal_close_confirm">Taqash</string>
     <string name="terminal_retry">Qayta ëchish</string>
-    <string name="terminal_task_running">Mukamu bu xizmet rayonida ishlewatidu, ikki terep birla waqitta özgertse bir-birige tesir körsitishi mumkin.</string>
+    <string name="terminal_task_running">iYoung mu bu xizmet rayonida ishlewatidu, ikki terep birla waqitta özgertse bir-birige tesir körsitishi mumkin.</string>
     <string name="terminal_copy_all">Hemmisini köchürüsh</string>
     <string name="terminal_copied">Köchürüldi</string>
     <string name="terminal_keyboard">Kunupka taxtisini ëchish</string>
@@ -179,7 +179,7 @@
     <string name="desk_report_succeeded">Pütti: %1$s</string>
     <string name="desk_report_failed">Pütmidi: %1$s</string>
     <string name="desk_report_cancelled">Bikar qilindi</string>
-    <string name="desk_task_not_started">Wezipe bashlanmidi, Mukani ëchip yene bir qëtim sinang</string>
+    <string name="desk_task_not_started">Wezipe bashlanmidi, iYoung ni ëchip yene bir qëtim sinang</string>
     <string name="sheet_no_matches">Mas këlidighan tür yoq</string>
     <string name="drawer_project_new_short">Yëngi qurush</string>
     <string name="drawer_project_new_desc">Tür ichidiki söhbetler höjjetlerni ortaq ishlitidu: aldinqi söhbette chüshürülgen yaki hasil qilin\'ghan höjjetni këyinki söhbette dawamliq ishletkili bolidu. Bir nechche qëtimgha bölüp qilidighan ishlargha mas këlidu.</string>

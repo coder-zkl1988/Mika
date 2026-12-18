@@ -7,11 +7,11 @@ import androidx.compose.ui.graphics.compositeOver
 import com.wangzan101.mika.settings.ThemeAccent
 
 /**
- * 界面用到的全部颜色。页面一律从 [MikaTheme.colors] 取,不写死色值。
+ * 界面用到的全部颜色。页面一律从 [IYoungTheme.colors] 取,不写死色值。
  * 实色只用在强调(主按钮、选中、开关、用户消息)和状态(成功、需要你、出错);图标块一律中性。
  */
 @Immutable
-class MikaColors(
+class IYoungColors(
     /** 页面背景。 */
     val bg: Color,
     /** 卡片、分组。 */
@@ -42,7 +42,7 @@ class MikaColors(
     val badSoft: Color,
     /** 图标块的底。 */
     val neutralSoft: Color,
-    /** Mika 回答的底:比页面背景深一点点的灰,和用户的蓝色气泡区分开。 */
+    /** 回答区域的底色。 */
     val answer: Color,
     /** 灰色胶囊、关着的开关。 */
     val greySoft: Color,
@@ -66,7 +66,7 @@ class MikaColors(
     val isDark: Boolean,
 ) {
     /** 换一种强调色,其余不变;淡底的透明度和原来一样(浅色 10%、深色 16%)。 */
-    fun withAccent(accent: Color, onAccent: Color) = MikaColors(
+    fun withAccent(accent: Color, onAccent: Color) = IYoungColors(
         bg = bg, surface = surface, fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair, edge = edge,
         accent = accent, accentSoft = accent.copy(alpha = if (isDark) 0x29 / 255f else 0x1A / 255f), onAccent = onAccent,
         ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
@@ -75,32 +75,26 @@ class MikaColors(
         grid = grid, isDark = isDark,
     )
 
-    /**
-     * 聊天页用的颜色:浅色下页面是纯白,Mika 的回答是浅灰实色气泡,用户气泡是实色淡强调色;
-     * 深色下回答是比页面亮一级的实色。实色不叠透明黑,避免发灰发脏。
-     */
-    fun forChat(): MikaColors {
+    /** 对话页采用 Harness 的纯色画布。 */
+    fun forChat(): IYoungColors {
         val page = if (isDark) bg else surface
-        return MikaColors(
+        return IYoungColors(
             bg = page, surface = surface, fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair, edge = edge,
             accent = accent, accentSoft = accentSoft, onAccent = onAccent,
             ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
-            neutralSoft = neutralSoft, answer = if (isDark) Color(0xFF1C1C1F) else Color(0xFFF4F5F7), greySoft = greySoft,
+            neutralSoft = neutralSoft, answer = page, greySoft = greySoft,
             glass = if (isDark) glass else Color(0xF5FFFFFF), glassEdge = glassEdge,
             cardShadow = cardShadow, floatShadow = floatShadow, thumb = thumb, series = series, seriesOther = seriesOther,
             grid = grid, isDark = isDark,
         )
     }
 
-    /**
-     * 简约列表页(设置、AI 电话)的配色:浅灰页面上放纯白分组,分组不描边不投影。
-     * 深色下页面纯黑,分组深灰。
-     */
-    fun forPlainList(): MikaColors = MikaColors(
-        bg = if (isDark) Color(0xFF000000) else Color(0xFFF2F2F4),
-        surface = if (isDark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF),
+    /** 设置等列表页采用浅灰底和有细描边的分组。 */
+    fun forPlainList(): IYoungColors = IYoungColors(
+        bg = if (isDark) Color(0xFF151517) else Color(0xFFF9FAFB),
+        surface = if (isDark) Color(0xFF2C2C2E) else Color.White,
         fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair,
-        edge = Color.Transparent,
+        edge = edge,
         accent = accent, accentSoft = accentSoft, onAccent = onAccent,
         ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
         neutralSoft = neutralSoft, answer = answer, greySoft = greySoft, glass = glass, glassEdge = glassEdge,
@@ -108,23 +102,27 @@ class MikaColors(
         grid = grid, isDark = isDark,
     )
 
-    /** 用户气泡的底:淡强调色压成实色。 */
+    /** Harness 的用户消息用独立底色，用户自选强调色时保留个性化气泡。 */
     val userBubble: Color
-        get() = accent.copy(alpha = if (isDark) 0.24f else 0.09f).compositeOver(if (isDark) bg else surface)
+        get() = when (accent) {
+            LightColors.accent -> Color(0xFFEDF3FE)
+            DarkColors.accent -> Color(0xFF2C2C2E)
+            else -> accent.copy(alpha = if (isDark) 0.24f else 0.09f).compositeOver(bg)
+        }
 }
 
-val LightColors = MikaColors(
-    bg = Color(0xFFF7F7F8),
+val LightColors = IYoungColors(
+    bg = Color(0xFFF9FAFB),
     surface = Color(0xFFFFFFFF),
-    fill = Color(0x0A000000),
-    ink = Color(0xFF1C1C1E),
-    ink2 = Color(0xFF5F6068),
-    ink3 = Color(0xFF9A9BA3),
-    inkSoft = Color(0xFF4A4A50),
-    hair = Color(0x12000000),
-    edge = Color(0x0D000000),
-    accent = Color(0xFF0A7CFF),
-    accentSoft = Color(0x1A0A7CFF),
+    fill = Color(0xFFEDF0F4),
+    ink = Color(0xFF0F1115),
+    ink2 = Color(0xFF61666B),
+    ink3 = Color(0xFF777E87),
+    inkSoft = Color(0xFF353638),
+    hair = Color(0x140F1115),
+    edge = Color(0x1F0F1115),
+    accent = Color(0xFF4176E6),
+    accentSoft = Color(0x1A4176E6),
     onAccent = Color(0xFFFFFFFF),
     ok = Color(0xFF1F9D55),
     okSoft = Color(0x1F1F9D55),
@@ -133,32 +131,32 @@ val LightColors = MikaColors(
     warnSoft = Color(0x1FFF9F0A),
     bad = Color(0xFFE5483D),
     badSoft = Color(0x1AE5483D),
-    neutralSoft = Color(0x0B000000),
+    neutralSoft = Color(0xFFF1F4F8),
     answer = Color(0x09000000),
     greySoft = Color(0x1F767680),
     glass = Color(0xB8FFFFFF),
-    glassEdge = Color(0x0F000000),
-    cardShadow = Color(0xFF000000),
+    glassEdge = Color(0x240F1115),
+    cardShadow = Color.Transparent,
     floatShadow = Color(0xFF000000),
     thumb = Color(0xFFFFFFFF),
     series = listOf(Color(0xFF2A78D6), Color(0xFFEB6834), Color(0xFF1BAF7A)),
     seriesOther = Color(0xFFB4B5BC),
-    grid = Color(0x0F000000),
+    grid = Color(0x240F1115),
     isDark = false,
 )
 
-val DarkColors = MikaColors(
-    bg = Color(0xFF0E0E10),
-    surface = Color(0xFF1A1A1D),
+val DarkColors = IYoungColors(
+    bg = Color(0xFF151517),
+    surface = Color(0xFF232324),
     fill = Color(0x0FFFFFFF),
-    ink = Color(0xFFF2F2F4),
-    ink2 = Color(0xFFA4A5AD),
-    ink3 = Color(0xFF6C6D75),
-    inkSoft = Color(0xFFC6C6CD),
+    ink = Color(0xFFF9FAFB),
+    ink2 = Color(0xFFCFD3D6),
+    ink3 = Color(0xFF979DA6),
+    inkSoft = Color(0xFFE1E5EE),
     hair = Color(0x14FFFFFF),
-    edge = Color(0x0FFFFFFF),
-    accent = Color(0xFF3D97FF),
-    accentSoft = Color(0x293D97FF),
+    edge = Color(0x29FFFFFF),
+    accent = Color(0xFF5686FE),
+    accentSoft = Color(0x295686FE),
     onAccent = Color(0xFFFFFFFF),
     ok = Color(0xFF3CCF7A),
     okSoft = Color(0x243CCF7A),
@@ -170,8 +168,8 @@ val DarkColors = MikaColors(
     neutralSoft = Color(0x12FFFFFF),
     answer = Color(0x0DFFFFFF),
     greySoft = Color(0x38767680),
-    glass = Color(0xB81A1A1D),
-    glassEdge = Color(0x14FFFFFF),
+    glass = Color(0xEA232324),
+    glassEdge = Color(0x33FFFFFF),
     cardShadow = Color.Transparent,
     floatShadow = Color(0xFF000000),
     thumb = Color(0xFFFFFFFF),
@@ -182,7 +180,7 @@ val DarkColors = MikaColors(
 )
 
 /** 按深浅色和强调色取整套颜色。蓝色就是 [LightColors] / [DarkColors] 本身;别的颜色只换强调色那三项。 */
-fun palette(dark: Boolean, accent: ThemeAccent): MikaColors {
+fun palette(dark: Boolean, accent: ThemeAccent): IYoungColors {
     val base = if (dark) DarkColors else LightColors
     if (accent == ThemeAccent.Blue) return base
     val (color, on) = accentTone(accent, dark)
@@ -197,11 +195,11 @@ fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> = when (a
     ThemeAccent.Blue -> (if (dark) DarkColors else LightColors).let { it.accent to it.onAccent }
     ThemeAccent.Indigo -> Color(if (dark) 0xFF7D7AFF else 0xFF5856D6) to Color.White
     ThemeAccent.Purple -> Color(if (dark) 0xFFBF5AF2 else 0xFF9B3FD9) to Color.White
-    ThemeAccent.Pink -> Color(if (dark) 0xFFFF4F80 else 0xFFE0306A) to Color.White
-    ThemeAccent.Teal -> Color(if (dark) 0xFF1E9E97 else 0xFF0A8F8A) to Color.White
+    ThemeAccent.Pink -> Color(if (dark) 0xFFF54779 else 0xFFE0306A) to Color.White
+    ThemeAccent.Teal -> Color(if (dark) 0xFF199995 else 0xFF078881) to Color.White
     // 深色下的石墨是浅灰,上面配深色字
-    ThemeAccent.Graphite -> if (dark) Color(0xFFE5E5EA) to Color(0xFF1C1C1E) else Color(0xFF3A3A3C) to Color.White
+    ThemeAccent.Graphite -> if (dark) Color(0xFFE5E5EA) to Color(0xFF0F1115) else Color(0xFF3A3A3C) to Color.White
 }
 
-/** 没有包在 [MikaTheme] 里时(比如界面测试)按浅色。 */
-val LocalMikaColors = staticCompositionLocalOf { LightColors }
+/** 没有包在 [IYoungTheme] 里时(比如界面测试)按浅色。 */
+val LocalIYoungColors = staticCompositionLocalOf { LightColors }

@@ -14,7 +14,7 @@ class FakeDesk : ExternalDesk {
     override suspend fun send(caller: ExternalDesk.Caller, text: String, conversation: String?, new: Boolean, attachments: List<String>, waitMs: Long): ExternalDesk.Reply {
         refuse?.let { throw ExternalDesk.Refused(it) }
         sent += listOf(caller, text, conversation, new, attachments, waitMs)
-        return ExternalDesk.Reply("c1", "User (via ${caller.label}): $text\nMika: 好的,我去查。", "cur1")
+        return ExternalDesk.Reply("c1", "User (via ${caller.label}): $text\niYoung: 好的,我去查。", "cur1")
     }
 
     override suspend fun read(caller: ExternalDesk.Caller, conversation: String, cursor: String?, waitMs: Long): ExternalDesk.Reply {

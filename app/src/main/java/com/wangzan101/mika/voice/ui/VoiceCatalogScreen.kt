@@ -1,7 +1,7 @@
 package com.wangzan101.mika.voice.ui
 
 import androidx.compose.foundation.background
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.voice.ondevice.OnDeviceCatalog
 import androidx.compose.foundation.layout.Arrangement
@@ -76,18 +76,18 @@ import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.SecretToggle
 import com.wangzan101.mika.ui.components.SelectChip
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.SubPage
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.settings.ui.models.edit
 
@@ -141,7 +141,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
             Spacer(Modifier.height(12.dp))
             StatusPill(stringResource(R.string.voice_catalog_read_failed), PillTone.Warn, Modifier.testTag("voice-catalog-read-failed"))
             Spacer(Modifier.height(12.dp))
-            MikaButton(
+            IYoungButton(
                 stringResource(R.string.voice_catalog_repair),
                 onClick = { confirmingRepair = true },
                 modifier = Modifier.fillMaxWidth().testTag("voice-catalog-repair"),
@@ -150,7 +150,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
         }
 
         Spacer(Modifier.height(8.dp))
-        MikaButton(
+        IYoungButton(
             stringResource(R.string.voice_catalog_add),
             onClick = {
                 editing = null
@@ -195,8 +195,8 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
     }
 
     deleting?.let { model ->
-        val c = MikaTheme.colors
-        MikaDialog(
+        val c = IYoungTheme.colors
+        IYoungDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.voice_catalog_delete_model_title)) },
             text = { Text(stringResource(R.string.voice_catalog_delete_model_body, voiceModelDisplayName(model))) },
@@ -214,8 +214,8 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
     }
 
     if (confirmingRepair) {
-        val c = MikaTheme.colors
-        MikaDialog(
+        val c = IYoungTheme.colors
+        IYoungDialog(
             onDismissRequest = { confirmingRepair = false },
             title = { Text(stringResource(R.string.voice_catalog_repair_title)) },
             text = { Text(stringResource(R.string.voice_catalog_repair_body)) },
@@ -261,11 +261,11 @@ private fun ServiceGroup(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(service.name, Modifier.weight(1f), style = MikaType.Body.copy(fontWeight = FontWeight.SemiBold), color = MikaTheme.colors.ink)
+            Text(service.name, Modifier.weight(1f), style = IYoungType.Body.copy(fontWeight = FontWeight.SemiBold), color = IYoungTheme.colors.ink)
             Text(
                 accountLabel(service.account),
-                style = MikaType.Hint,
-                color = MikaTheme.colors.ink3,
+                style = IYoungType.Hint,
+                color = IYoungTheme.colors.ink3,
                 modifier = Modifier.testTag("voice-service-account-${service.id}"),
             )
         }
@@ -299,7 +299,7 @@ private fun ModelRow(
     probeState: (VoiceModelRef) -> VoiceProbeUi,
     probeTranscript: (VoiceModelRef) -> String,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val ttsSampleText = stringResource(R.string.voice_catalog_tts_sample)
     Column(
         Modifier
@@ -310,8 +310,8 @@ private fun ModelRow(
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(voiceModelDisplayName(model), style = MikaType.Body.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
-                    Text(model.id, style = MikaType.Hint, color = c.ink3)
+                    Text(voiceModelDisplayName(model), style = IYoungType.Body.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
+                    Text(model.id, style = IYoungType.Hint, color = c.ink3)
                 }
                 if (!system) {
                     TextButton(onClick = onEdit, modifier = Modifier.testTag("voice-model-edit-${model.id}")) {
@@ -390,7 +390,7 @@ private fun CapabilityRow(
     onFinish: () -> Unit,
     onStop: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             Modifier.fillMaxWidth(),
@@ -399,11 +399,11 @@ private fun CapabilityRow(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(label, style = MikaType.Caption.copy(fontWeight = FontWeight.Medium), color = c.ink2)
-                    Text("·", style = MikaType.Hint, color = c.ink3)
+                    Text(label, style = IYoungType.Caption.copy(fontWeight = FontWeight.Medium), color = c.ink2)
+                    Text("·", style = IYoungType.Hint, color = c.ink3)
                     Text(
                         protocol,
-                        style = MikaType.Hint,
+                        style = IYoungType.Hint,
                         color = c.ink3,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -419,13 +419,13 @@ private fun CapabilityRow(
                         StatusPill(stringResource(R.string.voice_catalog_testing), PillTone.Warn)
                     }
                     VoiceProbeUi.Playing -> StatusPill(stringResource(R.string.voice_playing), PillTone.Ok)
-                    is VoiceProbeUi.Failed -> Text(voiceErrorText(ui.error), style = MikaType.Hint, color = c.bad)
+                    is VoiceProbeUi.Failed -> Text(voiceErrorText(ui.error), style = IYoungType.Hint, color = c.bad)
                     VoiceProbeUi.Verified -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         StatusPill(stringResource(R.string.voice_catalog_verified), PillTone.Ok)
                         if (transcript.isNotBlank()) {
                             Text(
                                 "“$transcript”",
-                                style = MikaType.Hint,
+                                style = IYoungType.Hint,
                                 color = c.ink2,
                                 maxLines = 2,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -434,7 +434,7 @@ private fun CapabilityRow(
                     }
                 }
             }
-            MikaButton(
+            IYoungButton(
                 text = if (ui.isActive) stringResource(R.string.chat_audio_stop) else testLabel,
                 onClick = if (ui.isActive) onStop else onTest,
                 kind = if (ui.isActive) ButtonKind.Secondary else ButtonKind.Tonal,
@@ -445,21 +445,21 @@ private fun CapabilityRow(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(c.fill, MikaShapes.Button)
+                    .background(c.fill, IYoungShapes.Button)
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    VoiceWave(ui.level, flat = false, reduceMotion = MikaTheme.reduceMotion, color = c.accent)
+                    VoiceWave(ui.level, flat = false, reduceMotion = IYoungTheme.reduceMotion, color = c.accent)
                     Text(
                         ui.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) },
-                        style = MikaType.Hint,
+                        style = IYoungType.Hint,
                         color = c.ink2,
                     )
                 }
                 if (ui.canFinish) {
-                    MikaButton(
+                    IYoungButton(
                         text = stringResource(R.string.voice_result_done),
                         onClick = onFinish,
                         kind = ButtonKind.Primary,
@@ -584,10 +584,10 @@ private fun VoiceCatalogSheet(
             }
         }
     }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val ttsSampleText = stringResource(R.string.voice_catalog_tts_sample)
 
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(
@@ -597,7 +597,7 @@ private fun VoiceCatalogSheet(
         ) {
             Text(
                 stringResource(if (editing == null) R.string.voice_catalog_add else R.string.voice_catalog_edit),
-                style = MikaType.Title, color = c.ink,
+                style = IYoungType.Title, color = c.ink,
             )
 
             if (editing == null) {
@@ -657,7 +657,7 @@ private fun VoiceCatalogSheet(
                     )
                 }
             } else {
-                Text(existingService?.name.orEmpty(), style = MikaType.Body, color = c.ink2)
+                Text(existingService?.name.orEmpty(), style = IYoungType.Body, color = c.ink2)
             }
 
             if (editing == null) {
@@ -734,18 +734,18 @@ private fun VoiceCatalogSheet(
 
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MikaButton(
+                IYoungButton(
                     stringResource(R.string.cancel), onDismiss, Modifier.weight(1f),
                     kind = ButtonKind.Secondary, size = com.wangzan101.mika.ui.components.ButtonSize.Large,
                 )
-                MikaButton(
+                IYoungButton(
                     stringResource(R.string.voice_catalog_save_unverified),
                     { if (save(form, editing, existingService, viewModel, test = false, sampleText = ttsSampleText)) onDismiss() },
                     Modifier.weight(1f).testTag("voice-catalog-save-unverified"),
                 )
             }
             Spacer(Modifier.height(8.dp))
-            MikaButton(
+            IYoungButton(
                 stringResource(R.string.voice_catalog_save_test),
                 { if (save(form, editing, existingService, viewModel, test = true, sampleText = ttsSampleText)) onDismiss() },
                 Modifier.fillMaxWidth().testTag("voice-catalog-save-test"),
@@ -864,11 +864,11 @@ private fun SheetField(
     errorText: String = "",
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var revealed by remember { mutableStateOf(false) }
     val transformed = secret && !revealed
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Text(label, style = MikaType.Hint, color = if (error) c.bad else c.ink3)
+        Text(label, style = IYoungType.Hint, color = if (error) c.bad else c.ink3)
         Row(
             Modifier.fillMaxWidth().padding(top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -879,7 +879,7 @@ private fun SheetField(
                 onValueChange = onChange,
                 modifier = Modifier.weight(1f).testTag(tag),
                 singleLine = true,
-                textStyle = MikaType.Body.copy(color = c.ink),
+                textStyle = IYoungType.Body.copy(color = c.ink),
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (secret) KeyboardType.Password else keyboardType,
@@ -889,7 +889,7 @@ private fun SheetField(
                 decorationBox = { inner ->
                     if (value.isEmpty() && placeholder.isNotEmpty()) {
                         Text(
-                            placeholder, style = MikaType.Body, color = c.ink3, maxLines = 1,
+                            placeholder, style = IYoungType.Body, color = c.ink3, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                     }
@@ -909,7 +909,7 @@ private fun SheetField(
         if (error && errorText.isNotEmpty()) {
             Text(
                 errorText,
-                style = MikaType.Hint,
+                style = IYoungType.Hint,
                 color = c.bad,
                 modifier = Modifier.padding(top = 4.dp).testTag("$tag-error"),
             )
@@ -929,8 +929,8 @@ private fun CapabilityToggle(label: String, checked: Boolean, onCheckedChange: (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, Modifier.weight(1f), style = MikaType.Body, color = MikaTheme.colors.ink)
-        MikaSwitch(checked, null)
+        Text(label, Modifier.weight(1f), style = IYoungType.Body, color = IYoungTheme.colors.ink)
+        IYoungSwitch(checked, null)
     }
 }
 

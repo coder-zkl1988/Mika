@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.core.model.GroupMember
 import com.wangzan101.mika.core.model.GroupLimits
 import com.wangzan101.mika.core.model.GroupStrategy
@@ -44,7 +45,7 @@ import com.wangzan101.mika.settings.ProviderStore.Companion.get
 /** 删掉没有用途、组或对话在用的模型配置。Key 存在服务商上,不受影响。 */
 internal fun ProviderStore.prune() {
     val used = _roles.value.referenced + _groups.value.flatMap { g -> g.members.map { it.configId } } + externalConfigReferences()
-    _configs.value = _configs.value.filter { it.id in used }
+    _configs.value = _configs.value.filter { it.id in used || it.isHarness }
 }
 
 internal fun ProviderStore.load() {

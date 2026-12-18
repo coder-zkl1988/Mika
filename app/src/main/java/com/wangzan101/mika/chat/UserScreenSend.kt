@@ -1,9 +1,9 @@
 package com.wangzan101.mika.chat
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.widget.Toast
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.screen.user.CapturedScreen
 import com.wangzan101.mika.core.screen.user.UserScreenMessage
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  * 不让分享了就提示、调 [onExpired];存不下就不发。在主线程调,[scope] 也在主线程。
  */
 object UserScreenSend {
-    private const val TAG = "MikaUserScreenSend"
+    private const val TAG = "IYoungUserScreenSend"
 
     fun send(
         context: Context,
@@ -28,7 +28,7 @@ object UserScreenSend {
         onExpired: () -> Unit,
         submit: (text: String, conversationId: String) -> Unit,
     ) {
-        val app = context.applicationContext as MikaApp
+        val app = context.applicationContext as IYoungApp
         val access = app.appAccess.current()
         if (shot.sourcePackages.any { !access.canShare(it) }) {
             expired(context, onExpired)
@@ -37,7 +37,7 @@ object UserScreenSend {
         val id = conversationId()
         scope.launch {
             val saved = runCatching { app.userScreens.save(id, shot) }
-                .onFailure { MikaLog.w(TAG, "could not save the screen", it) }.getOrNull() ?: return@launch
+                .onFailure { IYoungLog.w(TAG, "could not save the screen", it) }.getOrNull() ?: return@launch
             val latest = app.appAccess.current()
             if (shot.sourcePackages.any { !latest.canShare(it) }) {
                 expired(context, onExpired)

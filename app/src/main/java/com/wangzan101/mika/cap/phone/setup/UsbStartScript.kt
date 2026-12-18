@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Process
@@ -52,21 +52,21 @@ class UsbStartScript(context: Context, private val hub: HelperHub) {
                 connected, app.applicationInfo.sourceDir, app.packageName, Process.myUid(), { ownCertPin(app) }, hub::usbNonce, f.absolutePath,
             )
         }.getOrElse {
-            MikaLog.w(TAG, "cannot build ${f.name}", it)
+            IYoungLog.w(TAG, "cannot build ${f.name}", it)
             return
         }
         // 先写临时文件再改名:电脑那边正在读时不会读到半截
         runCatching {
             check(AtomicFiles.write(f, text, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)) { "rename failed" }
-        }.onFailure { MikaLog.w(TAG, "cannot write ${f.name}", it) }
+        }.onFailure { IYoungLog.w(TAG, "cannot write ${f.name}", it) }
     }
 
     private companion object {
-        const val TAG = "MikaUsbStart"
+        const val TAG = "IYoungUsbStart"
     }
 }
 
-/** Mika 签名证书的指纹:助手每次交接前都拿它核对 Mika(两种启动方式共用),取自本 App 自己的安装信息。 */
+/** iYoung 签名证书的指纹:助手每次交接前都拿它核对 iYoung(两种启动方式共用),取自本 App 自己的安装信息。 */
 internal fun ownCertPin(context: Context): String {
     val signers = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
         .signingInfo?.apkContentsSigners?.map { it.toByteArray() }

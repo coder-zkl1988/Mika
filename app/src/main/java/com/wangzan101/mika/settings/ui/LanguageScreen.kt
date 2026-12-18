@@ -29,7 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import com.wangzan101.mika.ui.theme.accentTone
 import com.wangzan101.mika.ui.theme.SkinImage
 import com.wangzan101.mika.ui.theme.LogoImage
-import com.wangzan101.mika.ui.components.MikaLogo
+import com.wangzan101.mika.ui.components.IYoungLogo
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -60,9 +60,9 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.focusHighlightTarget
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 设置 › 语言与外观:外观、强调色(一排色块)、图片(背景图片、Logo)各一组;语言是一行,点进去在 [LanguagePickScreen] 里选。
@@ -140,7 +140,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                     note = stringResource(R.string.logo_about),
                     onClick = { pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 ) {
-                    MikaLogo(28.dp)
+                    IYoungLogo(28.dp)
                     RowChevron()
                 }
                 if (logoVersion != 0L) ListRow(null, stringResource(R.string.logo_reset), onClick = { LogoImage.clear(context) })
@@ -162,7 +162,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
 /** 强调色:一排色块,点一下就换;选中的套一圈环、里面打勾,下面写它的名字。 */
 @Composable
 private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (ThemeAccent) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val dark = c.isDark
     Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.ACCENT_COLOR).alpha(if (enabled) 1f else 0.4f)) {
         Row(
@@ -182,7 +182,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
                         .testTag("accent-${a.name.lowercase()}"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (on) Icon(MikaIcons.Check, null, Modifier.size(16.dp), tint = Color.White)
+                    if (on) Icon(IYoungIcons.Check, null, Modifier.size(16.dp), tint = Color.White)
                 }
             }
         }
@@ -190,7 +190,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
         Text(
             if (selected == ThemeAccent.Blue) "$name · ${stringResource(R.string.accent_default)}" else name,
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-            style = MikaType.Caption, color = c.ink3,
+            style = IYoungType.Caption, color = c.ink3,
         )
     }
 }

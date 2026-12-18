@@ -13,7 +13,7 @@ import com.wangzan101.mika.settings.Ability
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.VoiceSettings
 import com.wangzan101.mika.settings.ui.models.VendorDirectoryRequest
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.model.TtsSelectionController
 import com.wangzan101.mika.voice.model.VoiceModelEnvironment
 import org.junit.After
@@ -55,7 +55,7 @@ class ReadAloudPageTest {
     @Test fun offTurnsReadingOffAndPickingTheSystemVoiceTurnsItBackOn() {
         val asked = mutableListOf<VendorDirectoryRequest.Ask>()
         compose.setContent {
-            MikaTheme { ReadAloudPage(voiceModels, settings, ProviderStore.get(context), onBack = {}, onAsk = { asked += it }) }
+            IYoungTheme { ReadAloudPage(voiceModels, settings, ProviderStore.get(context), onBack = {}, onAsk = { asked += it }) }
         }
         val system = "voice-choice-${TtsSelectionController.SYSTEM_TTS_REF.serviceId}-${TtsSelectionController.SYSTEM_TTS_REF.modelId}"
         compose.onNodeWithText("这台手机").assertExists()

@@ -125,7 +125,7 @@ class DeskLine internal constructor(
     }
 
     /**
-     * 记下用户这句里他自己说的话([UserWords.saidToDesk]):引的 Mika 的回答、屏幕和页面的说明、附件行都不记,
+     * 记下用户这句里他自己说的话([UserWords.saidToDesk]):引的 iYoung 的回答、屏幕和页面的说明、附件行都不记,
      * 前台拿它们派单核对不过。返回记下的那份(可能为空)。
      */
     fun remember(text: String): String =
@@ -152,7 +152,7 @@ class DeskLine internal constructor(
     /**
      * 用户说的一句 [text](已带上引用)交给前台 [brain],回话经 [sink] 一段一段给出,说完存成 `status = desk` 的一轮,
      * 带这一轮派出的任务。调用方已在 [queue] 里排到。被停下时说出的那部分照样存下,再抛出取消。
-     * [via]:这句话是从哪个别的 AI 转来的(在 Mika 里说的为 null),记进这一轮。
+     * [via]:这句话是从哪个别的 AI 转来的(在 iYoung 里说的为 null),记进这一轮。
      */
     suspend fun reply(brain: DeskBrain, text: String, runId: String, startedAt: Long, sink: DeskTurnSink, via: String? = null): DeskTurnOutcome {
         val reply = StringBuilder()

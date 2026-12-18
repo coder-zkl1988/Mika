@@ -1,7 +1,7 @@
 package com.wangzan101.mika.browser.ui
 
 import android.content.ActivityNotFoundException
-import com.wangzan101.mika.ui.components.MikaSheet
+import com.wangzan101.mika.ui.components.IYoungSheet
 import com.wangzan101.mika.ui.components.EmptyNote
 import android.content.Context
 import android.content.Intent
@@ -49,12 +49,12 @@ import com.wangzan101.mika.browser.BrowserDownload
 import com.wangzan101.mika.browser.BrowserDownloads
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.Hairline
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import kotlinx.coroutines.delay
 
 /**
@@ -65,7 +65,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var items by remember { mutableStateOf<List<BrowserDownload>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<BrowserDownload?>(null) }
@@ -79,13 +79,13 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
         }
     }
 
-    MikaSheet(
+    IYoungSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-downloads")) {
             Text(
                 tr(R.string.browser_downloads), Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
-                style = MikaType.Title, color = c.ink,
+                style = IYoungType.Title, color = c.ink,
             )
             if (loaded && items.isEmpty()) {
                 EmptyNote(tr(R.string.browser_download_empty))
@@ -110,7 +110,7 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     }
 
     deleting?.let { item ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { deleting = null },
             title = { Text(tr(R.string.browser_download_delete_q)) },
             text = { Text(item.title) },
@@ -135,7 +135,7 @@ private fun DownloadRow(
     onCancel: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
         Modifier.fillMaxWidth()
             .then(if (item.done) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier)
@@ -143,24 +143,24 @@ private fun DownloadRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(item.title, style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(item.title, style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    statusText(context, item), Modifier.padding(top = 2.dp), style = MikaType.Caption,
+                    statusText(context, item), Modifier.padding(top = 2.dp), style = IYoungType.Caption,
                     color = if (item.failed) c.bad else c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             when {
-                item.running -> SheetAction(MikaIcons.Close, tr(R.string.browser_download_cancel), onCancel)
+                item.running -> SheetAction(IYoungIcons.Close, tr(R.string.browser_download_cancel), onCancel)
                 item.done -> {
-                    SheetAction(MikaIcons.Share, tr(R.string.share), onShare)
-                    SheetAction(MikaIcons.Trash, tr(R.string.browser_download_delete), onDelete)
+                    SheetAction(IYoungIcons.Share, tr(R.string.share), onShare)
+                    SheetAction(IYoungIcons.Trash, tr(R.string.browser_download_delete), onDelete)
                 }
-                else -> SheetAction(MikaIcons.Trash, tr(R.string.browser_download_delete), onDelete)
+                else -> SheetAction(IYoungIcons.Trash, tr(R.string.browser_download_delete), onDelete)
             }
         }
         val percent = item.percent
         if (percent != null) {
-            Box(Modifier.fillMaxWidth().padding(top = 8.dp).height(3.dp).clip(MikaShapes.Micro).background(c.fill)) {
+            Box(Modifier.fillMaxWidth().padding(top = 8.dp).height(3.dp).clip(IYoungShapes.Micro).background(c.fill)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(percent / 100f).background(c.accent))
             }
         }
@@ -172,7 +172,7 @@ private fun SheetAction(icon: ImageVector, label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, Modifier.size(17.dp), tint = MikaTheme.colors.ink3) }
+    ) { Icon(icon, label, Modifier.size(17.dp), tint = IYoungTheme.colors.ink3) }
 }
 
 private fun statusText(context: Context, item: BrowserDownload): String = when {

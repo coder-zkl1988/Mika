@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,15 +47,15 @@ import com.wangzan101.mika.takeover.Takeover
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaCard
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungCard
 import com.wangzan101.mika.ui.components.cardSurface
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.viewer.FileViewer
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.VoicePlayback
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.settings.ui.StatusCopy
@@ -132,6 +133,8 @@ internal fun TurnReply(
     key: String,
     /** 回答里的 /workspace 引用卡片点开要走这个对话的工作区。 */
     conversationId: String?,
+    interaction: CardInteraction = CardInteraction(),
+    hasFiles: Boolean = false,
 ) {
     val text = when (status) {
         is ExchangeStatus.Done -> status.answer
@@ -142,32 +145,43 @@ internal fun TurnReply(
     if (status is ExchangeStatus.Cancelled && status.summarizing && text == null) {
         Text(
             StatusCopy.STOP_SUMMARIZING, Modifier.padding(start = 2.dp, bottom = ReplyGap),
-            style = MikaType.Caption, color = MikaTheme.colors.ink3,
+            style = IYoungType.Caption, color = IYoungTheme.colors.ink3,
         )
         return
     }
     if (text.isNullOrBlank()) return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    Box(Modifier.padding(bottom = ReplyGap)) {
-        AnswerArea(key, text, Modifier.answerSurface()) {
+    val surface = remember(text, status is ExchangeStatus.Done) {
+        if (status is ExchangeStatus.Done) MobileCards.read(text) else MobileSurface(text, emptyList())
+    }
+    Column(Modifier.padding(bottom = ReplyGap)) {
+        if (surface.prose.isNotBlank() || (status as? ExchangeStatus.Done)?.unverifiedLine != null) AnswerArea(key, surface.plain, Modifier.answerSurface()) {
             Column {
                 (status as? ExchangeStatus.Done)?.unverifiedLine?.let { line ->
                     Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(18.dp).background(MikaTheme.colors.warnSoft, CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(MikaIcons.Exclaim, null, Modifier.size(11.dp), tint = MikaTheme.colors.warn)
+                        Box(Modifier.size(18.dp).background(IYoungTheme.colors.warnSoft, CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(IYoungIcons.Exclaim, null, Modifier.size(11.dp), tint = IYoungTheme.colors.warn)
                         }
-                        Text(line, style = MikaType.Caption, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.ink2)
+                        Text(line, style = IYoungType.Caption, fontWeight = FontWeight.SemiBold, color = IYoungTheme.colors.ink2)
                     }
                 }
-                MarkdownText(text, AnswerText.copy(color = MikaTheme.colors.ink))
-                OutputRefs(text, conversationId) { item ->
+                if (surface.prose.isNotBlank()) MarkdownText(surface.prose, AnswerText.copy(color = IYoungTheme.colors.ink))
+                OutputRefs(surface.prose, conversationId) { item ->
                     val id = conversationId ?: return@OutputRefs
                     scope.launch { if (!AttachFiles.openSent(context, id, item.path)) Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show() }
                 }
             }
         }
+        MobileCardList(surface, interaction, hasFiles)
     }
+}
+
+@Composable
+internal fun DeliveredFiles(files: List<SharedFile>, reply: String?) {
+    val card = remember(reply) { reply?.let { MobileCards.read(it).delivery } }
+    val delivery = card ?: MobileCard("files", "Delivery", stringResource(R.string.file_library_title), "")
+    MobileCardView(delivery) { FileCards(files) }
 }
 
 /** 这一轮生成的音频:名字/稿子开头、时长、播放/停止;点整张卡播放,再点停止。 */
@@ -175,17 +189,17 @@ internal fun TurnReply(
 internal fun GeneratedAudioCards(audios: List<com.wangzan101.mika.core.agent.GeneratedAudio>, vm: ChatViewModel) {
     val playback by vm.voice.collectAsState()
     val playing = playback is VoicePlayback.Playing || playback is VoicePlayback.Loading
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         audios.forEach { a ->
             Row(
-                Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
+                Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
                     .clickable(role = Role.Button) { if (playing) vm.stopSpeaking() else vm.playAudio(a.path) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(Modifier.size(36.dp).background(c.neutralSoft, FileTileShape), contentAlignment = Alignment.Center) {
-                    Icon(MikaIcons.Sound, null, Modifier.size(20.dp), tint = c.ink)
+                    Icon(IYoungIcons.Sound, null, Modifier.size(20.dp), tint = c.ink)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -208,12 +222,12 @@ internal fun GeneratedAudioCards(audios: List<com.wangzan101.mika.core.agent.Gen
 /** 这一轮生成的视频:首帧封面、时长、点开用系统播放器。文件在 [owner] 那条对话的工作区里(null 为当前对话)。 */
 @Composable
 internal fun GeneratedVideoCards(videos: List<com.wangzan101.mika.core.agent.GeneratedVideo>, vm: ChatViewModel, owner: String? = null) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         videos.forEach { v ->
             val poster by produceState<android.graphics.Bitmap?>(null, v.path, owner) { value = vm.loadVideoPoster(v.path, owner) }
             Row(
-                Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
+                Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
                     .clickable(role = Role.Button) { vm.playVideo(v.path, owner) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -224,7 +238,7 @@ internal fun GeneratedVideoCards(videos: List<com.wangzan101.mika.core.agent.Gen
                 ) {
                     val frame = poster
                     if (frame != null) Image(frame.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                    else Icon(MikaIcons.Camera, null, Modifier.size(20.dp), tint = c.ink)
+                    else Icon(IYoungIcons.Camera, null, Modifier.size(20.dp), tint = c.ink)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -268,11 +282,11 @@ internal fun NeedCard(
     options: (@Composable () -> Unit)? = null,
     buttons: (@Composable RowScope.() -> Unit)? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val inline = LocalNeedInline.current
     val container: @Composable (@Composable () -> Unit) -> Unit = { body ->
-        if (inline) Box(Modifier.fillMaxWidth().background(c.warnSoft, MikaShapes.Tile)) { body() }
-        else MikaCard(Modifier.padding(top = 8.dp, bottom = 12.dp)) { body() }
+        if (inline) Box(Modifier.fillMaxWidth().background(c.warnSoft, IYoungShapes.Tile)) { body() }
+        else IYoungCard(Modifier.padding(top = 8.dp, bottom = 12.dp)) { body() }
     }
     container {
         Column(Modifier.padding(horizontal = if (inline) 12.dp else 16.dp, vertical = if (inline) 12.dp else 14.dp)) {
@@ -297,7 +311,7 @@ internal fun NeedCard(
 
 @Composable
 internal fun RowScope.CardButton(text: String, primary: Boolean = false, onClick: () -> Unit) {
-    MikaButton(
+    IYoungButton(
         text, onClick, Modifier.weight(1f).fillMaxHeight(),
         kind = if (primary) ButtonKind.Primary else ButtonKind.Tonal, size = ButtonSize.Medium, maxLines = 2,
     )
@@ -305,25 +319,25 @@ internal fun RowScope.CardButton(text: String, primary: Boolean = false, onClick
 
 @Composable
 internal fun TextLink(text: String, onClick: () -> Unit) {
-    Text(text, Modifier.clip(MikaShapes.Pill).clickable(onClick = onClick).padding(4.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3)
+    Text(text, Modifier.clip(IYoungShapes.Pill).clickable(onClick = onClick).padding(4.dp), style = IYoungType.Caption, color = IYoungTheme.colors.ink3)
 }
 
 /** 任务交给用户的文件:小卡片,名字、大小,存到了手机的再写存放处;点了能看的在 App 里打开([FileViewer]),其余交给系统里能打开它的 App。 */
 @Composable
 internal fun FileCards(files: List<SharedFile>) {
     val context = LocalContext.current
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (f in files) {
             Row(
-                Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
+                Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
                     .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button) { openShared(context, f) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(36.dp).background(c.neutralSoft, FileTileShape), contentAlignment = Alignment.Center) {
-                    Icon(MikaIcons.Doc, null, Modifier.size(20.dp), tint = c.ink)
+                    Icon(IYoungIcons.Doc, null, Modifier.size(20.dp), tint = c.ink)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(f.name, style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -333,7 +347,7 @@ internal fun FileCards(files: List<SharedFile>) {
                         style = FileMeta, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(MikaSize.SmallIcon), tint = c.ink3)
+                DirectionalIcon(IYoungIcons.Chevron, null, Modifier.size(IYoungSize.SmallIcon), tint = c.ink3)
             }
         }
     }

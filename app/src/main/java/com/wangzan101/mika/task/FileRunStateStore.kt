@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.RunPhase
@@ -50,7 +50,7 @@ class FileRunStateStore(
                 )
             }
         }.onFailure {
-            MikaLog.e("MikaRunStore", "run store could not be read; preserving damaged file", it)
+            IYoungLog.e("IYoungRunStore", "run store could not be read; preserving damaged file", it)
             AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt)
             records.clear()
         }

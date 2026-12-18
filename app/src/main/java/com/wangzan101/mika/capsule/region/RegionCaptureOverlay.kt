@@ -86,10 +86,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 internal object RegionCopy {
     val action: String get() = tr(R.string.region_capture_action)
@@ -133,7 +133,7 @@ internal fun RegionCaptureOverlay(
     val top = with(density) { insetTopPx.toDp() }
     val bottom = with(density) { insetBottomPx.toDp() }
     val textPx = with(density) { 18.sp.toPx() }.toInt().coerceAtLeast(1)
-    val reduceMotion = MikaTheme.reduceMotion
+    val reduceMotion = IYoungTheme.reduceMotion
     fun publish(next: RegionFlow) {
         val sized = next.withLabelPx(textPx)
         holder.flow = sized
@@ -592,7 +592,7 @@ private fun CancelKey(modifier: Modifier, onClick: () -> Unit) {
             .semantics { contentDescription = RegionCopy.cancel },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Close, null, Modifier.size(MikaSize.TileIcon), tint = Color(0xFF222222))
+        Icon(IYoungIcons.Close, null, Modifier.size(IYoungSize.TileIcon), tint = Color(0xFF222222))
     }
 }
 
@@ -608,9 +608,9 @@ private fun RegionBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Bottom,
     ) {
-        RoundTool(RegionCopy.redraw, "region-redraw", MikaIcons.Refresh, on = false, primary = false, onClick = onRedraw)
-        RoundTool(RegionCopy.edit, "region-edit", MikaIcons.Edit, on = false, primary = false, onClick = onEdit)
-        RoundTool(RegionCopy.done, "region-done", MikaIcons.Check, on = false, primary = true, onClick = onDone)
+        RoundTool(RegionCopy.redraw, "region-redraw", IYoungIcons.Refresh, on = false, primary = false, onClick = onRedraw)
+        RoundTool(RegionCopy.edit, "region-edit", IYoungIcons.Edit, on = false, primary = false, onClick = onEdit)
+        RoundTool(RegionCopy.done, "region-done", IYoungIcons.Check, on = false, primary = true, onClick = onDone)
     }
 }
 
@@ -749,18 +749,18 @@ private fun EditorBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Bottom,
     ) {
-        RoundTool(RegionCopy.mosaic, "region-mosaic", MikaIcons.Apps, on = flow.tool == RegionTool.Mosaic, primary = false) {
+        RoundTool(RegionCopy.mosaic, "region-mosaic", IYoungIcons.Apps, on = flow.tool == RegionTool.Mosaic, primary = false) {
             onTool(RegionTool.Mosaic)
         }
         MarkTool(flow, onToggleMark, onTool)
-        RoundTool(RegionCopy.text, "region-text", MikaIcons.Letter, on = flow.tool == RegionTool.Text, primary = false) {
+        RoundTool(RegionCopy.text, "region-text", IYoungIcons.Letter, on = flow.tool == RegionTool.Text, primary = false) {
             onTool(RegionTool.Text)
         }
         RoundTool(
-            RegionCopy.undo, "region-undo", MikaIcons.Undo,
+            RegionCopy.undo, "region-undo", IYoungIcons.Undo,
             on = false, primary = false, enabled = flow.canUndo, onClick = onUndo,
         )
-        RoundTool(RegionCopy.done, "region-done", MikaIcons.Check, on = false, primary = true, onClick = onDone)
+        RoundTool(RegionCopy.done, "region-done", IYoungIcons.Check, on = false, primary = true, onClick = onDone)
     }
 }
 
@@ -779,16 +779,16 @@ private fun MarkTool(flow: RegionFlow, onToggle: () -> Unit, onTool: (RegionTool
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    PopItem(RegionCopy.box, "region-mark-box", MikaIcons.Frame) { onTool(RegionTool.Box) }
-                    PopItem(RegionCopy.circle, "region-mark-circle", MikaIcons.Ring) { onTool(RegionTool.Oval) }
-                    PopItem(RegionCopy.arrow, "region-mark-arrow", MikaIcons.Arrow) { onTool(RegionTool.Arrow) }
+                    PopItem(RegionCopy.box, "region-mark-box", IYoungIcons.Frame) { onTool(RegionTool.Box) }
+                    PopItem(RegionCopy.circle, "region-mark-circle", IYoungIcons.Ring) { onTool(RegionTool.Oval) }
+                    PopItem(RegionCopy.arrow, "region-mark-arrow", IYoungIcons.Arrow) { onTool(RegionTool.Arrow) }
                 }
                 Box(
                     Modifier.size(10.dp).offset(y = (-6).dp).graphicsLayer { rotationZ = 45f }.background(Color(0xF01C1C1C)),
                 )
             }
         }
-        RoundTool(RegionCopy.mark, "region-mark", MikaIcons.Mark, on = active, primary = false, onClick = onToggle)
+        RoundTool(RegionCopy.mark, "region-mark", IYoungIcons.Mark, on = active, primary = false, onClick = onToggle)
     }
 }
 
@@ -805,9 +805,9 @@ private fun PopItem(label: String, tag: String, icon: androidx.compose.ui.graphi
                 .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(MikaSize.TileIcon), tint = Color.White)
+            Icon(icon, null, Modifier.size(IYoungSize.TileIcon), tint = Color.White)
         }
-        Text(label, style = MikaType.Caption, color = Color.White, maxLines = 1)
+        Text(label, style = IYoungType.Caption, color = Color.White, maxLines = 1)
     }
 }
 
@@ -836,7 +836,7 @@ private fun RoundTool(
                 .border(1.dp, if (filled) Color.White else Color.White.copy(alpha = 0.28f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, Modifier.size(MikaSize.Icon), tint = if (filled) Color(0xFF111111) else Color.White)
+            Icon(icon, null, Modifier.size(IYoungSize.Icon), tint = if (filled) Color(0xFF111111) else Color.White)
         }
         Text(label, color = Color.White, fontSize = 12.sp, maxLines = 1)
     }

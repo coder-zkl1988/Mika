@@ -169,7 +169,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         val to = parseTimeEnd(args.s("to")) ?: System.currentTimeMillis()
         val from = parseTime(args.s("from")) ?: java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val stats = usm.queryAndAggregateUsageStats(from, to)
-        if (stats.isEmpty()) throw SecurityException("Usage access is not granted to Mika.")
+        if (stats.isEmpty()) throw SecurityException("Usage access is not granted to iYoung.")
         val only = args.s("key")
         val items = stats.values.filter { it.totalTimeInForeground > 0 && (only == null || it.packageName == only) }
             .sortedByDescending { it.totalTimeInForeground }.take(args.limit(30)).map { s -> buildJsonObject {
@@ -191,7 +191,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         }
     }
 
-    /** 已装应用;只看得到 Mika 自己时抛 SecurityException(见 [requireOtherApps])。 */
+    /** 已装应用;只看得到 iYoung 自己时抛 SecurityException(见 [requireOtherApps])。 */
     private fun installedApps(): List<ApplicationInfo> = requireOtherApps(pm.getInstalledApplications(0), context.packageName) { it.packageName }
 
     private fun label(pkg: String) = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrNull()
@@ -378,13 +378,13 @@ internal class DeviceData(private val context: Context, private val shell: Shell
 
     suspend fun clipboard(): JsonObject {
         val text = clipNow()
-        return okResult { put("text", text); if (text == null) put("note", "The clipboard is empty or Android did not let Mika read it.") }
+        return okResult { put("text", text); if (text == null) put("note", "The clipboard is empty or Android did not let iYoung read it.") }
     }
 
     suspend fun clipboardWrite(args: JsonObject): JsonObject {
         val text = args.s("value") ?: return failResult("missing_value", "value is the text to copy.")
         val before = clipNow()
-        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text)) }
+        withContext(Dispatchers.Main) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("iYoung", text)) }
         var after = clipNow()
         if (after != text) {
             shell.helper()?.let { runCatching { it.setClipText(text) } }
@@ -406,8 +406,8 @@ internal data class StorageRow(val pkg: String, val app: String, val appBytes: L
 
 /**
  * 逐个查已安装应用的存储占用,按总量倒序取前 [limit] 项。
- * 没有「使用情况访问」时查别的应用抛 [SecurityException](查 Mika 自己同 uid 不需要权限,会成功):遇到第一个就直接抛出,
- * 交给 [AndroidPhoneData] 补授权再试,仍不行由工具报 permission_missing,不返回只有 Mika 一项的列表。
+ * 没有「使用情况访问」时查别的应用抛 [SecurityException](查 iYoung 自己同 uid 不需要权限,会成功):遇到第一个就直接抛出,
+ * 交给 [AndroidPhoneData] 补授权再试,仍不行由工具报 permission_missing,不返回只有 iYoung 一项的列表。
  * 别的失败记下来照常往下;几百个包各一次系统调用,每个之前看一眼任务是否已取消。
  */
 internal suspend fun <T> storageReport(installed: List<T>, limit: Int, name: (T) -> String, query: (T) -> StorageRow): JsonObject {

@@ -32,9 +32,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.MarkdownText
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 
 /**
@@ -46,7 +46,7 @@ internal fun LazyListScope.deskExchange(
     index: Int, ex: Exchange, conversationId: String?, reduceMotion: Boolean, highlightKey: String?,
     gapAbove: androidx.compose.ui.unit.Dp, vm: ChatViewModel,
     cards: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
-    via: String? = null,
+    via: String? = null, interaction: CardInteraction = CardInteraction(),
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
@@ -55,10 +55,10 @@ internal fun LazyListScope.deskExchange(
         }
     }
     item("r$index") {
-        JumpHighlight(highlightKey == "r$index", reduceMotion) { DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove) }
+        JumpHighlight(highlightKey == "r$index", reduceMotion) { DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, interaction) }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
-    // 汇报那一行带着后台任务导出的文件(存到「下载/Mika」的),和任务卡片下面一样出文件卡片
+    // 汇报那一行带着后台任务导出的文件(存到「下载/iYoung」的),和任务卡片下面一样出文件卡片
     // 汇报那一行带着后台任务建的、写进的小应用：和任务卡片下面一样出小应用卡片和「已记进… · 撤销」
     // 汇报那一行带着后台任务这一轮生成的图和视频(记在汇报那一轮里):和普通一轮一样出照片格子、视频卡片;
     // 文件在任务子会话的工作区里,按它去读;回话正文里已经引用了的(上面已画出)不再画一遍
@@ -71,7 +71,7 @@ internal fun LazyListScope.deskExchange(
     if (videos.isNotEmpty()) item("vi$index") { GeneratedVideoCards(videos, vm, owner) }
     if (ex.miniapps.isNotEmpty()) item("ma$index") { com.wangzan101.mika.miniapp.ui.MiniAppCards(ex.miniapps) }
     if (ex.files.isNotEmpty()) item("f$index") {
-        JumpHighlight(highlightKey == "f$index", reduceMotion) { FileCards(ex.files) }
+        JumpHighlight(highlightKey == "f$index", reduceMotion) { DeliveredFiles(ex.files, ex.deskReply) }
     }
 }
 
@@ -82,25 +82,27 @@ internal fun LazyListScope.deskExchange(
  * 没说出话就收尾的那一轮(只派了单)整行不画。
  */
 @Composable
-private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduceMotion: Boolean, gapAbove: androidx.compose.ui.unit.Dp) {
+private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduceMotion: Boolean, gapAbove: androidx.compose.ui.unit.Dp, interaction: CardInteraction) {
     if (!deskReplyShown(ex)) return
-    val c = MikaTheme.colors
-    val text = ex.deskReply.orEmpty()
+    val c = IYoungTheme.colors
     val working = ex.status == ExchangeStatus.Working
+    val surface = remember(ex.deskReply, working) { MobileCards.read(ex.deskReply.orEmpty(), working) }
+    val text = surface.prose
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(top = gapAbove, bottom = ReplyGap).testTag("desk-reply")) {
         ex.deskTool?.let { tool ->
             Text(
-                tool, Modifier.padding(bottom = 4.dp).background(c.fill, MikaShapes.Chip).padding(horizontal = 8.dp, vertical = 1.dp),
-                style = MikaType.Micro, color = c.ink3, maxLines = 1,
+                tool, Modifier.padding(bottom = 4.dp).background(c.fill, IYoungShapes.Chip).padding(horizontal = 8.dp, vertical = 1.dp),
+                style = IYoungType.Micro, color = c.ink3, maxLines = 1,
             )
         }
         when {
             text.isNotBlank() && working -> MarkdownText(text, AnswerText.copy(color = c.ink), Modifier.answerSurface(), streaming = true)
-            text.isNotBlank() -> AnswerArea(key, text, Modifier.answerSurface()) { MarkdownText(text, AnswerText.copy(color = c.ink)) }
+            text.isNotBlank() -> AnswerArea(key, surface.plain, Modifier.answerSurface()) { MarkdownText(text, AnswerText.copy(color = c.ink)) }
             working -> Thinking(reduceMotion)
         }
+        MobileCardList(surface, interaction, ex.files.isNotEmpty())
         if (!working && remember(text) { outputRefsParsed(text).hasAttachments }) Box(Modifier.padding(top = 6.dp)) {
             val owner = ex.deskRef ?: conversationId
             OutputRefs(text, owner) { item ->
@@ -109,7 +111,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             }
         }
         if (ex.status is ExchangeStatus.Failed) {
-            Text(stringResource(R.string.desk_reply_failed), Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
+            Text(stringResource(R.string.desk_reply_failed), Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3)
         }
     }
 }
@@ -117,17 +119,17 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
 /** 还没开口:灰块里三个起伏的点加一句「在想」。 */
 @Composable
 private fun Thinking(reduceMotion: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.answerSurface(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ThinkingDots(reduceMotion)
-        Text(stringResource(R.string.desk_thinking), style = MikaType.Caption, color = c.ink3, maxLines = 1)
+        Text(stringResource(R.string.desk_thinking), style = IYoungType.Caption, color = c.ink3, maxLines = 1)
     }
 }
 
 /** 前台在想:三个依次起伏的小点;关了动画时静止。 */
 @Composable
 private fun ThinkingDots(reduceMotion: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.padding(vertical = 6.dp, horizontal = 2.dp).clearAndSetSemantics {},
         horizontalArrangement = Arrangement.spacedBy(4.dp),

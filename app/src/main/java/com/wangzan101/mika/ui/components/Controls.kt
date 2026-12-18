@@ -57,13 +57,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 
@@ -75,7 +75,7 @@ fun Modifier.pressScale(
 ): Modifier = composed {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val reduce = MikaTheme.reduceMotion
+    val reduce = IYoungTheme.reduceMotion
     val scale by animateFloatAsState(
         targetValue = if (pressed && enabled && !reduce) targetScale else 1f,
         animationSpec = if (reduce) snap() else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 650f),
@@ -94,14 +94,14 @@ fun Modifier.pressScale(
  * [onCheckedChange] 为空时只显示(整行可点时用)。
  */
 @Composable
-fun MikaSwitch(
+fun IYoungSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val position by animateFloatAsState(
@@ -119,7 +119,7 @@ fun MikaSwitch(
     val on = if (plain) c.ink else c.accent
     // 关着时底色比一般的浅灰块深一倍:白圆钮在白卡片上也看得出是个关着的开关
     val off = c.greySoft.copy(alpha = c.greySoft.alpha * 2f)
-    val track by animateColorAsState(if (checked) on else off, MikaMotion.switch(reduce), label = "switch-track")
+    val track by animateColorAsState(if (checked) on else off, IYoungMotion.switch(reduce), label = "switch-track")
     val thumb = if (plain && c.isDark && checked) c.surface else c.thumb
     val ring = c.floatShadow.copy(alpha = 0.12f)
     Box(
@@ -170,10 +170,10 @@ enum class PillTone { Ok, Warn, Neutral, Accent }
 /** 状态胶囊:可用、需要你、已停用;强调色的标明「在用」(例如模型在给哪个用途干活)。 */
 @Composable
 fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     // 简约列表:状态写成灰字,只有要你处理的用橙色
     if (LocalPlainList.current) {
-        Text(text, modifier, style = MikaType.Value, color = if (tone == PillTone.Warn) c.warn else c.ink3, maxLines = 1)
+        Text(text, modifier, style = IYoungType.Value, color = if (tone == PillTone.Warn) c.warn else c.ink3, maxLines = 1)
         return
     }
     val (bg, fg) = when (tone) {
@@ -183,28 +183,28 @@ fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifi
         PillTone.Neutral -> c.greySoft to c.ink2
     }
     Text(
-        text, modifier.background(bg, MikaShapes.Pill).padding(horizontal = 9.dp, vertical = 3.dp),
+        text, modifier.background(bg, IYoungShapes.Pill).padding(horizontal = 9.dp, vertical = 3.dp),
         style = PillText, color = fg, maxLines = 1,
     )
 }
 
-private val PillText = MikaType.Hint.copy(fontWeight = FontWeight.SemiBold)
+private val PillText = IYoungType.Hint.copy(fontWeight = FontWeight.SemiBold)
 
 // ---------- 按钮 ----------
 
 /** 主按钮(强调蓝实底)、浅色次按钮(白底蓝字)、浅填充按钮、文字按钮。 */
 enum class ButtonKind { Primary, Secondary, Tonal, Text }
 
-/** 大:页面底部 52;中:卡片里并排 42;小:行内 32 的胶囊。 */
+/** 大:页面底部 50;中:卡片里并排 42;小:行内 32 的胶囊。 */
 enum class ButtonSize(val height: Dp, val shape: RoundedCornerShape, val text: TextStyle, val padding: Dp) {
-    Large(MikaSize.Button, MikaShapes.Button, MikaType.BodyStrong, 20.dp),
-    Medium(42.dp, MikaShapes.Chip, MikaType.Body.copy(fontWeight = FontWeight.SemiBold), 14.dp),
-    Small(32.dp, MikaShapes.Card, MikaType.Caption.copy(fontWeight = FontWeight.SemiBold), 14.dp),
+    Large(IYoungSize.Button, IYoungShapes.Button, IYoungType.BodyStrong, 20.dp),
+    Medium(42.dp, IYoungShapes.Chip, IYoungType.Body.copy(fontWeight = FontWeight.SemiBold), 14.dp),
+    Small(32.dp, IYoungShapes.Card, IYoungType.Caption.copy(fontWeight = FontWeight.SemiBold), 14.dp),
 }
 
 /** 按钮。宽度由 [modifier] 定(铺满、按权重分或包住文字)。 */
 @Composable
-fun MikaButton(
+fun IYoungButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -213,8 +213,8 @@ fun MikaButton(
     enabled: Boolean = true,
     maxLines: Int = 1,
 ) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val shape = size.shape
     val interactionSource = remember { MutableInteractionSource() }
     val (targetBg, targetFg) = when (kind) {
@@ -224,15 +224,15 @@ fun MikaButton(
         ButtonKind.Tonal -> c.fill to c.ink
         ButtonKind.Text -> Color.Transparent to c.ink
     }
-    val bg by animateColorAsState(targetBg, MikaMotion.switch(reduce), label = "btn-bg")
-    val fg by animateColorAsState(targetFg, MikaMotion.switch(reduce), label = "btn-fg")
+    val bg by animateColorAsState(targetBg, IYoungMotion.switch(reduce), label = "btn-bg")
+    val fg by animateColorAsState(targetFg, IYoungMotion.switch(reduce), label = "btn-fg")
     Box(
         modifier
+            .alpha(if (enabled) 1f else 0.45f)
             .pressScale(enabled = enabled, interactionSource = interactionSource)
             .then(if (kind == ButtonKind.Secondary) Modifier.cardSurface(c, shape) else Modifier.background(bg, shape))
             .clip(shape)
             .clickable(interactionSource = interactionSource, indication = LocalIndication.current, enabled = enabled, role = Role.Button, onClick = onClick)
-            .alpha(if (enabled) 1f else 0.45f)
             .then(
                 if (maxLines == 1) Modifier.height(size.height).padding(horizontal = size.padding)
                 else Modifier.heightIn(min = size.height).padding(horizontal = size.padding, vertical = 4.dp),
@@ -254,14 +254,14 @@ fun SegmentedControl(
     modifier: Modifier = Modifier,
     tags: List<String>? = null,
 ) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     Row(modifier.fillMaxWidth().background(c.fill, SegmentOuter).padding(2.dp)) {
         options.forEachIndexed { i, label ->
             val on = i == selected
             val interactionSource = remember { MutableInteractionSource() }
-            val pillBg by animateColorAsState(if (on) c.surface else Color.Transparent, MikaMotion.switch(reduce), label = "seg-bg")
-            val labelColor by animateColorAsState(if (on) c.ink else c.ink2, MikaMotion.switch(reduce), label = "seg-fg")
+            val pillBg by animateColorAsState(if (on) c.surface else Color.Transparent, IYoungMotion.switch(reduce), label = "seg-bg")
+            val labelColor by animateColorAsState(if (on) c.ink else c.ink2, IYoungMotion.switch(reduce), label = "seg-fg")
             Box(
                 Modifier.weight(1f).height(32.dp)
                     .pressScale(interactionSource = interactionSource, targetScale = 0.98f)
@@ -282,15 +282,15 @@ fun SegmentedControl(
     }
 }
 
-private val SegmentOuter = MikaShapes.Tile
-private val SegmentInner = MikaShapes.Tile
-private val SegmentText = MikaType.Caption.copy(fontWeight = FontWeight.Medium)
+private val SegmentOuter = IYoungShapes.Tile
+private val SegmentInner = IYoungShapes.Tile
+private val SegmentText = IYoungType.Caption.copy(fontWeight = FontWeight.Medium)
 
 /** Mirrors horizontal navigation symbols in RTL while leaving non-directional artwork unchanged. */
 @Composable
 fun DirectionalIcon(icon: ImageVector, contentDescription: String?, modifier: Modifier = Modifier, tint: Color) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val mirror = rtl && (icon == MikaIcons.Back || icon == MikaIcons.Forward || icon == MikaIcons.Chevron)
+    val mirror = rtl && (icon == IYoungIcons.Back || icon == IYoungIcons.Forward || icon == IYoungIcons.Chevron)
     Icon(icon, contentDescription, modifier.graphicsLayer { if (mirror) scaleX = -1f }, tint = tint)
 }
 
@@ -299,7 +299,7 @@ fun DirectionalIcon(icon: ImageVector, contentDescription: String?, modifier: Mo
 /**
  * 圆形图标按钮,40dp,顶栏和列表行末尾的操作都用它。[glass] 为真时是浮在内容上的白色玻璃圆。
  * [badge] 为真时右上角一个强调色小圆点(有别的事在进行);[enabled] 为假时变淡、不可点。
- * 行内小操作(编辑、删除、上移)把 [iconSize] 设成 [MikaSize.TileIcon] 或 [MikaSize.SmallIcon];
+ * 行内小操作(编辑、删除、上移)把 [iconSize] 设成 [IYoungSize.TileIcon] 或 [IYoungSize.SmallIcon];
  * [tint] 默认正文色,危险操作传 `c.bad`、次要操作传 `c.ink3`。
  */
 @Composable
@@ -312,11 +312,11 @@ fun BarIconButton(
     badge: Boolean = false,
     modifier: Modifier = Modifier,
     tint: Color = Color.Unspecified,
-    iconSize: Dp = MikaSize.Icon,
+    iconSize: Dp = IYoungSize.Icon,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
-        modifier.size(MikaSize.IconButton)
+        modifier.size(IYoungSize.IconButton)
             .then(if (glass) Modifier.floatShadow(c, CircleShape).background(c.surface, CircleShape) else Modifier)
             .clip(CircleShape)
             .clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick),
@@ -347,29 +347,29 @@ fun TopBar(
     right: (@Composable RowScope.() -> Unit)? = null,
     subtitle: String? = null,
     subtitleColor: Color = Color.Unspecified,
-    background: Color = MikaTheme.colors.bg,
+    background: Color = IYoungTheme.colors.bg,
     titleModifier: Modifier = Modifier,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(Modifier.fillMaxWidth().pageBackground(background).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(
-            Modifier.fillMaxWidth().height(MikaSize.TopBar).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().height(IYoungSize.TopBar).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (left != null) BarIconButton(left, leftLabel, onLeft, badge = leftBadge) else Spacer(Modifier.size(MikaSize.IconButton))
+            if (left != null) BarIconButton(left, leftLabel, onLeft, badge = leftBadge) else Spacer(Modifier.size(IYoungSize.IconButton))
             Column(Modifier.weight(1f).padding(horizontal = 4.dp).then(titleModifier), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Text(title, style = MikaType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = IYoungType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrEmpty()) {
                     Text(
-                        subtitle, style = MikaType.Hint, fontWeight = FontWeight.Medium,
+                        subtitle, style = IYoungType.Hint, fontWeight = FontWeight.Medium,
                         color = if (subtitleColor == Color.Unspecified) c.ink3 else subtitleColor, maxLines = 1,
                     )
                 }
             }
             if (right != null) Row(verticalAlignment = Alignment.CenterVertically, content = right)
-            else Spacer(Modifier.size(MikaSize.IconButton))
+            else Spacer(Modifier.size(IYoungSize.IconButton))
         }
     }
 }
@@ -386,9 +386,9 @@ fun SelectChip(
     small: Boolean = false,
     enabled: Boolean = true,
 ) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
-    val shape = if (small) SmallChipShape else MikaShapes.Pill
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
+    val shape = if (small) SmallChipShape else IYoungShapes.Pill
     val interactionSource = remember { MutableInteractionSource() }
     val targetBg = when {
         selected && !enabled -> c.ink.copy(alpha = 0.38f)
@@ -401,8 +401,8 @@ fun SelectChip(
         !enabled -> c.ink.copy(alpha = 0.38f)
         else -> c.ink
     }
-    val bg by animateColorAsState(targetBg, MikaMotion.switch(reduce), label = "chip-bg")
-    val fg by animateColorAsState(targetFg, MikaMotion.switch(reduce), label = "chip-fg")
+    val bg by animateColorAsState(targetBg, IYoungMotion.switch(reduce), label = "chip-bg")
+    val fg by animateColorAsState(targetFg, IYoungMotion.switch(reduce), label = "chip-fg")
     Box(
         modifier
             .pressScale(enabled = enabled, interactionSource = interactionSource)
@@ -427,9 +427,9 @@ fun SelectChip(
     }
 }
 
-private val SmallChipShape = MikaShapes.Tile
-private val ChipText = MikaType.Body.copy(fontWeight = FontWeight.Medium)
-private val SmallChipText = MikaType.Hint.copy(fontWeight = FontWeight.Medium)
+private val SmallChipShape = IYoungShapes.Tile
+private val ChipText = IYoungType.Body.copy(fontWeight = FontWeight.Medium)
+private val SmallChipText = IYoungType.Hint.copy(fontWeight = FontWeight.Medium)
 
 // ---------- 小标签 ----------
 
@@ -438,23 +438,23 @@ enum class TagTone { Neutral, Accent }
 /** 能力小标签(工具调用、看图、64K):11 / 600,圆角 7。 */
 @Composable
 fun CapabilityTag(text: String, tone: TagTone = TagTone.Neutral) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val (bg, fg) = if (tone == TagTone.Accent) c.accentSoft to c.accent else c.greySoft to c.ink2
     Text(text, Modifier.background(bg, TagShape).padding(horizontal = 7.dp, vertical = 2.dp), style = TagText, color = fg, maxLines = 1)
 }
 
-private val TagShape = MikaShapes.Tile
-private val TagText = MikaType.Micro.copy(fontWeight = FontWeight.SemiBold)
+private val TagShape = IYoungShapes.Tile
+private val TagText = IYoungType.Micro.copy(fontWeight = FontWeight.SemiBold)
 
 // ---------- 分页点 ----------
 
-/** 上手流程底部的分页点:当前一步是 18 宽的强调色短条,其余是 6 的灰点。 */
+/** 上手流程底部的分页点:用品牌绿标出当前步骤，其余步骤使用中性色。 */
 @Composable
 fun ProgressDots(count: Int, current: Int, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
         repeat(count) { i ->
-            Box(Modifier.size(if (i == current) 18.dp else 6.dp, 6.dp).background(if (i == current) c.accent else c.hair, CircleShape))
+            Box(Modifier.size(if (i == current) 20.dp else 6.dp, 6.dp).background(if (i == current) HarnessLime else c.ink3.copy(alpha = 0.35f), CircleShape))
         }
     }
 }

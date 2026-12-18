@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.wangzan101.mika.chat.ConversationStore
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,12 +46,12 @@ import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.SubPage
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import java.time.Instant
 import com.wangzan101.mika.i18n.uiLocale
 import java.time.ZoneId
@@ -78,7 +78,7 @@ fun PlansScreen(
     var viewingHistory by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val deviceAccess = remember(context) {
-        (context.applicationContext as? com.wangzan101.mika.MikaApp)?.deviceAccess?.settings
+        (context.applicationContext as? com.wangzan101.mika.IYoungApp)?.deviceAccess?.settings
     }
     // 从系统设置回来时重读
     LifecycleResumeEffect(Unit) {
@@ -111,12 +111,12 @@ fun PlansScreen(
     SubPage(
         tr(R.string.drawer_plans), onBack,
         right = {
-            BarIconButton(MikaIcons.Plus, tr(R.string.plans_add), {
+            BarIconButton(IYoungIcons.Plus, tr(R.string.plans_add), {
                 creating = ConversationStore.shared(context).newConversation()
             })
         },
     ) {
-        error?.let { Text(it, Modifier.padding(bottom = 8.dp), style = MikaType.Caption, color = MikaTheme.colors.bad) }
+        error?.let { Text(it, Modifier.padding(bottom = 8.dp), style = IYoungType.Caption, color = IYoungTheme.colors.bad) }
         if (snapshot.triggers.isEmpty()) {
             EmptyNote(tr(R.string.plans_empty))
         }
@@ -201,10 +201,10 @@ fun PlansScreen(
         )
     }
     deleting?.let { plan ->
-        MikaDialog(onDismissRequest = { deleting = null }, title = { Text(tr(R.string.plans_delete_title)) },
+        IYoungDialog(onDismissRequest = { deleting = null }, title = { Text(tr(R.string.plans_delete_title)) },
             text = { Text(feedTitles[plan.id] ?: plan.goal) },
             confirmButton = { TextButton(onClick = { act { TriggerRuntime.remove(context, plan.id) }; deleting = null }) {
-                Text(tr(R.string.confirm_delete), color = MikaTheme.colors.bad)
+                Text(tr(R.string.confirm_delete), color = IYoungTheme.colors.bad)
             } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel)) } })
     }
 }
@@ -213,7 +213,7 @@ fun PlansScreen(
 private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDismiss: () -> Unit) {
     val windows = remember(snapshot, planId) { snapshot.recentWindows(planId, 10) }
     val is24Hour = systemUses24Hour()
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr(R.string.plans_run_history)) },
         text = {
@@ -254,7 +254,7 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
         tr(if (plan.notifyWhen == ConditionNotify.EachTimeMet) R.string.plans_condition_each else R.string.plans_condition, it, repeat)
     } ?: repeat
     val shownSubtitle = listOfNotNull(miniApp?.let { tr(R.string.miniapp_plan_belongs, it) }, subtitle).joinToString(" · ")
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val detailColor = when {
         last?.state == TriggerWindowState.Delivered -> c.ok
         last?.state == TriggerWindowState.Failed -> c.bad
@@ -271,7 +271,7 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
         detail = detail,
         detailColor = detailColor,
         onClick = onClick,
-    ) { MikaSwitch(plan.enabled, onToggle, enabled = canToggle) }
+    ) { IYoungSwitch(plan.enabled, onToggle, enabled = canToggle) }
 }
 
 /** 计划页的三段:运行中、已停止、已完成。 */

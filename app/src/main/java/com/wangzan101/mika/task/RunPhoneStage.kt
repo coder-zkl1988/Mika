@@ -22,7 +22,7 @@ import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.phone.a11y.PhoneUnavailable
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
 import com.wangzan101.mika.task.ConfirmationNotifier
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.core.agent.GateReason
 import com.wangzan101.mika.core.agent.TaskState
@@ -61,7 +61,7 @@ internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
     var watcher by a::watcher
     var afterTask by a::afterTask
     var accessGuard by a::accessGuard
-    val appAccess = (service.application as MikaApp).appAccess
+    val appAccess = (service.application as IYoungApp).appAccess
     val metrics = phoneRuntime.mainScreenMetrics()
     // 在 App 里操作的节奏(设置 › 手机操作 › 操作节奏,未覆盖的 App 跟随全局;评测、真机验收按钩子覆盖,
     // 钩子设了档位时按应用覆盖不参与——评测要的是确定)
@@ -280,7 +280,7 @@ internal fun unlockFailureLine(paused: Boolean): String =
 internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val shellUp = ph.shellUp
     val states = ph.states
-    val app = service.application as MikaApp
+    val app = service.application as IYoungApp
     // 「亮屏和解锁」一个开关管所有来源(判定每次重查);渠道任务另要渠道认得是绑定的本人。
     val unlockAuthorized = taskUnlockAuthorization(provenance.origin, channelPeer,
         unlockEnabled = { app.deviceAccess.settings.enabled }, channelUnlock = app.channels::unlockCheck)

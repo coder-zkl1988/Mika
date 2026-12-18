@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.enterprise.harnessModelLabel
+import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.oauth.AccountSignInException
 import com.wangzan101.mika.core.model.oauth.AccountSignInFailure
@@ -21,7 +23,7 @@ import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.settings.RoleChoices
 import com.wangzan101.mika.settings.VoiceChoice
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.voice.SpeechChoice
 import com.wangzan101.mika.voice.SpeechOptions
 import com.wangzan101.mika.voice.model.VoiceModelRef
@@ -320,7 +322,7 @@ object ModelsCopy {
     }
 
     /** 第四个用途「语音转文字」不在 [ModelRole] 里(它不是对话模型),卡片的图标、右边两行在这里。 */
-    val SPEECH_ICON: ImageVector get() = MikaIcons.Mic
+    val SPEECH_ICON: ImageVector get() = IYoungIcons.Mic
 
     fun speechLine(ui: ModelSetupUi): RoleLine {
         val s = SpeechOptions.summary(ui.speech, ui.systemSpeech, ui.providers)
@@ -329,7 +331,7 @@ object ModelsCopy {
     }
 
     /** 主模型备援(项目 3)的卡片图标、名字和右边两行:和用途卡同一套说法。 */
-    val FALLBACK_ICON: ImageVector get() = MikaIcons.Refresh
+    val FALLBACK_ICON: ImageVector get() = IYoungIcons.Refresh
     val FALLBACK_CLEAR: String get() = tr(R.string.main_fallback_clear)
 
     fun fallbackLabel(role: ModelRole, slot: Int) = "${roleName(role)} ${tr(R.string.main_fallback_name, slot + 1)} · ${tr(R.string.main_fallback_what)}"
@@ -338,14 +340,14 @@ object ModelsCopy {
 
     fun fallbackLine(ui: ModelSetupUi, role: ModelRole, slot: Int): RoleLine {
         val cfg = ui.roles.fallbacks(role).getOrNull(slot)?.let { id -> ui.configs.firstOrNull { it.id == id } }
-        return if (cfg != null) RoleLine(cfg.model, ui.providerOf(cfg)?.let(::providerName) ?: cfg.name, isModel = true)
+        return if (cfg != null) RoleLine(modelTitle(ui, cfg), ui.providerOf(cfg)?.let(::providerName) ?: cfg.name, isModel = true)
         else RoleLine(UNSET, tr(R.string.main_fallback_pick), unset = true)
     }
 
     fun fallbackLine(ui: ModelSetupUi, slot: Int): RoleLine = fallbackLine(ui, ModelRole.Main, slot)
 
     /** 声音模型卡片显示实际选中的合成模型和服务商。 */
-    val VOICE_ICON: ImageVector get() = MikaIcons.Sound
+    val VOICE_ICON: ImageVector get() = IYoungIcons.Sound
 
     fun voiceLine(providers: List<Provider>, choice: VoiceChoice?): RoleLine {
         if (choice != null) {
@@ -356,23 +358,28 @@ object ModelsCopy {
     }
 
     /** 图片模型入口的图标。 */
-    val IMAGE_ICON: ImageVector get() = MikaIcons.Photo
+    val IMAGE_ICON: ImageVector get() = IYoungIcons.Photo
 
     /** 图片、视频模型一行右边的值:用的模型名;没选「未设置」。 */
     fun mediaModelValue(model: String?): String = if (model.isNullOrBlank()) UNSET else model
 
     /** 「视频模型」:生成短视频,同样不在 [ModelRole] 里。 */
-    val VIDEO_ICON: ImageVector get() = MikaIcons.Camera
+    val VIDEO_ICON: ImageVector get() = IYoungIcons.Camera
 
     fun roleIcon(role: ModelRole): ImageVector = when (role) {
-        ModelRole.Main -> MikaIcons.Spark
-        ModelRole.Vision -> MikaIcons.Eye
-        ModelRole.Light -> MikaIcons.Leaf
+        ModelRole.Main -> IYoungIcons.Spark
+        ModelRole.Vision -> IYoungIcons.Eye
+        ModelRole.Light -> IYoungIcons.Leaf
     }
 
     /** 用途卡上写什么:选了模型写模型名和服务商;「用主模型」写主模型是谁;「不用」写只靠文字读屏。 */
+    private fun modelTitle(ui: ModelSetupUi, cfg: ProviderConfig): String {
+        if (!cfg.isHarness) return cfg.model
+        return ui.providerOf(cfg)?.models?.find { it.id == cfg.model }?.displayName?.ifBlank { null } ?: harnessModelLabel(cfg.model)
+    }
+
     fun roleLine(ui: ModelSetupUi, role: ModelRole): RoleLine {
-        fun modelLine(cfg: ProviderConfig) = RoleLine(cfg.model, ui.providerOf(cfg)?.let(::providerName) ?: cfg.name, isModel = true)
+        fun modelLine(cfg: ProviderConfig) = RoleLine(modelTitle(ui, cfg), ui.providerOf(cfg)?.let(::providerName) ?: cfg.name, isModel = true)
         val main = ui.configFor(ModelRole.Main)
         return when (val choice = ui.roles[role]) {
             null -> RoleLine(UNSET, if (ui.providers.isEmpty()) MAIN_ADD_FIRST else MAIN_PICK, unset = true)

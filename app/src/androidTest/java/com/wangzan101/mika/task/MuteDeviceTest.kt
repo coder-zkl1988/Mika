@@ -25,8 +25,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机测试:任务静音不把用户手上的 App 锁成没声(#1049),用户在主屏上点东西时任务开的 App 照样静音、留在 Mika 屏上(#1050)。
- * 需要内置助手在运行、Mika 无障碍服务已开启、手机亮屏解锁。
+ * 真机测试:任务静音不把用户手上的 App 锁成没声(#1049),用户在主屏上点东西时任务开的 App 照样静音、留在 iYoung 屏上(#1050)。
+ * 需要内置助手在运行、iYoung 无障碍服务已开启、手机亮屏解锁。
  */
 @RunWith(AndroidJUnit4::class)
 class MuteDeviceTest {
@@ -75,13 +75,13 @@ class MuteDeviceTest {
     fun mutedAppMovedToMainGetsSoundBackWhileTaskIsPaused() {
         val display = startAndOpenClock()
         assertTrue("agent display $display", display > 0)
-        assertNotNull("clock not muted on Mika's display", pollUntil(5_000) { true.takeIf { muted() } })
+        assertNotNull("clock not muted on iYoung's display", pollUntil(5_000) { true.takeIf { muted() } })
         val task = shell.topTaskId(display)
         assertTrue(shell.moveTask(task, Display.DEFAULT_DISPLAY))
         assertNotNull("clock still muted on the main screen: ${mode()}", pollUntil(5_000) { true.takeIf { !muted() } })
     }
 
-    /** #1050:用户正在主屏上的 App 里点来点去时任务开 App,开出来的仍算任务的:留在 Mika 屏上、静上。 */
+    /** #1050:用户正在主屏上的 App 里点来点去时任务开 App,开出来的仍算任务的:留在 iYoung 屏上、静上。 */
     @Test
     fun userTappingOnMainDoesNotTakeTheAppTheTaskOpens() {
         TaskService.start(context, "在时钟里看闹钟")

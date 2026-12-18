@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Conversas sincronizadas</string>
+    <string name="harness_choose">Escolher conversa local</string>
+    <string name="harness_select_notice">Sincronize a conversa e os anexos originais em seus dispositivos. O original permanece aqui.</string>
+    <string name="harness_empty">Novas conversas corporativas e antigas selecionadas aparecem aqui.</string>
+    <string name="harness_sync">Sincronizar</string>
+    <string name="harness_pending">Aguardando sincronização</string>
+    <string name="harness_remove">Remover da nuvem</string>
+    <string name="harness_remove_notice">Exclui as cópias da conversa e dos anexos da nuvem e do cache. Os originais e arquivos salvos separadamente permanecem.</string>
+    <string name="harness_sync_error">Confira a rede e os arquivos originais e atualize.</string>
+    <string name="harness_history_disabled">Este servidor não oferece sincronização.</string>
+    <string name="harness_file_error">Falha ao abrir ou salvar o arquivo.</string>
+    <string name="harness_download_help">Toque no arquivo para abrir offline após baixar. Use o botão de download para salvar outra cópia.</string>
+    <string name="harness_offline">Mostrando chats salvos. A sincronização será retomada quando houver conexão.</string>
+    <string name="harness_deleting">A conversa e os anexos serão removidos da nuvem após a sincronização.</string>
+</resources>

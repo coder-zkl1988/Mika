@@ -80,13 +80,13 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.ui.theme.MikaColors
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungColors
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -94,7 +94,7 @@ import kotlin.math.roundToInt
 /** 分组小标题:13 / 500,辅助文字色。往里缩 16,和卡片里的图标、文字起点对齐(不停在卡片外沿)。 */
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = MikaType.Label, color = MikaTheme.colors.ink3)
+    Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = IYoungType.Label, color = IYoungTheme.colors.ink3)
 }
 
 /** 分组下面的说明,和卡片里的文字对齐。 */
@@ -102,7 +102,7 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier) {
 fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     Text(
         text, modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
-        style = MikaType.Hint, color = color.takeOrElse { MikaTheme.colors.ink3 },
+        style = IYoungType.Hint, color = color.takeOrElse { IYoungTheme.colors.ink3 },
     )
 }
 
@@ -110,31 +110,31 @@ fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color
 @Composable
 fun DetailNote(summary: String, detail: String, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val reduce = MikaTheme.reduceMotion
-    val chevronAngle by animateFloatAsState(if (open) 90f else 0f, MikaMotion.switch(reduce), label = "detail-chevron")
+    val reduce = IYoungTheme.reduceMotion
+    val chevronAngle by animateFloatAsState(if (open) 90f else 0f, IYoungMotion.switch(reduce), label = "detail-chevron")
     Column(modifier) {
-        if (summary.isNotBlank()) Text(summary, style = MikaType.Hint, color = MikaTheme.colors.ink3)
+        if (summary.isNotBlank()) Text(summary, style = IYoungType.Hint, color = IYoungTheme.colors.ink3)
         if (detail.isNotBlank()) {
             Row(
                 Modifier.clickable { open = !open }.padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DirectionalIcon(
-                    MikaIcons.Chevron, null,
-                    Modifier.size(MikaSize.SmallIcon).rotate(chevronAngle),
-                    tint = MikaTheme.colors.ink2,
+                    IYoungIcons.Chevron, null,
+                    Modifier.size(IYoungSize.SmallIcon).rotate(chevronAngle),
+                    tint = IYoungTheme.colors.ink2,
                 )
                 Text(
                     tr(R.string.details), Modifier.padding(start = 2.dp),
-                    style = MikaType.Hint.copy(fontWeight = FontWeight.SemiBold), color = MikaTheme.colors.ink2,
+                    style = IYoungType.Hint.copy(fontWeight = FontWeight.SemiBold), color = IYoungTheme.colors.ink2,
                 )
             }
             AnimatedVisibility(
                 visible = open,
-                enter = if (reduce) EnterTransition.None else expandVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeIn(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
-                exit = if (reduce) ExitTransition.None else shrinkVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeOut(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
+                enter = if (reduce) EnterTransition.None else expandVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeIn(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
+                exit = if (reduce) ExitTransition.None else shrinkVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeOut(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
             ) {
-                Text(detail, Modifier.padding(top = 6.dp), style = MikaType.Hint, color = MikaTheme.colors.ink2)
+                Text(detail, Modifier.padding(top = 6.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink2)
             }
         }
     }
@@ -162,7 +162,7 @@ internal suspend fun BringIntoViewRequester.bringExpandedIntoView(
     withFrameNanos { }
     bringIntoView(currentRect())
     if (!reduceMotion) {
-        delay(MikaMotion.PAGE_MS.toLong() + 32L)
+        delay(IYoungMotion.PAGE_MS.toLong() + 32L)
         bringIntoView(currentRect())
     }
 }
@@ -190,8 +190,8 @@ fun FoldRow(
     stateLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val requester = remember { BringIntoViewRequester() }
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
@@ -220,7 +220,7 @@ fun FoldRow(
                     },
                 )
                 .then(if (stateLabel != null) Modifier.semantics { stateDescription = stateLabel } else Modifier)
-                .heightIn(min = MikaSize.RowMin)
+                .heightIn(min = IYoungSize.RowMin)
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -229,9 +229,9 @@ fun FoldRow(
                 Spacer(Modifier.width(RowGap))
             }
             Column(Modifier.weight(1f).padding(vertical = 11.dp)) {
-                Text(title, style = MikaType.Body, color = if (enabled) c.ink else c.ink3)
+                Text(title, style = IYoungType.Body, color = if (enabled) c.ink else c.ink3)
                 if (!subtitle.isNullOrEmpty()) {
-                    Text(subtitle, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
+                    Text(subtitle, Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3)
                 }
             }
             Row(
@@ -250,7 +250,7 @@ fun FoldRow(
                     Text(
                         trailingText,
                         Modifier.widthIn(max = 160.dp),
-                        style = MikaType.Value,
+                        style = IYoungType.Value,
                         fontWeight = if (trailingTone == ValueTone.Link) FontWeight.Medium else FontWeight.Normal,
                         color = valColor,
                         maxLines = 1,
@@ -262,8 +262,8 @@ fun FoldRow(
         }
         AnimatedVisibility(
             visible = expanded,
-            enter = if (reduce) EnterTransition.None else expandVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeIn(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
-            exit = if (reduce) ExitTransition.None else shrinkVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeOut(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
+            enter = if (reduce) EnterTransition.None else expandVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeIn(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
+            exit = if (reduce) ExitTransition.None else shrinkVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeOut(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
         ) {
             Column(Modifier.fillMaxWidth(), content = content)
         }
@@ -272,17 +272,17 @@ fun FoldRow(
 
 @Composable
 private fun FoldExpandPill(expanded: Boolean, reduceMotion: Boolean) {
-    val c = MikaTheme.colors
-    val angle by animateFloatAsState(if (expanded) -90f else 90f, MikaMotion.switch(reduceMotion), label = "fold-chevron")
-    val bg by animateColorAsState(if (expanded) c.accentSoft else c.fill, MikaMotion.switch(reduceMotion), label = "fold-pill-bg")
-    val tint by animateColorAsState(if (expanded) c.accent else c.ink3, MikaMotion.switch(reduceMotion), label = "fold-pill-fg")
+    val c = IYoungTheme.colors
+    val angle by animateFloatAsState(if (expanded) -90f else 90f, IYoungMotion.switch(reduceMotion), label = "fold-chevron")
+    val bg by animateColorAsState(if (expanded) c.accentSoft else c.fill, IYoungMotion.switch(reduceMotion), label = "fold-pill-bg")
+    val tint by animateColorAsState(if (expanded) c.accent else c.ink3, IYoungMotion.switch(reduceMotion), label = "fold-pill-fg")
     Box(
         Modifier.size(26.dp)
             .background(bg, CircleShape)
             .border(0.5.dp, c.edge, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Chevron, null, Modifier.size(13.dp).rotate(angle), tint = tint)
+        Icon(IYoungIcons.Chevron, null, Modifier.size(13.dp).rotate(angle), tint = tint)
     }
 }
 
@@ -290,7 +290,7 @@ private fun FoldExpandPill(expanded: Boolean, reduceMotion: Boolean) {
 enum class TileTone {
     Neutral, Accent, Ok, Warn, Bad;
 
-    fun colors(c: MikaColors): Pair<Color, Color> = when (this) {
+    fun colors(c: IYoungColors): Pair<Color, Color> = when (this) {
         Neutral -> c.neutralSoft to c.ink
         Accent -> c.neutralSoft to c.ink
         Ok -> c.okSoft to c.ok
@@ -305,17 +305,17 @@ enum class TileTone {
  */
 @Composable
 fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral, brandTile: Color? = null) {
-    val (bg, fg) = if (brandTile != null) (brandTile to Color.Unspecified) else tone.colors(MikaTheme.colors)
+    val (bg, fg) = if (brandTile != null) (brandTile to Color.Unspecified) else tone.colors(IYoungTheme.colors)
     // 简约列表:图标直接画,不垫底块;占位宽度不变,分隔线和文字仍对齐
     if (brandTile == null && LocalPlainList.current) {
-        Box(Modifier.size(MikaSize.Tile), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(IYoungSize.Tile), contentAlignment = Alignment.Center) {
             // 图标比标题浅一档:先看到字,图标只是帮着认
-            Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) MikaTheme.colors.ink2 else fg)
+            Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) IYoungTheme.colors.ink2 else fg)
         }
         return
     }
-    Box(Modifier.size(MikaSize.Tile).background(bg, MikaShapes.Tile), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(MikaSize.TileIcon), tint = fg)
+    Box(Modifier.size(IYoungSize.Tile).background(bg, IYoungShapes.Tile), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(IYoungSize.TileIcon), tint = fg)
     }
 }
 
@@ -369,7 +369,7 @@ fun ListRow(
     titleTag: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val noteInCard = rememberCardNote(title, note)
     // 所在组让不让画图标在测量时才定(见 rememberCardIcon),这里只管有没有图标
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
@@ -378,7 +378,7 @@ fun ListRow(
         modifier.fillMaxWidth()
             .topHairline(first, c.hair) { if (icon != null && iconShown()) TextStartWithIcon else TextStartPlain }
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .heightIn(min = MikaSize.RowMin)
+            .heightIn(min = IYoungSize.RowMin)
             .padding(horizontal = 16.dp),
         icon = {
             if (icon != null) {
@@ -390,16 +390,16 @@ fun ListRow(
         },
         title = {
             Column(Modifier.padding(vertical = 11.dp)) {
-                if (titleTag == null) Text(title, style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
+                if (titleTag == null) Text(title, style = IYoungType.Body, color = titleColor.takeOrElse { c.ink },
                     maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 else Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, Modifier.weight(1f, fill = false), style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
+                    Text(title, Modifier.weight(1f, fill = false), style = IYoungType.Body, color = titleColor.takeOrElse { c.ink },
                         maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     Text(titleTag, Modifier.padding(start = 8.dp).background(c.fill, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-                        style = MikaType.Caption, color = c.ink2, maxLines = 1)
+                        style = IYoungType.Caption, color = c.ink2, maxLines = 1)
                 }
-                if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
-                if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = detailColor.takeOrElse { c.ink3 })
+                if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3)
+                if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = IYoungType.Hint, color = detailColor.takeOrElse { c.ink3 })
             }
         },
         trailing = {
@@ -475,9 +475,9 @@ enum class ValueTone { Plain, Ok, Warn, Bad, Link }
 /** 行尾的值。放不下时省略,把位置先让给同一行尾的开关、箭头。 */
 @Composable
 fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Text(
-        text, modifier.weight(1f, fill = false), style = MikaType.Value,
+        text, modifier.weight(1f, fill = false), style = IYoungType.Value,
         fontWeight = if (tone == ValueTone.Link) FontWeight.Medium else FontWeight.Normal,
         color = when (tone) {
             ValueTone.Plain -> c.ink3
@@ -500,13 +500,13 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
 @Composable
 fun RowChevron() {
     DirectionalIcon(
-        MikaIcons.Chevron, null,
+        IYoungIcons.Chevron, null,
         Modifier.layout { m, c ->
             val p = m.measure(c)
             val tuck = ChevronTuck.roundToPx().coerceAtMost(p.width)
             layout(p.width - tuck, p.height) { p.placeRelative(-tuck, 0) }
-        }.size(MikaSize.SmallIcon),
-        tint = MikaTheme.colors.ink3.copy(alpha = 0.6f),
+        }.size(IYoungSize.SmallIcon),
+        tint = IYoungTheme.colors.ink3.copy(alpha = 0.6f),
     )
 }
 
@@ -521,7 +521,7 @@ fun RadioRow(
     subtitle: String? = null,
     first: Boolean = false,
     enabled: Boolean = true,
-    titleStyle: TextStyle = MikaType.Body,
+    titleStyle: TextStyle = IYoungType.Body,
     /** 标题下面的附加内容(例如能力小标签)。 */
     below: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -529,7 +529,7 @@ fun RadioRow(
     note: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val noteInCard = rememberCardNote(title, note, selected)
     val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { !noteInCard && it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
     Row(
@@ -544,7 +544,7 @@ fun RadioRow(
         RadioMark(selected, enabled)
         Column(Modifier.weight(1f).padding(vertical = 9.dp)) {
             Text(title, style = titleStyle, color = if (enabled) c.ink else c.ink3)
-            if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
+            if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3)
             if (below != null) Box(Modifier.padding(top = 4.dp)) { below() }
         }
         trailing()
@@ -553,13 +553,13 @@ fun RadioRow(
 
 @Composable
 private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val active = selected && enabled
     val fillTarget = if (active) (if (LocalPlainList.current) c.ink else c.accent) else Color.Transparent
     val borderTarget = if (active) fillTarget else c.hair
-    val fill by animateColorAsState(fillTarget, MikaMotion.switch(reduce), label = "radio-fill")
-    val borderColor by animateColorAsState(borderTarget, MikaMotion.switch(reduce), label = "radio-border")
+    val fill by animateColorAsState(fillTarget, IYoungMotion.switch(reduce), label = "radio-fill")
+    val borderColor by animateColorAsState(borderTarget, IYoungMotion.switch(reduce), label = "radio-border")
     val dotScale by animateFloatAsState(
         targetValue = if (active) 1f else 0f,
         animationSpec = if (reduce) snap() else spring(dampingRatio = 0.72f, stiffness = 580f),
@@ -602,18 +602,18 @@ fun InputRow(
     clearModifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().topHairline(first, TextStartPlain, c.hair).keepsKeyboard()
-            .heightIn(min = MikaSize.RowMin).padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = IYoungSize.RowMin).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.width(labelWidth), style = MikaType.Body, color = c.ink)
+        Text(label, Modifier.width(labelWidth), style = IYoungType.Body, color = c.ink)
         Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(placeholder, style = MikaType.Body, color = c.ink3, maxLines = 1)
+            if (value.isEmpty()) Text(placeholder, style = IYoungType.Body, color = c.ink3, maxLines = 1)
             BasicTextField(
                 value, onChange, modifier.fillMaxWidth(), singleLine = true,
-                textStyle = MikaType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                textStyle = IYoungType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
                 visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
@@ -634,12 +634,12 @@ fun FieldClearButton(description: String, onClick: () -> Unit, modifier: Modifie
             .clickable(role = Role.Button, onClickLabel = description) { onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Close, description, Modifier.size(14.dp), tint = MikaTheme.colors.ink3)
+        Icon(IYoungIcons.Close, description, Modifier.size(14.dp), tint = IYoungTheme.colors.ink3)
     }
 }
 
 /** 卡片里自己排版的块之间的分隔线,从 [start] 画到右边。 */
 @Composable
 fun Hairline(start: Dp = TextStartWithIcon) {
-    Box(Modifier.fillMaxWidth().padding(start = start).height(0.5.dp).background(MikaTheme.colors.hair))
+    Box(Modifier.fillMaxWidth().padding(start = start).height(0.5.dp).background(IYoungTheme.colors.hair))
 }

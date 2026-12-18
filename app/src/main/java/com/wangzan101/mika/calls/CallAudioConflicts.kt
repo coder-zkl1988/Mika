@@ -8,7 +8,7 @@ import com.wangzan101.mika.device.DeviceProfiles
 
 /**
  * 手机自带的通话录音、AI 通话助手这类功能会先占住通话音频(安卓同一时刻一般只让一方录通话),
- * Mika 就只通一个方向:听不到对方,或对方听不到 Mika。Mika 读不到别人占着通话音频,
+ * iYoung 就只通一个方向:听不到对方,或对方听不到 iYoung。iYoung 读不到别人占着通话音频,
  * 所以在设置页、疑似单向的通话记录和电话状态里提示用户关掉;认得出品牌时直接点名那几项设置。
  */
 internal object CallAudioConflicts {
@@ -22,7 +22,7 @@ internal object CallAudioConflicts {
         else -> null
     }
 
-    /** 这通电话像是只通了一个方向:通话音频中途断了、Mika 说了话却一次没听到对方说话,或 Mika 的声音没被电话收下。 */
+    /** 这通电话像是只通了一个方向:通话音频中途断了、iYoung 说了话却一次没听到对方说话,或 iYoung 的声音没被电话收下。 */
     fun oneWay(record: CallRecord): Boolean {
         if (record.audioFailed) return true
         val r = record.audioReport ?: return false

@@ -173,7 +173,7 @@ object ManifestCheck {
      * 通知类数据来源 [f] 命中时参数只有三个来处，和 [Feeds.matchNotice]、[Feeds.fillExtracted] 一致：fill 写的；
      * 正则命名组取到、且是 then 动作收的列；开了 ai 时轻量模型补的、且是动作收的列。then 动作的必填参数（[Feeds.requiredParams]：
      * insert 必填且没缺省值的列，update、delete 的 `_id`）哪个来处都没有，每条命中都写不进去、也不留痕迹，存的时候就指出来。
-     * 定时、网页条件的由 Mika 去办，参数它自己给，不走这里。
+     * 定时、网页条件的由 iYoung 去办，参数它自己给，不走这里。
      */
     private fun requiredParamIssues(
         m: MiniAppManifest, f: FeedDecl, then: ActionDecl, accepted: Set<String>, groups: Set<String>,

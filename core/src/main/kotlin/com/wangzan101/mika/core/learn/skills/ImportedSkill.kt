@@ -3,7 +3,7 @@ package com.wangzan101.mika.core.learn.skills
 import com.wangzan101.mika.core.workspace.SandboxPaths
 
 /**
- * 一份 SKILL.md(别家标准格式,也认 Mika 自己的)读出来的信息。原文不改:缺名字、缺描述这类按规则在读取时补,
+ * 一份 SKILL.md(别家标准格式,也认 iYoung 自己的)读出来的信息。原文不改:缺名字、缺描述这类按规则在读取时补,
  * 和导入时 [SkillDiscovery] 用的是同一套规则,所以存下来的原文怎么读都一致。
  */
 data class SkillMeta(

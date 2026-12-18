@@ -4,7 +4,7 @@ import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Mika 两次说话之间拉开到 12dp(同一轮里几块之间 8dp);有用户的话隔开时不多留。 */
+/** iYoung 两次说话之间拉开到 12dp(同一轮里几块之间 8dp);有用户的话隔开时不多留。 */
 class TurnGapTest {
     private fun desk(goal: String, reply: String) =
         Exchange(goal, emptyList(), ExchangeStatus.Done(reply, null), live = false, deskReply = reply)

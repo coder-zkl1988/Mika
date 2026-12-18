@@ -1,7 +1,7 @@
 package com.wangzan101.mika.settings.ui
 
 import com.wangzan101.mika.cap.phone.setup.PhoneSetupCopy
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.wangzan101.mika.R
@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Box
 import com.wangzan101.mika.ui.components.StateCard
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import androidx.compose.ui.res.pluralStringResource
@@ -43,7 +43,7 @@ import com.wangzan101.mika.ui.components.FoldRow
 import com.wangzan101.mika.ui.components.LocalFocusTarget
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.memory.ui.Link
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 
@@ -76,7 +76,7 @@ fun PhoneOpsScreen(
     onGrantShizuku: () -> Unit = {},
     onOpenShizukuGuide: () -> Unit = {},
     onOpenRoot: () -> Unit = {},
-    /** 「自动跳过开屏广告」:你自己打开 App 时 Mika 经无障碍替你点跳过;为空时不显示。 */
+    /** 「自动跳过开屏广告」:你自己打开 App 时 iYoung 经无障碍替你点跳过;为空时不显示。 */
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
     /** 已选的文件夹，传 null 时隐藏入口。 */
@@ -119,16 +119,16 @@ fun PhoneOpsScreen(
             splash?.let { change ->
                 val label = stringResource(R.string.settings_splash_skip)
                 ListRow(
-                    MikaIcons.TouchControl, label, stringResource(R.string.settings_splash_skip_sub), first = takeFirst(),
+                    IYoungIcons.TouchControl, label, stringResource(R.string.settings_splash_skip_sub), first = takeFirst(),
                     onClick = { change(!splashSkip) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SPLASH_SKIP),
                 ) {
-                    MikaSwitch(splashSkip, change, Modifier.semantics { contentDescription = label })
+                    IYoungSwitch(splashSkip, change, Modifier.semantics { contentDescription = label })
                 }
             }
             if (modern) {
                 ListRow(
-                    MikaIcons.ListChecks, stringResource(R.string.selfcheck_title), first = takeFirst(),
+                    IYoungIcons.ListChecks, stringResource(R.string.selfcheck_title), first = takeFirst(),
                     onClick = onOpenSelfCheck, modifier = Modifier.testTag("phone-self-check"),
                 ) { RowChevron() }
             }
@@ -136,7 +136,7 @@ fun PhoneOpsScreen(
     }
 }
 
-/** 「做事时」一组:应用访问、文件夹访问(Mika 能碰手机上的哪些 App、哪些文件夹)、操作节奏,下面一句说口袋模式。 */
+/** 「做事时」一组:应用访问、文件夹访问(iYoung 能碰手机上的哪些 App、哪些文件夹)、操作节奏,下面一句说口袋模式。 */
 @Composable
 private fun WorkRows(
     blockedApps: Int?, onOpenAppAccess: () -> Unit,
@@ -150,14 +150,14 @@ private fun WorkRows(
         var first = true
         fun takeFirst(): Boolean = first.also { first = false }
         blockedApps?.let { n ->
-            ListRow(MikaIcons.Apps, stringResource(R.string.appaccess_title), first = takeFirst(), onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
+            ListRow(IYoungIcons.Apps, stringResource(R.string.appaccess_title), first = takeFirst(), onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
                 if (n > 0) RowValue(stringResource(R.string.appaccess_blocked_count, n))
                 RowChevron()
             }
         }
         folders?.size?.let { count ->
             ListRow(
-                MikaIcons.Folder, stringResource(R.string.device_dirs_entry), first = takeFirst(),
+                IYoungIcons.Folder, stringResource(R.string.device_dirs_entry), first = takeFirst(),
                 onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
             ) {
                 RowValue(if (count == 0) stringResource(R.string.settings_not_set) else pluralStringResource(R.plurals.device_dirs_count, count, count))
@@ -166,7 +166,7 @@ private fun WorkRows(
         }
         operatingPace?.let { pace ->
             ListRow(
-                MikaIcons.Clock, stringResource(R.string.settings_pace), first = takeFirst(),
+                IYoungIcons.Clock, stringResource(R.string.settings_pace), first = takeFirst(),
                 onClick = onOpenPace,
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.OPERATING_PACE).testTag("work-pace"),
             ) {
@@ -206,7 +206,7 @@ private fun ConnectionRows(
             title = stringResource(R.string.phone_connection),
             expanded = open,
             onToggle = { open = !open },
-            icon = MikaIcons.Globe,
+            icon = IYoungIcons.Globe,
             trailingText = if (helper == BuiltinShellStatus.Running) helperChannel(status) else null,
             first = true,
             bottomBreathingSpace = 0.dp,
@@ -214,7 +214,7 @@ private fun ConnectionRows(
         ) {
         // 点了就是重新配对:配对状态和重新配对是同一件事,不分两行
         ListRow(
-            MikaIcons.Globe, stringResource(R.string.phone_transport_wireless), onClick = onRepair,
+            IYoungIcons.Globe, stringResource(R.string.phone_transport_wireless), onClick = onRepair,
             modifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
         ) {
             RowValue(
@@ -229,7 +229,7 @@ private fun ConnectionRows(
             RowChevron()
         }
         ListRow(
-            MikaIcons.Desktop, stringResource(R.string.phone_start_usb),
+            IYoungIcons.Desktop, stringResource(R.string.phone_start_usb),
             onClick = { usbOpen = !usbOpen }, modifier = Modifier.testTag("helper-start-usb"),
         ) { RowChevron() }
         if (usbOpen) {
@@ -240,7 +240,7 @@ private fun ConnectionRows(
         // Shizuku 在跑却没就绪(多半是没授权),才算出了问题
         val bad = !shizuku.ready && shizuku.running
         ListRow(
-            MikaIcons.Shield, stringResource(R.string.phone_shizuku_group),
+            IYoungIcons.Shield, stringResource(R.string.phone_shizuku_group),
             tone = if (shizuku.ready) TileTone.Ok else if (bad) TileTone.Bad else TileTone.Neutral,
             // 要授权就授权、装了就打开它、没装就看教程
             onClick = if (installed) onGrantShizuku else onOpenShizukuGuide,
@@ -265,7 +265,7 @@ private fun ConnectionRows(
         }
         // root 只在手机有 root 时出现
         if (rootPresent) ListRow(
-            MikaIcons.Key, PhoneSetupCopy.ROOT_GROUP,
+            IYoungIcons.Key, PhoneSetupCopy.ROOT_GROUP,
             onClick = onOpenRoot, modifier = Modifier.testTag("helper-start-root"),
         ) {
             RowValue(PhoneSetupCopy.ROOT_AVAILABLE)
@@ -286,7 +286,7 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
     if (problem == null) {
         val via = if (status.builtinShell == BuiltinShellStatus.Running) helperChannel(status) else null
         StateCard(
-            MikaIcons.Check, stringResource(R.string.phone_ops_ready),
+            IYoungIcons.Check, stringResource(R.string.phone_ops_ready),
             via?.let { stringResource(R.string.phone_helper_via, it) }, TileTone.Ok, Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
         )
         return
@@ -295,10 +295,10 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
     val calm = problem == Problem.FocusMayLeak ||
         (problem as? Problem.PhoneHelper)?.status == BuiltinShellStatus.Connecting
     StateCard(
-        MikaIcons.Exclaim, copy.title, copy.detail, if (calm) TileTone.Neutral else TileTone.Bad,
+        IYoungIcons.Exclaim, copy.title, copy.detail, if (calm) TileTone.Neutral else TileTone.Bad,
         Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
     ) {
-        MikaButton(copy.link, { onProblem(problem) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        IYoungButton(copy.link, { onProblem(problem) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
     }
 }
 

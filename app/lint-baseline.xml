@@ -997,7 +997,7 @@
         errorLine1="agp = &quot;8.7.3&quot;"
         errorLine2="      ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="4"
             column="7"/>
     </issue>
@@ -1008,7 +1008,7 @@
         errorLine1="agp = &quot;8.7.3&quot;"
         errorLine2="      ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="4"
             column="7"/>
     </issue>
@@ -1019,7 +1019,7 @@
         errorLine1="agp = &quot;8.7.3&quot;"
         errorLine2="      ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="4"
             column="7"/>
     </issue>
@@ -1030,7 +1030,7 @@
         errorLine1="composeBom = &quot;2024.12.01&quot;"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="5"
             column="14"/>
     </issue>
@@ -1041,7 +1041,7 @@
         errorLine1="composeBom = &quot;2024.12.01&quot;"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="5"
             column="14"/>
     </issue>
@@ -1052,7 +1052,7 @@
         errorLine1="composeBom = &quot;2024.12.01&quot;"
         errorLine2="             ~~~~~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="5"
             column="14"/>
     </issue>
@@ -1063,7 +1063,7 @@
         errorLine1="activityCompose = &quot;1.9.3&quot;"
         errorLine2="                  ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="6"
             column="19"/>
     </issue>
@@ -1074,7 +1074,7 @@
         errorLine1="activityCompose = &quot;1.9.3&quot;"
         errorLine2="                  ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="6"
             column="19"/>
     </issue>
@@ -1085,7 +1085,7 @@
         errorLine1="activityCompose = &quot;1.9.3&quot;"
         errorLine2="                  ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="6"
             column="19"/>
     </issue>
@@ -1096,7 +1096,7 @@
         errorLine1="window = &quot;1.3.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="7"
             column="10"/>
     </issue>
@@ -1107,7 +1107,7 @@
         errorLine1="window = &quot;1.3.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="7"
             column="10"/>
     </issue>
@@ -1118,7 +1118,7 @@
         errorLine1="window = &quot;1.3.0&quot;"
         errorLine2="         ~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="7"
             column="10"/>
     </issue>
@@ -1129,7 +1129,7 @@
         errorLine1="webkit = &quot;1.12.1&quot;"
         errorLine2="         ~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="17"
             column="10"/>
     </issue>
@@ -1140,7 +1140,7 @@
         errorLine1="webkit = &quot;1.12.1&quot;"
         errorLine2="         ~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="17"
             column="10"/>
     </issue>
@@ -1151,7 +1151,7 @@
         errorLine1="webkit = &quot;1.12.1&quot;"
         errorLine2="         ~~~~~~~~">
         <location
-            file="$HOME/coding-projects/Mika/gradle/libs.versions.toml"
+            file="$HOME/coding-projects/iYoung/gradle/libs.versions.toml"
             line="17"
             column="10"/>
     </issue>
@@ -1643,7 +1643,7 @@
     <issue
         id="Typos"
         message="Repeated word &quot;tek&quot; in message: possible typo"
-        errorLine1="    &lt;string name=&quot;licenses_runtime_note&quot;>Python, Node ve diğer programları çalıştıran sistem Mika paketinde dağıtılır. Alpine Linux %1$s tabanlıdır; paketleri ve lisansları aşağıda tek tek listelenir. GPL, LGPL ve MPL paketlerinin kaynakları (Alpine derleme tarifleri ve özgün kaynaklar) da mika-&amp;lt;sürüm&amp;gt;-gpl-sources.tar.gz içindedir.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;licenses_runtime_note&quot;>Python, Node ve diğer programları çalıştıran sistem iYoung paketinde dağıtılır. Alpine Linux %1$s tabanlıdır; paketleri ve lisansları aşağıda tek tek listelenir. GPL, LGPL ve MPL paketlerinin kaynakları (Alpine derleme tarifleri ve özgün kaynaklar) da mika-&amp;lt;sürüm&amp;gt;-gpl-sources.tar.gz içindedir.&lt;/string>"
         errorLine2="                                                                                                                                                                                     ^">
         <location
             file="src/main/res/values-tr/strings_about.xml"
@@ -1665,7 +1665,7 @@
     <issue
         id="Typos"
         message="Repeated word &quot;in&quot; in message: possible typo"
-        errorLine1="    &lt;string name=&quot;chatgpt_waiting&quot;>Finish signing in in your browser, then come back to Mika.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;chatgpt_waiting&quot;>Finish signing in in your browser, then come back to iYoung.&lt;/string>"
         errorLine2="                                                  ^">
         <location
             file="src/main/res/values/strings_models.xml"
@@ -1698,7 +1698,7 @@
     <issue
         id="Typos"
         message="Repeated word &quot;parça&quot; in message: possible typo"
-        errorLine1="    &lt;string name=&quot;skill_warn_body_long&quot;>Metin uzun; Mika onu parça parça okur&lt;/string>"
+        errorLine1="    &lt;string name=&quot;skill_warn_body_long&quot;>Metin uzun; iYoung onu parça parça okur&lt;/string>"
         errorLine2="                                                             ^">
         <location
             file="src/main/res/values-tr/strings_skill_import.xml"
@@ -1720,7 +1720,7 @@
     <issue
         id="Typos"
         message="Repeated word &quot;in&quot; in message: possible typo"
-        errorLine1="    &lt;string name=&quot;web_takeover_login&quot;>Sign in in Mika’s browser, then tap “Done”&lt;/string>"
+        errorLine1="    &lt;string name=&quot;web_takeover_login&quot;>Sign in in iYoung’s browser, then tap “Done”&lt;/string>"
         errorLine2="                                           ^">
         <location
             file="src/main/res/values/strings_web.xml"
@@ -2061,7 +2061,7 @@
     <issue
         id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;runs&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;metrics_note&quot;>Only the last %1$d runs on this phone are counted. Time starts when Mika begins working; first feedback is when you first see what it’s doing.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;metrics_note&quot;>Only the last %1$d runs on this phone are counted. Time starts when iYoung begins working; first feedback is when you first see what it’s doing.&lt;/string>"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_metrics.xml"
@@ -2215,7 +2215,7 @@
     <issue
         id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;notifications&quot;): This should probably be a plural rather than a string"
-        errorLine1="    &lt;string name=&quot;notice_hint_capsule_desc&quot;>Mika, %1$d notifications worth a look&lt;/string>"
+        errorLine1="    &lt;string name=&quot;notice_hint_capsule_desc&quot;>iYoung, %1$d notifications worth a look&lt;/string>"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_proactive.xml"

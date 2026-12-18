@@ -7,11 +7,11 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.util.Log
 import com.wangzan101.mika.BuildConfig
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 
 /** Non-UI companion service; the user's dialer owns the native call screens and ring tone. */
 class MikaInCallService : InCallService() {
-    private val runtime get() = (application as MikaApp).calls
+    private val runtime get() = (application as IYoungApp).calls
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) = runtime.onCallChanged(this@MikaInCallService, call)
         override fun onDetailsChanged(call: Call, details: Call.Details) = runtime.onCallChanged(this@MikaInCallService, call)
@@ -59,7 +59,7 @@ class MikaInCallService : InCallService() {
     private fun debugMute(source: String, muted: Boolean) {
         if (BuildConfig.DEBUG && muteDebugEvents < 24) {
             muteDebugEvents++
-            if (BuildConfig.DEBUG) Log.d("MikaCallMute", "source=$source muted=$muted")
+            if (BuildConfig.DEBUG) Log.d("IYoungCallMute", "source=$source muted=$muted")
         }
     }
 

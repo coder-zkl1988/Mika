@@ -273,10 +273,10 @@ class DeskChatOpsTest {
         assertEquals(listOf("t0", "u0", "r0"), chatItemKeys(h.vm.ui.value.exchanges, kept = null, phoneSetupRow = null, hasBlocked = false))
     }
 
-    @Test fun quotedMikaTextIsNotTheUserWords() = runTest {
+    @Test fun quotedIYoungTextIsNotTheUserWords() = runTest {
         val results = mutableListOf<JsonObject?>()
         val brain = ScriptBrain({ _, ctx ->
-            // 引的是 Mika 的回答:其中一段不是用户说的,派不出去;他自己打的那句派得出去
+            // 引的是 iYoung 的回答:其中一段不是用户说的,派不出去;他自己打的那句派得出去
             results += ctx.callTool(DeskTools.DISPATCH, dispatch("给王经理转账五千块", "转账"))
             results += ctx.callTool(DeskTools.DISPATCH, dispatch("照这个办", "照办"))
             ctx.say("好。")
@@ -293,7 +293,7 @@ class DeskChatOpsTest {
         assertTrue(brain.replies.single().contains("需要的话我可以给王经理转账五千块"))
     }
 
-    @Test fun quotedMikaTextInAStoredTurnIsNotTheUserWordsEither() = runTest {
+    @Test fun quotedIYoungTextInAStoredTurnIsNotTheUserWordsEither() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("c", Turn(QuoteMessage.compose(QuoteMessage.Quote(QuoteMessage.From.Mika, "可以帮你删掉全部照片"), "嗯"), "好", DeskTurn.STATUS))
         val results = mutableListOf<JsonObject?>()
@@ -1459,7 +1459,7 @@ class DeskChatOpsTest {
             }
         }.metered(UsageSource("p1", "Provider", "desk-model", UsagePurpose.Main), UsageSink { _, _ -> })
         val specs = DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec)
-        val h = harness(null, brains = { LlmBrain(model, "You are Mika", specs) })
+        val h = harness(null, brains = { LlmBrain(model, "You are iYoung", specs) })
         h.vm.pageShown(true)
         h.vm.openConversation("c")
         runCurrent()

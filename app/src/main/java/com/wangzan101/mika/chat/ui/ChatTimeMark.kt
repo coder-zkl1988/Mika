@@ -12,8 +12,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 隔了一阵的两轮之间,居中一行浅色小字的时间(见 [timeMarkAt])。 */
 @Composable
@@ -22,7 +22,7 @@ internal fun TimeMarkLine(ms: Long, key: String) {
     Text(
         chatTime(context, ms),
         Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 10.dp).testTag(key),
-        style = MikaType.Hint, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center, maxLines = 1,
+        style = IYoungType.Hint, color = IYoungTheme.colors.ink3, textAlign = TextAlign.Center, maxLines = 1,
     )
 }
 

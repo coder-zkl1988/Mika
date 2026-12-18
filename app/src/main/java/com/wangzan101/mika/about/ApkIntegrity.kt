@@ -9,9 +9,9 @@ class ApkRejected(val reason: Reason) : Exception(reason.name) {
     enum class Reason {
         /** 大小、SHA-256 对不上,或者根本读不出安装包。 */
         Corrupt,
-        /** 不是 Mika,或者版本不比已装的新。 */
+        /** 不是 iYoung,或者版本不比已装的新。 */
         NotNewer,
-        /** 签名证书和已装的 Mika 不同。 */
+        /** 签名证书和已装的 iYoung 不同。 */
         Signer,
     }
 }
@@ -21,14 +21,14 @@ class ApkRejected(val reason: Reason) : Exception(reason.name) {
  * 所以下载完的文件一律再验:大小与 SHA-256(发布元数据给了才验)、包名、版本号、签名证书。
  */
 internal object ApkIntegrity {
-    fun requireOfficialUrl(url: String) = DownloadUrls.requireRelease(url, ".apk")
+    fun requireOfficialUrl(url: String, page: String? = ReleaseSource.page) = DownloadUrls.requireRelease(url, ".apk", page)
 
     /**
      * 下载地址只能是官方发布附件,或「内置/用户添加的镜像前缀 + 官方附件地址」。
      * 镜像本身仍由用户信任;下载完照样校验大小、摘要和签名,地址放宽不会让别的包装进来。
      */
-    fun requireTrustedDownloadUrl(url: String, officialUrl: String, mirrors: List<UpdateMirror>) =
-        DownloadUrls.requireTrusted(url, officialUrl, mirrors, ".apk")
+    fun requireTrustedDownloadUrl(url: String, officialUrl: String, mirrors: List<UpdateMirror>, page: String? = ReleaseSource.page) =
+        DownloadUrls.requireTrusted(url, officialUrl, mirrors, ".apk", page)
 
     /** 给了摘要就必须是 sha256 且对得上;别的写法也算对不上,不放过。 */
     fun verify(file: File, size: Long?, digest: String?) {

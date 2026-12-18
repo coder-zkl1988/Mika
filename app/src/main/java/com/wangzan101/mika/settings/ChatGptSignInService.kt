@@ -1,13 +1,13 @@
 package com.wangzan101.mika.settings
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.enterForeground
 import com.wangzan101.mika.i18n.tr
@@ -21,13 +21,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * 用 ChatGPT 登录期间的前台服务:Mika 退到后台、用户在浏览器里登录时撑住进程,系统不冻结它,
+ * 用 ChatGPT 登录期间的前台服务:iYoung 退到后台、用户在浏览器里登录时撑住进程,系统不冻结它,
  * 本机回调才有人接、换令牌不被耽误。只挂一条安静的通知,上面能「取消」这次登录。
  * 不自己做事:登录跑在 [ChatGptSignIns] 里,这里看着它的 running,登录一结束(成功、失败、取消、超时)就停。
  */
 class ChatGptSignInService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val signIns get() = (application as MikaApp).chatGptSignIn
+    private val signIns get() = (application as IYoungApp).chatGptSignIn
     private var watch: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -37,7 +37,7 @@ class ChatGptSignInService : Service() {
         // startForegroundService 之后必须尽快进前台,哪怕马上就要停;进不了前台就此停下,登录照常(只是少了这层保护)
         val foreground = enterForeground(
             NOTIFICATION_ID,
-            onFailure = { MikaLog.w(TAG, "sign-in service could not enter the foreground", it) },
+            onFailure = { IYoungLog.w(TAG, "sign-in service could not enter the foreground", it) },
         ) { notification() }
         if (intent?.action == ACTION_CANCEL) signIns.cancel()
         if (!foreground) {
@@ -74,12 +74,12 @@ class ChatGptSignInService : Service() {
     }
 
     companion object {
-        private const val TAG = "MikaChatGpt"
+        private const val TAG = "IYoungChatGpt"
         private const val ACTION_CANCEL = "com.wangzan101.mika.chatgpt.CANCEL_SIGN_IN"
         /** 和任务、电脑连接的通知错开。 */
         internal const val NOTIFICATION_ID = 30_002
 
-        /** 登录开始时调(用户刚点了登录,Mika 在前台,可以开前台服务);开不了抛出,由调用方记下。 */
+        /** 登录开始时调(用户刚点了登录,iYoung 在前台,可以开前台服务);开不了抛出,由调用方记下。 */
         fun start(context: Context) {
             context.startForegroundService(Intent(context, ChatGptSignInService::class.java))
         }

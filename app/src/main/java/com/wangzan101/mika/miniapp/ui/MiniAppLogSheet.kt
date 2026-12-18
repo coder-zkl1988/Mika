@@ -24,7 +24,7 @@ import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.RowValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -102,7 +102,7 @@ private const val LOG_LINES = 100
 
 /**
  * 「变化记录」面板（设计稿 §7.3）：最近 100 条变化，一批一行：动作和摘要，时间和来源。
- * Mika、数据来源、脚本、电脑、导入写的那一批给「撤销」：在后台以用户的名义撤一次，撤的时候按钮点不了；
+ * iYoung、数据来源、脚本、电脑、导入写的那一批给「撤销」：在后台以用户的名义撤一次，撤的时候按钮点不了；
  * 结果照实说（撤了一部分、已经撤过、没东西可撤都不说成「已撤销」）。数据变了（别处写入、刚撤销）自动重读。
  */
 @Composable
@@ -145,7 +145,7 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
                 first = i == 0, titleMaxLines = 2, modifier = Modifier.testTag("miniapp-log-${b.batch}"),
             ) {
                 when {
-                    b.undoable -> MikaButton(
+                    b.undoable -> IYoungButton(
                         stringResource(R.string.miniapp_chat_undo), { undo(b.batch) },
                         Modifier.testTag("miniapp-log-undo-${b.batch}"), kind = ButtonKind.Tonal, size = ButtonSize.Small,
                         enabled = undoing == null,

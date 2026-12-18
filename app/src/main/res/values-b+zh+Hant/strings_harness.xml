@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">登入企業帳號</string>
+    <string name="harness_scope">透過瀏覽器登入並使用企業模型。新的企業對話會同步訊息與附件原檔，每個檔案上限 200 MB。舊對話由你逐一選擇。</string>
+    <string name="harness_server">企業服務位址</string>
+    <string name="harness_models">企業模型</string>
+    <string name="harness_no_models">目前帳號沒有可用的企業模型。</string>
+    <string name="harness_vision">看圖</string>
+    <string name="harness_no_tools">不支援工具</string>
+    <string name="harness_address_error">請輸入不含路徑的 HTTPS 位址。</string>
+    <string name="harness_version_error">此服務未開放企業登入或版本不相容。</string>
+    <string name="harness_denied">登入失敗，請重試。</string>
+    <string name="harness_storage">無法儲存帳號資料。</string>
+    <string name="harness_unavailable">服務暫時無法使用，請檢查網路後重試。</string>
+    <string name="harness_logout_notice">登出後會隱藏企業模型和同步紀錄，保留原有的本機對話。</string>
+    <string name="harness_logout_unconfirmed">本機已登出，尚未確認伺服器已登出。</string>
+</resources>

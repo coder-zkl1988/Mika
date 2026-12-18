@@ -27,7 +27,7 @@ import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.RoleChoices
 import com.wangzan101.mika.ui.awaitOne
 import com.wangzan101.mika.ui.components.PlainListTheme
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -64,7 +64,7 @@ class ModelGroupScreenTest {
     @Test fun editorShowsEmptyMembersStateUntilFirstMemberIsAdded() {
         var saved: ModelGroup? = null
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 PlainListTheme {
                     ModelGroupEditorScreen(
                         ui(), groupId = null, onBack = {},
@@ -103,7 +103,7 @@ class ModelGroupScreenTest {
         val g = ModelGroup("g1", "双备援", members = listOf(GroupMember("c1"), GroupMember("c3")))
         var saved: ModelGroup? = null
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 PlainListTheme {
                     ModelGroupEditorScreen(
                         ui(groups = listOf(g)), groupId = "g1", onBack = {},
@@ -149,7 +149,7 @@ class ModelGroupScreenTest {
         val group = ModelGroup("g1", "过滤测试", members = listOf(GroupMember("c-only")))
 
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 PlainListTheme {
                     ModelGroupEditorScreen(
                         ui(providers = listOf(single, many), configs = listOf(cfgOnly), groups = listOf(group)),

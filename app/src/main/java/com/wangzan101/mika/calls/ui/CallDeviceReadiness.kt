@@ -42,9 +42,9 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSpace
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSpace
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.chat.ui.readiness
 import com.wangzan101.mika.settings.ui.models.Page
@@ -219,11 +219,11 @@ internal fun CallBackgroundStandbyRow(
     val canAct = stopped && config.autoAnswer
     val action = if (canAct && canStart) onStart else onBlocked.takeIf { canAct }
     ListRow(
-        MikaIcons.Shield, stringResource(R.string.calls_background_service),
+        IYoungIcons.Shield, stringResource(R.string.calls_background_service),
         stringResource(backgroundStandbyStatus(config, state)),
         tone = if (state.backgroundStandbyRunning) TileTone.Ok else TileTone.Neutral,
         detail = action?.let { stringResource(if (canStart) R.string.calls_background_start else R.string.calls_device_and_permissions) },
-        detailColor = MikaTheme.colors.ink, onClick = action,
+        detailColor = IYoungTheme.colors.ink, onClick = action,
     ) { if (action != null) RowChevron() }
 }
 
@@ -236,8 +236,8 @@ internal fun CallLockedDialPendingRow(state: CallRuntimeState, enabled: Boolean,
         )
         else -> null
     }
-    GroupCard(Modifier.padding(horizontal = MikaSpace.Page).testTag("call-locked-dial-pending")) {
-        ListRow(MikaIcons.Phone, stringResource(R.string.calls_device_locked_dial_pending), status, first = true) {
+    GroupCard(Modifier.padding(horizontal = IYoungSpace.Page).testTag("call-locked-dial-pending")) {
+        ListRow(IYoungIcons.Phone, stringResource(R.string.calls_device_locked_dial_pending), status, first = true) {
             TextButton(onClick = onCancel, enabled = enabled, modifier = Modifier.testTag("call-locked-dial-cancel")) {
                 Text(stringResource(R.string.calls_device_locked_dial_cancel))
             }

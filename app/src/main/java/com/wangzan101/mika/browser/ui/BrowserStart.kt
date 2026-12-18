@@ -38,7 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,17 +74,17 @@ import com.wangzan101.mika.core.cap.web.WebUrlPolicy
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.Hairline
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.components.keepsKeyboard
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSpace
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSpace
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
 import com.wangzan101.mika.settings.ui.models.Page
 
 val BROWSER_SEARCH_HINT: String get() = tr(R.string.browser_search_hint)
@@ -128,7 +128,7 @@ fun BrowserStart(
     onRemoveEngine: (CustomSearchEngine) -> Unit = {},
     now: Long = System.currentTimeMillis(),
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var query by rememberSaveable { mutableStateOf("") }
     var editing by rememberSaveable { mutableStateOf(false) }
     var pickingEngine by rememberSaveable { mutableStateOf(false) }
@@ -140,26 +140,26 @@ fun BrowserStart(
         if (editing) {
             TopBar(tr(R.string.browser_edit_favorites), right = {
                 Text(
-                    tr(R.string.done), Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button) { editing = false }.padding(horizontal = 12.dp, vertical = 8.dp),
-                    style = MikaType.BodyStrong, color = c.ink,
+                    tr(R.string.done), Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button) { editing = false }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = IYoungType.BodyStrong, color = c.ink,
                 )
             })
         } else {
-            TopBar(tr(R.string.drawer_browser), MikaIcons.Back, onBack, tr(R.string.back), right = {
-                BarIconButton(MikaIcons.Download, tr(R.string.browser_downloads), onDownloads)
-                BarIconButton(MikaIcons.More, tr(R.string.more), onMenu, badge = tabsCount > 0)
+            TopBar(tr(R.string.drawer_browser), IYoungIcons.Back, onBack, tr(R.string.back), right = {
+                BarIconButton(IYoungIcons.Download, tr(R.string.browser_downloads), onDownloads)
+                BarIconButton(IYoungIcons.More, tr(R.string.more), onMenu, badge = tabsCount > 0)
             })
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = MikaSpace.Page),
+                .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = IYoungSpace.Page),
         ) {
             if (editing) {
                 SectionHeader(tr(R.string.browser_tap_x))
                 SiteGrid(sites, face, editing = true, onOpen = {}, onRemove = onRemoveSite, onEdit = {}, onAdd = null)
                 Legend(tr(R.string.browser_long_press), dot = false)
             } else {
-                Spacer(Modifier.height(MikaSpace.S20))
+                Spacer(Modifier.height(IYoungSpace.S20))
                 BigSearchField(query, { query = it }, onGo = {
                     if (query.isNotBlank()) {
                         val q = query
@@ -185,7 +185,7 @@ fun BrowserStart(
                     Caption(tr(R.string.browser_typing_note, engine.displayName))
                 }
             }
-            Spacer(Modifier.height(MikaSpace.S24))
+            Spacer(Modifier.height(IYoungSpace.S24))
         }
         if (pickingEngine) {
             EnginePicker(
@@ -208,16 +208,16 @@ fun BrowserStart(
 /** 大搜索框:52 高的白色胶囊,聚焦时一圈强调色;键盘上是「前往」。 */
 @Composable
 private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var focused by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().height(48.dp).keepsKeyboard().cardSurface(c, MikaShapes.Pill)
-            .then(if (focused) Modifier.border(1.5.dp, c.ink, MikaShapes.Pill) else Modifier)
+        Modifier.fillMaxWidth().height(48.dp).keepsKeyboard().cardSurface(c, IYoungShapes.Pill)
+            .then(if (focused) Modifier.border(1.5.dp, c.ink, IYoungShapes.Pill) else Modifier)
             .padding(start = 18.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Icon(MikaIcons.Search, null, Modifier.size(20.dp), tint = c.ink3)
+        Icon(IYoungIcons.Search, null, Modifier.size(20.dp), tint = c.ink3)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) Text(BROWSER_SEARCH_HINT, style = BigText, color = c.ink3, maxLines = 1)
             BasicTextField(
@@ -234,30 +234,30 @@ private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -
             Box(
                 Modifier.size(36.dp).clip(CircleShape).clickable(onClickLabel = tr(R.string.browser_clear_input), role = Role.Button) { onChange("") },
                 contentAlignment = Alignment.Center,
-            ) { Icon(MikaIcons.Close, tr(R.string.browser_clear_input), Modifier.size(16.dp), tint = c.ink3) }
+            ) { Icon(IYoungIcons.Close, tr(R.string.browser_clear_input), Modifier.size(16.dp), tint = c.ink3) }
         }
     }
 }
 
-private val BigText = MikaType.Body
+private val BigText = IYoungType.Body
 
 @Composable
 private fun Caption(text: String) {
     Text(
-        text, Modifier.fillMaxWidth().padding(top = 8.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center,
+        text, Modifier.fillMaxWidth().padding(top = 8.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink3, textAlign = TextAlign.Center,
     )
 }
 
 /** 搜索框下的一行小字「用必应搜索」:点一下换搜索引擎。 */
 @Composable
 private fun EngineNote(engine: SearchEngineSpec, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Text(
         tr(R.string.browser_engine_note, engine.displayName),
-        Modifier.fillMaxWidth().clip(MikaShapes.Pill)
+        Modifier.fillMaxWidth().clip(IYoungShapes.Pill)
             .clickable(role = Role.Button, onClickLabel = tr(R.string.browser_engine_choose), onClick = onClick)
             .padding(top = 8.dp, bottom = 2.dp).testTag("browser-engine"),
-        style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center,
+        style = IYoungType.Hint, color = c.ink3, textAlign = TextAlign.Center,
     )
 }
 
@@ -271,9 +271,9 @@ private fun EnginePicker(
     onRemove: (CustomSearchEngine) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val engines: List<SearchEngineSpec> = SearchEngine.entries + custom
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr(R.string.browser_engine_choose)) },
         text = {
@@ -289,7 +289,7 @@ private fun EnginePicker(
                                         .clickable(role = Role.Button, onClickLabel = remove) { onRemove(e) }
                                         .testTag("browser-engine-remove"),
                                     contentAlignment = Alignment.Center,
-                                ) { Icon(MikaIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
+                                ) { Icon(IYoungIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }
                             }
                         },
                     )
@@ -306,26 +306,26 @@ private fun EnginePicker(
 /** 加自定义搜索引擎:名字和一个用 %s 代表搜索词的网址模板;不合法时提示,不收起。 */
 @Composable
 private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var name by rememberSaveable { mutableStateOf("") }
     var url by rememberSaveable { mutableStateOf("") }
     var invalid by rememberSaveable { mutableStateOf(false) }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr(R.string.browser_engine_custom_add)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MikaTextField(
+                IYoungTextField(
                     name, { name = it; invalid = false }, Modifier.fillMaxWidth().testTag("browser-engine-name"),
                     singleLine = true, placeholder = { Text(tr(R.string.browser_engine_custom_name)) },
                 )
-                MikaTextField(
+                IYoungTextField(
                     url, { url = it; invalid = false }, Modifier.fillMaxWidth().testTag("browser-engine-url"),
                     singleLine = true, placeholder = { Text(tr(R.string.browser_engine_custom_url)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                 )
-                Text(tr(R.string.browser_engine_custom_hint), style = MikaType.Hint, color = c.ink3)
-                if (invalid) Text(tr(R.string.browser_engine_custom_invalid), style = MikaType.Hint, color = c.warn)
+                Text(tr(R.string.browser_engine_custom_hint), style = IYoungType.Hint, color = c.ink3)
+                if (invalid) Text(tr(R.string.browser_engine_custom_invalid), style = IYoungType.Hint, color = c.warn)
             }
         },
         confirmButton = {
@@ -344,13 +344,13 @@ private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: 
 /** 分组标题,右边可带一个小字链接([action])。 */
 @Composable
 private fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = {}) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), style = MikaType.Label, color = c.ink3)
+        Text(title, Modifier.weight(1f), style = IYoungType.Label, color = c.ink3)
         if (action != null) {
             Text(
-                action, Modifier.clip(MikaShapes.Pill).clickable(role = Role.Button, onClick = onAction).padding(horizontal = 6.dp, vertical = 2.dp),
-                style = MikaType.Label, color = c.ink,
+                action, Modifier.clip(IYoungShapes.Pill).clickable(role = Role.Button, onClick = onAction).padding(horizontal = 6.dp, vertical = 2.dp),
+                style = IYoungType.Label, color = c.ink,
             )
         }
     }
@@ -358,10 +358,10 @@ private fun SectionHeader(title: String, action: String? = null, onAction: () ->
 
 @Composable
 private fun Legend(text: String, dot: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (dot) Box(Modifier.size(9.dp).background(c.ok, CircleShape))
-        Text(text, style = MikaType.Hint, color = c.ink3)
+        Text(text, style = IYoungType.Hint, color = c.ink3)
     }
 }
 
@@ -403,8 +403,8 @@ private fun SiteCell(
     onRemove: () -> Unit,
     onEdit: () -> Unit,
 ) {
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val angle = if (editing && !reduce) {
         rememberInfiniteTransition(label = "wiggle").animateFloat(
             -WIGGLE_DEG, WIGGLE_DEG, infiniteRepeatable(tween(WIGGLE_MS), RepeatMode.Reverse), label = "wiggle-angle",
@@ -412,7 +412,7 @@ private fun SiteCell(
     } else 0f
     Column(
         Modifier.graphicsLayer { rotationZ = if (even) angle else -angle }
-            .clip(MikaShapes.Chip)
+            .clip(IYoungShapes.Chip)
             .combinedClickable(
                 onClickLabel = if (editing) null else tr(R.string.browser_open_site, face.name),
                 onLongClickLabel = if (editing) null else tr(R.string.browser_edit_favorites),
@@ -437,42 +437,42 @@ private fun SiteCell(
                         .background(c.ink2).clickable(onClickLabel = tr(R.string.browser_remove_site, face.name), role = Role.Button, onClick = onRemove)
                         .testTag("browser-site-remove"),
                     contentAlignment = Alignment.Center,
-                ) { Icon(MikaIcons.Close, tr(R.string.browser_remove_site, face.name), Modifier.size(11.dp), tint = c.bg) }
+                ) { Icon(IYoungIcons.Close, tr(R.string.browser_remove_site, face.name), Modifier.size(11.dp), tint = c.bg) }
             }
         }
-        Text(face.name, style = MikaType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(face.name, style = IYoungType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun AddCell(onAdd: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
-        Modifier.clip(MikaShapes.Chip).clickable(onClickLabel = tr(R.string.browser_add_favorite), role = Role.Button, onClick = onAdd)
+        Modifier.clip(IYoungShapes.Chip).clickable(onClickLabel = tr(R.string.browser_add_favorite), role = Role.Button, onClick = onAdd)
             .padding(horizontal = 2.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         Box(Modifier.size(54.dp).cardSurface(c, TileShape), contentAlignment = Alignment.Center) {
-            Icon(MikaIcons.Plus, null, Modifier.size(24.dp), tint = c.ink3)
+            Icon(IYoungIcons.Plus, null, Modifier.size(24.dp), tint = c.ink3)
         }
-        Text(tr(R.string.add), style = MikaType.Hint, color = c.ink2, maxLines = 1)
+        Text(tr(R.string.add), style = IYoungType.Hint, color = c.ink2, maxLines = 1)
     }
 }
 
 @Composable
 private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now: Long, onOpen: (String) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     GroupCard {
         if (recent.isEmpty()) {
-            Text(tr(R.string.browser_no_recent), Modifier.fillMaxWidth().padding(16.dp), style = MikaType.Body, color = c.ink3)
+            Text(tr(R.string.browser_no_recent), Modifier.fillMaxWidth().padding(16.dp), style = IYoungType.Body, color = c.ink3)
         }
         recent.forEachIndexed { i, r ->
             if (i > 0) Hairline(start = 56.dp)
             SmallRow(
                 r.title, r.subtitle, onClick = { onOpen(r.url) },
                 lead = { if (r.search || r.host == null) SearchMini() else SiteTile(face(r.host), 28.dp, MiniShape, InitialSmall) },
-                trailing = { Text(StartPageModel.relativeTime(r.openedAtMs, now), style = MikaType.Hint, color = c.ink3, maxLines = 1) },
+                trailing = { Text(StartPageModel.relativeTime(r.openedAtMs, now), style = IYoungType.Hint, color = c.ink3, maxLines = 1) },
             )
         }
     }
@@ -481,10 +481,10 @@ private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now
 /** 起始页上的书签:最近加入的至多 [MAX_BOOKMARKS] 条;没有时说明怎么加。 */
 @Composable
 private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFace, onOpen: (PageBookmark) -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     GroupCard {
         if (bookmarks.isEmpty()) {
-            Text(tr(R.string.browser_bookmark_empty), Modifier.fillMaxWidth().padding(16.dp), style = MikaType.Body, color = c.ink3)
+            Text(tr(R.string.browser_bookmark_empty), Modifier.fillMaxWidth().padding(16.dp), style = IYoungType.Body, color = c.ink3)
         }
         bookmarks.take(MAX_BOOKMARKS).forEachIndexed { i, b ->
             if (i > 0) Hairline(start = 56.dp)
@@ -492,7 +492,7 @@ private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFa
             val site = host?.let { face(it).name } ?: b.url
             SmallRow(
                 b.title.ifBlank { site }, host ?: b.url, onClick = { onOpen(b) },
-                lead = { if (host != null) SiteTile(face(host), 28.dp, MiniShape, InitialSmall) else SearchMini(MikaIcons.Bookmark) },
+                lead = { if (host != null) SiteTile(face(host), 28.dp, MiniShape, InitialSmall) else SearchMini(IYoungIcons.Bookmark) },
             )
         }
     }
@@ -510,7 +510,7 @@ private fun SuggestionCard(list: List<Suggestion>, face: (String) -> SiteFace, o
                     when {
                         s.search -> SearchMini()
                         s.host != null -> SiteTile(face(s.host), 28.dp, MiniShape, InitialSmall)
-                        else -> SearchMini(MikaIcons.Globe)
+                        else -> SearchMini(IYoungIcons.Globe)
                     }
                 },
             )
@@ -527,7 +527,7 @@ internal fun SmallRow(
     lead: @Composable () -> Unit,
     trailing: @Composable () -> Unit = {},
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -535,22 +535,22 @@ internal fun SmallRow(
     ) {
         lead()
         Column(Modifier.weight(1f).padding(vertical = 9.dp)) {
-            Text(title, style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle.isNotEmpty()) Text(subtitle, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3, maxLines = 1)
+            Text(title, style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotEmpty()) Text(subtitle, Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3, maxLines = 1)
         }
         trailing()
     }
 }
 
 @Composable
-private fun SearchMini(icon: ImageVector = MikaIcons.Search) {
-    val c = MikaTheme.colors
+private fun SearchMini(icon: ImageVector = IYoungIcons.Search) {
+    val c = IYoungTheme.colors
     Box(Modifier.size(28.dp).background(c.neutralSoft, MiniShape), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)
     }
 }
 
-private val TileShape = MikaShapes.Card
-private val InitialLarge = MikaType.Title.copy(fontWeight = FontWeight.Bold)
+private val TileShape = IYoungShapes.Card
+private val InitialLarge = IYoungType.Title.copy(fontWeight = FontWeight.Bold)
 private const val WIGGLE_DEG = 1.5f
 private const val WIGGLE_MS = 250

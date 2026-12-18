@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * 通话页对话流里的一条:一句话(你/Mika,说到一半的是 partial),或一张办事步骤卡。
+ * 通话页对话流里的一条:一句话(你/iYoung,说到一半的是 partial),或一张办事步骤卡。
  * 通话页只放这一通里的;整条对话在聊天页,之前的通话在「通话记录」里。
  */
 sealed interface VoiceCallFeedItem {
@@ -39,7 +39,7 @@ sealed interface VoiceCallFeedItem {
  * 只管显示,不写存储(写回聊天是 [VoiceCallTranscript] 的事)。各回调可能来自不同线程,内部加锁。
  *
  * - 你说的:partial 段落替换同一条,final 落定。
- * - Mika 说的:草稿逐段替换同一条,final(或被打断时的 non-final)落定。
+ * - iYoung 说的:草稿逐段替换同一条,final(或被打断时的 non-final)落定。
  * - 办事:前台派出的每件任务一张卡,见 [onTasks]。
  */
 class VoiceCallFeed(private val maxItems: Int = MAX_ITEMS) {

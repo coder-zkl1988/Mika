@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.webkit.WebViewCompat
 import com.wangzan101.mika.BuildConfig
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.browser.AddressInput
 import com.wangzan101.mika.browser.BrowserFavorites
@@ -46,7 +46,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * 不在后台启动 Activity,也不假装用户已经看见了。
  */
 class AndroidSelfPort(
-    private val app: MikaApp,
+    private val app: IYoungApp,
     private val conversationId: String,
     private val runKey: String,
 ) : SelfPort {
@@ -135,7 +135,7 @@ class AndroidSelfPort(
     override suspend fun copy(text: String): Boolean = withContext(Dispatchers.Main) {
         val cm = app.getSystemService(ClipboardManager::class.java) ?: return@withContext false
         runCatching {
-            cm.setPrimaryClip(ClipData.newPlainText("Mika", text))
+            cm.setPrimaryClip(ClipData.newPlainText("iYoung", text))
             true
         }.getOrDefault(false)
     }

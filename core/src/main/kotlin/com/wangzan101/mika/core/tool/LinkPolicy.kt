@@ -4,7 +4,7 @@ package com.wangzan101.mika.core.tool
 /**
  * open_link 能打开什么。分发器执行前查一次,外壳服务启动前再查一次。
  * 设置页认任何 `android.settings.*` 动作(安卓公开的设置页动作都在这个前缀下;这台手机没有的页面打开时报 link_unresolved),
- * 可带 `package:<包名>` 指定是哪个 App 的页面(应用详情页必须带)。打开 Mika 自己的应用详情等页面由确认关卡按「作用在 Mika 自己身上」拦。
+ * 可带 `package:<包名>` 指定是哪个 App 的页面(应用详情页必须带)。打开 iYoung 自己的应用详情等页面由确认关卡按「作用在 iYoung 自己身上」拦。
  * 链接拒绝文件与脚本类协议,网页链接必须指定 App(否则会落到浏览器里)。
  */
 object LinkPolicy {

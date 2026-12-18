@@ -7,7 +7,7 @@ import android.provider.Settings
 import com.wangzan101.mika.cap.phone.PhoneServices
 
 /**
- * Mika 是不是安卓的默认数字助理(系统里的「助理」角色),和去哪里设。这个角色普通 App 不能自己申请,
+ * iYoung 是不是安卓的默认数字助理(系统里的「助理」角色),和去哪里设。这个角色普通 App 不能自己申请,
  * 只能由用户在系统设置里选;内置助手(shell 身份)连着时可以替用户一步设好,和用户在设置里选是同一个系统命令。
  */
 object AssistantRole {

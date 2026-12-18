@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from HiYoung Harness by tools/brand/build_icons.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp" android:height="32dp"
+    android:viewportWidth="674" android:viewportHeight="674">
+    <group android:translateX="-172" android:translateY="-167">
+        <path android:fillColor="#F7F7F7" android:pathData="M245 686 354 304C368 253 402 216 449 216 509 216 541 262 521 326L482 466C480 473 483 474 490 470 515 453 549 444 585 444 672 444 734 493 734 568 734 597 729 622 723 648L705 728C694 775 660 798 621 798 561 798 534 756 547 701L562 636C575 582 554 559 515 559 474 559 445 586 432 632L405 726C392 771 361 798 318 798 261 798 226 753 245 686Z" />
+        <path android:fillColor="#A9EA6A" android:pathData="M567,311a96,96 0 1,0 192,0a96,96 0 1,0 -192,0Z" />
+    </group>
+</vector>

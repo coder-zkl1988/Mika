@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">동기화된 대화</string>
+    <string name="harness_choose">로컬 대화 선택</string>
+    <string name="harness_select_notice">이 대화와 원본 첨부 파일을 같은 계정의 기기에 동기화합니다. 원본은 유지됩니다.</string>
+    <string name="harness_empty">새 기업 대화와 선택한 이전 대화가 표시됩니다.</string>
+    <string name="harness_sync">동기화</string>
+    <string name="harness_pending">동기화 대기</string>
+    <string name="harness_remove">클라우드 사본 삭제</string>
+    <string name="harness_remove_notice">클라우드 대화와 첨부 파일 및 동기화 캐시를 삭제합니다. 로컬 원본과 별도로 저장한 파일은 유지됩니다.</string>
+    <string name="harness_sync_error">네트워크 및 원본 파일을 확인하고 새로 고치세요.</string>
+    <string name="harness_history_disabled">서버가 동기화를 지원하지 않습니다.</string>
+    <string name="harness_file_error">원본을 열거나 저장할 수 없습니다.</string>
+    <string name="harness_download_help">파일을 누르면 다운로드 후 오프라인에서도 열 수 있습니다. 오른쪽 버튼으로 사본을 저장하세요.</string>
+    <string name="harness_offline">저장된 대화를 표시합니다. 연결되면 다시 시도합니다.</string>
+    <string name="harness_deleting">동기화가 완료되면 클라우드 기록과 첨부 원본이 삭제됩니다.</string>
+</resources>

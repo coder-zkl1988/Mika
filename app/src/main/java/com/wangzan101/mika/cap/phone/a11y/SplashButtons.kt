@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 这台手机上记住的各 App 开屏「跳过」按钮 id(见 [SplashMemory]),存在本机的一个小 SharedPreferences 里,
- * 键是包名,值是换行分隔的 id。Mika 的屏和用户自己的屏共用一份;读过的留在内存里,打开 App 时不碰磁盘。
+ * 键是包名,值是换行分隔的 id。iYoung 的屏和用户自己的屏共用一份;读过的留在内存里,打开 App 时不碰磁盘。
  */
 internal class SplashButtons private constructor(context: Context) : SplashMemory {
     private val prefs = context.getSharedPreferences("splash_buttons", Context.MODE_PRIVATE)

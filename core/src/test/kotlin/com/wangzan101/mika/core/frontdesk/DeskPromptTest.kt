@@ -12,7 +12,7 @@ class DeskPromptTest {
         assertTrue(via.contains("through Claude, another AI"))
         assertTrue(via.contains("no progress bar, no\ncards"))
         assertTrue(via.startsWith(DeskPrompt.user(spoken = false)))
-        // 洗完什么都不剩的名字不能落成默认的 Mika
+        // 洗完什么都不剩的名字不能落成默认的 iYoung
         assertTrue(DeskPrompt.user(spoken = false, via = "{{}}").contains("through another assistant, another AI"))
         assertFalse(DeskPrompt.user(spoken = false).contains("another AI"))
     }
@@ -116,7 +116,7 @@ class DeskPromptTest {
 
     @Test fun theDefaultPersonaAddsNothing() {
         val prompt = DeskPrompt.user(spoken = false)
-        assertTrue(prompt.startsWith("You are Mika"))
+        assertTrue(prompt.startsWith("You are iYoung"))
         assertFalse(prompt.contains("The user has given you the name"))
         assertFalse(prompt.contains("<persona"))
         assertEquals(prompt, DeskPrompt.user(spoken = false, persona = DeskPersona()))

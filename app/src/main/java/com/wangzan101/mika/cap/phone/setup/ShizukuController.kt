@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -139,7 +139,7 @@ class ShizukuController internal constructor(
             bridge.addBinderDeadListener(binderDeadListener)
             bridge.addRequestPermissionResultListener(permissionResultListener)
         }.onFailure {
-            runCatching { MikaLog.w(TAG, "failed to register Shizuku listeners", it) }
+            runCatching { IYoungLog.w(TAG, "failed to register Shizuku listeners", it) }
         }
     }
 
@@ -171,7 +171,7 @@ class ShizukuController internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            runCatching { MikaLog.w(TAG, "Shizuku bindUserService failed", e) }
+            runCatching { IYoungLog.w(TAG, "Shizuku bindUserService failed", e) }
             synchronized(lock) {
                 if (bindGeneration == generation) {
                     bindRequested = false
@@ -294,6 +294,6 @@ class ShizukuController internal constructor(
     companion object {
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         const val REQUEST_CODE = 1001
-        private const val TAG = "MikaShizuku"
+        private const val TAG = "IYoungShizuku"
     }
 }

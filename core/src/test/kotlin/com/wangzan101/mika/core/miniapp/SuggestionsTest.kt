@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Mika 主动提议改进（设计稿 §11.5）：什么时候起草、给轻量模型的提示、回复怎么收、最多留几条。 */
+/** iYoung 主动提议改进（设计稿 §11.5）：什么时候起草、给轻量模型的提示、回复怎么收、最多留几条。 */
 class SuggestionsTest {
     private val now = 1_800_000_000_000L
     private val day = 24 * 60 * 60 * 1000L

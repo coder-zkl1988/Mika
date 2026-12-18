@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web.cdp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.icu.util.ULocale
 import android.os.Process
@@ -60,7 +60,7 @@ import com.wangzan101.mika.cap.web.WebOwner
  *
  * 桌面版网页也在这里:标签一建好就把 WebView 设置换成桌面 UA(连不上 DevTools 时的退路)并在文档开始注入身份补丁,
  * 会话连上后再用仿真把 UA-CH、视口、触摸与指针一并换成桌面(见 [DesktopProfile]);按站点记住的手机版站点都换回默认。
- * 用户在 Mika 里选定了界面语言时,两种版本的网页都按那种语言请求(见 [PageLanguage]);跟随系统时不动。
+ * 用户在 iYoung 里选定了界面语言时,两种版本的网页都按那种语言请求(见 [PageLanguage]);跟随系统时不动。
  */
 class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     enum class Route { Unknown, Direct, Relay, None }
@@ -123,7 +123,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         val mobile = wantsMobile(link, url) ?: false
         val changed = link.mobile != mobile
         if (changed) switchMode(link, mobile)
-        // 用户中途换了 Mika 的语言:已开着的标签在下一次主文档加载前换过来(这里重设仿真,这一页就按新的语言请求)
+        // 用户中途换了 iYoung 的语言:已开着的标签在下一次主文档加载前换过来(这里重设仿真,这一页就按新的语言请求)
         chosenAcceptLanguage().let { lang ->
             if (lang != link.acceptLanguage) {
                 link.acceptLanguage = lang
@@ -209,7 +209,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
             link.identityScript = null
         } else if (link.identityScript == null) {
             link.identityScript = runCatching { WebViewCompat.addDocumentStartJavaScript(link.tab.view, DesktopProfile.identityScript(), setOf("*")) }
-                .onFailure { MikaLog.w(TAG, "identity script on tab ${link.tab.id}: ${it.message}") }.getOrNull()
+                .onFailure { IYoungLog.w(TAG, "identity script on tab ${link.tab.id}: ${it.message}") }.getOrNull()
         }
     }
 
@@ -218,7 +218,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         val s = link.session?.takeIf { !it.closed.value } ?: return
         scope.launch {
             link.lock.withLock {
-                if (link.session === s && !link.mobile) runCatching { configure(link, s) }.onFailure { MikaLog.w(TAG, "re-fit tab ${link.tab.id}: ${it.message}") }
+                if (link.session === s && !link.mobile) runCatching { configure(link, s) }.onFailure { IYoungLog.w(TAG, "re-fit tab ${link.tab.id}: ${it.message}") }
             }
         }
     }
@@ -259,7 +259,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         @Volatile var policy: ((String?) -> Boolean)? = null
         /** 用户亲手操作的标签(见 [setHandOperated]):不加视口仿真。 */
         @Volatile var handOperated = false
-        /** 网页按哪种语言请求(Accept-Language 的值);null 是跟随系统、不覆盖。建标签和每次主文档加载前按 Mika 的语言取。 */
+        /** 网页按哪种语言请求(Accept-Language 的值);null 是跟随系统、不覆盖。建标签和每次主文档加载前按 iYoung 的语言取。 */
         @Volatile var acceptLanguage: String? = null
         /** 会话上已设好的版本;null 是还没设。 */
         @Volatile var configured: Boolean? = null
@@ -338,7 +338,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     }
 
     /**
-     * 用户在 Mika 里选定的语言对应的 Accept-Language;跟随系统为 null。标签先按 ICU 的常见写法补全
+     * 用户在 iYoung 里选定的语言对应的 Accept-Language;跟随系统为 null。标签先按 ICU 的常见写法补全
      * (en → en-Latn-US)再写成请求头。
      */
     private fun chosenAcceptLanguage(): String? {
@@ -377,7 +377,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "attach tab ${tab.id}: ${e.message}")
+            IYoungLog.w(TAG, "attach tab ${tab.id}: ${e.message}")
             null
         }
         if (s == null) {
@@ -392,7 +392,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         // 新会话上没有仿真(断开时 WebView 已撤销)
         link.metricsSet = false
         link.sessionScriptId = null
-        runCatching { configure(link, s) }.onFailure { MikaLog.w(TAG, "emulation on tab ${tab.id}: ${it.message}") }
+        runCatching { configure(link, s) }.onFailure { IYoungLog.w(TAG, "emulation on tab ${tab.id}: ${it.message}") }
         if (!link.everAttached && link.loadedBeforeAttach && (!link.mobile || link.acceptLanguage != null)) {
             // 页面在仿真设好之前就加载了(弹出的标签、第一页没等到会话等):按桌面版或选定的语言重新加载一次。
             // WebView 设置里没有语言这一项,只有仿真能换请求头,所以手机版选定了语言时也要重载
@@ -484,7 +484,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
             link.session = null
             // 每次断线各重连一次;连不上这个标签降级,过一阵再试
             delay(RECONNECT_BACKOFF_MS)
-            if (attach(link) == null) MikaLog.w(TAG, "tab ${tab.id} lost its devtools session and could not reconnect: degraded")
+            if (attach(link) == null) IYoungLog.w(TAG, "tab ${tab.id} lost its devtools session and could not reconnect: degraded")
         }
     }
 
@@ -514,7 +514,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
             }
             s.close()
         }
-        MikaLog.w(TAG, "no devtools target carries tab ${tab.id}'s marker (${candidates.size} candidates)")
+        IYoungLog.w(TAG, "no devtools target carries tab ${tab.id}'s marker (${candidates.size} candidates)")
         return null
     }
 
@@ -525,7 +525,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MikaLog.w(TAG, "devtools connect via ${p.route}: ${e.message}")
+            IYoungLog.w(TAG, "devtools connect via ${p.route}: ${e.message}")
             null
         }
 
@@ -577,7 +577,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         runCatching { CdpDiscovery.version(t, socketName, timeoutMs = PROBE_TIMEOUT_MS) }.isSuccess
 
     companion object {
-        private const val TAG = "MikaDevtools"
+        private const val TAG = "IYoungDevtools"
         private const val ATTACH_TIMEOUT_MS = 3_000L
         /** 第一次导航前等会话的上限:连不上也不能把打开网页拖太久。 */
         private const val BEFORE_LOAD_WAIT_MS = 2_500L

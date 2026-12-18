@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.i18n.tr
 import android.app.ActivityManager
@@ -47,7 +47,7 @@ import com.wangzan101.mika.core.cap.web.KeptPageClose
 
 /**
  * 这条通知照发、照进通知栏,但不响、不振、不弹横幅:用系统的分组提醒规则(只让组摘要提醒,这条是组里的普通通知,
- * 组里没有摘要),和系统自己的「静音通知」是同一个做法;不换频道、不新建频道。安卓 8 起都有,Mika 支持的系统都能用。
+ * 组里没有摘要),和系统自己的「静音通知」是同一个做法;不换频道、不新建频道。安卓 8 起都有,iYoung 支持的系统都能用。
  */
 internal fun Notification.Builder.alertQuietly(): Notification.Builder =
     setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
@@ -69,12 +69,12 @@ private const val QUIET_GROUP = "com.wangzan101.mika.quiet"
  * specialUse 没有运行时限制,只需在清单里写明子类型。
  */
 class TaskService : Service() {
-    internal val taskState: TaskCenterState get() = (application as com.wangzan101.mika.MikaApp).taskState
+    internal val taskState: TaskCenterState get() = (application as com.wangzan101.mika.IYoungApp).taskState
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     /** 低内存设备:任务总数和手机座位都放得更紧;只查一次,座位数在锁里现读时不再碰系统服务。 */
     internal val lowRam by lazy { getSystemService(ActivityManager::class.java).isLowRamDevice }
     internal val center by lazy {
-        val app = application as com.wangzan101.mika.MikaApp
+        val app = application as com.wangzan101.mika.IYoungApp
         val wsOf: (String) -> String = { id -> com.wangzan101.mika.chat.WorkspaceResolver.resolveFor(app, id).wire }
         TaskCenter<TaskRun>(
             ::limit, { it.conversationId }, { it.key }, app.runStore,
@@ -86,7 +86,7 @@ class TaskService : Service() {
             TaskRun(c, g, this, scope, freeSlot())
         }
     }
-    internal val outbox get() = (application as com.wangzan101.mika.MikaApp).outbox
+    internal val outbox get() = (application as com.wangzan101.mika.IYoungApp).outbox
     internal val localChannel by lazy { localDeliveryChannel() }
 
     /** 前台常驻通知属于哪个任务;收尾后留着,直到换成别的任务。 */
@@ -100,7 +100,7 @@ class TaskService : Service() {
     /** 几个任务共用的屏幕常亮锁。 */
     internal val wakeLock by lazy { SharedWakeLock(ScreenWakeLock(this)) }
     /** 几个任务(和派发中的工作流步骤)共用的 CPU 锁:熄屏、Doze 里也接着跑;各持一份,见 [KeepAwake]。 */
-    internal val cpuWake by lazy { SharedWakeLock(CpuWakeLock(this, "Mika:run")) }
+    internal val cpuWake by lazy { SharedWakeLock(CpuWakeLock(this, "iYoung:run")) }
 
     internal fun reservePackage(pkg: String, runKey: String, stillUsed: () -> Boolean) = center.reserve(pkg, runKey, stillUsed)
     internal fun packageFree(pkg: String, runKey: String, stillUsed: () -> Boolean) = center.appFree(pkg, runKey, stillUsed)
@@ -115,7 +115,7 @@ class TaskService : Service() {
     }
 
     /** 任务结束后留在后台的那一页(见 [com.wangzan101.mika.cap.web.PageKeeper]):留着时服务不退,前台通知换成它的。 */
-    internal val keeper get() = (application as com.wangzan101.mika.MikaApp).pageKeeper
+    internal val keeper get() = (application as com.wangzan101.mika.IYoungApp).pageKeeper
 
     internal fun otherRunHasDisplay(run: TaskRun) = center.running().any { it !== run && it.displayId.value >= 0 }
     internal fun hasActiveRuns() = center.running().isNotEmpty()
@@ -154,7 +154,7 @@ class TaskService : Service() {
             }
         }
         // 没结束的运行在 App 启动时就处理过了;这里只补一道(进程里只做一次),并把此刻在跑的运行排除在外
-        (application as com.wangzan101.mika.MikaApp).runRecovery.recover(center.runs().map { RunId(it.key) }.toSet())
+        (application as com.wangzan101.mika.IYoungApp).runRecovery.recover(center.runs().map { RunId(it.key) }.toSet())
     }
 
     internal fun waitKeyOf(intent: Intent) = intent.getIntExtra(EXTRA_WAIT_KEY, -1).takeIf { it >= 0 }
@@ -189,7 +189,7 @@ class TaskService : Service() {
                     channelPeer = triggerChannelPeer(intent))
             } finally { TriggerHandoffWake.release() }
             ACTION_START_MCP -> intent.getStringExtra(EXTRA_MCP_ID)?.let { id ->
-                if ((application as com.wangzan101.mika.MikaApp).remoteTasks.claimStart(id)) {
+                if ((application as com.wangzan101.mika.IYoungApp).remoteTasks.claimStart(id)) {
                     begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
                         provenance = RunProvenance(RunOrigin.Mcp,
                             Attendance.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_ATTENDANCE) } ?: Attendance.Unattended),
@@ -263,9 +263,9 @@ class TaskService : Service() {
             // 标中断后当场善后(定时窗口、补送、告知、写进对话):进程还在,不等下次启动;用 App 级作用域,服务没了也做完
             // 还在排队、没开始的定时运行不标中断(见 RunStore.interruptUnfinished),下面 recoverAfterServiceStop 按排队重派或交代「未能启动」
             center.store.interruptUnfinished()
-            val app = application as com.wangzan101.mika.MikaApp
+            val app = application as com.wangzan101.mika.IYoungApp
             center.runs().forEach { r -> r.mcpExternalId?.let { app.remoteTasks.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
-            (application as com.wangzan101.mika.MikaApp).runRecovery.settleInterrupted()
+            (application as com.wangzan101.mika.IYoungApp).runRecovery.settleInterrupted()
             taskState._state.value = TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted)
             taskState._runs.value = emptyList()
             taskState._activeConversations.value = emptyList()
@@ -273,7 +273,7 @@ class TaskService : Service() {
         }
         taskState._busy.value = false // 收尾被取消时也不能一直挡着新任务
         runCatching { TriggerRuntime.recoverAfterServiceStop(this) }
-            .onFailure { MikaLog.w(TAG, "could not recover trigger windows after service stop", it) }
+            .onFailure { IYoungLog.w(TAG, "could not recover trigger windows after service stop", it) }
         super.onDestroy()
     }
 
@@ -310,7 +310,7 @@ class TaskService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        /** 打开 Mika;给了 [threadId] 时直接到那个对话。通知和悬浮胶囊共用。 */
+        /** 打开 iYoung;给了 [threadId] 时直接到那个对话。通知和悬浮胶囊共用。 */
         internal fun openAppIntent(context: Context, threadId: String? = null): Intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .apply { if (threadId != null) setIdentifier(threadId).putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, threadId) }
@@ -325,7 +325,7 @@ class TaskService : Service() {
         internal fun notifyDelivery(context: Context, delivery: Delivery, resultId: Int, ownResult: Boolean = true): SendOutcome {
             val nm = context.getSystemService(NotificationManager::class.java)
             when (delivery) {
-                // Mika 在前台(用户正看着聊天页)时不弹任务完成通知,结果只在应用内展示;切到别的 App 才保留通知(#731)。
+                // iYoung 在前台(用户正看着聊天页)时不弹任务完成通知,结果只在应用内展示;切到别的 App 才保留通知(#731)。
                 is Delivery.Result -> if (!MainActivity.foreground && ownResult) nm.notify(resultId, Notification.Builder(context, CHANNEL_RESULT)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(delivery.title)
@@ -335,7 +335,7 @@ class TaskService : Service() {
                     .setAutoCancel(true)
                     .build())
                 is Delivery.Notice -> nm.notify(nextResultId(), Notification.Builder(context, CHANNEL_RESULT)
-                    .setSmallIcon(R.drawable.ic_notification).setContentTitle("Mika")
+                    .setSmallIcon(R.drawable.ic_notification).setContentTitle("iYoung")
                     .setContentText(delivery.text).setContentIntent(openApp(context, delivery.threadId)).setAutoCancel(true)
                     .build())
                 is Delivery.Ask, is Delivery.Progress, is Delivery.Image -> {}
@@ -433,7 +433,7 @@ class TaskService : Service() {
         internal const val RESULT_IDS = 1_000
         internal val resultCount = AtomicInteger()
         internal val TAKEOVER_QUEUED: String get() = tr(R.string.task_takeover_queued)
-        internal const val TAG = "MikaTask"
+        internal const val TAG = "IYoungTask"
         val TOO_OLD: String get() = tr(R.string.task_too_old)
         internal val PREPARING: String get() = tr(R.string.runtime_preparing)
         val SHELL_DIED: String get() = tr(R.string.task_shell_died)
@@ -444,7 +444,7 @@ class TaskService : Service() {
 
         /**
          * 开始任务;其他对话忙时排队。messageId 非空时按插话处理。
-         * [goal] 是用户的原话;[brief] 是前台派活时附的补充说明,以 Mika 的说明进任务上下文,不当用户原话。
+         * [goal] 是用户的原话;[brief] 是前台派活时附的补充说明,以 iYoung 的说明进任务上下文,不当用户原话。
          * 进来的字去掉小应用页面值的标记(粘贴、分享、语音、前台转来的字碰巧带着这两个看不见的字符,不能被当成页面填进来的值);
          * 只有小应用页面派的活([startFromPage])带着标记进来。
          */
@@ -478,7 +478,7 @@ class TaskService : Service() {
             // 用户排进来的话:去掉小应用页面值的标记(见 [start])
             val text = PageValues.plain(said)
             if (text.isBlank()) return false
-            val app = context.applicationContext as? com.wangzan101.mika.MikaApp ?: return false
+            val app = context.applicationContext as? com.wangzan101.mika.IYoungApp ?: return false
             val item = QueuedFollowUp(messageId, conversationId, text, System.currentTimeMillis(), source)
             if (!app.followUpQueue.add(item)) return false
             if (startIfIdle) runCatching {
@@ -493,7 +493,7 @@ class TaskService : Service() {
 
         /** 打开对话时:这个对话还有排队的下一件、又没有任务在跑,就让服务取一件开始。 */
         fun drainFollowUps(context: Context, conversationId: String) {
-            val app = context.applicationContext as? com.wangzan101.mika.MikaApp ?: return
+            val app = context.applicationContext as? com.wangzan101.mika.IYoungApp ?: return
             if (!app.followUpQueue.contains(conversationId)) return
             runCatching {
                 context.startService(
@@ -551,7 +551,7 @@ class TaskService : Service() {
         }
 
         fun cancelMcp(context: Context, externalId: String) {
-            val state = (context.applicationContext as com.wangzan101.mika.MikaApp).taskState
+            val state = (context.applicationContext as com.wangzan101.mika.IYoungApp).taskState
             if (state.runs.value.none { it.mcpExternalId == externalId }) return
             context.startService(Intent(context, TaskService::class.java).setAction(ACTION_CANCEL_MCP)
                 .putExtra(EXTRA_MCP_ID, externalId))
@@ -562,7 +562,7 @@ class TaskService : Service() {
          * 没有任务就不起服务。
          */
         fun stopChannelThread(context: Context, peer: ChannelPeer): Int {
-            val app = context.applicationContext as? com.wangzan101.mika.MikaApp ?: return 0
+            val app = context.applicationContext as? com.wangzan101.mika.IYoungApp ?: return 0
             val count = app.taskState.runs.value.count { it.channelPeer.sameThread(peer) } +
                 app.followUpQueue.pendingFor(peer.threadId).count { it.channelPeer.sameThread(peer) }
             if (count == 0) return 0
@@ -576,7 +576,7 @@ class TaskService : Service() {
         /** [runKey] 见 [send];应用内的按钮带着屏上那个对话的任务编号,不会落到别的任务上。 */
         fun cancel(context: Context, runKey: String? = null) = send(context, ACTION_CANCEL, runKey = runKey)
 
-        /** 用户点了「继续」:被挪走的 App 会被挪回 Mika 的屏幕。 */
+        /** 用户点了「继续」:被挪走的 App 会被挪回 iYoung 的屏幕。 */
         fun resume(context: Context, runKey: String? = null) = send(context, ACTION_RESUME, runKey = runKey)
 
         /** 「我来处理」:把 App 挪到主屏并恢复它的声音。 */
@@ -622,7 +622,7 @@ class TaskService : Service() {
 
         /** 该任务此刻的状态;任务已不在时为 Idle(动作作废)。[runKey] 为空时是显示中的任务。 */
         internal fun stateFor(context: Context, runKey: String?): TaskState {
-            val state = (context.applicationContext as com.wangzan101.mika.MikaApp).taskState
+            val state = (context.applicationContext as com.wangzan101.mika.IYoungApp).taskState
             return if (runKey == null) state.state.value else state.runs.value.firstOrNull { it.key == runKey }?.state?.value ?: TaskState.Idle
         }
 
@@ -651,7 +651,7 @@ class TaskService : Service() {
 
         /** 通知的标题和正文;[appLabel] 把包名换成 App 名。 */
         internal fun describe(state: TaskState, appLabel: (String) -> String = { it }): Pair<String, String> = when (state) {
-            TaskState.Idle -> "Mika" to ""
+            TaskState.Idle -> "iYoung" to ""
             is TaskState.Running -> tr(R.string.task_running) to (state.progress?.let(StatusCopy::progress) ?: when {
                 state.step == 0 -> state.note
                 else -> tr(R.string.task_step_note, state.step, state.note).trimEnd(':', ' ')

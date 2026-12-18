@@ -7,43 +7,44 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class ApkIntegrityTest {
+    private val page = "https://github.com/example-org/mobile/releases"
     @get:Rule val temp = TemporaryFolder()
 
     @Test fun acceptsOfficialApk() {
-        ApkIntegrity.requireOfficialUrl("https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk")
+        ApkIntegrity.requireOfficialUrl("https://github.com/example-org/mobile/releases/download/v0.2.0/iYoung.apk", page)
     }
 
     @Test fun rejectsUntrustedDownloads() {
         for (url in listOf(
-            "http://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com.evil.test/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/other/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/wangzan101/Mika/releases/download/../../other.apk",
-            "https://github.com/wangzan101/Mika/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
-            "https://objects.githubusercontent.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.zip",
-            "https://github.com/wangzan101/Mika/releases/tag/v0.2.0",
-            "https://user:pass@github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-            "https://github.com:8443/wangzan101/Mika/releases/download/v0.2.0/Mika.apk",
-        )) rejects { ApkIntegrity.requireOfficialUrl(url) }
+            "http://github.com/example-org/mobile/releases/download/v0.2.0/iYoung.apk",
+            "https://github.com.evil.test/example-org/mobile/releases/download/v0.2.0/iYoung.apk",
+            "https://github.com/other/iYoung/releases/download/v0.2.0/iYoung.apk",
+            "https://github.com/example-org/mobile/releases/download/../../other.apk",
+            "https://github.com/example-org/mobile/releases/download/%2e%2e/%2E%2e/%2e%2e/%2e%2e/other/x.apk",
+            "https://objects.githubusercontent.com/example-org/mobile/releases/download/v0.2.0/iYoung.apk",
+            "https://github.com/example-org/mobile/releases/download/v0.2.0/iYoung.zip",
+            "https://github.com/example-org/mobile/releases/tag/v0.2.0",
+            "https://user:pass@github.com/example-org/mobile/releases/download/v0.2.0/iYoung.apk",
+            "https://github.com:8443/example-org/mobile/releases/download/v0.2.0/iYoung.apk",
+        )) rejects { ApkIntegrity.requireOfficialUrl(url, page) }
     }
 
     /** 下载地址只信 GitHub 官方,或「镜像前缀 + 官方地址」这个精确形式;别的主机、路径和参数都不行。 */
     @Test fun acceptsOnlyOfficialOrConfiguredMirrorUrls() {
-        val official = "https://github.com/wangzan101/Mika/releases/download/v0.2.0/Mika.apk"
+        val official = "https://github.com/example-org/mobile/releases/download/v0.2.0/iYoung.apk"
         val mirrors = listOf(UpdateMirror("m", "GhFast", "https://ghfast.top/"))
-        ApkIntegrity.requireTrustedDownloadUrl(official, official, mirrors)
-        ApkIntegrity.requireTrustedDownloadUrl("https://ghfast.top/$official", official, mirrors)
+        ApkIntegrity.requireTrustedDownloadUrl(official, official, mirrors, page)
+        ApkIntegrity.requireTrustedDownloadUrl("https://ghfast.top/$official", official, mirrors, page)
         for ((url, allowed) in listOf(
             "https://ghfast.top/$official" to emptyList(),
             "http://ghfast.top/$official" to mirrors,
             "https://evil.test/$official" to mirrors,
             "https://ghfast.top/$official?x=1" to mirrors,
             "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/wangzan101/Mika/releases/tag/v0.2.0" to mirrors,
+            "https://ghfast.top/https://github.com/example-org/mobile/releases/download/v0.2.0/other.apk" to mirrors,
+            "https://ghfast.top/https://github.com/example-org/mobile/releases/tag/v0.2.0" to mirrors,
         )) {
-            rejects { ApkIntegrity.requireTrustedDownloadUrl(url, official, allowed) }
+            rejects { ApkIntegrity.requireTrustedDownloadUrl(url, official, allowed, page) }
         }
     }
 

@@ -45,8 +45,8 @@ import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SegmentedControl
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.model.CallEngine
 import com.wangzan101.mika.voice.model.SttSelection
 import com.wangzan101.mika.voice.model.SttSelectionController
@@ -119,7 +119,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
             RadioRow(
                 stringResource(R.string.calls_voice_follow_settings), selected = follows, enabled = !busy, first = true,
                 subtitle = followLine(snapshot),
-                below = if (followBad) { { Text(stringResource(R.string.calls_voice_device_warn), style = MikaType.Hint, color = MikaTheme.colors.warn) } } else null,
+                below = if (followBad) { { Text(stringResource(R.string.calls_voice_device_warn), style = IYoungType.Hint, color = IYoungTheme.colors.warn) } } else null,
                 onClick = { if (!follows) run { runtime.selectPhoneVoice(null, null, null) } },
                 modifier = Modifier.testTag("call-voice-follow"),
             )
@@ -264,7 +264,7 @@ internal fun callVoiceSummary(runtime: CallRuntime): String {
     }
 }
 
-/** 「手机通话音频」: how call audio reaches Mika on this phone. Phones differ, so the user picks the route that works. */
+/** 「手机通话音频」: how call audio reaches iYoung on this phone. Phones differ, so the user picks the route that works. */
 @Composable
 internal fun CallAudioScreen(
     config: CallConfig, audioDetail: String?, canConfigure: Boolean,

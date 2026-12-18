@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.settings.RecommendedTask
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -14,7 +14,7 @@ import kotlin.random.Random
 
 class EmptyIdeasTest {
     private fun idea(id: String, scene: String? = null, promo: Boolean = false) =
-        Idea(RecommendedTask(id, id, id), MikaIcons.Spark, scene, if (promo) id else null)
+        Idea(RecommendedTask(id, id, id), IYoungIcons.Spark, scene, if (promo) id else null)
 
     /** 没点过的推广排前面,三条都在时就只有它们。 */
     @Test fun promosComeFirst() {
@@ -48,7 +48,7 @@ class EmptyIdeasTest {
             val scenes = root.getValue(set).jsonArray.map { it.jsonObject.getValue("scene").jsonPrimitive.content }
             assertTrue("$set 场景不足三种", scenes.distinct().size >= 3)
             assertTrue("$set 不该有 perk", "perk" !in scenes)
-            scenes.forEach { assertTrue("$set 场景 $it 没有图标", sceneIcon(it) != MikaIcons.Spark) }
+            scenes.forEach { assertTrue("$set 场景 $it 没有图标", sceneIcon(it) != IYoungIcons.Spark) }
         }
     }
 }

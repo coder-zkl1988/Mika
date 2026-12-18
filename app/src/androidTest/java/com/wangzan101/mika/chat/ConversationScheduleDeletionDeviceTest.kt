@@ -3,7 +3,7 @@ package com.wangzan101.mika.chat
 import android.app.NotificationManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.trigger.TriggerDefinition
 import com.wangzan101.mika.task.TriggerRuntime
@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
 class ConversationScheduleDeletionDeviceTest {
     @Test
     fun deletedConversationKeepsItsPlanAndStartsFreshHistoryOnNextDelivery() = runBlocking {
-        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as MikaApp
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as IYoungApp
         val suffix = UUID.randomUUID().toString()
         val conversationId = "test-delete-schedule-$suffix"
         val planId = "test-plan-$suffix"

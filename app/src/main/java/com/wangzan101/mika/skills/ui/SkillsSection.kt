@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,25 +43,25 @@ import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SheetAction
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.memory.ui.MemoryViewModel
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.memory.ui.SkillRow
 import com.wangzan101.mika.memory.ui.SkillsUi
 
 /**
  * 技能页的内容:我的技能(每个技能一个开关,点开有全文、编辑、分享、查更新、恢复上一版、删除),卡片最后一行「导入技能」。
- * Mika 自己起草的技能直接进来试用,不等确认。
+ * iYoung 自己起草的技能直接进来试用,不等确认。
  */
 @Composable
 internal fun SkillsSection(
     vm: MemoryViewModel, ui: SkillsUi, onImport: () -> Unit = {},
-    /** 打开「教 Mika」(和侧栏同一个教学页);为空时不显示这一行。 */
+    /** 打开「教 iYoung」(和侧栏同一个教学页);为空时不显示这一行。 */
     onTeach: (() -> Unit)? = null,
 ) {
     var viewing by remember { mutableStateOf<String?>(null) }
@@ -82,17 +82,17 @@ internal fun SkillsSection(
                 stringResource(R.string.skill_import_edited).takeIf { s.edited }, state, s.recent.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skills_recent, it.joinToString(" · ")) }).joinToString(" · ")
             Column(Modifier.testTag("skill-row")) {
                 ListRow(null, s.display, s.description.ifBlank { null }, first = i == 0, detail = detail, onClick = { acting = s }) {
-                    MikaSwitch(!s.suspended, { on -> if (on) vm.restoreSkill(s.name) else vm.suspendSkill(s.name) })
+                    IYoungSwitch(!s.suspended, { on -> if (on) vm.restoreSkill(s.name) else vm.suspendSkill(s.name) })
                 }
                 SkillBody(s, expanded = viewing == s.id)
             }
         }
         // 得到技能的两种办法放在一起:自己教一遍,或者导入现成的
         onTeach?.let {
-            ListRow(MikaIcons.Hand, stringResource(R.string.teach_title), stringResource(R.string.skills_teach_sub),
+            ListRow(IYoungIcons.Hand, stringResource(R.string.teach_title), stringResource(R.string.skills_teach_sub),
                 onClick = it, modifier = Modifier.testTag("skills-teach")) { RowChevron() }
         }
-        ListRow(MikaIcons.Plus, stringResource(R.string.skills_import), titleColor = MikaTheme.colors.ink, tone = TileTone.Accent, onClick = onImport,
+        ListRow(IYoungIcons.Plus, stringResource(R.string.skills_import), titleColor = IYoungTheme.colors.ink, tone = TileTone.Accent, onClick = onImport,
             modifier = Modifier.testTag("skills-import")) { RowChevron() }
     }
 
@@ -102,7 +102,7 @@ internal fun SkillsSection(
             listOfNotNull(
                 SheetAction(if (viewing == s.id) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full)) { toggle(s.id) },
                 SheetAction(stringResource(R.string.skills_edit_full)) { editingSkill = s },
-                // 原样导入的技能带着附件,分享成 zip;Mika 自己的技能只有文字,分享全文
+                // 原样导入的技能带着附件,分享成 zip;iYoung 自己的技能只有文字,分享全文
                 SheetAction(stringResource(R.string.share)) {
                     if (!s.standard) {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
@@ -136,14 +136,14 @@ internal fun SkillsSection(
     editingSkill?.let { sk ->
         var text by remember(sk.name) { mutableStateOf(sk.markdown) }
         var problem by remember(sk.name) { mutableStateOf<String?>(null) }
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { editingSkill = null },
             title = { Text(stringResource(R.string.skills_edit_full)) },
             text = {
                 KeyboardDismissArea {
                     Column {
-                        MikaTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().heightIn(min = 240.dp).keepsKeyboard().testTag("skill-edit-full"))
-                        problem?.let { Text(it, Modifier.padding(top = 6.dp), style = MikaType.Hint, color = MikaTheme.colors.bad) }
+                        IYoungTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().heightIn(min = 240.dp).keepsKeyboard().testTag("skill-edit-full"))
+                        problem?.let { Text(it, Modifier.padding(top = 6.dp), style = IYoungType.Hint, color = IYoungTheme.colors.bad) }
                     }
                 }
             },
@@ -166,7 +166,7 @@ private fun SkillBody(r: SkillRow, expanded: Boolean) = ChangesAndText(r.changed
         r.files.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_files) + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else "" },
         r.fixes.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_fixes) + ": " + it.joinToString(", ", transform = ::fixLabel) },
     )
-    notes.forEach { Text(it, Modifier.padding(top = 4.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3) }
+    notes.forEach { Text(it, Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink3) }
     SkillReadingView(body)
 }
 
@@ -188,21 +188,21 @@ private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit)
         }
     }
     val update = state as? SkillImportFlow.Update
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.skill_check_update)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 when (val st = state) {
-                    null -> Text(stringResource(R.string.loading), style = MikaType.Body)
-                    false -> Text(stringResource(R.string.skill_update_none), style = MikaType.Body)
-                    is String -> Text(st, style = MikaType.Body, color = MikaTheme.colors.bad)
+                    null -> Text(stringResource(R.string.loading), style = IYoungType.Body)
+                    false -> Text(stringResource(R.string.skill_update_none), style = IYoungType.Body)
+                    is String -> Text(st, style = IYoungType.Body, color = IYoungTheme.colors.bad)
                     is SkillImportFlow.Update -> {
-                        Text(stringResource(R.string.skill_update_available), style = MikaType.Hint, color = MikaTheme.colors.ink3)
-                        st.changed.take(200).forEach { Text(it, style = MikaType.Hint, color = if (it.startsWith("+")) MikaTheme.colors.ok else MikaTheme.colors.bad) }
+                        Text(stringResource(R.string.skill_update_available), style = IYoungType.Hint, color = IYoungTheme.colors.ink3)
+                        st.changed.take(200).forEach { Text(it, style = IYoungType.Hint, color = if (it.startsWith("+")) IYoungTheme.colors.ok else IYoungTheme.colors.bad) }
                         if (st.files.isNotEmpty()) Text(stringResource(R.string.skill_update_files, st.files.take(30).joinToString(", ")),
-                            Modifier.padding(top = 6.dp), style = MikaType.Hint, color = MikaTheme.colors.ink2)
-                        if (row.edited) Text(stringResource(R.string.skill_update_overwrites), Modifier.padding(top = 6.dp), style = MikaType.Hint, color = MikaTheme.colors.warn)
+                            Modifier.padding(top = 6.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink2)
+                        if (row.edited) Text(stringResource(R.string.skill_update_overwrites), Modifier.padding(top = 6.dp), style = IYoungType.Hint, color = IYoungTheme.colors.warn)
                     }
                 }
             }
@@ -231,12 +231,12 @@ internal fun skillPreviewBody(markdown: String): String {
 /** 一行下面:这份草稿改了哪几行([changed]),展开时再加全文。 */
 @Composable
 private fun ChangesAndText(changed: List<String>, expanded: Boolean, content: @Composable () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     if (changed.isEmpty() && !expanded) return
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
         if (changed.isNotEmpty()) {
-            Text(stringResource(R.string.skills_changed_lines), style = MikaType.Hint, color = c.ink3)
-            changed.forEach { Text(it, style = MikaType.Hint, color = if (it.startsWith("+")) c.ok else c.bad) }
+            Text(stringResource(R.string.skills_changed_lines), style = IYoungType.Hint, color = c.ink3)
+            changed.forEach { Text(it, style = IYoungType.Hint, color = if (it.startsWith("+")) c.ok else c.bad) }
         }
         if (expanded) content()
     }

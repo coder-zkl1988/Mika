@@ -84,7 +84,7 @@ class ModelSetupViewModelTest {
     private fun store() = ProviderStore(
         tmp.root, AesGcmKeyCipher { key },
         newId = { "id${++ids}" },
-        userAgent = "Mika/1.2.3",
+        userAgent = "iYoung/1.2.3",
         modelFactory = { cfg, _, _, setup -> built += cfg.model to setup; Fake(cfg.capabilities) { reply() } },
         modelLister = { kind, url, apiKey, headers ->
             listBoom?.let { throw it }
@@ -430,8 +430,8 @@ class ModelSetupViewModelTest {
         assertEquals(models, saved.models)
     }
 
-    /** 目录里有、但 Mika 调不了的模型(只写了别的接口):设成看图/轻量前必须试调用,不通就不设。 */
-    @Test fun listedModelMikaCannotCallIsProbedBeforeBecomingVisionOrLight() = runTest {
+    /** 目录里有、但 iYoung 调不了的模型(只写了别的接口):设成看图/轻量前必须试调用,不通就不设。 */
+    @Test fun listedModelIYoungCannotCallIsProbedBeforeBecomingVisionOrLight() = runTest {
         val store = store()
         val p = store.connect(
             "Relay", ProviderConfig.Kind.OpenAiCompat, "https://relay.test/v1", "k",
@@ -480,8 +480,8 @@ class ModelSetupViewModelTest {
         assertTrue(vm.state.value.canNext)
     }
 
-    /** 手填的是列表写明 Mika 调不了的模型:不试它,改试推荐的对话模型。 */
-    @Test fun onboardingSkipsATypedModelMikaCannotCallAndProbesAChatModel() = runTest {
+    /** 手填的是列表写明 iYoung 调不了的模型:不试它,改试推荐的对话模型。 */
+    @Test fun onboardingSkipsATypedModelIYoungCannotCallAndProbesAChatModel() = runTest {
         val model = ListedModel("vendor/opaque-speech", unsupportedApis = listOf("/v1/audio/speech"))
         listing[localSpeechUrl] = ModelListResult.Ok(listOf(model, ListedModel("vendor/chat")))
         val store = store()

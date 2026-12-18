@@ -20,13 +20,13 @@ object DeskTranscript {
     /** 用户说的话;从别的入口说的,前面标明从哪说的(「(via Claude)」),前台和外部看到的是同一份。 */
     fun user(turn: Turn): String = turn.via?.let { "(via $it) ${turn.userText}" } ?: turn.userText
 
-    /** Mika 在这一轮说的话;一件任务的汇报带上它的编号,追问细节时前台用它整篇读结果和文档。 */
+    /** iYoung 在这一轮说的话;一件任务的汇报带上它的编号,追问细节时前台用它整篇读结果和文档。 */
     fun mika(turn: Turn): String {
         val reportOf = turn.deskTasks.singleOrNull()?.takeIf { turn.status == DeskTurn.REPORT_STATUS }
         return reportOf?.let { "${turn.outcome}\n[task_id $it]" } ?: turn.outcome
     }
 
-    /** 一轮写成的几行:谁说了什么、Mika 说了什么(没说成的、说了一半没回完的写原因)、这一轮派出的任务、带的文件。 */
+    /** 一轮写成的几行:谁说了什么、iYoung 说了什么(没说成的、说了一半没回完的写原因)、这一轮派出的任务、带的文件。 */
     fun row(row: Row): String = buildList {
         val turn = row.turn
         if (turn.userText.isNotBlank()) add("User${turn.via?.let { " (via $it)" } ?: ""}: ${turn.userText}")
@@ -34,10 +34,10 @@ object DeskTranscript {
         when {
             // 说了话又没回完的(后面一步出错):说过的话和原因都给,和界面上标成失败的一致
             turn.outcome.isNotBlank() -> {
-                add("Mika: ${mika(turn)}")
-                DeskTurn.failure(turn)?.let { add("Mika could not finish its reply: $it") }
+                add("iYoung: ${mika(turn)}")
+                DeskTurn.failure(turn)?.let { add("iYoung could not finish its reply: $it") }
             }
-            failure != null -> add("Mika could not reply: $failure")
+            failure != null -> add("iYoung could not reply: $failure")
         }
         if (turn.status == DeskTurn.STATUS) turn.deskTasks.forEach { add("  started task_id $it") }
         row.items.forEach { add("  ${it.kind} ${it.id}: ${it.name}${it.size?.let { s -> " (${bytes(s)})" } ?: ""}") }
@@ -105,7 +105,7 @@ object DeskFeed {
         }
     }
 
-    /** [since] 之后的新东西。[text] 为空串时没有新东西;[urgent]:有值得马上叫醒调用方的(Mika 说了话、有事等用户、做完了)。 */
+    /** [since] 之后的新东西。[text] 为空串时没有新东西;[urgent]:有值得马上叫醒调用方的(iYoung 说了话、有事等用户、做完了)。 */
     data class Delta(val text: String, val urgent: Boolean, val cursor: Cursor)
 
     // 对话按发话时间插入，迟到的回复不一定在末尾。只逐条记最近的版本，避免游标随历史无限增长。

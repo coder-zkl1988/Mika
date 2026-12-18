@@ -62,7 +62,7 @@ class NoticeFeedDispatcherTest {
 
     private object NoHost : MiniAppHost {
         override fun scriptsAvailable() = false
-        override suspend fun askMika(appId: String, goal: String) = error("no ask")
+        override suspend fun askIYoung(appId: String, goal: String) = error("no ask")
         override suspend fun ai(appId: String, prompt: String) = error("no model")
         override suspend fun script(appId: String, file: File, input: String) = error("no sandbox")
     }

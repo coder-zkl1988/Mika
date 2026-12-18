@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.enterprise.HarnessAccount
+import com.wangzan101.mika.enterprise.isHarness
 import android.content.Context
 import com.wangzan101.mika.core.agent.GroupWeights
 import com.wangzan101.mika.core.agent.ModelHealthRegistry
@@ -55,8 +57,8 @@ class ProviderStore(
     internal val cipher: KeyCipher,
     internal val usage: UsageSink = UsageSink { _, _ -> },
     internal val newId: () -> String = { UUID.randomUUID().toString() },
-    /** 发给模型服务的 User-Agent;App 给 `Mika/<版本>`。 */
-    internal val userAgent: String = "Mika",
+    /** 发给模型服务的 User-Agent;App 给 `iYoung/<版本>`。 */
+    internal val userAgent: String = "iYoung",
     /** 列模型:接口类型、地址、Key、每个请求都带的头。 */
     internal val modelLister: suspend (ProviderConfig.Kind, String, String?, Map<String, String>) -> ModelListResult = ::listAvailable,
     /** 「用 ChatGPT 登录」的授权服务(换令牌、刷新、注销)。 */
@@ -77,6 +79,7 @@ class ProviderStore(
      */
     modelFactory: ((ProviderConfig, String?, ModelEndpoint?, ClientSetup) -> ChatModel)? = null,
 ) {
+    @Volatile internal var enterprise: HarnessAccount? = null
     internal val modelFactory: (ProviderConfig, String?, ModelEndpoint?, ClientSetup) -> ChatModel = modelFactory ?: ::buildModel
     /** 每个 ChatGPT 服务商一份:同一时刻只有一个在换令牌。 */
     internal val chatGptTokens = mutableMapOf<String, ChatGptTokens>()
@@ -159,6 +162,10 @@ class ProviderStore(
         val p = provider(providerId) ?: return false
         val name = model.trim()
         if (name.isEmpty()) return false
+        if (p.isHarness) {
+            val entry = p.models?.firstOrNull { it.id == name } ?: return false
+            if (role == ModelRole.Main && entry.toolCalls != true || role == ModelRole.Vision && entry.vision != true) return false
+        }
         val existing = _configs.value.firstOrNull { it.providerId == p.id && it.model == name }
         val config = existing ?: ProviderConfig(newId(), p.kind, p.baseUrl, name, caps, p.name, p.id)
         val selected = if (role == ModelRole.Main) config.copy(capabilities = config.capabilities.copy(toolCalls = true)) else config
@@ -169,7 +176,7 @@ class ProviderStore(
         }
         // 没有用途、组或对话引用的配置删掉(和 [prune] 一样)
         val used = roles.referenced + _groups.value.flatMap { g -> g.members.map { it.configId } } + externalConfigReferences()
-        return saveRoleSelection(_providers.value, configs.filter { it.id in used }, roles)
+        return saveRoleSelection(_providers.value, configs.filter { it.id in used || it.isHarness }, roles)
     }
 
     companion object {

@@ -16,7 +16,7 @@ import java.security.MessageDigest
 import java.util.UUID
 
 /**
- * 任务交给用户的文件,放在对话里:Mika 的私有目录 files/conversation-files/<对话>/<随机>/<名字>,
+ * 任务交给用户的文件,放在对话里:iYoung 的私有目录 files/conversation-files/<对话>/<随机>/<名字>,
  * 经 [AttachFilesProvider] 的只读地址在对话的文件卡片、侧栏「文件」和查看页里打开。
  * 不进手机的「下载」文件夹;用户点「存到手机」或明说要存时才另外导出(见 [ShareExporter])。
  * 对话删掉时整个对话的目录一起删(见 [deleteFor])。
@@ -68,6 +68,14 @@ object KeptFiles {
     fun isKept(context: Context, uri: Uri): Boolean =
         uri.scheme == "content" && uri.authority == AttachFilesProvider.authority(context.packageName) &&
             uri.pathSegments.firstOrNull() == PATH_NAME
+
+    /** A sync attachment must belong to this particular native conversation. */
+    internal fun isKeptFor(context: Context, conversationId: String, uri: Uri, name: String): Boolean {
+        val parts = uri.pathSegments
+        return isKept(context, uri) && uri.query == null && uri.fragment == null && parts.size == 4 &&
+            parts[1] == safe(conversationId) && parts[2].matches(Regex("[0-9a-f-]{36}")) &&
+            parts[3] == name && name !in setOf(".", "..") && '/' !in name && '\\' !in name
+    }
 
     /** 删掉这个对话里放着的所有文件。 */
     fun deleteFor(context: Context, conversationId: String) {

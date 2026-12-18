@@ -166,7 +166,7 @@ class ShareIntentsTest {
         )
     }
 
-    /** 分享进来的字去掉小应用页面值的标记(从 Mika 拷出去的字可能带着)。 */
+    /** 分享进来的字去掉小应用页面值的标记(从 iYoung 拷出去的字可能带着)。 */
     @Test fun sharedTextDropsPageValueMarks() {
         val copied = "查 " + PageValues.mark("牛奶")
         assertEquals(ParsedShare.Text("查 牛奶"), parseShareInput<String>(false, "text/plain", copied, emptyList(), emptyList(), 0, false))

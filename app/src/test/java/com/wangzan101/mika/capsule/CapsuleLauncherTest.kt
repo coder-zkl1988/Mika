@@ -200,14 +200,14 @@ class CapsuleLauncherTest {
     @Test fun tapLabelSaysTheCapsuleOpensShortcuts() {
         // 点了出扇形的样子:读屏说「展开入口」,不说「展开看这件事」
         for (kind in listOf(CapsuleKind.Idle, CapsuleKind.Running, CapsuleKind.Held, CapsuleKind.Done, CapsuleKind.Failed, CapsuleKind.KeptPage, CapsuleKind.Notice)) {
-            assertEquals(kind.name, "展开入口", CapsuleLauncher.tapLabel(kind, noteOpensMika = false))
+            assertEquals(kind.name, "展开入口", CapsuleLauncher.tapLabel(kind, noteOpensIYoung = false))
         }
         // 急事、交到你手上时照旧直接展开卡片,说法不变
         for (kind in listOf(CapsuleKind.NeedConfirm, CapsuleKind.NeedAnswer, CapsuleKind.NeedTakeover, CapsuleKind.NeedStep, CapsuleKind.HandedOver)) {
-            assertEquals(kind.name, "展开看这件事", CapsuleLauncher.tapLabel(kind, noteOpensMika = false))
+            assertEquals(kind.name, "展开看这件事", CapsuleLauncher.tapLabel(kind, noteOpensIYoung = false))
         }
-        // 胶囊上闪着一句、点它打开 Mika 时照旧
-        assertEquals("打开 Mika", CapsuleLauncher.tapLabel(CapsuleKind.Idle, noteOpensMika = true))
+        // 胶囊上闪着一句、点它打开 iYoung 时照旧
+        assertEquals("打开 iYoung", CapsuleLauncher.tapLabel(CapsuleKind.Idle, noteOpensIYoung = true))
     }
 
     @Test fun statusLabelReadsTheState() {
@@ -290,7 +290,7 @@ class CapsuleLauncherTest {
     @Test fun candidatesSkipWhatIsAlreadyInTheFour() {
         val saved = listOf(RecommendedTask("t1", "查快递", "查快递"), RecommendedTask("t2", "订外卖", "订外卖"))
         val mine = listOf(LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.NewChat), LaunchSlot(LaunchEntry.Saved, "t2"), LaunchSlot(LaunchEntry.Favorites))
-        // 新对话、语音通话、教 Mika、打开 Mika、每条常用任务、默认四个里不在四格的;已在四格里的都不列
+        // 新对话、语音通话、教 iYoung、打开 iYoung、每条常用任务、默认四个里不在四格的;已在四格里的都不列
         assertEquals(
             listOf(
                 LaunchSlot(LaunchEntry.VoiceCall), LaunchSlot(LaunchEntry.Teach), LaunchSlot(LaunchEntry.OpenMika),

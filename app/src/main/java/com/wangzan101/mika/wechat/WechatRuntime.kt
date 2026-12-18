@@ -88,5 +88,5 @@ class WechatRuntime(
         return null
     }
 
-    companion object { private const val TAG = "MikaWechat" }
+    companion object { private const val TAG = "IYoungWechat" }
 }

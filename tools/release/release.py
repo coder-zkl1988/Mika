@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut a Mika release: the mechanical half of a release (docs/dev/release.md).
+"""Cut an iYoung release: the mechanical half of a release (docs/dev/release.md).
 
   changes            previous tag and the commit subjects since it (input for the release notes)
   prepare [VERSION]  checks main is clean and current, bumps versionName/versionCode, commits the bump,
@@ -26,9 +26,8 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]  # tools/release -> 仓库根
 GRADLE_FILE = REPO_ROOT / "app" / "build.gradle.kts"
 APK_DIR = REPO_ROOT / "app" / "build" / "outputs" / "apk" / "release"
-GITHUB_REPO = "wangzan101/Mika"
 PACKAGE = "com.wangzan101.mika"
-# 发布密钥(CN=Mika, O=wangzan101)的证书指纹;签名换成别的证书说明本机签名没配对,老用户会装不上
+# 发布密钥的证书指纹;签名换成别的证书说明本机签名没配对,老用户会装不上
 RELEASE_CERT_SHA256 = "83a8dbc6ba68887997fe1842529e879eb68b1c2c39482ced4e3455e0596f27d2"
 SIGNING_PROPS = ["mikaReleaseStoreFile", "mikaReleaseStorePassword", "mikaReleaseKeyAlias", "mikaOldStoreFile"]
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
@@ -66,7 +65,7 @@ def bump(gradle: str, version: str) -> tuple[str, int]:
 
 
 def apk_names(version: str) -> list[str]:
-    return [f"Mika-v{version}.apk", f"Mika-v{version}-arm64.apk"]
+    return [f"iYoung-v{version}.apk", f"iYoung-v{version}-arm64.apk"]
 
 
 def parse_badging(text: str) -> dict:
@@ -198,7 +197,15 @@ def cmd_verify(args) -> None:
     verify(args.version)
 
 
+def publish_repository() -> str:
+    repo = os.environ.get("HIYOUNG_RELEASE_REPOSITORY", "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9_-][A-Za-z0-9_.-]*", repo):
+        raise ReleaseError("Set HIYOUNG_RELEASE_REPOSITORY to the distribution owner/repository")
+    return repo
+
+
 def cmd_publish(args) -> None:
+    repository = publish_repository()
     version, notes = args.version, Path(args.notes)
     if not notes.is_file() or not notes.read_text().strip():
         raise ReleaseError(f"release notes missing or empty: {notes}")
@@ -212,19 +219,19 @@ def cmd_publish(args) -> None:
     if tag_exists(tag):
         raise ReleaseError(f"tag {tag} already exists on origin")
     run("git", "push", "-q", "origin", "HEAD:main")
-    run("git", "tag", "-a", tag, "-m", f"Mika {tag}")
+    run("git", "tag", "-a", tag, "-m", f"iYoung {tag}")
     run("git", "push", "-q", "origin", tag)
-    url = run("gh", "release", "create", tag, "--repo", GITHUB_REPO, "--title", f"Mika {tag}",
+    url = run("gh", "release", "create", tag, "--repo", repository, "--title", f"iYoung {tag}",
               "--notes-file", str(notes), "--latest", *map(str, apks)).strip()
     uploaded = {}
-    for line in run("gh", "release", "view", tag, "--repo", GITHUB_REPO, "--json", "assets",
+    for line in run("gh", "release", "view", tag, "--repo", repository, "--json", "assets",
                     "-q", '.assets[] | "\\(.name) \\(.size) \\(.state)"').splitlines():
         name, size, state = line.split()
         uploaded[name] = (int(size), state)
     for apk in apks:
         if uploaded.get(apk.name) != (apk.stat().st_size, "uploaded"):
             raise ReleaseError(f"{apk.name} did not upload cleanly: {uploaded.get(apk.name)}")
-    latest = run("gh", "api", f"repos/{GITHUB_REPO}/releases/latest", "-q", ".tag_name").strip()
+    latest = run("gh", "api", f"repos/{repository}/releases/latest", "-q", ".tag_name").strip()
     if latest != tag:
         raise ReleaseError(f"latest release is {latest}, not {tag}")
     print(f"published {url}")

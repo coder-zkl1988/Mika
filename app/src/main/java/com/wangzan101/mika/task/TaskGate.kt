@@ -17,7 +17,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * AgentLoop 在每个会改动屏幕的工具之前调用 [pass]。按先后检查:
  * 1. 手机操作助手不可用 → 暂停,等它恢复且用户点「继续」;
  * 2. 任务被挪到主屏(用户在主屏打开了这个 App)→ 暂停,用户点「继续」后才把它挪回虚拟屏;
- *    Mika 不自己判断用户是否用完,避免在用户眼前把 App 抽走。定时任务这类无人在场的运行没有人在等「继续」:
+ *    iYoung 不自己判断用户是否用完,避免在用户眼前把 App 抽走。定时任务这类无人在场的运行没有人在等「继续」:
  *    最多等 [resumeTimeoutMs](见 [resumeTimeoutFor]),到点以 [UnattendedPauseException] 收尾;
  * 3. 屏幕熄灭或锁屏 → 定时任务及另行授权的微信任务尝试唤醒/解锁，其他任务等待解锁；亮屏并解锁后自动继续。
  * 这三条只在这一步用的是手机(phone 为 true)时才查:网页、沙箱上的步骤不需要助手,不会被挪到主屏,
@@ -41,7 +41,7 @@ class TaskGate(
     /** 等「继续」最多等多久(见 [resumeTimeoutFor]);null 不限。 */
     private val resumeTimeoutMs: Long? = null,
     /**
-     * 这一步虽用了手机、但只读写 Mika 的隐藏虚拟屏、不碰主屏时,允许在手机锁着时照常进行(不唤醒、不物理解锁)。
+     * 这一步虽用了手机、但只读写 iYoung 的隐藏虚拟屏、不碰主屏时,允许在手机锁着时照常进行(不唤醒、不物理解锁)。
      * 电脑交来的任务开了「锁屏时照常在虚拟屏上办」开关时才放行;默认 false(锁屏仍要等解锁)。
      */
     private val allowVirtualDisplayWhileLocked: () -> Boolean = { false },
@@ -64,7 +64,7 @@ class TaskGate(
     val movedAwayPending: Boolean get() = movedAway.value
 
     /**
-     * 用户在浏览器页上亲手摸了借给任务的页面(他在操作,Mika 不能同时动):下一个会改动屏幕的工具之前停下,
+     * 用户在浏览器页上亲手摸了借给任务的页面(他在操作,iYoung 不能同时动):下一个会改动屏幕的工具之前停下,
      * 等用户点「继续」;任务服务据此立即显示暂停。
      */
     fun onUserOnPage() { userOnPage.value = true }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Trò chuyện đã đồng bộ</string>
+    <string name="harness_choose">Chọn cuộc trò chuyện cục bộ</string>
+    <string name="harness_select_notice">Đồng bộ cuộc trò chuyện và tệp gốc với thiết bị cùng tài khoản. Bản gốc vẫn được giữ lại.</string>
+    <string name="harness_empty">Cuộc trò chuyện doanh nghiệp mới và các cuộc trò chuyện cũ đã chọn sẽ xuất hiện ở đây.</string>
+    <string name="harness_sync">Đồng bộ</string>
+    <string name="harness_pending">Đang chờ đồng bộ</string>
+    <string name="harness_remove">Xóa bản trên đám mây</string>
+    <string name="harness_remove_notice">Xóa bản trên đám mây và bộ nhớ đệm, bao gồm tệp đính kèm. Trò chuyện gốc và tệp đã lưu riêng vẫn được giữ.</string>
+    <string name="harness_sync_error">Kiểm tra mạng và tệp gốc rồi làm mới.</string>
+    <string name="harness_history_disabled">Máy chủ chưa hỗ trợ đồng bộ.</string>
+    <string name="harness_file_error">Không thể mở hoặc lưu tệp gốc.</string>
+    <string name="harness_download_help">Chạm vào tệp để mở ngoại tuyến sau khi tải. Dùng nút tải để lưu một bản riêng.</string>
+    <string name="harness_offline">Đang hiển thị các cuộc trò chuyện đã lưu. Sẽ đồng bộ lại khi có kết nối.</string>
+    <string name="harness_deleting">Cuộc trò chuyện và tệp gốc trên đám mây sẽ bị xóa khi đồng bộ xong.</string>
+</resources>

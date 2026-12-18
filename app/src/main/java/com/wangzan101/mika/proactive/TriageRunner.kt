@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * 判定要用的、App 别处的东西,都由 MikaApp 经 lambda 给:判定关着时一样都不碰(服务商配置、用量账本)。
+ * 判定要用的、App 别处的东西,都由 IYoungApp 经 lambda 给:判定关着时一样都不碰(服务商配置、用量账本)。
  * [target] 是现在会用的服务商和模型(不建模型,给界面和门口的检查);[model] 建模型,连同建它用的那个目标
  * (同一次读配置,发请求前对着它查同意);[busy] 是「有任务在跑」。
  */
@@ -124,7 +124,7 @@ internal class TriageRunner(
     internal val requestActive: Boolean get() = inFlight?.isActive == true
 
     /**
-     * 看守期间一直跑;被取消(锁屏不取消它,关掉功能、关闭 Mika 才取消)时计时和请求随之取消,正在发的那批照旧待判定。
+     * 看守期间一直跑;被取消(锁屏不取消它,关掉功能、关闭 iYoung 才取消)时计时和请求随之取消,正在发的那批照旧待判定。
      * [readLocked] 每次从系统读一次锁屏状态(发请求前也读一次,不只看 [locked] 的旧值)。
      */
     suspend fun watch(locked: StateFlow<Boolean>, readLocked: () -> Boolean) {

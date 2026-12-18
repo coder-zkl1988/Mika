@@ -1,6 +1,6 @@
 package com.wangzan101.mika.miniapp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -110,7 +110,7 @@ object MiniAppWebSetup {
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 // 不处理的话整个 App 跟着退出
-                MikaLog.w(TAG, "render process of $appId gone (crashed=${detail.didCrash()})")
+                IYoungLog.w(TAG, "render process of $appId gone (crashed=${detail.didCrash()})")
                 onRenderGone()
                 return true
             }
@@ -137,7 +137,7 @@ object MiniAppWebSetup {
         try {
             web.context.startActivity(view)
         } catch (_: ActivityNotFoundException) {
-            MikaLog.w(TAG, "no browser for an external link")
+            IYoungLog.w(TAG, "no browser for an external link")
         }
     }
 
@@ -174,7 +174,7 @@ object MiniAppWebSetup {
 
     /** 页面脚本之前要跑的：拿掉 WebRTC 与预连接；真界面放主题与文字，试跑放假的 `window.mika`。 */
     private fun documentStartScripts(manifest: MiniAppManifest, fakeBridge: Boolean, look: Look?): List<String> =
-        listOfNotNull(GUARD, look?.let(::lookScript), fakeMika(manifest).takeIf { fakeBridge })
+        listOfNotNull(GUARD, look?.let(::lookScript), fakeIYoung(manifest).takeIf { fakeBridge })
 
     /**
      * 主题变量放到 :root 的行内样式上（页面样式表里 :root 上的同名变量盖不过它；页面要改得写在 body 上），
@@ -202,7 +202,7 @@ object MiniAppWebSetup {
     }
 
     /** 假的 `window.mika`：和组件库的桥同一套接口，全部返回 Promise，不碰任何库。 */
-    internal fun fakeMika(manifest: MiniAppManifest): String {
+    internal fun fakeIYoung(manifest: MiniAppManifest): String {
         val schema = MiniAppBridge.schema(manifest)
         val kinds = buildJsonObject { manifest.actions.forEach { (name, a) -> put(name, JsonPrimitive(a.kind.name)) } }
         return """

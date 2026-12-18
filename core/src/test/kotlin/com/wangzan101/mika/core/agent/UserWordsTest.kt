@@ -17,7 +17,7 @@ class UserWordsTest {
 
     private fun words(text: String) = UserWords.typed(text, tools) to UserWords.said(text, tools)
 
-    // 引了 Mika 的回答:引的那段两样都不算;附件行也不算,只带了附件、没打字时都为空
+    // 引了 iYoung 的回答:引的那段两样都不算;附件行也不算,只带了附件、没打字时都为空
     @Test fun aQuotedReplyIsNotTheUserWords() {
         assertEquals("照这个改" to "照这个改", words(AttachmentLines.compose(QuoteMessage.compose(mika, "照这个改"), pdf)))
         assertEquals("" to "", words(AttachmentLines.compose(QuoteMessage.compose(mika, ""), pdf)))
@@ -42,7 +42,7 @@ class UserWordsTest {
         assertEquals("> 这句什么意思\n解释一下" to "> 这句什么意思\n解释一下", words(QuoteMessage.compose(mika, "> 这句什么意思\n解释一下")))
     }
 
-    // 前台没有工具分发器:同一个口径,引的 Mika 的回答、页面说明、附件行都不算;引的自己说过的话照样认
+    // 前台没有工具分发器:同一个口径,引的 iYoung 的回答、页面说明、附件行都不算;引的自己说过的话照样认
     @Test fun theDeskReadsTheSameWords() {
         assertEquals("照这个改", UserWords.saidToDesk(AttachmentLines.compose(QuoteMessage.compose(mika, "照这个改"), pdf)))
         assertEquals("我家猫叫团子\n这个记一下", UserWords.saidToDesk(QuoteMessage.compose(own, "这个记一下")))

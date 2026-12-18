@@ -11,12 +11,12 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.settings.RecommendedTask
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import kotlin.random.Random
 
 /**
  * 空对话里的一条示例:点了把 [task] 的提示词填进输入框,胶囊上写 [task] 的标题;[icon] 是灰色线条小图标。
- * [scene] 用来把同类错开;[promoId] 不为空的是推广,点过以后不再排前面。
+ * [scene] 用来把同类错开;[promoId] 不为空的是快捷示例,点过以后不再排前面。
  */
 internal data class Idea(val task: RecommendedTask, val icon: ImageVector, val scene: String? = null, val promoId: String? = null)
 
@@ -27,18 +27,18 @@ internal const val EMPTY_IDEAS = 3
 private class Seed(val id: String, val text: Int, val intent: () -> Intent, val icon: ImageVector)
 
 private val seeds = listOf(
-    Seed("maps", R.string.chat_idea_maps, { Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=coffee")) }, MikaIcons.Car),
-    Seed("camera", R.string.chat_idea_camera, { Intent(MediaStore.ACTION_IMAGE_CAPTURE) }, MikaIcons.Camera),
-    Seed("sms", R.string.chat_idea_sms, { Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")) }, MikaIcons.Message),
-    Seed("news", R.string.chat_idea_news, { Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")) }, MikaIcons.Search),
-    Seed("dark", R.string.chat_idea_dark, { Intent(Settings.ACTION_SETTINGS) }, MikaIcons.Moon),
-    Seed("music", R.string.chat_idea_music, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC) }, MikaIcons.Video),
-    Seed("email", R.string.chat_idea_email, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL) }, MikaIcons.Message),
-    Seed("screenshot", R.string.chat_idea_screenshot, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY) }, MikaIcons.Photo),
-    Seed("meeting", R.string.chat_idea_meeting, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR) }, MikaIcons.Calendar),
+    Seed("maps", R.string.chat_idea_maps, { Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=coffee")) }, IYoungIcons.Car),
+    Seed("camera", R.string.chat_idea_camera, { Intent(MediaStore.ACTION_IMAGE_CAPTURE) }, IYoungIcons.Camera),
+    Seed("sms", R.string.chat_idea_sms, { Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")) }, IYoungIcons.Message),
+    Seed("news", R.string.chat_idea_news, { Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")) }, IYoungIcons.Search),
+    Seed("dark", R.string.chat_idea_dark, { Intent(Settings.ACTION_SETTINGS) }, IYoungIcons.Moon),
+    Seed("music", R.string.chat_idea_music, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC) }, IYoungIcons.Video),
+    Seed("email", R.string.chat_idea_email, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL) }, IYoungIcons.Message),
+    Seed("screenshot", R.string.chat_idea_screenshot, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY) }, IYoungIcons.Photo),
+    Seed("meeting", R.string.chat_idea_meeting, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR) }, IYoungIcons.Calendar),
 )
 
-/** 用户点过的推广记在这里,以后不再排在最前面。 */
+/** 用户点过的快捷示例记在这里,以后不再排在最前面。 */
 internal object PromoSeen {
     private const val PREFS = "chat_empty_state"
     private const val KEY = "promos_done"
@@ -50,7 +50,7 @@ internal object PromoSeen {
 }
 
 /**
- * 排出空对话的示例:没点过的推广在前;剩下的位置从案例库里随机挑,尽量每条场景不同;
+ * 排出空对话的示例:没点过的快捷示例在前;剩下的位置从案例库里随机挑,尽量每条场景不同;
  * 案例库凑不够(手机上没装那些 App)再用系统动作的示例补。
  */
 internal fun pickIdeas(promos: List<Idea>, library: List<Idea>, random: Random, filler: () -> List<Idea>): List<Idea> {
@@ -62,7 +62,10 @@ internal fun pickIdeas(promos: List<Idea>, library: List<Idea>, random: Random, 
         out += next
         pool -= next
     }
-    if (out.size < EMPTY_IDEAS) out += filler().shuffled(random).take(EMPTY_IDEAS - out.size)
+    if (out.size < EMPTY_IDEAS) {
+        val titles = out.map { it.task.title }.toSet()
+        out += filler().filterNot { it.task.title in titles }.shuffled(random).take(EMPTY_IDEAS - out.size)
+    }
     return out
 }
 
@@ -75,17 +78,10 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
             .map { it.activityInfo.packageName }.firstOrNull { it != "android" && !isOwn(context, it) }
     }.getOrNull()
 
-    // 推广:关注博主在中文界面要装了小红书,总结群聊要装了微信;GitHub star 和分享哪台手机都能做
-    val zh = uiLocale().language == "zh"
     val seen = PromoSeen.all(context)
-    val promos = ChatCopy.promos.mapIndexedNotNull { i, p ->
-        val needs = when (p.kind) {
-            ChatCopy.ExampleKind.Follow -> "com.xingin.xhs".takeIf { zh }
-            ChatCopy.ExampleKind.GroupChat -> "com.tencent.mm"
-            else -> null
-        }
-        if (p.kind.name in seen || (needs != null && !installed(needs))) return@mapIndexedNotNull null
-        Idea(RecommendedTask("promo-$i", p.title, p.prompt), promoIcon(p.kind), promoId = p.kind.name)
+    val promos = ChatCopy.starters.filterNot { it.kind.name in seen }.map { starter ->
+        val id = starter.kind.name
+        Idea(RecommendedTask("starter-$id", starter.title, starter.prompt), promoIcon(starter.kind), promoId = id)
     }
     val library = IdeaLibrary.load(context, uiLocale()).mapIndexedNotNull { i, e ->
         if (e.packages.none(::installed)) return@mapIndexedNotNull null
@@ -100,25 +96,23 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     }
 }
 
-/** Mika 自己(以及开发版、测试版)不算接示例的 App。 */
+/** iYoung 自己(以及开发版、测试版)不算接示例的 App。 */
 private fun isOwn(context: Context, pkg: String) = pkg == context.packageName || pkg.startsWith("com.wangzan101.mika")
 
 private fun promoIcon(kind: ChatCopy.ExampleKind): ImageVector = when (kind) {
-    ChatCopy.ExampleKind.Web -> MikaIcons.Star
-    ChatCopy.ExampleKind.Follow -> MikaIcons.Person
-    ChatCopy.ExampleKind.GroupChat -> MikaIcons.Message
-    ChatCopy.ExampleKind.Share -> MikaIcons.Share
-    ChatCopy.ExampleKind.Alarm -> MikaIcons.Alarm
-    ChatCopy.ExampleKind.Schedule -> MikaIcons.Calendar
+    ChatCopy.ExampleKind.News -> IYoungIcons.Search
+    ChatCopy.ExampleKind.Document -> IYoungIcons.Doc
+    ChatCopy.ExampleKind.Alarm -> IYoungIcons.Alarm
+    ChatCopy.ExampleKind.Schedule -> IYoungIcons.Calendar
 }
 
 /** 案例库的场景 → 图标。 */
 internal fun sceneIcon(scene: String): ImageVector = when (scene) {
-    "food" -> MikaIcons.Cup
-    "shop" -> MikaIcons.Bag
-    "go" -> MikaIcons.Car
-    "fun" -> MikaIcons.Video
-    "social" -> MikaIcons.Message
-    "news" -> MikaIcons.Search
-    else -> MikaIcons.Spark
+    "food" -> IYoungIcons.Cup
+    "shop" -> IYoungIcons.Bag
+    "go" -> IYoungIcons.Car
+    "fun" -> IYoungIcons.Video
+    "social" -> IYoungIcons.Message
+    "news" -> IYoungIcons.Search
+    else -> IYoungIcons.Spark
 }

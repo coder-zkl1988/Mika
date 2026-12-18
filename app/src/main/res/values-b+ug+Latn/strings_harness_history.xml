@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Masqedemlengen söhbetler</string>
+    <string name="harness_choose">Yerlik söhbet tallang</string>
+    <string name="harness_select_notice">Söhbet we qoshumchilarni oxshash hësabattiki üskünilerge masqedemleydu. Esli nusxa saqlinidu.</string>
+    <string name="harness_empty">Yëngi karxana söhbetliri we tallanğan kona söhbetler bu yerde körünidu.</string>
+    <string name="harness_sync">Masqedemlesh</string>
+    <string name="harness_pending">Saqlawatidu</string>
+    <string name="harness_remove">Bulut nusxisini öchürüsh</string>
+    <string name="harness_remove_notice">Bulut we ghemlektiki söhbet bilen qoshumchilar öchürülidu. Esli söhbet we ayrim saqlanğan höjjet qalidu.</string>
+    <string name="harness_sync_error">Tor we esli höjjetni tekshürüp yëngilang.</string>
+    <string name="harness_history_disabled">Mulazimëtir qollimaydu.</string>
+    <string name="harness_file_error">Höjjetni achqili yaki saqlighili bolmidi.</string>
+    <string name="harness_download_help">Höjjetni chëkip chüshürgendin këyin torsizmu köreleysiz. Chüshürüsh kunupkisi bilen ayrim saqlang.</string>
+    <string name="harness_offline">Saqlanghan söhbetler körsitiliwatidu. Torgha ulanghanda qayta sinaydu.</string>
+    <string name="harness_deleting">Masqedemlesh tamamlanghanda buluttiki xatire we esli höjjet öchürülidu.</string>
+</resources>

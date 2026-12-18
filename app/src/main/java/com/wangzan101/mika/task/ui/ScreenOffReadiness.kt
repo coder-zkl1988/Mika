@@ -2,7 +2,7 @@ package com.wangzan101.mika.task.ui
 
 import com.wangzan101.mika.settings.DeviceAccessConfig
 
-/** 系统给 Mika 的电池策略。受限时闹钟和前台服务都可能被拦,计划到点不一定能跑。 */
+/** 系统给 iYoung 的电池策略。受限时闹钟和前台服务都可能被拦,计划到点不一定能跑。 */
 internal enum class PlanBatteryPolicy { Restricted, Managed, Unrestricted, Unknown }
 
 /**

@@ -55,7 +55,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -95,10 +95,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.components.floatShadow
 import androidx.compose.ui.unit.Dp
 
@@ -167,7 +167,7 @@ fun AgentPip(
             ClosedPip(false, reduceMotion, Modifier.padding(end = 12.dp, top = top + 8.dp), onReopen, onAttention)
         }
         AnimatedVisibility(pip.visible && !pip.closed && pip.expanded, enter = fadeIn(fade), exit = fadeOut(fade)) {
-            Box(Modifier.fillMaxSize().background(MikaTheme.colors.floatShadow.copy(alpha = 0.12f)).pointerInput(Unit) { detectTapGestures { onCollapse() } })
+            Box(Modifier.fillMaxSize().background(IYoungTheme.colors.floatShadow.copy(alpha = 0.12f)).pointerInput(Unit) { detectTapGestures { onCollapse() } })
         }
         AnimatedVisibility(pip.visible && !pip.closed, enter = fadeIn(fade), exit = fadeOut(if (reduceMotion) tween(150) else tween(500))) {
             PipWindow(
@@ -188,8 +188,8 @@ fun AgentPip(
  */
 @Composable
 private fun ClosedPip(needsYou: Boolean, reduceMotion: Boolean, modifier: Modifier, onReopen: () -> Unit, onAttention: () -> Unit) {
-    val c = MikaTheme.colors
-    val shape = MikaShapes.Pill
+    val c = IYoungTheme.colors
+    val shape = IYoungShapes.Pill
     val breath = if (needsYou && !reduceMotion) {
         rememberInfiniteTransition(label = "closedBreathe").animateFloat(
             1f, 0.45f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "closedBreathe",
@@ -207,8 +207,8 @@ private fun ClosedPip(needsYou: Boolean, reduceMotion: Boolean, modifier: Modifi
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (needsYou) Box(Modifier.size(7.dp).alpha(breath).background(c.warnSolid, CircleShape))
-        else Icon(MikaIcons.Screens, null, Modifier.size(14.dp), tint = c.ink2)
-        Text(label, style = MikaType.Hint, color = if (needsYou) c.warn else c.ink2)
+        else Icon(IYoungIcons.Screens, null, Modifier.size(14.dp), tint = c.ink2)
+        Text(label, style = IYoungType.Hint, color = if (needsYou) c.warn else c.ink2)
     }
 }
 
@@ -339,8 +339,8 @@ private fun PipWindow(
     }
 
     val pos = free ?: bounds.position(corner).let { (x, y) -> Offset(x, y) }
-    val outer = RoundedCornerShape(if (pip.expanded) MikaRadius.Sheet else MikaRadius.Card)
-    val inner = RoundedCornerShape(if (pip.expanded) MikaRadius.Bubble else MikaRadius.Chip)
+    val outer = RoundedCornerShape(if (pip.expanded) IYoungRadius.Sheet else IYoungRadius.Card)
+    val inner = RoundedCornerShape(if (pip.expanded) IYoungRadius.Bubble else IYoungRadius.Chip)
     val insetDp = if (pip.expanded) PipExpandedInset else 3.dp
     val canOperate = showControl && frame != null
     var controlAction by remember(pipInput, showControl) { mutableStateOf<PipControlAction?>(null) }
@@ -471,15 +471,15 @@ private fun PipWindow(
             // 橙色光晕:比窗口大一圈,模糊后透出边缘(安卓 12 以下不模糊,只是一圈淡橙色)
             Box(
                 Modifier.offset((-5).dp, (-5).dp).size(w + 10.dp, h + 10.dp).alpha(breath)
-                    .blur(10.dp).background(MikaTheme.colors.warnSolid.copy(alpha = 0.55f), outer),
+                    .blur(10.dp).background(IYoungTheme.colors.warnSolid.copy(alpha = 0.55f), outer),
             )
         }
         Box(
             Modifier.testTag("pip-window").size(w, h)
                 .alpha(if (pip.mode == PipMode.Done) 0.85f else 1f)
-                .floatShadow(MikaTheme.colors, outer)
-                .background(MikaTheme.colors.glass, outer)
-                .border(0.5.dp, MikaTheme.colors.glassEdge, outer)
+                .floatShadow(IYoungTheme.colors, outer)
+                .background(IYoungTheme.colors.glass, outer)
+                .border(0.5.dp, IYoungTheme.colors.glassEdge, outer)
                 .then(if (operate || controlBusy || touchToTakeOver != null) Modifier else Modifier.pointerInput(Unit) {
                     val tracker = VelocityTracker()
                     // 自己数位移而不用 detectDragGestures:越过触摸阈值时把阈值内的那段也补上,
@@ -534,7 +534,7 @@ private fun PipWindow(
         ) {
             // 画面按长宽比塞满整个内框;操控开启后按内框归一化坐标流式透传到虚拟屏
             Box(
-                Modifier.fillMaxSize().clip(inner).background(MikaTheme.colors.surface),
+                Modifier.fillMaxSize().clip(inner).background(IYoungTheme.colors.surface),
                 contentAlignment = Alignment.Center,
             ) {
                 if (frame != null) {
@@ -559,9 +559,9 @@ private fun PipWindow(
                 Text(
                     label,
                     Modifier.align(Alignment.BottomStart).padding(6.dp).widthIn(max = if (pip.expanded) w * 0.5f else w - 12.dp)
-                        .background(MikaTheme.colors.glass, MikaShapes.Pill).padding(horizontal = 7.dp, vertical = 1.dp)
+                        .background(IYoungTheme.colors.glass, IYoungShapes.Pill).padding(horizontal = 7.dp, vertical = 1.dp)
                         .testTag("pip-label"),
-                    style = MikaType.Micro, color = MikaTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = IYoungType.Micro, color = IYoungTheme.colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (pip.expanded) {
@@ -584,7 +584,7 @@ private fun PipWindow(
                 ) {
                     if (operateInput != null) {
                         PipButton(
-                            icon = MikaIcons.Back,
+                            icon = IYoungIcons.Back,
                             label = stringResource(R.string.pip_back),
                             onClick = {
                                 val version = operateInput.controlVersion
@@ -595,14 +595,14 @@ private fun PipWindow(
                         )
                     }
                     PipButton(
-                        icon = if (soundOn) MikaIcons.Sound else MikaIcons.Mute,
+                        icon = if (soundOn) IYoungIcons.Sound else IYoungIcons.Mute,
                         label = stringResource(if (soundOn) R.string.pip_mute else R.string.pip_unmute),
                         onClick = onToggleSound,
                         tag = if (soundOn) "pip-mute" else "pip-unmute",
                         size = buttonSize,
                     )
                     PipButton(
-                        icon = MikaIcons.EyeOff,
+                        icon = IYoungIcons.EyeOff,
                         label = stringResource(R.string.pip_close),
                         onClick = onClose,
                         tag = "pip-close",
@@ -611,7 +611,7 @@ private fun PipWindow(
                     Spacer(Modifier.weight(1f))
                     if (showControl) {
                         PipButton(
-                            icon = MikaIcons.TouchControl,
+                            icon = IYoungIcons.TouchControl,
                             label = stringResource(if (operate || handingBack) R.string.screen_control_resume else R.string.screen_control_start),
                             onClick = ::toggleOperate,
                             size = buttonSize,
@@ -628,7 +628,7 @@ private fun PipWindow(
                         )
                     }
                     PipButton(
-                        icon = MikaIcons.Close,
+                        icon = IYoungIcons.Close,
                         label = stringResource(R.string.collapse),
                         onClick = onCollapse,
                         size = buttonSize,
@@ -644,12 +644,12 @@ private fun PipWindow(
                                 end = PipToolbarPadding + buttonSize + spacing,
                                 bottom = PipToolbarPadding + PipButtonSize,
                             )
-                            .background(MikaTheme.colors.surface, MikaShapes.Chip)
-                            .border(0.5.dp, MikaTheme.colors.glassEdge, MikaShapes.Chip)
+                            .background(IYoungTheme.colors.surface, IYoungShapes.Chip)
+                            .border(0.5.dp, IYoungTheme.colors.glassEdge, IYoungShapes.Chip)
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                             .semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MikaType.Hint,
-                        color = MikaTheme.colors.ink,
+                        style = IYoungType.Hint,
+                        color = IYoungTheme.colors.ink,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -658,9 +658,9 @@ private fun PipWindow(
         }
         // 边框光画在玻璃框外沿
         val glow = when {
-            operate -> MikaTheme.colors.accent to 2.dp
-            pip.mode == PipMode.Running -> MikaTheme.colors.ok to 2.dp
-            pip.mode == PipMode.NeedsYou -> MikaTheme.colors.warnSolid.copy(alpha = breath) to 2.dp
+            operate -> IYoungTheme.colors.accent to 2.dp
+            pip.mode == PipMode.Running -> IYoungTheme.colors.ok to 2.dp
+            pip.mode == PipMode.NeedsYou -> IYoungTheme.colors.warnSolid.copy(alpha = breath) to 2.dp
             else -> null
         }
         if (glow != null) Box(Modifier.size(w, h).border(glow.second, glow.first, outer))
@@ -680,12 +680,12 @@ private fun PipButton(
     loading: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val bg = if (active) MikaTheme.colors.accent else MikaTheme.colors.glass
-    val tint = if (active) MikaTheme.colors.onAccent else MikaTheme.colors.ink
+    val bg = if (active) IYoungTheme.colors.accent else IYoungTheme.colors.glass
+    val tint = if (active) IYoungTheme.colors.onAccent else IYoungTheme.colors.ink
     Box(
         Modifier.size(size)
             .alpha(if (enabled || loading) 1f else 0.5f)
-            .floatShadow(MikaTheme.colors, CircleShape).background(bg, CircleShape).clip(CircleShape)
+            .floatShadow(IYoungTheme.colors, CircleShape).background(bg, CircleShape).clip(CircleShape)
             .combinedClickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .then(if (tag == null) Modifier else Modifier.testTag(tag)),
         contentAlignment = Alignment.Center,
@@ -707,10 +707,10 @@ private fun fittedSize(frameW: Int, frameH: Int, innerW: Dp, innerH: Dp): Pair<D
 /** Discrete controls also let a screen-reader user resize without a two-finger gesture. */
 @Composable
 private fun PipSizeButton(mark: String, label: String, tag: String, onClick: () -> Unit) {
-    Box(Modifier.size(26.dp).floatShadow(MikaTheme.colors, CircleShape)
-        .background(MikaTheme.colors.glass, CircleShape).clip(CircleShape)
+    Box(Modifier.size(26.dp).floatShadow(IYoungTheme.colors, CircleShape)
+        .background(IYoungTheme.colors.glass, CircleShape).clip(CircleShape)
         .clickable(role = Role.Button, onClickLabel = label, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center) {
-        Text(mark, style = MikaType.Hint, color = MikaTheme.colors.ink)
+        Text(mark, style = IYoungType.Hint, color = IYoungTheme.colors.ink)
     }
 }

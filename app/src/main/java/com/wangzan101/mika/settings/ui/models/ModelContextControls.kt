@@ -11,10 +11,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.foundation.layout.padding
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.components.InputRow
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
@@ -42,10 +42,10 @@ import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.ui.components.CapabilityTag
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
-import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.components.TagTone
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 internal fun hasModelContextControl(ui: ModelSetupUi, role: ModelRole): Boolean =
     (ui.roles[role] is RoleChoice.Model || ui.roles[role] is RoleChoice.Group) && ui.configFor(role) != null
@@ -59,7 +59,7 @@ internal fun ModelContextRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, 
     val saved = ui.providerOf(cfg)?.contextSettings?.get(cfg.model) ?: ModelContextSettings()
     var open by rememberSaveable(cfg.id) { mutableStateOf(false) }
     ListRow(
-        MikaIcons.Data, stringResource(R.string.model_context_title), ModelsCopy.roleName(role), first = first,
+        IYoungIcons.Data, stringResource(R.string.model_context_title), ModelsCopy.roleName(role), first = first,
         onClick = { open = true }, modifier = Modifier.testTag("context-${role.name.lowercase()}"),
     ) { RowChevron() }
     if (!open) return
@@ -87,16 +87,16 @@ internal fun ModelContextDialog(
     val badTrigger = trigger.isNotBlank() && (settings.triggerTokens == null || (!badWindow && settings.triggerTokens != limits.trigger))
     val badReadTimeout = readTimeout.isNotBlank() && settings.readTimeoutSeconds == null
     val keyboard = KeyboardOptions(keyboardType = KeyboardType.Number)
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
         title = { Text(stringResource(R.string.model_context_title)) },
         text = {
-            val c = MikaTheme.colors
+            val c = IYoungTheme.colors
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("${cfg.model} · ${stringResource(R.string.model_context_note)}", style = MikaType.Hint, color = c.ink3)
+                Text("${cfg.model} · ${stringResource(R.string.model_context_note)}", style = IYoungType.Hint, color = c.ink3)
                 // 三个数一组放在浅底块里,和设置页的输入行同一套;留空用自动值,占位里写着自动值是多少
-                Column(Modifier.fillMaxWidth().clip(MikaShapes.Button).background(c.fill)) {
+                Column(Modifier.fillMaxWidth().clip(IYoungShapes.Button).background(c.fill)) {
                     InputRow(stringResource(R.string.model_context_window), window, { window = it; saveFailed = false },
                         modelWindow.toString(), first = true, keyboard = KeyboardType.Number,
                         labelWidth = 150.dp, modifier = Modifier.testTag("$tagPrefix-window"))
@@ -113,14 +113,14 @@ internal fun ModelContextDialog(
                     saveFailed -> stringResource(R.string.model_context_save_failed)
                     else -> null
                 }
-                if (problem != null) Text(problem, style = MikaType.Hint, color = c.bad)
+                if (problem != null) Text(problem, style = IYoungType.Hint, color = c.bad)
                 if (!badWindow && (trigger.isBlank() || settings.triggerTokens != null)) Text(
                     stringResource(R.string.model_context_effective, limits.window, limits.trigger) +
                         if (limits.usable > 0) " · " + stringResource(R.string.model_context_range, limits.minTrigger.coerceAtLeast(1), limits.usable) else "",
-                    Modifier.testTag("$tagPrefix-effective"), style = MikaType.Hint, color = c.ink3)
-                Text(stringResource(R.string.reset), Modifier.clip(MikaShapes.Chip)
+                    Modifier.testTag("$tagPrefix-effective"), style = IYoungType.Hint, color = c.ink3)
+                Text(stringResource(R.string.reset), Modifier.clip(IYoungShapes.Chip)
                     .clickable { window = ""; trigger = ""; readTimeout = ""; saveFailed = false }
-                    .padding(vertical = 6.dp), style = MikaType.Label, color = c.ink2)
+                    .padding(vertical = 6.dp), style = IYoungType.Label, color = c.ink2)
             }
         },
         confirmButton = { TextButton(onClick = {
@@ -139,4 +139,4 @@ internal fun Tags(o: ModelOption, forVision: Boolean = false, accent: Boolean = 
     }
 }
 
-internal val ModelIdStyle = MikaType.Value.copy(fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)
+internal val ModelIdStyle = IYoungType.Value.copy(fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)

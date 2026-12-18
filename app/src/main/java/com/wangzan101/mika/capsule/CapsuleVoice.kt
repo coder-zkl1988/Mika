@@ -63,8 +63,8 @@ import com.wangzan101.mika.chat.ui.Spinner
 import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.voice.ui.VoiceCopy
 import com.wangzan101.mika.voice.ui.VoiceWave
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.SpeechEndDetector
 import com.wangzan101.mika.voice.SpeechEngineSpec
@@ -358,10 +358,10 @@ internal fun CapsuleVoicePanel(
     onCancel: (() -> Unit)? = null,
 ) {
     if (!talk.active) return
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val state by talk.hold.state.collectAsState()
     val view = LocalView.current
-    val dim by animateFloatAsState(DIM, if (MikaTheme.reduceMotion) snap() else tween(200), label = "voice-dim")
+    val dim by animateFloatAsState(DIM, if (IYoungTheme.reduceMotion) snap() else tween(200), label = "voice-dim")
     var below by remember { mutableStateOf(false) }
     // 圆在屏幕上的位置:窗口内坐标加上窗口在屏幕上的位置
     fun Rect.onScreen(): Rect {
@@ -418,14 +418,14 @@ private fun Targets(talk: CapsuleTalk, show: Boolean, onCancel: (() -> Unit)?, o
         horizontalArrangement = Arrangement.spacedBy(56.dp),
     ) {
         Target(
-            MikaIcons.Close, stringResource(R.string.capsule_voice_cancel), hot = show && talk.aim == CapsuleVoice.Drop.Cancel, bad = true,
+            IYoungIcons.Close, stringResource(R.string.capsule_voice_cancel), hot = show && talk.aim == CapsuleVoice.Drop.Cancel, bad = true,
             onClick = onCancel?.takeIf { show },
         ) {
             at[0] = it
             if (!at[1].isEmpty) onPlaced(at[0], at[1])
         }
         Target(
-            MikaIcons.Edit, stringResource(R.string.capsule_voice_edit), hot = show && talk.aim == CapsuleVoice.Drop.Edit, bad = false,
+            IYoungIcons.Edit, stringResource(R.string.capsule_voice_edit), hot = show && talk.aim == CapsuleVoice.Drop.Edit, bad = false,
             modifier = if (onCancel != null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
         ) {
             at[1] = it
@@ -439,8 +439,8 @@ private fun Target(
     icon: ImageVector, label: String, hot: Boolean, bad: Boolean, onClick: (() -> Unit)? = null, modifier: Modifier = Modifier,
     onPlaced: (Rect) -> Unit,
 ) {
-    val c = MikaTheme.colors
-    val scale by animateFloatAsState(if (hot) 1.18f else 1f, if (MikaTheme.reduceMotion) snap() else tween(150), label = "target")
+    val c = IYoungTheme.colors
+    val scale by animateFloatAsState(if (hot) 1.18f else 1f, if (IYoungTheme.reduceMotion) snap() else tween(150), label = "target")
     val fill = when {
         !hot -> c.surface.copy(alpha = 0.95f)
         bad -> c.bad
@@ -469,7 +469,7 @@ private fun Target(
 /** 面板:顶上在录的点、说给谁、用的哪个转文字、用时;中间实时的字;波形;底下松开会怎样。 */
 @Composable
 private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, tapSends: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val listening = state as? HoldToTalk.State.Listening
     val converting = talk.released || state is HoldToTalk.State.Converting
     val aim = if (converting) CapsuleVoice.Drop.Send else talk.aim
@@ -510,7 +510,7 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, ta
                 Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 52.dp).testTag("capsule-voice-converting"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
-                Spinner(Modifier.size(15.dp), spinning = !MikaTheme.reduceMotion, track = c.accentSoft, head = c.accent)
+                Spinner(Modifier.size(15.dp), spinning = !IYoungTheme.reduceMotion, track = c.accentSoft, head = c.accent)
                 Text(stringResource(R.string.voice_converting), style = SaidText, color = c.ink2, maxLines = 1)
             }
         } else {
@@ -522,7 +522,7 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, ta
         }
         if (!converting) {
             Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-                VoiceWave(listening?.level ?: 0f, flat = cancel, reduceMotion = MikaTheme.reduceMotion, color = if (cancel || edit) c.ink3 else c.accent)
+                VoiceWave(listening?.level ?: 0f, flat = cancel, reduceMotion = IYoungTheme.reduceMotion, color = if (cancel || edit) c.ink3 else c.accent)
             }
         }
         // 在转时中间已经写着「转文字…」,底下不再重复

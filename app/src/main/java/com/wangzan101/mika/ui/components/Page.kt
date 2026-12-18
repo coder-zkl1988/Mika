@@ -24,14 +24,14 @@ import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSpace
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSpace
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * 子页面的骨架:页面底 + 带返回的顶栏 + 一列可滚动的内容(左右留 [MikaSpace.Page],避开导航栏)。
+ * 子页面的骨架:页面底 + 带返回的顶栏 + 一列可滚动的内容(左右留 [IYoungSpace.Page],避开导航栏)。
  * 内容里直接放 [GroupLabel] / [GroupCard] / [FooterNote]。
  * [scrollState] 不给时用本页自己组合里记的,本页一离开组合就丢;在一处切页显示、翻回来要停在原位的页面,
  * 由切页的一方经 [PageScrolls] 给进来。
@@ -63,17 +63,17 @@ fun PageScaffold(
     }
     PageBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, MikaIcons.Back, onBack, stringResource(R.string.back), right = actions)
+            TopBar(title, IYoungIcons.Back, onBack, stringResource(R.string.back), right = actions)
             Column(
                 Modifier.weight(1f).fillMaxWidth().then(viewportModifier)
                     .onPlaced { placed.complete(Unit) }
                     .verticalScroll(scroll)
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(horizontal = MikaSpace.Page),
+                    .padding(horizontal = IYoungSpace.Page),
             ) {
-                Spacer(Modifier.height(MikaSpace.S4))
+                Spacer(Modifier.height(IYoungSpace.S4))
                 content()
-                Spacer(Modifier.height(MikaSpace.S24))
+                Spacer(Modifier.height(IYoungSpace.S24))
             }
         }
     }

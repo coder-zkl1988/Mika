@@ -53,11 +53,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 
 /** 备援链里的一项:[name] 是模型名(等宽显示),[detail] 是它属于哪家/哪个服务;[missing] 为 true 时变淡。 */
@@ -90,8 +90,8 @@ fun FallbackChainCard(
     val hasAny = fallbacks.isNotEmpty()
     var expanded by rememberSaveable(tagPrefix) { mutableStateOf(false) }
     var removingSlot by rememberSaveable(tagPrefix) { mutableStateOf<Int?>(null) }
-    val c = MikaTheme.colors
-    val reduce = MikaTheme.reduceMotion
+    val c = IYoungTheme.colors
+    val reduce = IYoungTheme.reduceMotion
     val requester = remember { BringIntoViewRequester() }
     var cardSize by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
@@ -126,7 +126,7 @@ fun FallbackChainCard(
             Box(
                 Modifier
                     .size(36.dp)
-                    .background(if (hasAny) c.accent.copy(alpha = 0.12f) else c.neutralSoft, MikaShapes.Tile),
+                    .background(if (hasAny) c.accent.copy(alpha = 0.12f) else c.neutralSoft, IYoungShapes.Tile),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = if (hasAny) c.accent else c.ink3, modifier = Modifier.size(18.dp))
@@ -135,7 +135,7 @@ fun FallbackChainCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         title,
-                        style = MikaType.BodyStrong,
+                        style = IYoungType.BodyStrong,
                         color = c.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -144,12 +144,12 @@ fun FallbackChainCard(
                     if (hasAny) {
                         Box(
                             Modifier
-                                .background(c.accent.copy(alpha = 0.12f), MikaShapes.Pill)
+                                .background(c.accent.copy(alpha = 0.12f), IYoungShapes.Pill)
                                 .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
                             Text(
                                 stringResource(R.string.model_fallback_active_count, fallbacks.size),
-                                style = MikaType.Micro.copy(fontWeight = FontWeight.SemiBold),
+                                style = IYoungType.Micro.copy(fontWeight = FontWeight.SemiBold),
                                 color = c.accent,
                                 maxLines = 1,
                             )
@@ -167,15 +167,15 @@ fun FallbackChainCard(
                 Text(
                     previewText,
                     Modifier.padding(top = 2.dp),
-                    style = MikaType.Caption,
+                    style = IYoungType.Caption,
                     color = c.ink3,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            val chevronAngle by animateFloatAsState(if (expanded) -90f else 90f, MikaMotion.switch(reduce), label = "fallback-chevron")
-            val pillBg by animateColorAsState(if (expanded) c.accentSoft else c.fill, MikaMotion.switch(reduce), label = "fallback-pill-bg")
-            val pillTint by animateColorAsState(if (expanded) c.accent else c.ink3, MikaMotion.switch(reduce), label = "fallback-pill-fg")
+            val chevronAngle by animateFloatAsState(if (expanded) -90f else 90f, IYoungMotion.switch(reduce), label = "fallback-chevron")
+            val pillBg by animateColorAsState(if (expanded) c.accentSoft else c.fill, IYoungMotion.switch(reduce), label = "fallback-pill-bg")
+            val pillTint by animateColorAsState(if (expanded) c.accent else c.ink3, IYoungMotion.switch(reduce), label = "fallback-pill-fg")
             Box(
                 Modifier
                     .size(26.dp)
@@ -184,7 +184,7 @@ fun FallbackChainCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    MikaIcons.Chevron,
+                    IYoungIcons.Chevron,
                     contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand),
                     tint = pillTint,
                     modifier = Modifier
@@ -196,17 +196,17 @@ fun FallbackChainCard(
 
         AnimatedVisibility(
             visible = expanded,
-            enter = if (reduce) EnterTransition.None else expandVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeIn(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
-            exit = if (reduce) ExitTransition.None else shrinkVertically(tween(MikaMotion.PAGE_MS, easing = MikaMotion.Decelerate)) + fadeOut(tween(MikaMotion.SWITCH_MS, easing = MikaMotion.Decelerate)),
+            enter = if (reduce) EnterTransition.None else expandVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeIn(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
+            exit = if (reduce) ExitTransition.None else shrinkVertically(tween(IYoungMotion.PAGE_MS, easing = IYoungMotion.Decelerate)) + fadeOut(tween(IYoungMotion.SWITCH_MS, easing = IYoungMotion.Decelerate)),
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp)
-                    .background(c.fill, MikaShapes.Card)
-                    .border(0.5.dp, c.edge, MikaShapes.Card)
-                    .clip(MikaShapes.Card),
+                    .background(c.fill, IYoungShapes.Card)
+                    .border(0.5.dp, c.edge, IYoungShapes.Card)
+                    .clip(IYoungShapes.Card),
             ) {
                 if (primary != null) {
                     ChainRow(
@@ -253,15 +253,15 @@ fun FallbackChainCard(
                             // 只有一个备援时没有可挪的,不占地方
                             if (fallbacks.size > 1) {
                                 ChainIconButton(
-                                    MikaIcons.Up, stringResource(R.string.model_fallback_move_up_desc, slot + 1), canUp,
+                                    IYoungIcons.Up, stringResource(R.string.model_fallback_move_up_desc, slot + 1), canUp,
                                     Modifier.testTag("$tagPrefix-$slot-up"),
                                 ) { onMove(slot, slot - 1) }
                                 ChainIconButton(
-                                    MikaIcons.Down, stringResource(R.string.model_fallback_move_down_desc, slot + 1), canDown,
+                                    IYoungIcons.Down, stringResource(R.string.model_fallback_move_down_desc, slot + 1), canDown,
                                     Modifier.testTag("$tagPrefix-$slot-down"),
                                 ) { onMove(slot, slot + 1) }
                             }
-                            ChainIconButton(MikaIcons.Close, remove, true, Modifier.testTag("$tagPrefix-$slot-remove")) {
+                            ChainIconButton(IYoungIcons.Close, remove, true, Modifier.testTag("$tagPrefix-$slot-remove")) {
                                 removingSlot = slot
                             }
                         }
@@ -282,15 +282,15 @@ fun FallbackChainCard(
                         Box(
                             Modifier
                                 .size(28.dp)
-                                .background(c.accent.copy(alpha = 0.08f), MikaShapes.Tile),
+                                .background(c.accent.copy(alpha = 0.08f), IYoungShapes.Tile),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(MikaIcons.Plus, contentDescription = null, tint = c.accent, modifier = Modifier.size(15.dp))
+                            Icon(IYoungIcons.Plus, contentDescription = null, tint = c.accent, modifier = Modifier.size(15.dp))
                         }
                         Text(
                             if (fallbacks.isEmpty()) stringResource(R.string.model_fallback_add_first)
                             else stringResource(R.string.model_fallback_add_another, fallbacks.size + 1, max),
-                            style = MikaType.BodyStrong,
+                            style = IYoungType.BodyStrong,
                             color = c.accent,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -303,7 +303,7 @@ fun FallbackChainCard(
 
     val pendingRemoveSlot = removingSlot
     if (pendingRemoveSlot != null && pendingRemoveSlot in fallbacks.indices) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { removingSlot = null },
             title = { Text(stringResource(R.string.model_fallback_remove_title)) },
             text = { Text(removeBody(fallbacks[pendingRemoveSlot].name)) },
@@ -325,26 +325,26 @@ fun FallbackChainCard(
 /** 一行的左半边:序号方块 + 「主模型/备援 #n」+ 模型名 + 来源。 */
 @Composable
 private fun ChainRow(number: Int, badge: String, badgeAccent: Boolean, item: FallbackChainItem, modifier: Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(
             Modifier
                 .size(28.dp)
-                .background(if (badgeAccent) c.accent.copy(alpha = 0.14f) else c.surface, MikaShapes.Tile),
+                .background(if (badgeAccent) c.accent.copy(alpha = 0.14f) else c.surface, IYoungShapes.Tile),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 "$number",
-                style = MikaType.Caption.copy(fontWeight = FontWeight.Bold),
+                style = IYoungType.Caption.copy(fontWeight = FontWeight.Bold),
                 color = if (badgeAccent) c.accent else c.ink2,
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(badge, style = MikaType.Hint, color = if (badgeAccent) c.accent else c.ink3, maxLines = 1)
+            Text(badge, style = IYoungType.Hint, color = if (badgeAccent) c.accent else c.ink3, maxLines = 1)
             Text(
                 item.name,
                 Modifier.padding(top = 1.dp),
-                style = MikaType.BodyStrong,
+                style = IYoungType.BodyStrong,
                 fontFamily = FontFamily.Monospace,
                 color = if (item.missing) c.ink3 else c.ink,
                 maxLines = 1,
@@ -354,7 +354,7 @@ private fun ChainRow(number: Int, badge: String, badgeAccent: Boolean, item: Fal
                 Text(
                     item.detail,
                     Modifier.padding(top = 1.dp),
-                    style = MikaType.Caption,
+                    style = IYoungType.Caption,
                     color = c.ink2,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -373,11 +373,11 @@ private fun ChainIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Box(
         modifier
             .size(48.dp)
-            .clip(MikaShapes.Pill)
+            .clip(IYoungShapes.Pill)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

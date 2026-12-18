@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -108,7 +108,7 @@ class WebTabPool(
         val tab = create(taskId)
         url?.let { u ->
             val refused = WebUrlPolicy.checkNavigable(u)
-            if (refused == null) tab.view.loadUrl(u) else MikaLog.w(TAG, "refused to open a non-web address: $refused")
+            if (refused == null) tab.view.loadUrl(u) else IYoungLog.w(TAG, "refused to open a non-web address: $refused")
         }
         emit(PoolEvent.NewTab(tab.id, taskId, fromPopup = false))
         return tab
@@ -511,7 +511,7 @@ class WebTabPool(
     private fun checkMain() = check(Looper.myLooper() == Looper.getMainLooper()) { "WebTabPool must be used on the main thread" }
 
     private companion object {
-        const val TAG = "MikaWebTabPool"
+        const val TAG = "IYoungWebTabPool"
         const val LOGIN_PROBE_DELAY_MS = 1_500L
         const val LOGIN_PROBE_RETRIES = 3
         const val CLOSED_REASONS = 32

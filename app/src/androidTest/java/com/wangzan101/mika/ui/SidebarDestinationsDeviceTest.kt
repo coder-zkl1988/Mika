@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -54,7 +54,7 @@ class SidebarDestinationsDeviceTest {
     }
 
     @Test fun sidebarPagesStayBesideNavigationAndBackRestoresChatDraft() {
-        compose.runOnUiThread { (context.applicationContext as MikaApp).chat.newConversation() }
+        compose.runOnUiThread { (context.applicationContext as IYoungApp).chat.newConversation() }
         compose.onNodeWithTag("composer-field").performTextReplacement("保留这段折叠屏草稿")
         open(R.string.drawer_browser)
         compose.onNodeWithTag("browser-search").assertIsDisplayed()

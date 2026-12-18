@@ -1,6 +1,6 @@
 package com.wangzan101.mika.ui
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.Manifest
@@ -47,12 +47,11 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.lifecycleScope
 import com.wangzan101.mika.BuildConfig
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.about.Diagnostics
 import com.wangzan101.mika.about.DiagnosticsCollector
-import com.wangzan101.mika.about.MikaLinks
-import com.wangzan101.mika.about.QrImage
+import com.wangzan101.mika.about.ReleaseSource
 import com.wangzan101.mika.about.ReleaseInfo
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
@@ -79,7 +78,7 @@ import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import com.wangzan101.mika.ui.components.SubPage
 import com.wangzan101.mika.ui.components.glassSource
 import com.wangzan101.mika.ui.components.rememberGlassBackdrop
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.animationsOff
 import com.wangzan101.mika.ui.theme.appearanceDark
 import com.wangzan101.mika.ui.theme.systemBarsFor
@@ -181,7 +180,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            (application as MikaApp).chat.cancelPendingSharedDraft()
+            (application as IYoungApp).chat.cancelPendingSharedDraft()
         }
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
@@ -203,10 +202,10 @@ class MainActivity : ComponentActivity() {
             // 外观按设置来,改了当场换;系统栏图标的深浅跟着界面
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            IYoungTheme(dark = dark, reduceMotion = animationsOff(this)) {
                 // 在输入框外面点一下或拖动就收起键盘,全 App 统一
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
-                    MikaRoot(
+                    IYoungRoot(
                         store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                         requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
                         voiceCallSignal,
@@ -217,7 +216,7 @@ class MainActivity : ComponentActivity() {
                             // 处理完后换掉 intent,避免后续旋转屏幕再次把这次分享当成新分享或重复弹失败提示。
                             setIntent(Intent(this@MainActivity, MainActivity::class.java))
                             if (!accepted) {
-                                (application as MikaApp).sharedDrafts.discard(draft.attachments)
+                                (application as IYoungApp).sharedDrafts.discard(draft.attachments)
                                 Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
                             }
                         },
@@ -238,7 +237,7 @@ class MainActivity : ComponentActivity() {
         } else {
             setIntent(intent)
         }
-        val app = application as MikaApp
+        val app = application as IYoungApp
         shareJob?.cancel()
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
@@ -259,7 +258,7 @@ class MainActivity : ComponentActivity() {
         takeDraftText(intent)
     }
 
-    /** 别处（小应用的「问 Mika」）要开一个新对话并预填输入框：和分享来的文字走同一条路，处理完同样换掉 intent。 */
+    /** 别处（小应用的「问 iYoung」）要开一个新对话并预填输入框：和分享来的文字走同一条路，处理完同样换掉 intent。 */
     private fun takeDraftText(intent: Intent) {
         val text = intent.getStringExtra(EXTRA_DRAFT_TEXT)?.takeIf { it.isNotBlank() } ?: return
         requestedSharedDraft = SharedDraftRequest(SharedDraft("", text), ++shareSerial, inCurrentConversation = false)
@@ -307,7 +306,7 @@ class MainActivity : ComponentActivity() {
                             return@launch
                         }
                     }
-                    val prepared = SharedDraftImporter(this@MainActivity, (application as MikaApp).sharedDrafts)
+                    val prepared = SharedDraftImporter(this@MainActivity, (application as IYoungApp).sharedDrafts)
                         .attachments(content.text, content.uris, content.type)
                     if (prepared == null) rejectShare()
                     else requestedSharedDraft = SharedDraftRequest(
@@ -323,22 +322,24 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // 主人亲手打开 Mika:清掉「系统里被主动停止」的记录,按已有授权重新排上来电待命的周期检查
-        CallStandbyRecoveryJob.onOwnerOpenedApp(application as MikaApp)
+        // 主人亲手打开 iYoung:清掉「系统里被主动停止」的记录,按已有授权重新排上来电待命的周期检查
+        CallStandbyRecoveryJob.onOwnerOpenedApp(application as IYoungApp)
         monitor.start()
-        // 每次打开都悄悄查一次新版本(两分钟内连着打开的只查一次),失败不吭声
-        val app = application as MikaApp
-        val check = app.updates.autoCheckInBackground()
-        updateWatch = lifecycleScope.launch {
-            check.join()
-            app.automaticUpdates.watch(app.updates.state)
+        val app = application as IYoungApp
+        app.history.setForeground(true)
+        if (ReleaseSource.page != null) {
+            val check = app.updates.autoCheckInBackground()
+            updateWatch = lifecycleScope.launch {
+                check.join()
+                app.automaticUpdates.watch(app.updates.state)
+            }
         }
         // 电脑连接开着、服务却不在(被系统停过、从后台没能起来):界面在前台时补起来
-        (application as MikaApp).mcp.ensureRunning()
+        (application as IYoungApp).mcp.ensureRunning()
         // 远程渠道的保活服务同理:Android 12+ 后台拉不起来,回到前台一并补上
-        (application as MikaApp).channels.ensureRunning()
+        (application as IYoungApp).channels.ensureRunning()
         // 启动时因为连着崩跳过的主动能力,用户亲手打开后补上
-        (application as MikaApp).resumeSkippedAutoStart()
+        (application as IYoungApp).resumeSkippedAutoStart()
     }
 
     override fun onResume() {
@@ -348,6 +349,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        (application as IYoungApp).history.setForeground(false)
         updateWatch?.cancel()
         monitor.stop()
         foreground = false
@@ -357,10 +359,10 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         shareJob?.cancel()
         // 还没绑到对话的私有副本随这次接收结束清掉;已接受的草稿由 CurrentChat 恢复,不在这里删除。
-        requestedSharedDraft?.let { (application as MikaApp).sharedDrafts.discard(it.draft.attachments) }
+        requestedSharedDraft?.let { (application as IYoungApp).sharedDrafts.discard(it.draft.attachments) }
         requestedSharedDraft = null
         if (isFinishing) {
-            (application as MikaApp).chat.cancelPendingSharedDraft()
+            (application as IYoungApp).chat.cancelPendingSharedDraft()
         }
         super.onDestroy()
     }
@@ -380,7 +382,7 @@ class MainActivity : ComponentActivity() {
             Fix.OpenResultChannel -> openChannelSettings(TaskService.CHANNEL_RESULT)
             Fix.OpenPairingChannel -> openChannelSettings(PairingNotifier.ensureChannel(this).id)
             Fix.AddModel -> Unit // 设置页自己处理
-            // 换页由 MikaRoot 处理
+            // 换页由 IYoungRoot 处理
             Fix.OpenPhoneSetup, Fix.OpenPhoneHelper, Fix.RepairPhoneHelper -> Unit
             Fix.RetryPhoneHelper -> phone.pairing.scope.launch {
                 phone.sharedShell.reconnect()
@@ -419,14 +421,14 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            MikaLog.w(TAG, "no activity for ${intent.action}", e)
+            IYoungLog.w(TAG, "no activity for ${intent.action}", e)
         }
     }
 
     private fun takeTeach(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) return
         openTeach = true
-        (application as MikaApp).teach.prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
+        (application as IYoungApp).teach.prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
         intent.removeExtra(EXTRA_OPEN_TEACH)
     }
 
@@ -457,7 +459,7 @@ class MainActivity : ComponentActivity() {
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val STATE_VERIFIED_SHARE_URIS = "verified_share_uris"
-        private const val TAG = "MikaMain"
+        private const val TAG = "IYoungMain"
 
         /** 主界面(聊天)此刻是否在前台可见。任务完成时据此决定要不要弹完成通知(#731)。 */
         @Volatile var foreground: Boolean = false
@@ -465,7 +467,7 @@ class MainActivity : ComponentActivity() {
 }
 
 /**
- * 打开网页链接(GitHub、X、说明文档等):Mika 自带浏览器,网页一律在内置浏览器的新标签页里打开;
+ * 打开网页链接(GitHub、X、说明文档等):iYoung 自带浏览器,网页一律在内置浏览器的新标签页里打开;
  * 不是网页的链接(或内置浏览器还没准备好)才交给系统。
  */
 internal fun openInBrowser(context: Context, url: String) {
@@ -479,7 +481,7 @@ internal object InAppLinks {
     @Volatile var open: ((String) -> Boolean)? = null
 }
 
-/** 一定用系统浏览器打开:登录授权页要回跳 Mika,得走系统浏览器。 */
+/** 一定用系统浏览器打开:登录授权页要回跳 iYoung,得走系统浏览器。 */
 internal fun openInSystemBrowser(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
@@ -504,7 +506,7 @@ private data class SharedDraftRequest(
  * 各页面只通过回调进出,不知道彼此。
  */
 @Composable
-private fun MikaRoot(
+private fun IYoungRoot(
     store: ProviderStore,
     monitor: SystemStatusMonitor,
     activityFix: (Fix) -> Unit,
@@ -559,7 +561,7 @@ private fun MikaRoot(
     val roles by store.roles.collectAsState()
     val hasMain = roles.hasMain
     val check = Prerequisites.check(status, hasMain)
-    val app = context.applicationContext as MikaApp
+    val app = context.applicationContext as IYoungApp
     val personasOn = FeatureFlags.get(context).persona()
     // 通话入口:输入栏常驻听筒按钮;信号一涨就亮出通话页(直开 extra 或按钮都行)
     var localVoiceCall by remember { mutableIntStateOf(0) }
@@ -784,7 +786,7 @@ private fun MikaRoot(
                             pipInput = app.taskState.pipInput,
                             screens = remember(app) { app.taskState.screenConversations(app.appScope) },
                             pipSoundOn = app.taskState.pipSoundOn,
-                            reduceMotion = MikaTheme.reduceMotion,
+                            reduceMotion = IYoungTheme.reduceMotion,
                             onOpenDrawer = openDrawer,
                             openSettings = { nav.push(Route.Settings) },
                             openUsage = { nav.push(Route.Usage) },
@@ -898,12 +900,7 @@ private fun MikaRoot(
         Route.About -> AboutScreen(
             versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
             update = updateState,
-            issueUrl = remember {
-                val d = com.wangzan101.mika.device.DeviceProfiles.identity
-                MikaLinks.issueUrl(
-                    MikaLinks.Device(d.manufacturer, d.model, d.androidRelease, d.sdk, BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH),
-                )
-            },
+            releasePage = ReleaseSource.page,
             onCheck = app.updates::checkInBackground,
             autoUpdate = autoUpdate,
             onAutoUpdate = app.automaticUpdates::setEnabled,
@@ -911,7 +908,6 @@ private fun MikaRoot(
             mirrorCount = mirrors.size,
             onOpenMirrors = { nav.push(Route.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
-            onSaveQr = { QrImage.saveToPictures(context) },
             onOpenLicense = { nav.push(Route.License) },
             onBack = back,
             diagnostics = {
@@ -1008,7 +1004,7 @@ private fun MikaRoot(
             ChatWithDrawer(
                 vm = app.chat,
                 check = check,
-                reduceMotion = MikaTheme.reduceMotion,
+                reduceMotion = IYoungTheme.reduceMotion,
                 conversations = { ConversationStore.shared(context).list(includeArchived = true) },
                 conversationChanges = ConversationStore.shared(context).changes,
                 conversationTitle = { ConversationStore.shared(context).title(it) },
@@ -1058,14 +1054,14 @@ private fun MikaRoot(
     })
 
     // 备份恢复好了:进程里还是导入前那份服务商、对话和项目,盘上已经是恢复回来的数据。
-    // 盖在最上面、只留「关闭 Mika」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
+    // 盖在最上面、只留「关闭 iYoung」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
     val restored by BackupRestoreGate.restored.collectAsState()
     restored?.let { manifest ->
-        BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaRestart.closeForRestore(context) })
+        BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.IYoungRestart.closeForRestore(context) })
     }
 }
 
-/** 自身工具能打开的 Mika 顶层页;只给这几页,不给权限/root/开发者子页。 */
+/** 自身工具能打开的 iYoung 顶层页;只给这几页,不给权限/root/开发者子页。 */
 private fun com.wangzan101.mika.core.self.SelfScreen.route(): Route = when (this) {
     com.wangzan101.mika.core.self.SelfScreen.Chat -> Route.Chat
     com.wangzan101.mika.core.self.SelfScreen.Settings -> Route.Settings

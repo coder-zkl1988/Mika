@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">同期したチャット</string>
+    <string name="harness_choose">端末のチャットを選択</string>
+    <string name="harness_select_notice">チャットと元の添付ファイルを同じアカウントの端末に同期します。元データは残ります。</string>
+    <string name="harness_empty">新規の企業チャットと選択した過去のチャットを表示します。</string>
+    <string name="harness_sync">同期</string>
+    <string name="harness_pending">同期待ち</string>
+    <string name="harness_remove">クラウドから削除</string>
+    <string name="harness_remove_notice">履歴と添付ファイルをクラウドと同期キャッシュから削除します。元のチャットと別途保存したファイルは残ります。</string>
+    <string name="harness_sync_error">同期が未完了です。接続と元のファイルを確認してください。</string>
+    <string name="harness_history_disabled">このサーバーは同期に対応していません。</string>
+    <string name="harness_file_error">ファイルを開くか保存できませんでした。</string>
+    <string name="harness_download_help">ファイルをタップするとダウンロード後にオフラインで開けます。右のボタンで別に保存できます。</string>
+    <string name="harness_offline">保存済みのチャットを表示しています。再接続後に同期を再試行します。</string>
+    <string name="harness_deleting">同期待ちです。完了するとクラウドの記録と添付ファイルが削除されます。</string>
+</resources>

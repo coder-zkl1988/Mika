@@ -142,6 +142,6 @@ class TelegramRuntime(
     }
 
     companion object {
-        private const val TAG = "MikaTelegram"
+        private const val TAG = "IYoungTelegram"
     }
 }

@@ -73,7 +73,7 @@ class BrowserDownloads(context: Context, dir: File) {
     }
 
     /**
-     * 页面自己生成的内容(blob: 读出、data: 解出):写进系统「下载」目录里的 `Mika Browser/`,
+     * 页面自己生成的内容(blob: 读出、data: 解出):写进系统「下载」目录里的 `iYoung Browser/`,
      * 和带 Cookie 的下载放在一起,也出现在下载面板里。超出 [PageDownloads.MAX_BYTES]、或写不进去时名字为 null。
      * 名字按响应头、页面给的名字、类型依次定,再按文件名规则清洗(与别处一样,重名不覆盖已有的:系统下载库会加编号)。
      */

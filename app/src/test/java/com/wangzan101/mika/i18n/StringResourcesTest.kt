@@ -44,6 +44,22 @@ class StringResourcesTest {
     }.toSet()
 
     @Test
+    fun productNameMatchesLauncherAndAssistantInEveryLocale() {
+        val name = en.strings.getValue("app_name")
+        assertEquals("iYoung", name)
+        assertEquals(name, en.strings.getValue("iyoung_name"))
+        assertEquals("Young", en.strings.getValue("iyoung_wordmark_suffix"))
+        assertEquals("HARNESS", en.strings.getValue("harness_badge"))
+        assertEquals(name, com.wangzan101.mika.core.prompt.PersonaPrompt.DEFAULT_NICKNAME)
+        val previous = Regex("""HiYoung|Mika|(?i:soyoung)|ميكا|میکا|مۇكا|Muka""")
+        for (texts in listOf(en, zh, hant) + others.map { it.texts }) {
+            assertTrue(texts.strings.getValue("welcome_title").contains(name))
+            val stale = texts.strings.filterValues { previous.containsMatchIn(it) }
+            assertTrue("Stale product name in ${stale.keys}", stale.isEmpty())
+        }
+    }
+
+    @Test
     fun everyStringHasBothLanguages() {
         assertEquals(en.strings.keys - fixed, zh.strings.keys)
         assertEquals(en.plurals.keys, zh.plurals.keys)
@@ -101,9 +117,9 @@ class StringResourcesTest {
     @Test
     fun otherLanguagesHaveNoChineseLeftOver() {
         val cjk = Regex("[\\u4e00-\\u9fff]")
-        // 维吾尔语面向国内用户:要照着屏幕找的中文名字(小红书、群名、小爱通话)保留原文
+        // 维吾尔语面向国内用户:要照着屏幕找的中文名字(小爱通话)保留原文
         val uyghurLiterals = setOf(
-            "chat_example_follow", "chat_example_follow_title", "chat_example_follow_blurb", "chat_example_group_summary",
+
             "calls_audio_conflict_hint_xiaomi",
         )
         for (o in others.filter { it.folder != "values-ja" }) {

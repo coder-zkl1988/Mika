@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_login">كارخانا ھېساباتىغا كىرىش</string>
+    <string name="harness_scope">تور كۆرگۈچتىن كىرىپ كارخانا مودېلىنى ئىشلىتىڭ. يېڭى سۆھبەتنىڭ ئۇچۇرلىرى ۋە ھەر بىرى 200 MB غىچە بولغان ئەسلى قوشۇمچە ھۆججەتلەر ماسقەدەملىنىدۇ. كونىلىرىنى بىرلەپ تاللاڭ.</string>
+    <string name="harness_server">كارخانا مۇلازىمىتېرى</string>
+    <string name="harness_models">كارخانا مودېللىرى</string>
+    <string name="harness_no_models">بۇ ھېساباتقا مودېل بېرىلمىگەن.</string>
+    <string name="harness_vision">رەسىم</string>
+    <string name="harness_no_tools">قورال يوق</string>
+    <string name="harness_address_error">يولسىز HTTPS ئادرېسى كىرگۈزۈڭ.</string>
+    <string name="harness_version_error">بۇ مۇلازىمىتېر كارخانا كىرىشىنى قوللىمايدۇ.</string>
+    <string name="harness_denied">كىرەلمىدىڭىز. قايتا سىناڭ.</string>
+    <string name="harness_storage">ھېسابات ئۇچۇرى ساقلانمىدى.</string>
+    <string name="harness_unavailable">تورنى تەكشۈرۈپ قايتا سىناڭ.</string>
+    <string name="harness_logout_notice">كارخانا مودېلى ۋە ماسقەدەم خاتىرىسى يوشۇرۇلىدۇ. يەرلىك سۆھبەتلەر ساقلىنىدۇ.</string>
+    <string name="harness_logout_unconfirmed">بۇ تېلېفوندىن چىقتىڭىز. مۇلازىمېتىردىن چىققانلىقىڭىز جەزملەشتۈرۈلمىدى.</string>
+</resources>

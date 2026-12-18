@@ -2,7 +2,7 @@ package com.wangzan101.mika.voice.ondevice
 
 import android.content.Context
 import android.net.ConnectivityManager
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.about.ApkIntegrity
 import com.wangzan101.mika.about.MirrorSettings
 import com.wangzan101.mika.about.UpdateMirrors
@@ -73,10 +73,12 @@ class VoicePackInstaller(
         val settings = mirrors()
         val release = catalog.releaseUrl(entry, file)
         val upstream = catalog.upstreamUrl(entry, file)
-        val candidates = UpdateMirrors.candidates(release, settings).map { it to release } + (upstream to upstream)
+        val candidates = release?.let { base ->
+            UpdateMirrors.candidates(base, settings).map { it to base }
+        }.orEmpty() + (upstream to upstream)
         return candidates.filter { (url, official) ->
             try {
-                DownloadUrls.requireTrusted(url, official, settings.mirrors, null)
+                DownloadUrls.requireTrusted(url, official, settings.mirrors, null, catalog.release)
                 true
             } catch (_: IllegalArgumentException) {
                 false
@@ -210,7 +212,7 @@ class VoicePackInstaller(
 
         private fun create(context: Context): VoicePackInstaller {
             val env = VoiceModelEnvironment.get(context)
-            val app = context as MikaApp
+            val app = context as IYoungApp
             val connectivity = context.getSystemService(ConnectivityManager::class.java)
             return VoicePackInstaller(
                 catalog = env.voicePackCatalog!!(),

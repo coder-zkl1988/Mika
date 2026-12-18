@@ -18,7 +18,7 @@ import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.Vendors
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,7 +33,7 @@ class VendorKeyFormTest {
     private fun show(presets: List<String> = zhipu.presets, vendor: com.wangzan101.mika.settings.Vendor? = zhipu) {
         val actions = ModelSetupActions(selectPreset = { l -> ui = ui.copy(form = AddForm.of(AddForm.presetFor(l))) })
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     VendorKeyForm(ui, actions, presets, vendor, VendorFormActions(
                         useCustomUrl = { ui = ui.copy(form = ui.form.copy(customUrl = true)) }, testAndSave = {}, done = {},

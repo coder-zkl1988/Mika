@@ -4,7 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.core.agent.FailKind
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.remote.RemoteSteer
@@ -28,7 +28,7 @@ import java.util.concurrent.Executors
 @RunWith(AndroidJUnit4::class)
 class RemoteTaskRecoveryDeviceTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
-    private val app get() = ApplicationProvider.getApplicationContext<MikaApp>()
+    private val app get() = ApplicationProvider.getApplicationContext<IYoungApp>()
 
     @Test fun rebootMigratesReceiptsOwnedByThePreviouslySavedUsbToken() {
         val name = "receipts-usb-" + UUID.randomUUID()
@@ -56,7 +56,7 @@ class RemoteTaskRecoveryDeviceTest {
     @Test fun versionOneReceiptsUpgradeWithoutLosingResultsOrSingleUseFileRequests() {
         val name = "receipts-migration-" + UUID.randomUUID()
         val now = System.currentTimeMillis()
-        val item = com.wangzan101.mika.cap.sandbox.SharedFile("result.csv", 3, "Downloads/Mika", "content://exports/7")
+        val item = com.wangzan101.mika.cap.sandbox.SharedFile("result.csv", 3, "Downloads/iYoung", "content://exports/7")
         val task = RemoteTask("files", "mcp-files", "original goal", now, null)
         try {
             app.openOrCreateDatabase(name, 0, null).use { db ->

@@ -29,16 +29,16 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.openInSystemBrowser
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 
 /** 设置 › MCP 服务器 › 服务管理:查看真实工具、启停、重新测试、重新授权、替换凭据、删除。 */
@@ -60,7 +60,7 @@ fun McpServerManageScreen(
     val current = servers.firstOrNull { it.id == config.id } ?: config
     val state = health[current.id]
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
 
     var showTools by remember(current.id) { mutableStateOf(false) }
     var replacing by remember(current.id) { mutableStateOf(false) }
@@ -125,7 +125,7 @@ fun McpServerManageScreen(
                 tone = statusTone,
                 brandTile = brandTile,
             ) {
-                MikaSwitch(current.enabled, { on -> store.setEnabled(current.id, on) })
+                IYoungSwitch(current.enabled, { on -> store.setEnabled(current.id, on) })
             }
         }
 
@@ -146,7 +146,7 @@ fun McpServerManageScreen(
 
         GroupCard {
             ListRow(
-                MikaIcons.Refresh,
+                IYoungIcons.Refresh,
                 stringResource(R.string.mcp_manage_test),
                 first = true,
                 onClick = if (busy) null else ::runTest,
@@ -155,7 +155,7 @@ fun McpServerManageScreen(
             }
             if (isOAuth) {
                 ListRow(
-                    MikaIcons.Key,
+                    IYoungIcons.Key,
                     stringResource(R.string.mcp_manage_reauthorize),
                     onClick = if (busy) null else ({
                         signingIn = true
@@ -187,14 +187,14 @@ fun McpServerManageScreen(
             }
             if (hasCredentials) {
                 ListRow(
-                    MikaIcons.Key,
+                    IYoungIcons.Key,
                     stringResource(R.string.mcp_manage_replace),
                     onClick = if (busy) null else ({ replacing = true }),
                 ) { RowChevron() }
             }
             if (!isPreset) {
                 ListRow(
-                    MikaIcons.Edit,
+                    IYoungIcons.Edit,
                     stringResource(R.string.mcp_manage_edit),
                     onClick = if (busy) null else onEdit,
                 ) { RowChevron() }
@@ -208,7 +208,7 @@ fun McpServerManageScreen(
         GroupCard {
             if (hasSavedToken) {
                 ListRow(
-                    MikaIcons.Close,
+                    IYoungIcons.Close,
                     stringResource(R.string.mcp_manage_clear_token),
                     titleColor = c.bad,
                     tone = TileTone.Bad,
@@ -218,7 +218,7 @@ fun McpServerManageScreen(
                 )
             }
             ListRow(
-                MikaIcons.Trash,
+                IYoungIcons.Trash,
                 stringResource(R.string.mcp_servers_delete),
                 titleColor = c.bad,
                 tone = TileTone.Bad,
@@ -232,7 +232,7 @@ fun McpServerManageScreen(
         var secretValues by remember(current.id) { mutableStateOf(secretFields.associate { it.id to "" }) }
         var token by remember(current.id) { mutableStateOf("") }
         val hasInput = mcpReplaceCredentialCanSave(secretFields.size, secretValues, token)
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { replacing = false },
             title = { Text(stringResource(R.string.mcp_manage_replace)) },
             text = {
@@ -263,7 +263,7 @@ fun McpServerManageScreen(
                         }
                         Text(
                             stringResource(mcpReplaceCredentialHintRes(secretFields.size)),
-                            style = MikaType.Hint,
+                            style = IYoungType.Hint,
                             color = c.ink3,
                         )
                     }
@@ -293,7 +293,7 @@ fun McpServerManageScreen(
     }
 
     if (confirmingClearToken && hasSavedToken) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmingClearToken = false },
             title = { Text(stringResource(R.string.mcp_clear_token_title)) },
             text = { Text(stringResource(R.string.mcp_clear_token_body)) },

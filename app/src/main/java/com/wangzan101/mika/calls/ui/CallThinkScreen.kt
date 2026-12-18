@@ -49,9 +49,9 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
@@ -59,9 +59,9 @@ import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.model.ThinkModel
 import com.wangzan101.mika.voice.model.VoiceModelEnvironment
 import com.wangzan101.mika.voice.model.VoiceSelections
@@ -96,7 +96,7 @@ fun CallThinkScreen(
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
     val s = snapshot.selections
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val scope = rememberCoroutineScope()
 
     var pickerMode by remember { mutableStateOf<PickerMode?>(null) }
@@ -130,7 +130,7 @@ fun CallThinkScreen(
         Text(
             stringResource(R.string.call_think_lead),
             Modifier.padding(top = 4.dp, bottom = 8.dp),
-            style = MikaType.Body,
+            style = IYoungType.Body,
             color = c.ink2,
         )
 
@@ -169,7 +169,7 @@ fun CallThinkScreen(
                 GroupLabel(stringResource(R.string.call_think_own_primary))
                 GroupCard {
                     ListRow(
-                        MikaIcons.Spark,
+                        IYoungIcons.Spark,
                         ownCfg?.model ?: stringResource(R.string.call_think_pick_model),
                         subtitle = ownCfg?.let { store.provider(it.providerId)?.let { p -> ModelsCopy.providerName(p) } },
                         first = true,
@@ -195,7 +195,7 @@ fun CallThinkScreen(
                     }
                     if (ownCfg != null && ownBackups.size < VoiceSelections.MAX_THINK_FALLBACKS) {
                         ListRow(
-                            MikaIcons.Plus,
+                            IYoungIcons.Plus,
                             stringResource(R.string.call_think_add_backup),
                             first = ownBackups.isEmpty(),
                             titleColor = c.ink,
@@ -216,20 +216,20 @@ fun CallThinkScreen(
                 stringResource(R.string.call_think_use_fallback_empty)
             }
             ListRow(
-                MikaIcons.Shield,
+                IYoungIcons.Shield,
                 stringResource(R.string.call_think_use_fallback),
                 subtitle = backupSummary,
                 first = true,
                 modifier = Modifier.testTag("call-think-use-fallback"),
             ) {
-                MikaSwitch(s.thinkUseFallbackChain, {
+                IYoungSwitch(s.thinkUseFallbackChain, {
                     catalog.setThinkUseFallbackChain(it)
                     testStatus = TestStatus.Idle
                 })
             }
             if (s.think != ThinkModel.Own) {
                 ListRow(
-                    MikaIcons.Spark,
+                    IYoungIcons.Spark,
                     stringResource(R.string.call_think_manage_models),
                     onClick = onOpenModels,
                     modifier = Modifier.testTag("call-think-manage-models"),
@@ -241,7 +241,7 @@ fun CallThinkScreen(
         GroupCard {
             val isRunning = testStatus is TestStatus.Running
             ListRow(
-                MikaIcons.Check,
+                IYoungIcons.Check,
                 stringResource(R.string.call_think_test),
                 subtitle = when (val st = testStatus) {
                     TestStatus.Idle -> null
@@ -256,10 +256,10 @@ fun CallThinkScreen(
                     else -> TileTone.Neutral
                 },
             ) {
-                MikaButton(
+                IYoungButton(
                     stringResource(if (isRunning) R.string.call_think_testing else R.string.call_think_test),
                     onClick = {
-                        if (isRunning) return@MikaButton
+                        if (isRunning) return@IYoungButton
                         testStatus = TestStatus.Running
                         scope.launch {
                             val start = System.currentTimeMillis()
@@ -392,7 +392,7 @@ private fun ThinkModelPickerDialog(
         }
     }
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.call_think_pick_model)) },
         text = {
@@ -409,8 +409,8 @@ private fun ThinkModelPickerDialog(
                             if (providers.isEmpty()) R.string.call_think_no_providers
                             else R.string.call_think_no_matching_models,
                         ),
-                        style = MikaType.Body,
-                        color = MikaTheme.colors.ink3,
+                        style = IYoungType.Body,
+                        color = IYoungTheme.colors.ink3,
                         modifier = Modifier.padding(vertical = 12.dp),
                     )
                 } else {

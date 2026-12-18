@@ -42,7 +42,7 @@ class SelfConfigImplTest {
         assertNotNull(s.set("operating_pace", "turbo"))
         assertNotNull(s.set("appearance", "sepia"))
         assertNotNull(s.set("accent_color", "green"))
-        // 屏幕常亮、App 静音由 Mika 定,不在可改的设置里
+        // 屏幕常亮、App 静音由 iYoung 定,不在可改的设置里
         assertEquals("there is no such setting", s.set("mute_apps", "off"))
         assertEquals("there is no such setting", s.set("keep_screen_on", "off"))
         assertEquals("there is no such setting", s.set("api_key", "sk-123"))

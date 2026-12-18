@@ -18,7 +18,7 @@ import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.connect
 import com.wangzan101.mika.settings.ensureConfig
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.KeyGenerator
 import org.junit.Assert.assertTrue
@@ -54,7 +54,7 @@ class ConversationUsageContentDeviceTest {
 
     private fun show(store: ProviderStore?) {
         compose.setContent {
-            MikaTheme(dark = false) {
+            IYoungTheme(dark = false) {
                 ConversationUsageContent(null, onDismiss = { dismissed.set(true) }, onOpenUsage = { opened.set(true) }, store = store)
             }
         }
@@ -84,7 +84,7 @@ class ConversationUsageContentDeviceTest {
         val ownConfig = s.oneModel("本对话服务商", "own", "m-y").second
         val override = mutableStateOf<ModelChoice?>(null)
         compose.setContent {
-            MikaTheme(dark = false) {
+            IYoungTheme(dark = false) {
                 ConversationUsageContent(null, onDismiss = {}, onOpenUsage = {}, store = s, mainOverride = override.value)
             }
         }

@@ -26,7 +26,7 @@ private const val INDEX_MIN_DESCRIPTION = 60
 /**
  * 任务开始时的索引(开局上下文里写一次,中途不改):
  * App/站点知识按任务文字检索,沿用原来的取法(与技能一起取前 3 条,只留知识);
- * 技能不挑,按预算列出——内置在前、Mika 自己的个人技能其次、插件技能、导入的技能最后,各按名字排,每份一行(id、显示名、描述),
+ * 技能不挑,按预算列出——内置在前、iYoung 自己的个人技能其次、插件技能、导入的技能最后,各按名字排,每份一行(id、显示名、描述),
  * 用不用、用哪份由模型按描述判断,要用时自己用 skill_read 读全文。
  * 预算([budget])只管这第一层:描述先截到 [INDEX_DESCRIPTION_CHARS] 字;超了再按比例截短;还超就按上面的次序留,
  * 末尾写一句还有几份没列、用 skill_search 找。原文标了只能手动调用的导入技能不进索引。
@@ -50,7 +50,7 @@ internal object GuideRecommender {
     fun budget(contextTokens: Int?): Int =
         contextTokens?.takeIf { it > 0 }?.let { (it * 0.02 * 3).toInt().coerceAtLeast(4000) } ?: INDEX_DEFAULT_BUDGET
 
-    /** 内置 > Mika 自己的个人技能 > 插件技能 > 导入的技能。 */
+    /** 内置 > iYoung 自己的个人技能 > 插件技能 > 导入的技能。 */
     private fun rank(info: GuideInfo): Int = when {
         info.kind == KnowledgeIndex.SKILL -> 0
         info.kind == PERSONAL_KIND && !info.imported -> 1

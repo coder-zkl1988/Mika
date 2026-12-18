@@ -26,7 +26,7 @@ class TailscaleNodeTest {
         while (!check()) { check(System.currentTimeMillis() < until) { "timed out waiting for $what" }; Thread.sleep(20) }
     }
 
-    /** 假的子进程:记下环境和收到的行,按 stdin 上的命令报状态,并替 Mika 打一个回环请求。 */
+    /** 假的子进程:记下环境和收到的行,按 stdin 上的命令报状态,并替 iYoung 打一个回环请求。 */
     private fun fakeBinary(log: File): File = tmp.newFile("fake.sh").apply {
         writeText("""
             #!/bin/sh

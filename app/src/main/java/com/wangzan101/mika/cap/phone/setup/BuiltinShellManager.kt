@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -71,7 +71,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** 已 root 的手机上「用 root 启动手机助手」「允许 Mika 执行 root 命令」两个开关;变了就让看门狗按新的情况再试。 */
+    /** 已 root 的手机上「用 root 启动手机助手」「允许 iYoung 执行 root 命令」两个开关;变了就让看门狗按新的情况再试。 */
     val root = RootControl(app, scope) { engine.rootChanged() }
 
     /** Shizuku 官方 API 通道:检查安装/运行/授权并绑定 UserService。 */
@@ -245,7 +245,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
                     bound.startShellHelper(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app), hub.issueLaunchNonce())
                 }.getOrDefault(false)
                 if (!started) {
-                    MikaLog.w(TAG, "shizuku runs as root and could not start a shell helper; keeping the root one")
+                    IYoungLog.w(TAG, "shizuku runs as root and could not start a shell helper; keeping the root one")
                     launchStage("shizuku_root_shell_start_failed")
                     return
                 }
@@ -255,11 +255,11 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
                     shizuku.stopHelper()
                     return
                 }
-                MikaLog.w(TAG, "shell helper from shizuku root did not hand off (attempt ${attempt + 1})")
+                IYoungLog.w(TAG, "shell helper from shizuku root did not hand off (attempt ${attempt + 1})")
             }
             // 两次都没交接到:诊断能看出是起不来还是交接超时,通话音讯页也能据此提示改用无线调试
             launchStage("shizuku_root_shell_handoff_timeout")
-            MikaLog.w(TAG, "shell helper from shizuku root did not hand off; keeping the root one")
+            IYoungLog.w(TAG, "shell helper from shizuku root did not hand off; keeping the root one")
         }
 
         /**
@@ -350,7 +350,7 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
 
         /** 拿到一条到 adbd 的连接后起助手:无线调试和本机 adb tcpip 端口共用。 */
         private suspend fun launchOver(open: suspend () -> AdbConnection) {
-            // 助手每次交接前都核对 Mika 的签名
+            // 助手每次交接前都核对 iYoung 的签名
             val command = HelperHandoff.command(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app))
             launchStage("adb_connecting")
             val connection = open()
@@ -417,8 +417,8 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         private const val PREFS = "builtin_shell"
         private const val SHIZUKU_COMMAND_WAIT_MS = 5_000L
         /** 和配对其余几处(PairingCoordinator、PairingCodeReader)用同一个,按它一条命令就能看完配对经过。 */
-        private const val PAIRING_TAG = "MikaPairing"
-        private const val TAG = "MikaBuiltinShell"
+        private const val PAIRING_TAG = "IYoungPairing"
+        private const val TAG = "IYoungBuiltinShell"
         /** 安卓原版 adbd 把无线调试的连接端口写在这个系统属性里;读不到时靠缓存、mDNS、扫本机端口和用户填的端口。 */
         private const val TLS_PORT_PROPERTY = "service.adb.tls.port"
         private const val LOCALHOST = AdbConnectPort.LOCALHOST

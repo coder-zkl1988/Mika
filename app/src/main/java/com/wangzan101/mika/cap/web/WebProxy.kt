@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -30,7 +30,7 @@ object WebProxy {
         SocksWithCredentials,
     }
 
-    private const val TAG = "MikaWebProxy"
+    private const val TAG = "IYoungWebProxy"
     @Volatile private var overridden = false
 
     /** 按此刻的设置决定浏览器怎么连(纯函数,便于测试)。 */
@@ -62,7 +62,7 @@ object WebProxy {
         val address = NetProxy.shared.current()
         if (address == null && !overridden) return
         Handler(Looper.getMainLooper()).post {
-            runCatching { applyNow(address) }.onFailure { MikaLog.w(TAG, "proxy override failed: ${it.javaClass.simpleName}") }
+            runCatching { applyNow(address) }.onFailure { IYoungLog.w(TAG, "proxy override failed: ${it.javaClass.simpleName}") }
         }
     }
 

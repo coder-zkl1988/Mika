@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.device.shell.PermissionCommands
@@ -19,7 +19,7 @@ import com.wangzan101.mika.settings.ui.SettingsFocusKey
 import com.wangzan101.mika.task.TriggerRuntime
 
 /**
- * 设置 › 权限 一页列的系统权限:Mika 一直要开着的那一类(用到时才问的麦克风、相机、相册、位置、安装更新不在这里)。
+ * 设置 › 权限 一页列的系统权限:iYoung 一直要开着的那一类(用到时才问的麦克风、相机、相册、位置、安装更新不在这里)。
  * 功能页不再各放一行权限,缺了只出一句提示,点了跳到这一页对应那一行([focusKey])。
  */
 enum class SystemPermission(val focusKey: String) {
@@ -31,7 +31,7 @@ enum class SystemPermission(val focusKey: String) {
     Phone(SettingsFocusKey.PERM_PHONE),
     Contacts(SettingsFocusKey.PERM_CONTACTS);
 
-    /** Mika 干活一直要用的;其余是某个功能打开时才要。 */
+    /** iYoung 干活一直要用的;其余是某个功能打开时才要。 */
     val always: Boolean get() = this in listOf(Accessibility, Notifications, Battery, ExactAlarm)
 }
 
@@ -51,7 +51,7 @@ object SystemPermissions {
     val CONTACTS = listOf(Manifest.permission.READ_CONTACTS)
 
     fun read(context: Context, status: SystemStatus): List<PermissionRow> {
-        val app = context.applicationContext as MikaApp
+        val app = context.applicationContext as IYoungApp
         val callsOn = app.calls.settings.state.value.enabled
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         return SystemPermission.entries.map { p ->
@@ -103,7 +103,7 @@ object SystemPermissions {
     private fun on(b: Boolean) = if (b) PermissionLevel.On else PermissionLevel.Off
 
     /**
-     * 内置助手连着时,由它以 shell 身份替 Mika 开:通知(pm grant)、电池(后台不受限、白名单)、精确闹钟(appops)、电话、通讯录。
+     * 内置助手连着时,由它以 shell 身份替 iYoung 开:通知(pm grant)、电池(后台不受限、白名单)、精确闹钟(appops)、电话、通讯录。
      * 无障碍、通知使用权各有自己的路子(设置首页的修复、读取通知的授权),不在这里。
      * 助手不在或命令没成返回 false,调用方退回系统的设置页或请求框。
      */

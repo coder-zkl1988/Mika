@@ -19,9 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ConversationCall
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /** 把 [marks] 画成列表里的几行;[highlightKey] 是从通话记录跳过来时要亮一下的那行。 */
 internal fun LazyListScope.callMarkRows(marks: List<CallMark>, highlightKey: String?, reduceMotion: Boolean) {
@@ -33,7 +33,7 @@ internal fun LazyListScope.callMarkRows(marks: List<CallMark>, highlightKey: Str
 /** 一行浅色小字,居中:听筒 + 「语音通话 · 9:41」/「通话结束 · 3:12」/「语音通话 · 0:05 · 没有说话」。 */
 @Composable
 private fun CallMarkLine(mark: CallMark, highlighted: Boolean, reduceMotion: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val call = mark.call
     val duration = ChatCopy.clock(call.durationMs ?: 0L)
@@ -50,8 +50,8 @@ private fun CallMarkLine(mark: CallMark, highlighted: Boolean, reduceMotion: Boo
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(MikaIcons.Wave, null, Modifier.size(13.dp), tint = c.ink3)
-            Text(text, style = MikaType.Hint, color = c.ink3, maxLines = 1)
+            Icon(IYoungIcons.Wave, null, Modifier.size(13.dp), tint = c.ink3)
+            Text(text, style = IYoungType.Hint, color = c.ink3, maxLines = 1)
         }
     }
 }

@@ -38,7 +38,7 @@ import androidx.compose.ui.graphics.Color
 import com.wangzan101.mika.settings.McpHealth
 import com.wangzan101.mika.settings.McpServerConfig
 import com.wangzan101.mika.ui.components.GroupLabel
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.core.cap.mcp.McpCatalog
 import com.wangzan101.mika.core.cap.mcp.McpPreset
@@ -54,10 +54,10 @@ import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.SelectChip
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 目录的粗分类:25 个细分 key 归并成约 10 个粗类,stdio(在本机运行)单独一类。
@@ -95,17 +95,17 @@ internal object McpCategory {
         if (preset.transport == "stdio") LOCAL else (fineToCoarse[preset.category] ?: PROD)
 
     fun icon(category: String): ImageVector = when (category) {
-        AI -> MikaIcons.Spark
-        DATA -> MikaIcons.Chart
-        DEV -> MikaIcons.Code
-        COMM -> MikaIcons.Chats
-        PROD -> MikaIcons.ListChecks
-        DESIGN -> MikaIcons.Photo
-        CLOUD -> MikaIcons.Globe
-        WEB -> MikaIcons.Search
-        MAPS -> MikaIcons.Route
-        LOCAL -> MikaIcons.Terminal
-        else -> MikaIcons.Link
+        AI -> IYoungIcons.Spark
+        DATA -> IYoungIcons.Chart
+        DEV -> IYoungIcons.Code
+        COMM -> IYoungIcons.Chats
+        PROD -> IYoungIcons.ListChecks
+        DESIGN -> IYoungIcons.Photo
+        CLOUD -> IYoungIcons.Globe
+        WEB -> IYoungIcons.Search
+        MAPS -> IYoungIcons.Route
+        LOCAL -> IYoungIcons.Terminal
+        else -> IYoungIcons.Link
     }
 
     fun labelRes(category: String): Int = when (category) {
@@ -144,7 +144,7 @@ fun McpServerListScreen(
     val logos = remember(context) { McpLogos.load(context) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf(McpCategory.ALL) }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val addedPresetIds = servers.mapNotNull { it.presetId }.toSet()
 
     val availableCategories = remember(catalog) {
@@ -164,7 +164,7 @@ fun McpServerListScreen(
     KeyboardDismissArea {
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
-                TopBar(stringResource(R.string.mcp_servers_title), MikaIcons.Back, onBack, stringResource(R.string.back))
+                TopBar(stringResource(R.string.mcp_servers_title), IYoungIcons.Back, onBack, stringResource(R.string.back))
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
@@ -173,7 +173,7 @@ fun McpServerListScreen(
                     item(key = "custom") {
                         GroupCard {
                             ListRow(
-                                MikaIcons.Link,
+                                IYoungIcons.Link,
                                 stringResource(R.string.mcp_catalog_custom),
                                 first = true,
                                 titleColor = c.ink,
@@ -212,7 +212,7 @@ fun McpServerListScreen(
                                         titleMaxLines = 1,
                                         modifier = Modifier.testTag("mcp-server-${server.id}"),
                                     ) {
-                                        MikaSwitch(server.enabled, { on -> onToggle(server, on) })
+                                        IYoungSwitch(server.enabled, { on -> onToggle(server, on) })
                                         RowChevron()
                                     }
                                 }
@@ -240,14 +240,14 @@ fun McpServerListScreen(
                             ) {
                                 Text(
                                     stringResource(R.string.mcp_catalog_no_results),
-                                    style = MikaType.Body,
+                                    style = IYoungType.Body,
                                     color = c.ink3,
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
                                     stringResource(R.string.mcp_catalog_no_results_sub),
                                     Modifier.padding(top = 6.dp),
-                                    style = MikaType.Hint,
+                                    style = IYoungType.Hint,
                                     color = c.ink3,
                                     textAlign = TextAlign.Center,
                                 )
@@ -311,7 +311,7 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
 /** 一张卡拆成懒加载的行时,每行的圆角:首行上圆、末行下圆。 */
 @Composable
 private fun rowShape(i: Int, n: Int): RoundedCornerShape {
-    val r = if (LocalPlainList.current) 22.dp else MikaRadius.Card
+    val r = if (LocalPlainList.current) 22.dp else IYoungRadius.Card
     return RoundedCornerShape(
         topStart = if (i == 0) r else 0.dp,
         topEnd = if (i == 0) r else 0.dp,

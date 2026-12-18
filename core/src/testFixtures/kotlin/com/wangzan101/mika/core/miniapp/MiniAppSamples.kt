@@ -34,7 +34,7 @@ object MiniAppSamples {
     val LEDGER_JSON: String = manifest(ledger)
     val LEDGER_HTML: String = ui(ledger)
 
-    /** 价格盯梢（设计稿 §17 第 2 个）：记要盯的商品，定时派 Mika 去看现价写进库，界面画价格走势。 */
+    /** 价格盯梢（设计稿 §17 第 2 个）：记要盯的商品，定时派 iYoung 去看现价写进库，界面画价格走势。 */
     val PRICE_WATCH_JSON: String = manifest(priceWatch)
     val PRICE_WATCH_HTML: String = ui(priceWatch)
 

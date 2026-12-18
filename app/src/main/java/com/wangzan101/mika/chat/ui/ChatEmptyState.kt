@@ -1,5 +1,17 @@
 package com.wangzan101.mika.chat.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.wangzan101.mika.ui.components.WandouHomeMark
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -23,7 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,17 +52,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.settings.RecommendedTask
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalTime
 
-/**
- * 空对话:顶栏和输入框之间上下左右居中,两行问候(按时段的「早上好」和「想让 Mika 做什么？」),下面三条示例。
- * 示例是细线框胶囊、灰色线条小图标,整页没有彩色;推广排前面,点过的以后让给案例库。
- * 键盘弹起时示例收起,输入框上方只剩问候。点示例把提示词填进输入框。
- */
+/** 空对话采用 Harness 标志与三条可编辑的任务示例。键盘展开后收起示例。 */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EmptyState(
@@ -62,7 +69,7 @@ internal fun EmptyState(
     fieldFocused: Boolean = false,
     onPick: (RecommendedTask) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val hour = remember(conversation) { LocalTime.now().hour }
     // 每次打开一个空对话换一组
@@ -74,19 +81,19 @@ internal fun EmptyState(
     val keyboardStaying = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
     val typing = fieldFocused && keyboardStaying
     Column(
-        modifier.fillMaxSize().padding(horizontal = 24.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(ChatCopy.greeting(hour), style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
-        Text(ChatCopy.EMPTY_PROMPT, style = EmptyGreeting, color = c.ink, textAlign = TextAlign.Center)
+        if (!typing) WandouHomeMark(112.dp, reduceMotion || IYoungTheme.reduceMotion, Modifier.padding(bottom = 18.dp))
+        HomeGreeting(hour)
         AnimatedVisibility(
             visible = !typing && ideas.isNotEmpty(),
-            enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(240, easing = MikaMotion.Decelerate)) + expandVertically(tween(320, easing = MikaMotion.Decelerate)),
-            exit = if (reduceMotion) ExitTransition.None else fadeOut(tween(160)) + shrinkVertically(tween(320, easing = MikaMotion.Decelerate)),
+            enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(240, easing = IYoungMotion.Decelerate)) + expandVertically(tween(320, easing = IYoungMotion.Decelerate)),
+            exit = if (reduceMotion) ExitTransition.None else fadeOut(tween(160)) + shrinkVertically(tween(320, easing = IYoungMotion.Decelerate)),
         ) {
             Column(
-                Modifier.padding(top = 26.dp),
+                Modifier.widthIn(max = 340.dp).fillMaxWidth().padding(top = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -101,22 +108,38 @@ internal fun EmptyState(
     }
 }
 
-/** 一条示例:细线框胶囊,左边灰色线条小图标,一行放不下就省略。 */
+/** Fit the greeting and question on one line when possible. Allow wrapping for accessibility text sizes. */
+@Composable
+private fun HomeGreeting(hour: Int) {
+    val text = ChatCopy.homeGreeting(ChatCopy.greeting(hour), ChatCopy.EMPTY_PROMPT, LocalConfiguration.current.locales[0].language)
+    val measurer = rememberTextMeasurer()
+    val color = IYoungTheme.colors.ink
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val style = EmptyGreeting.copy(fontSize = 23.sp, lineHeight = 32.sp, letterSpacing = (-.3).sp)
+        val width = measurer.measure(text, style = style, softWrap = false).size.width.coerceAtLeast(1)
+        val scale = (constraints.maxWidth.toFloat() / width).coerceIn(.74f, 1f)
+        Text(text, Modifier.fillMaxWidth().testTag("empty-greeting"), color = color,
+            style = style.copy(fontSize = (23 * scale).sp, lineHeight = (32 * scale).sp), textAlign = TextAlign.Center)
+    }
+}
+
+/** 选择示例后只填写草稿，仍由用户决定是否发送。 */
 @Composable
 private fun IdeaChip(idea: Idea, onClick: () -> Unit) {
-    val c = MikaTheme.colors
-    val shape = RoundedCornerShape(19.dp)
+    val c = IYoungTheme.colors
+    val shape = IYoungShapes.Card
     Row(
-        Modifier.widthIn(max = 340.dp).heightIn(min = 38.dp).clip(shape)
-            .border(1.dp, c.hair, shape)
+        Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(shape).background(c.surface)
+            .border(0.75.dp, c.edge, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 12.dp, end = 15.dp, top = 8.dp, bottom = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
             .testTag("empty-idea"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(idea.icon, null, Modifier.size(16.dp), tint = c.ink3)
-        Spacer(Modifier.width(8.dp))
-        Text(idea.task.title, style = EmptyIdeaText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(idea.icon, null, Modifier.size(19.dp), tint = c.ink2)
+        Spacer(Modifier.width(12.dp))
+        Text(idea.task.title, Modifier.weight(1f), style = EmptyIdeaText, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Icon(IYoungIcons.Arrow, null, Modifier.padding(start = 8.dp).size(16.dp), tint = c.ink3)
     }
 }
 

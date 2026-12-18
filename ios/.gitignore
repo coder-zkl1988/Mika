@@ -1,0 +1,7 @@
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+.build/
+*.ipa
+build/

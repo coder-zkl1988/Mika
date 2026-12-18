@@ -4,7 +4,7 @@ import com.wangzan101.mika.core.prompt.PersonaPrompt
 import com.wangzan101.mika.core.prompt.Prompts
 
 /**
- * 前台用的人格,和后台任务同一套:[assistant] 是助理的称呼(默认 Mika),[layer] 是拼好的人格层
+ * 前台用的人格,和后台任务同一套:[assistant] 是助理的称呼(默认 iYoung),[layer] 是拼好的人格层
  * ([PersonaPrompt.layer],没选人格或全默认时为 null)。
  */
 data class DeskPersona(val assistant: String = PersonaPrompt.DEFAULT_NICKNAME, val layer: String? = null)
@@ -25,7 +25,7 @@ object DeskPrompt {
      * 提示词缓存不受影响。传空串(或不传)就不带这一段。
      *
      * [via] 是用户此刻经哪个别的 AI 在说(外部入口,如 Claude):角色说明后面多一段(`roles/front_desk_via.md`),
-     * 说明用户看不到卡片和进度条、回话要说全;在 Mika 里说时为 null。
+     * 说明用户看不到卡片和进度条、回话要说全;在 iYoung 里说时为 null。
      *
      * 写成文字时([spoken] 为假)多一段 `roles/front_desk_text.md`:一轮只留最后开口那一步的话(见 ReplyContext.nextRound),
      * 前台得知道看到工具结果后再开口就要说全。朗读时说出口的都已经听到了,没有这一段。
@@ -44,7 +44,7 @@ object DeskPrompt {
         return if (spoken) LlmBrain.SPOKEN_STYLE + "\n\n" + body else body
     }
 
-    /** 别的 AI 的名字进提示词前和称呼一样清洗;洗完什么都不剩时叫它 another assistant(不能落成默认的 Mika)。 */
+    /** 别的 AI 的名字进提示词前和称呼一样清洗;洗完什么都不剩时叫它 another assistant(不能落成默认的 iYoung)。 */
     private fun client(raw: String): String =
         if (raw.any(Char::isLetterOrDigit)) PersonaPrompt.nickname(raw) else "another assistant"
 

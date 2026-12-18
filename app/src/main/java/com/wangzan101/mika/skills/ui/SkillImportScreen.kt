@@ -40,14 +40,14 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungTextField
 import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.SubPage
 import com.wangzan101.mika.ui.components.keepsKeyboard
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -151,14 +151,14 @@ internal fun SkillImportScreen(
                             c.warnings.takeIf { it.isNotEmpty() }?.joinToString(" · ", transform = ::warningLabel),
                         ).joinToString(" · ").ifEmpty { null }
                         ListRow(null, c.display, c.meta.description.take(160).ifEmpty { null }, first = i == 0, detail = notes,
-                            detailColor = if (c.blocked != null || "sensitive" in c.warnings) MikaTheme.colors.warn else MikaTheme.colors.ink3,
+                            detailColor = if (c.blocked != null || "sensitive" in c.warnings) IYoungTheme.colors.warn else IYoungTheme.colors.ink3,
                             onClick = { previewing = c }, modifier = Modifier.testTag("import-candidate")) {
                             Checkbox(c.name in selected, { on -> selected = if (on) selected + c.name else selected - c.name }, enabled = c.blocked == null)
                         }
                     }
                 }
                 RowActions(Modifier.padding(top = 12.dp)) {
-                    MikaButton(stringResource(R.string.skill_import_add_selected, selected.size),
+                    IYoungButton(stringResource(R.string.skill_import_add_selected, selected.size),
                         { add(l.candidates.filter { it.name in selected }) }, enabled = selected.isNotEmpty())
                 }
             }
@@ -166,21 +166,21 @@ internal fun SkillImportScreen(
                 if (autoSource == null) {
                     KeyboardDismissArea {
                         Column {
-                            Text(stringResource(R.string.skill_import_hint), Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3)
-                            MikaTextField(input, { input = it; error = null },
+                            Text(stringResource(R.string.skill_import_hint), Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = IYoungType.Hint, color = IYoungTheme.colors.ink3)
+                            IYoungTextField(input, { input = it; error = null },
                                 Modifier.fillMaxWidth().heightIn(min = 160.dp).keepsKeyboard().testTag("skill-import"))
                         }
                     }
                     RowActions(Modifier.padding(top = 12.dp)) {
-                        MikaButton(stringResource(R.string.skill_import_read), { run { flow.load(input) } }, enabled = input.isNotBlank() && !loading, size = ButtonSize.Small)
-                        MikaButton(stringResource(R.string.skill_import_pick_file), { pickFile.launch(arrayOf("*/*")) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
-                        MikaButton(stringResource(R.string.skill_import_pick_folder), { pickFolder.launch(null) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
+                        IYoungButton(stringResource(R.string.skill_import_read), { run { flow.load(input) } }, enabled = input.isNotBlank() && !loading, size = ButtonSize.Small)
+                        IYoungButton(stringResource(R.string.skill_import_pick_file), { pickFile.launch(arrayOf("*/*")) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
+                        IYoungButton(stringResource(R.string.skill_import_pick_folder), { pickFolder.launch(null) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
                     }
                 }
                 if (loading) LoadingNote()
                 error?.let { e ->
-                    Text(e, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = MikaType.Hint, color = MikaTheme.colors.bad)
-                    if (autoSource != null) RowActions { MikaButton(stringResource(R.string.retry), { run { flow.load(autoSource, autoKind) } }) }
+                    Text(e, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = IYoungType.Hint, color = IYoungTheme.colors.bad)
+                    if (autoSource != null) RowActions { IYoungButton(stringResource(R.string.retry), { run { flow.load(autoSource, autoKind) } }) }
                 }
             }
         }
@@ -192,7 +192,7 @@ internal fun SkillImportScreen(
 private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandidate, onAdd: () -> Unit, onRewrite: () -> Unit, onCancel: () -> Unit) {
     val installs = remember(c) { flow.installs(c) }
     GroupCard {
-        if (c.meta.description.isNotBlank()) Text(c.meta.description, Modifier.padding(16.dp), style = MikaType.Caption, color = MikaTheme.colors.ink2)
+        if (c.meta.description.isNotBlank()) Text(c.meta.description, Modifier.padding(16.dp), style = IYoungType.Caption, color = IYoungTheme.colors.ink2)
         ListRow(null, stringResource(R.string.skill_import_source), origin.copy(path = c.path).label(), first = c.meta.description.isBlank())
         c.meta.license?.let { ListRow(null, stringResource(R.string.skill_import_license), it.take(200)) }
         c.meta.compatibility?.let { ListRow(null, stringResource(R.string.skill_import_requires), it.take(300)) }
@@ -202,21 +202,21 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
         if (c.mcp.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_mcp), c.mcp.joinToString(", "))
         if (c.fixes.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_fixes), c.fixes.joinToString("\n", transform = ::fixLabel))
         if (c.warnings.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_warnings), c.warnings.joinToString("\n", transform = ::warningLabel),
-            detailColor = MikaTheme.colors.warn)
-        c.blocked?.let { ListRow(null, stringResource(R.string.skill_import_blocked), blockedLabel(it), titleColor = MikaTheme.colors.bad) }
+            detailColor = IYoungTheme.colors.warn)
+        c.blocked?.let { ListRow(null, stringResource(R.string.skill_import_blocked), blockedLabel(it), titleColor = IYoungTheme.colors.bad) }
     }
     // 按钮放在正文前:长技能不用翻到底才能加入
     RowActions(Modifier.padding(top = 12.dp)) {
-        MikaButton(stringResource(R.string.skill_import_add), onAdd, enabled = c.blocked == null, size = ButtonSize.Small)
-        MikaButton(stringResource(R.string.skill_import_rewrite), onRewrite, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-        MikaButton(stringResource(R.string.cancel), onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        IYoungButton(stringResource(R.string.skill_import_add), onAdd, enabled = c.blocked == null, size = ButtonSize.Small)
+        IYoungButton(stringResource(R.string.skill_import_rewrite), onRewrite, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        IYoungButton(stringResource(R.string.cancel), onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
     }
     GroupCard(Modifier.padding(top = 12.dp)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { SkillReadingView(c.meta.body.ifBlank { c.markdown }) }
     }
 }
 
-/** 规则处理不了时的兜底:把原文交给对话,让 Mika 改写成自己的格式另存一份(原样那份不动)。 */
+/** 规则处理不了时的兜底:把原文交给对话,让 iYoung 改写成自己的格式另存一份(原样那份不动)。 */
 private fun rewrite(context: Context, c: ImportCandidate) {
     val text = tr(R.string.skill_rewrite_prompt, c.markdown.take(90_000))
     context.startActivity(Intent(Intent.ACTION_SEND).setClass(context, MainActivity::class.java)

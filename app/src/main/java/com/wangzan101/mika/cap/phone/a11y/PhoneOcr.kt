@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.graphics.Bitmap
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
@@ -86,23 +86,23 @@ internal object PhoneOcr {
                             succeeded.incrementAndGet()
                         }
                     } catch (e: Throwable) {
-                        MikaLog.w(TAG, "Arabic-script recognizer failed", e)
+                        IYoungLog.w(TAG, "Arabic-script recognizer failed", e)
                     }
                     finish(null)
                 }
             } catch (e: Exception) {
-                MikaLog.w(TAG, "Arabic-script recognizer failed", e)
+                IYoungLog.w(TAG, "Arabic-script recognizer failed", e)
                 finish(null)
             }
 
             for (recognizer in recognizers) try {
                 val task: Task<Text> = recognizer.process(image)
                 task.addOnCompleteListener { done ->
-                    if (!done.isSuccessful) MikaLog.w(TAG, "recognizer failed", done.exception)
+                    if (!done.isSuccessful) IYoungLog.w(TAG, "recognizer failed", done.exception)
                     finish(if (done.isSuccessful) done.result else null)
                 }
             } catch (e: Exception) {
-                MikaLog.w(TAG, "recognizer failed", e)
+                IYoungLog.w(TAG, "recognizer failed", e)
                 finish(null)
             }
         }

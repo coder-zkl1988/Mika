@@ -18,11 +18,11 @@ class SetupScreensTest {
 
     @Test fun waitsForTheUserToStartAfterAccessibilityIsOn() {
         assertEquals(SetupScreen.Ready, pick(a11yOn))
-        // 自动设置中途回到 Mika:同一屏接着点
+        // 自动设置中途回到 iYoung:同一屏接着点
         assertEquals(SetupScreen.Ready, pick(a11yOn.copy(accessibilityConfirmationPending = false, developerOptions = true)))
     }
 
-    @Test fun showsProgressWhileMikaTapsOrConnects() {
+    @Test fun showsProgressWhileIYoungTapsOrConnects() {
         assertEquals(SetupScreen.Running, pick(a11yOn.copy(accessibilityConfirmationPending = false), assisting = true))
         assertEquals(SetupScreen.Running, pick(a11yOn.copy(accessibilityConfirmationPending = false, developerOptions = true, wirelessDebugging = true, status = BuiltinShellStatus.Connecting)))
     }

@@ -1,8 +1,8 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.core.agent.SystemPrompt
 import com.wangzan101.mika.core.prompt.PersonaPrompt
@@ -68,16 +68,16 @@ internal suspend fun TaskRun.assembleRecord(a: RunAssembly): RunRecord {
     // 记录开不起来就不记,任务照跑
     val sink: RunSink = withContext(Dispatchers.IO) {
         runCatching {
-            val runs = (service.application as com.wangzan101.mika.MikaApp).runRecords.also { runRecords = it }
+            val runs = (service.application as com.wangzan101.mika.IYoungApp).runRecords.also { runRecords = it }
             runs.open(goal).also { opened ->
                 record = opened
                 runState._runId.value = opened.runId
                 service.rememberRecord(this@assembleRecord, opened.runId)
                 mcpExternalId?.let { ext ->
-                    (service.application as? com.wangzan101.mika.MikaApp)?.remoteTasks?.rememberRun(ext, opened.runId)
+                    (service.application as? com.wangzan101.mika.IYoungApp)?.remoteTasks?.rememberRun(ext, opened.runId)
                 }
             }
-        }.onFailure { MikaLog.w(TAG, "run record unavailable, running without it", it) }.getOrNull()
+        }.onFailure { IYoungLog.w(TAG, "run record unavailable, running without it", it) }.getOrNull()
     } ?: RunSink.NONE
     val trace = record?.takeIf { traceTicket != null }?.let { run ->
         resources.acquire(Dispatchers.IO, traces.store::finish) { traces.start(traceTicket, run.runId) }
@@ -101,7 +101,7 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
     val memory = if (switches.useMemory) withContext(Dispatchers.IO) { memoryRuntime.store() } else null
     val taskMemory = if (switches.taskMemoryEnabled) withContext(Dispatchers.IO) { memoryRuntime.taskMemory() } else null
     val profileSnapshot = if (switches.useMemory) withContext(Dispatchers.IO) {
-        runCatching { memoryRuntime.profile().snapshot() }.onFailure { MikaLog.w(TAG, "profile unavailable", it) }.getOrDefault(emptyList())
+        runCatching { memoryRuntime.profile().snapshot() }.onFailure { IYoungLog.w(TAG, "profile unavailable", it) }.getOrDefault(emptyList())
     } else emptyList()
     // 用户本次说的话:记忆的引文、按用户要求写下技能的引文都据此核对(只在内存里,任务开始清空)
     val utterances = UserUtterances()
@@ -109,7 +109,7 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
     // 插件技能取任务开始时的快照:任务中途启停插件,下一次任务才生效
     val catalog = if (guest) skills else GuideCatalog.withPersonal(
         skills, memoryRuntime.skills(), legacyNames()::rewrite,
-        plugins = (service.application as MikaApp).plugins.skillsSnapshot(),
+        plugins = (service.application as IYoungApp).plugins.skillsSnapshot(),
     )
     return RunMemory(apps, speed, switches, memory, taskMemory, profileSnapshot, utterances, catalog)
 }
@@ -183,14 +183,14 @@ internal suspend fun TaskRun.lendPage(a: RunAssembly, m: RunModels, ph: RunPhone
 
 internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Turn>): RunPrompt {
     // 这个对话里用户发来的屏幕(跟着对话存在工作区里)
-    val userScreens = (service.application as MikaApp).userScreens.source(conversationId)
+    val userScreens = (service.application as IYoungApp).userScreens.source(conversationId)
     // 人格是设置里选的在用的那一套,对所有对话一样;条件检查是内部只读 JSON 检查,不继承人格。
     // 评测换掉模型来源时也不带(和备援链一样):这台设备上选了什么人格不该改变评测结果。
     // 对话旁文件里以前存的绑定不再读。
     val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
         env.modelFactory !== TaskEnvironment.defaultModelFactory) null
-    else (service.application as MikaApp).personas.active()
-    // 称呼是助理的自称(默认 Mika):身份句和人格层的固定头都用它。
+    else (service.application as IYoungApp).personas.active()
+    // 称呼是助理的自称(默认 iYoung):身份句和人格层的固定头都用它。
     val assistant = PersonaPrompt.nickname(persona?.nickname)
     // 人格拼在身份、准则、通用规则之后;子任务和主任务用同一份。
     // 选项全默认、正文也为空时没有可拼的层。
@@ -200,10 +200,13 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     // 群里那一轮:告诉模型这是群聊、说话的是不是用户本人
     val groupPeer = channelPeer?.takeIf { it.group != null }
     val withGroup = groupPeer?.let { peer ->
-        val owner = (service.application as MikaApp).channels.runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
+        val owner = (service.application as IYoungApp).channels.runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
         SystemPrompt.inGroup(promptWithPersona, owner, peer.peerId)
     } ?: promptWithPersona
-    val basePrompt = SystemPrompt.withLanguage(withGroup, appLang.tag)
+    val mobile = !conditionCheck && channelPeer == null && miniappScope == null && miniappFeed == null &&
+        env.modelFactory === TaskEnvironment.defaultModelFactory
+    val basePrompt = SystemPrompt.withLanguage(withGroup, appLang.tag) +
+        (if (mobile) com.wangzan101.mika.chat.ui.MobileCards.INSTRUCTIONS else "")
     // 这一轮用了人格:拼出了人格层,或者只改了称呼;两样都没有就不记
     val personaLabel = if (persona != null && (personaLayer != null || assistant != PersonaPrompt.DEFAULT_NICKNAME)) {
         Redactor.text("${persona.name} · v${persona.revision}")

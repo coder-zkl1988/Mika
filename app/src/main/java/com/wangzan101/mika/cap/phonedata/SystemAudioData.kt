@@ -15,7 +15,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 录手机正在放的声音:内置助手以 shell 身份录(见 ShellSystemAudio),这里把 WAV 存进「音乐/Mika」,
+ * 录手机正在放的声音:内置助手以 shell 身份录(见 ShellSystemAudio),这里把 WAV 存进「音乐/iYoung」,
  * 模型再用 copy_media_to_workspace 拷进工作区去转写。助手不在时如实报不可用,不影响别的。
  */
 internal class SystemAudioData(private val context: Context, private val broker: ShellBroker) {
@@ -31,12 +31,12 @@ internal class SystemAudioData(private val context: Context, private val broker:
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, name)
             put(MediaStore.Audio.Media.MIME_TYPE, "audio/wav")
-            put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Mika")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/iYoung")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val resolver = context.contentResolver
         val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-            ?: return@withContext failResult("save_failed", "Could not create the audio file in Music/Mika.").also { fd.close() }
+            ?: return@withContext failResult("save_failed", "Could not create the audio file in Music/iYoung.").also { fd.close() }
         val bytes = ParcelFileDescriptor.AutoCloseInputStream(fd).use { input ->
             resolver.openOutputStream(uri)!!.use { out -> input.copyTo(out) }
         }

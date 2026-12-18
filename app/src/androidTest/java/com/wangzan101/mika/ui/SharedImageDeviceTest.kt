@@ -12,7 +12,7 @@ import android.provider.OpenableColumns
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.chat.SharedDraft
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -54,7 +54,7 @@ class SharedImageDeviceTest {
     fun multipleMixedFilesShareIntoOnePrivateDraftWithoutStartingTask() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
-        val app = target.applicationContext as MikaApp
+        val app = target.applicationContext as IYoungApp
         val resolver = target.contentResolver
         val encoded = ByteArrayOutputStream()
         val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(12, 160, 90)) }
@@ -126,7 +126,7 @@ class SharedImageDeviceTest {
         photo: Boolean = false, clipOnly: Boolean = false) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
-        val app = target.applicationContext as MikaApp
+        val app = target.applicationContext as IYoungApp
         val resolver = target.contentResolver
         val displayName = "mika-${SystemClock.elapsedRealtimeNanos()}-$name"
         val values = ContentValues().apply {
@@ -191,7 +191,7 @@ class SharedImageDeviceTest {
     fun shareWhileActivityAliveTargetsCurrentConversationAndPromptsWhenDraftExists() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val target = instrumentation.targetContext
-        val app = target.applicationContext as MikaApp
+        val app = target.applicationContext as IYoungApp
         val launchIntent = Intent(target, MainActivity::class.java)
         val scenario = ActivityScenario.launch<MainActivity>(launchIntent)
         try {

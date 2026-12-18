@@ -1,6 +1,6 @@
 package com.wangzan101.mika.discord
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.channel.ChannelPlaceholders
@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Discord 机器人渠道:私信只收主人的;服务器频道里只收 @Mika 的消息,而且要群聊开关让收([DiscordStore.groups])。
+ * Discord 机器人渠道:私信只收主人的;服务器频道里只收 @iYoung 的消息,而且要群聊开关让收([DiscordStore.groups])。
  * 收件规则(提问编号、停止、图片收不下来)走共用的 [ChannelInbox],和微信、Telegram 一致。
  */
 class DiscordChannel(
@@ -62,17 +62,17 @@ class DiscordChannel(
                 when (delivery) {
                     is Delivery.Image -> {
                         if (!images.verify(peer, delivery)) {
-                            MikaLog.w(TAG, "Skipping unverified outbound Discord image: ${delivery.uri}")
+                            IYoungLog.w(TAG, "Skipping unverified outbound Discord image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
                         // 本地读图出错:肯定没发出去
                         val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
                         catch (e: Exception) {
-                            MikaLog.w(TAG, "Failed to read outbound Discord image", e)
+                            IYoungLog.w(TAG, "Failed to read outbound Discord image", e)
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        // 和文字落在同一处:频道里那一轮的图片也引用 @Mika 的那条
+                        // 和文字落在同一处:频道里那一轮的图片也引用 @iYoung 的那条
                         api.sendPhoto(account.botToken, targetOf(peer), bytes, fileName, replyToMessageId = replyTo)
                     }
 
@@ -88,7 +88,7 @@ class DiscordChannel(
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, targetOf(peer), it) }
                 SendOutcome.Delivered
             } catch (e: Exception) {
-                sendOutcomeOf(e).also { MikaLog.w(TAG, "Discord delivery send $it", e) }
+                sendOutcomeOf(e).also { IYoungLog.w(TAG, "Discord delivery send $it", e) }
             }
         }
     }
@@ -104,7 +104,7 @@ class DiscordChannel(
 
     /**
      * 网关收到的一条消息。没开始接收(还没登记到网关)时不处理,也不标记,留给重连后的补发。
-     * 服务器频道里没 @Mika、或开关不让收的消息直接忽略:不落盘、不确认、不回话。
+     * 服务器频道里没 @iYoung、或开关不让收的消息直接忽略:不落盘、不确认、不回话。
      */
     suspend fun handleIncoming(message: DiscordMessage) {
         val input = sink ?: return
@@ -195,7 +195,7 @@ class DiscordChannel(
     private suspend fun dispatch(pending: PendingChannelMessage, input: ChannelInputSink) =
         inbox.dispatch(pending, input, acknowledge = { store.acknowledge(pending.messageId) })
 
-    /** 服务器频道里的 [body] 是去掉 @Mika 之后的那段。 */
+    /** 服务器频道里的 [body] 是去掉 @iYoung 之后的那段。 */
     private fun composePromptText(message: DiscordMessage, body: String = message.content.trim()): String {
         val quoted = message.referencedMessage?.content?.trim()?.takeIf { it.isNotEmpty() } ?: return body
         return if (body.isEmpty()) quoted else "> $quoted\n\n$body"

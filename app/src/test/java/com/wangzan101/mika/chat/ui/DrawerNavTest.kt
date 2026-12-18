@@ -1,10 +1,21 @@
 package com.wangzan101.mika.chat.ui
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DrawerNavTest {
     private val keys = listOf("connect", "channels", "saved", "plans", "files", "browser", "mini", "calls", "teach")
+
+    @Test
+    fun compactWidthLeavesDismissalSpaceAndCapsLargeWindows() {
+        assertEquals(0.dp, compactDrawerWidth(48.dp))
+        assertEquals(176.dp, compactDrawerWidth(240.dp))
+        assertEquals(248.dp, compactDrawerWidth(320.dp))
+        assertEquals(266.4f, compactDrawerWidth(360.dp).value, 0.01f)
+        assertEquals(296.dp, compactDrawerWidth(400.dp))
+        assertEquals(304.dp, compactDrawerWidth(600.dp))
+    }
 
     @Test
     fun firstOpenUsesDefaultOrder() {
@@ -21,7 +32,7 @@ class DrawerNavTest {
         )
     }
 
-    /** 以前存过顺序的人:让 AI 用 Mika、消息渠道、浏览器挪到最上面一次,其余照他排的。 */
+    /** 以前存过顺序的人:让 AI 用 iYoung、消息渠道、浏览器挪到最上面一次,其余照他排的。 */
     @Test
     fun earlierSavedOrderGetsTheNewOnesOnTopOnce() {
         val before = listOf("saved", "plans", "files", NAV_DIVIDER, "browser", "mini", "calls", "teach")

@@ -15,7 +15,7 @@ import com.wangzan101.mika.calls.CallTaskBrief
 import com.wangzan101.mika.calls.CallPhase
 import com.wangzan101.mika.calls.CallRuntimeState
 import com.wangzan101.mika.calls.CallTranscriptLine
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
 import org.junit.Rule
@@ -41,7 +41,7 @@ class CallDtmfUiTest {
         send: suspend (String, String) -> CallActionResult,
     ) {
         compose.setContent {
-            MikaTheme(dark = false) {
+            IYoungTheme(dark = false) {
                 Column(Modifier.fillMaxSize()) {
                     CurrentCallCard(
                         state = state.value, feedback = null, canAnswer = false, canControl = true,
@@ -183,7 +183,7 @@ class CallDtmfUiTest {
 
     @Test fun systemStatusIsNotAttributedToCallerSpeech() {
         compose.setContent {
-            MikaTheme(dark = false) {
+            IYoungTheme(dark = false) {
                 CallTranscriptText(CallTranscriptLine("system", "synthetic submission status"))
             }
         }

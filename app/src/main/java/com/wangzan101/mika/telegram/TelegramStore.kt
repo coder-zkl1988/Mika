@@ -42,7 +42,7 @@ class TelegramStore(
     private val credentials = File(dir, "account.enc")
     private val stateFile = File(dir, "state.json")
     @Volatile private var account: TelegramAccount? = readAccount()
-    /** 群里 @Mika 的开关;主人是绑定的那个 Telegram 用户。 */
+    /** 群里 @iYoung 的开关;主人是绑定的那个 Telegram 用户。 */
     val groups = ChannelGroups(File(dir, "group_policy.json")) { account?.ownerUserId?.toString() }
     private var state = readState()
 

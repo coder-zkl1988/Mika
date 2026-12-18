@@ -35,10 +35,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 
 /**
  * 二级页的骨架:页面底 + 顶栏(左上角返回)+ 下面可滚动的内容(左右各 16)。
@@ -54,7 +54,7 @@ fun SubPage(
 ) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, MikaIcons.Back, onBack, stringResource(R.string.back), right = right)
+            TopBar(title, IYoungIcons.Back, onBack, stringResource(R.string.back), right = right)
             Column(
                 modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -89,18 +89,18 @@ fun SearchField(
     onClear: (() -> Unit)? = null,
     clearTag: String? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(40.dp).keepsKeyboard().background(if (LocalPlainList.current) c.surface else c.fill, MikaShapes.Button).padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().height(40.dp).keepsKeyboard().background(if (LocalPlainList.current) c.surface else c.fill, IYoungShapes.Button).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(MikaIcons.Search, null, Modifier.size(18.dp), tint = c.ink3)
+        Icon(IYoungIcons.Search, null, Modifier.size(18.dp), tint = c.ink3)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) Text(placeholder, style = MikaType.Body, color = c.ink3)
+            if (value.isEmpty()) Text(placeholder, style = IYoungType.Body, color = c.ink3)
             BasicTextField(
                 value, onValueChange, modifier.fillMaxWidth(), singleLine = true,
-                textStyle = MikaType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content), cursorBrush = SolidColor(c.accent),
+                textStyle = IYoungType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content), cursorBrush = SolidColor(c.accent),
                 keyboardOptions = if (onSubmit != null) KeyboardOptions(imeAction = ImeAction.Go) else KeyboardOptions.Default,
                 keyboardActions = KeyboardActions(onGo = { onSubmit?.invoke() }),
             )
@@ -108,7 +108,7 @@ fun SearchField(
         if (onClear != null && value.isNotEmpty()) {
             // IconButton keeps the 48dp touch target even though the field itself is only 40dp tall.
             IconButton(onClick = onClear, modifier = if (clearTag != null) Modifier.testTag(clearTag) else Modifier) {
-                Icon(MikaIcons.Close, stringResource(R.string.clear), Modifier.size(18.dp), tint = c.ink3)
+                Icon(IYoungIcons.Close, stringResource(R.string.clear), Modifier.size(18.dp), tint = c.ink3)
             }
         }
     }
@@ -120,13 +120,13 @@ fun SearchField(
  */
 @Composable
 fun EmptyNote(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.noteBox(), style = MikaType.Body, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center)
+    Text(text, modifier.noteBox(), style = IYoungType.Body, color = IYoungTheme.colors.ink3, textAlign = TextAlign.Center)
 }
 
 /** 加载中:转圈加一句说明(默认「正在加载…」),和 [EmptyNote] 同一位置,读完换成空状态或内容不跳动。 */
 @Composable
 fun LoadingNote(text: String = stringResource(R.string.loading), modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     // 合并语义:读屏和测试把转圈和说明当成一个节点
     Column(
         modifier.noteBox().semantics(mergeDescendants = true) {},
@@ -134,7 +134,7 @@ fun LoadingNote(text: String = stringResource(R.string.loading), modifier: Modif
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         CircularProgressIndicator(Modifier.size(22.dp), color = c.accent, trackColor = c.hair, strokeWidth = 2.dp)
-        Text(text, style = MikaType.Body, color = c.ink3, textAlign = TextAlign.Center)
+        Text(text, style = IYoungType.Body, color = c.ink3, textAlign = TextAlign.Center)
     }
 }
 
@@ -149,17 +149,17 @@ fun ErrorNote(
     onRetry: (() -> Unit)? = null,
     retryLabel: String = stringResource(R.string.retry),
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(
         modifier.noteBox(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(MikaIcons.Exclaim, null, Modifier.size(16.dp), tint = c.bad)
-            Text(text, Modifier.weight(1f, fill = false), style = MikaType.Body, color = c.ink2, textAlign = TextAlign.Center)
+            Icon(IYoungIcons.Exclaim, null, Modifier.size(16.dp), tint = c.bad)
+            Text(text, Modifier.weight(1f, fill = false), style = IYoungType.Body, color = c.ink2, textAlign = TextAlign.Center)
         }
-        if (onRetry != null) MikaButton(retryLabel, onRetry, size = ButtonSize.Small, kind = ButtonKind.Tonal)
+        if (onRetry != null) IYoungButton(retryLabel, onRetry, size = ButtonSize.Small, kind = ButtonKind.Tonal)
     }
 }
 

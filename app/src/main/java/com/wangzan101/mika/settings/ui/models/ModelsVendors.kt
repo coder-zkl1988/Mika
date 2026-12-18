@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.enterprise.isHarness
 import androidx.compose.foundation.layout.Arrangement
 import com.wangzan101.mika.ui.components.pressScale
 import androidx.compose.ui.unit.sp
@@ -11,7 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.border
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.clickable
@@ -45,8 +49,8 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.SelectChip
 import com.wangzan101.mika.ui.components.StatusPill
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.model.SttSelectionController
 import com.wangzan101.mika.voice.model.VoiceAccount
 import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
@@ -137,15 +141,16 @@ internal fun VendorProvidersSection(
     ui: ModelSetupUi, actions: ModelSetupActions, added: AddedVendors,
     directory: VendorDirectoryActions, initialFilter: VendorFilter = VendorFilter.All,
 ) {
+    com.wangzan101.mika.enterprise.HarnessEntry()
     GroupCard {
         // 一家聊天服务商都没有:先说一句为什么要接,下面就是「添加服务商」
         if (ui.providers.isEmpty()) {
             ListRow(null, stringResource(R.string.vendor_empty), ModelSetupCopy.LEAD, first = true, modifier = Modifier.testTag("vendor-empty"))
-        } else ListRow(MikaIcons.Phone, stringResource(R.string.vendor_device), abilityLine(listOf(Ability.Listen, Ability.Speak)),
+        } else ListRow(IYoungIcons.Phone, stringResource(R.string.vendor_device), abilityLine(listOf(Ability.Listen, Ability.Speak)),
             first = true, onClick = actions.openVoiceCatalog, modifier = Modifier.testTag("vendor-row-device")) {
             if (actions.openVoiceCatalog != null) RowChevron()
         }
-        ui.providers.forEach { p ->
+        ui.providers.filterNot { it.isHarness }.forEach { p ->
             val line = if (ui.signedOut(p)) ModelsCopy.CHATGPT_SIGNED_OUT else ModelsCopy.providerLine(p, ui.listing[p.id], ui.rolesOf(p))
             val warning = ModelsCopy.UNVERIFIED.takeIf {
                 ui.unverified(p).isNotEmpty() || (ui.untested(p) && ui.rolesOf(p).isNotEmpty())
@@ -155,11 +160,11 @@ internal fun VendorProvidersSection(
         added.voiceServices.forEach { s ->
             val vendor = VoiceVendors.forService(s.id)?.let { Vendors.byVoice(it.id) }
             val abilities = vendor?.abilities?.filter { it in VOICE } ?: listOf(Ability.Listen, Ability.Speak)
-            ListRow(MikaIcons.Sound, s.name, abilityLine(abilities), onClick = actions.openVoiceCatalog,
+            ListRow(IYoungIcons.Sound, s.name, abilityLine(abilities), onClick = actions.openVoiceCatalog,
                 modifier = Modifier.testTag("vendor-row-voice-${s.id}")) { RowChevron() }
         }
         added.searches.forEach { p ->
-            ListRow(MikaIcons.Search, Vendors.bySearch(p)?.name ?: p.wire, abilityLine(listOf(Ability.Search)),
+            ListRow(IYoungIcons.Search, Vendors.bySearch(p)?.name ?: p.wire, abilityLine(listOf(Ability.Search)),
                 onClick = actions.openWebSearch, modifier = Modifier.testTag("vendor-row-search-${p.wire}")) { RowChevron() }
         }
     }
@@ -240,7 +245,7 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
     if (shown.isEmpty()) {
         com.wangzan101.mika.ui.components.FooterNote(stringResource(R.string.vendor_none))
         if (OtherWay.Custom in ways) GroupCard(Modifier.padding(top = 12.dp)) {
-            ListRow(MikaIcons.Link, stringResource(R.string.vendor_custom), stringResource(R.string.vendor_custom_sub), first = true,
+            ListRow(IYoungIcons.Link, stringResource(R.string.vendor_custom), stringResource(R.string.vendor_custom_sub), first = true,
                 onClick = actions.custom, modifier = Modifier.testTag("vendor-custom")) { RowChevron() }
         }
     } else {
@@ -271,9 +276,9 @@ private fun OtherWaysRow(ways: List<OtherWay>, actions: VendorDirectoryActions, 
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ways.forEach { w ->
             when (w) {
-                OtherWay.SignIn -> WayButton(MikaIcons.Person, stringResource(R.string.vendor_signin), actions.signIn, "vendor-signin")
-                OtherWay.Local -> WayButton(MikaIcons.Phone, stringResource(R.string.vendor_local), actions.local, "vendor-local")
-                OtherWay.Custom -> WayButton(MikaIcons.Link, stringResource(R.string.vendor_custom), actions.custom, "vendor-custom")
+                OtherWay.SignIn -> WayButton(IYoungIcons.Person, stringResource(R.string.vendor_signin), actions.signIn, "vendor-signin")
+                OtherWay.Local -> WayButton(IYoungIcons.Phone, stringResource(R.string.vendor_local), actions.local, "vendor-local")
+                OtherWay.Custom -> WayButton(IYoungIcons.Link, stringResource(R.string.vendor_custom), actions.custom, "vendor-custom")
             }
         }
         repeat(OtherWay.entries.size - ways.size) { Spacer(Modifier.weight(1f)) }
@@ -282,14 +287,17 @@ private fun OtherWaysRow(ways: List<OtherWay>, actions: VendorDirectoryActions, 
 
 @Composable
 private fun RowScope.WayButton(icon: ImageVector, label: String, onClick: () -> Unit, tag: String) {
-    val c = MikaTheme.colors
-    Row(
-        Modifier.weight(1f).height(40.dp).pressScale().clip(RoundedCornerShape(12.dp)).background(c.surface)
-            .clickable(onClick = onClick).padding(horizontal = 6.dp).testTag(tag),
-        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+    val c = IYoungTheme.colors
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier.weight(1f).heightIn(min = 80.dp).pressScale().clip(shape).background(c.surface)
+            .border(0.75.dp, c.edge, shape)
+            .clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 9.dp).testTag(tag),
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)
-        Text(label, fontSize = 13.5.sp, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, null, Modifier.size(20.dp), tint = c.ink)
+        Text(label, fontSize = 13.sp, lineHeight = 17.sp, color = c.ink, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -32,8 +32,8 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /**
  * 图片、视频模型页共用的列表:已接服务商里能做这件事的,一家一组,组里的模型直接单选,
@@ -80,7 +80,7 @@ internal fun MediaModelGroups(
                 RadioRow(
                     m, selected = on, first = i == 0, onClick = { onPick(g, m) },
                     below = below?.let { (text, bad) ->
-                        { Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = if (bad) MikaTheme.colors.bad else MikaTheme.colors.ink3) }
+                        { Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = if (bad) IYoungTheme.colors.bad else IYoungTheme.colors.ink3) }
                     },
                     modifier = Modifier.testTag("media-model-$m"),
                 ) { if (on) MediaTryPill(test, copy.idle, copy.running, onTest) }
@@ -91,11 +91,11 @@ internal fun MediaModelGroups(
                 Text(
                     ModelsCopy.USE,
                     Modifier.clickable(enabled = name.isNotBlank()) { onPick(g, name.trim()); name = "" }.testTag("media-manual-use-${g.id}"),
-                    color = if (name.isNotBlank()) MikaTheme.colors.accent else MikaTheme.colors.ink3, fontSize = 15.sp,
+                    color = if (name.isNotBlank()) IYoungTheme.colors.accent else IYoungTheme.colors.ink3, fontSize = 15.sp,
                 )
             }
             g.onDelete?.let { delete ->
-                ListRow(MikaIcons.Trash, copy.deleteService, titleColor = MikaTheme.colors.bad, tone = TileTone.Bad, onClick = delete)
+                ListRow(IYoungIcons.Trash, copy.deleteService, titleColor = IYoungTheme.colors.bad, tone = TileTone.Bad, onClick = delete)
             }
         }
     }
@@ -104,7 +104,7 @@ internal fun MediaModelGroups(
 /** 选中那一行右边的「试一下」:结果写在按钮上。[stoppable] 时试着的时候还能点(停下)。 */
 @Composable
 internal fun MediaTryPill(test: MediaTest, idle: String, running: String, onTest: () -> Unit, stoppable: Boolean = false, tag: String = "media-try") {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val (bg, fg) = when (test) {
         MediaTest.Ok -> c.ok.copy(alpha = 0.12f) to c.ok
         is MediaTest.Failed -> c.bad.copy(alpha = 0.12f) to c.bad
@@ -143,7 +143,7 @@ internal fun MediaAddProvider(
     }
     GroupCard(Modifier.padding(top = 12.dp)) {
         ListRow(
-            MikaIcons.Plus, tr(R.string.models_add_provider), subtitle = tr(R.string.media_add_provider_sub, filterName(filter)), first = true,
+            IYoungIcons.Plus, tr(R.string.models_add_provider), subtitle = tr(R.string.media_add_provider_sub, filterName(filter)), first = true,
             onClick = { onAsk(VendorDirectoryRequest.Ask(ability)) }, modifier = Modifier.testTag("media-add-provider"),
         ) { RowChevron() }
     }

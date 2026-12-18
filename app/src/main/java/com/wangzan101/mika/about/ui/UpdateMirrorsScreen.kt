@@ -13,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,16 +46,16 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.ReorderableRow
 import com.wangzan101.mika.ui.components.rememberReorderableRowsState
 import com.wangzan101.mika.ui.components.PageScaffold
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,7 +73,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     }
     if (!ready) {
         PageScaffold(stringResource(R.string.about_mirror_sources), onBack) {
-            CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp), color = MikaTheme.colors.accent)
+            CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp), color = IYoungTheme.colors.accent)
         }
         return
     }
@@ -86,7 +86,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     var resetting by remember { mutableStateOf(false) }
     var actionError by remember { mutableStateOf<UpdateMirrorError?>(null) }
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val scroll = rememberScrollState()
     val reorder = rememberReorderableRowsState(
         ids = mirrors.map { it.id }, scroll = scroll,
@@ -104,7 +104,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     ) {
         GroupCard {
             ListRow(
-                MikaIcons.Globe,
+                IYoungIcons.Globe,
                 stringResource(R.string.about_mirror_download),
                 stringResource(R.string.about_mirror_download_detail),
                 first = true,
@@ -112,7 +112,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
             ) {
                 // 列表读不出来时不能改开关,不显示一个点了没反应的控件。
                 if (!unreadable) {
-                    MikaSwitch(enabled, { on ->
+                    IYoungSwitch(enabled, { on ->
                         scope.launch {
                             actionError = withContext(Dispatchers.IO) { store.setEnabled(on) }
                         }
@@ -123,7 +123,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
 
         if (unreadable) {
             FooterNote(stringResource(R.string.about_mirrors_unreadable), color = c.bad)
-            MikaButton(
+            IYoungButton(
                 stringResource(R.string.about_mirrors_reset), { resetting = true },
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp), kind = ButtonKind.Tonal,
             )
@@ -170,7 +170,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
         MirrorDialog(store, editing, onDismiss = { adding = false; editing = null })
     }
     deleting?.let { mirror ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.about_mirrors_delete_title)) },
             text = { Text(stringResource(R.string.about_mirrors_delete_body)) },
@@ -186,7 +186,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
         )
     }
     if (resetting) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { resetting = false },
             title = { Text(stringResource(R.string.about_mirrors_reset_title)) },
             text = { Text(stringResource(R.string.about_mirrors_reset_body)) },
@@ -212,7 +212,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val prefixOk = UpdateMirrors.normalizePrefix(prefix) != null
 
     fun save() {
@@ -240,19 +240,19 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
         }
     }
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(stringResource(if (initial == null) R.string.about_mirrors_add else R.string.about_mirrors_edit)) },
         text = {
             Column {
-                MikaTextField(
+                IYoungTextField(
                     name, { name = it; error = null },
                     label = { Text(stringResource(R.string.about_mirrors_name)) },
                     singleLine = true,
                     enabled = !saving,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                MikaTextField(
+                IYoungTextField(
                     prefix, { prefix = it; error = null; testResult = null },
                     label = { Text(stringResource(R.string.about_mirrors_prefix)) },
                     placeholder = { Text("https://") },
@@ -264,11 +264,11 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
                 if (prefix.isNotBlank() && !prefixOk) {
                     Text(
                         stringResource(R.string.about_mirrors_invalid_prefix),
-                        Modifier.padding(top = 4.dp), style = MikaType.Hint, color = c.bad,
+                        Modifier.padding(top = 4.dp), style = IYoungType.Hint, color = c.bad,
                     )
                 }
                 error?.let {
-                    Text(mirrorError(it), Modifier.padding(top = 8.dp), style = MikaType.Hint, color = c.bad)
+                    Text(mirrorError(it), Modifier.padding(top = 8.dp), style = IYoungType.Hint, color = c.bad)
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ test() }, enabled = prefixOk && !testing && !saving, modifier = Modifier.testTag("mirror-test")) {
@@ -277,7 +277,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
                     testResult?.let { ok ->
                         Text(
                             stringResource(if (ok) R.string.about_mirrors_test_ok else R.string.about_mirrors_test_fail),
-                            Modifier.padding(start = 4.dp), style = MikaType.Hint,
+                            Modifier.padding(start = 4.dp), style = IYoungType.Hint,
                             color = if (ok) c.ok else c.ink3,
                         )
                     }
@@ -299,10 +299,10 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
 private fun DeleteMirrorButton(onClick: () -> Unit) {
     val label = stringResource(R.string.about_mirrors_delete)
     Box(
-        Modifier.size(MikaSize.IconButton).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
+        Modifier.size(IYoungSize.IconButton).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(MikaIcons.Trash, label, Modifier.size(MikaSize.Icon), tint = MikaTheme.colors.ink3)
+        Icon(IYoungIcons.Trash, label, Modifier.size(IYoungSize.Icon), tint = IYoungTheme.colors.ink3)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
+import com.wangzan101.mika.enterprise.displayModel
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.settings.ModelChoice
 import com.wangzan101.mika.settings.ProviderStore
@@ -33,9 +34,11 @@ data class MainModelUi(
     /** 这个对话自己选的思考档位；null 跟随全局的 [globalEffort]（也是 null 时不指定）。 */
     val effort: String? = null,
     val globalEffort: String? = null,
-    /** 当前主模型能选的档位；空表示这个模型没有思考档位，「＋」面板不出这一行。 */
+    /** 当前主模型能选的档位。保留失效的选择，方便用户切回默认。 */
     val efforts: List<String> = emptyList(),
-)
+) {
+    val canChooseEffort: Boolean get() = available && (efforts.isNotEmpty() || effort != null)
+}
 
 interface MainModelCatalog {
     val changes: Flow<Unit>
@@ -68,14 +71,14 @@ class ProviderMainModelCatalog(private val store: ProviderStore) : MainModelCata
                 { if (it.capabilities.toolCalls) 0 else 1 },
                 { it.model },
             ))
-            .map { cfg -> MainModelOption(ModelChoice.Model(cfg.id), cfg.model, store.provider(cfg.providerId)?.name) }
+            .map { cfg -> MainModelOption(ModelChoice.Model(cfg.id), store.displayModel(cfg), store.provider(cfg.providerId)?.name) }
         return groups + models
     }
 
     override fun usable(choice: ModelChoice?): ModelChoice? = store.usableMainChoice(choice)
 
     override fun label(choice: ModelChoice): String? = when (choice) {
-        is ModelChoice.Model -> store.configs.value.firstOrNull { it.id == choice.configId }?.model
+        is ModelChoice.Model -> store.configs.value.firstOrNull { it.id == choice.configId }?.let(store::displayModel)
         is ModelChoice.Group -> store.groups.value.firstOrNull { it.id == choice.groupId }?.name
     }
 
@@ -84,7 +87,7 @@ class ProviderMainModelCatalog(private val store: ProviderStore) : MainModelCata
         roles.resolveGroup(ModelRole.Main)?.let { id ->
             store.groups.value.firstOrNull { it.id == id }?.name?.let { return it }
         }
-        return roles.resolveConfig(ModelRole.Main)?.let { id -> store.configs.value.firstOrNull { it.id == id }?.model }
+        return roles.resolveConfig(ModelRole.Main)?.let { id -> store.configs.value.firstOrNull { it.id == id }?.let(store::displayModel) }
     }
 
     override fun isGroup(choice: ModelChoice): Boolean = choice is ModelChoice.Group

@@ -1,7 +1,7 @@
 package com.wangzan101.mika.task.ui
 
 import com.wangzan101.mika.i18n.ClockFormat
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -72,18 +72,18 @@ import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.components.keepsKeyboard
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSpace
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSpace
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDateTime
@@ -194,11 +194,11 @@ fun PlanEditorDialog(
             Column(Modifier.fillMaxSize().imePadding()) {
                 TopBar(
                     title = tr(titleRes),
-                    left = MikaIcons.Close,
+                    left = IYoungIcons.Close,
                     onLeft = onDismiss,
                     leftLabel = tr(R.string.cancel),
                     right = {
-                        MikaButton(
+                        IYoungButton(
                             tr(R.string.save),
                             onClick = {
                                 val saved = runCatching {
@@ -218,9 +218,9 @@ fun PlanEditorDialog(
                         Modifier.weight(1f).fillMaxWidth()
                             .verticalScroll(rememberScrollState())
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                            .padding(horizontal = MikaSpace.Page),
+                            .padding(horizontal = IYoungSpace.Page),
                     ) {
-                        Spacer(Modifier.height(MikaSpace.S8))
+                        Spacer(Modifier.height(IYoungSpace.S8))
                         SegmentedControl(
                             listOf(tr(R.string.plans_task_mode), tr(R.string.plans_reminder_mode)),
                             if (draft.reminder) 1 else 0,
@@ -235,10 +235,10 @@ fun PlanEditorDialog(
                             },
                             tags = listOf("plan-editor-task", "plan-editor-reminder"),
                         )
-                        Spacer(Modifier.height(MikaSpace.S12))
+                        Spacer(Modifier.height(IYoungSpace.S12))
                         GroupCard {
                             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                                MikaTextField(
+                                IYoungTextField(
                                     value = draft.content,
                                     onValueChange = { draft = draft.copy(content = it) },
                                     modifier = Modifier.fillMaxWidth().testTag("plan-editor-content").keepsKeyboard(),
@@ -279,7 +279,7 @@ fun PlanEditorDialog(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
                                         PickerTapTile(
-                                            icon = MikaIcons.Calendar,
+                                            icon = IYoungIcons.Calendar,
                                             label = tr(R.string.plans_date),
                                             value = PlanTimeFormat.formatFriendlyDate(
                                                 parsedFirst.toLocalDate(),
@@ -293,7 +293,7 @@ fun PlanEditorDialog(
                                             onClick = { pickingDate = true },
                                         )
                                         PickerTapTile(
-                                            icon = MikaIcons.Clock,
+                                            icon = IYoungIcons.Clock,
                                             label = tr(R.string.plans_time),
                                             value = ClockFormat.formatTime(parsedFirst.toLocalTime(), use24Hour, locale),
                                             tag = "plan-editor-first-time-pick",
@@ -315,16 +315,16 @@ fun PlanEditorDialog(
                                         Spacer(Modifier.height(8.dp))
                                         Row(
                                             Modifier.fillMaxWidth()
-                                                .clip(MikaShapes.Tile)
-                                                .background(MikaTheme.colors.warn.copy(alpha = 0.12f))
+                                                .clip(IYoungShapes.Tile)
+                                                .background(IYoungTheme.colors.warn.copy(alpha = 0.12f))
                                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                         ) {
                                             Text(
                                                 tr(R.string.plans_time_past_hint),
-                                                style = MikaType.Caption,
-                                                color = MikaTheme.colors.warn,
+                                                style = IYoungType.Caption,
+                                                color = IYoungTheme.colors.warn,
                                                 modifier = Modifier.weight(1f),
                                             )
                                             TextButton(
@@ -350,7 +350,7 @@ fun PlanEditorDialog(
                                         }
                                     }
                                     Spacer(Modifier.height(10.dp))
-                                    MikaTextField(
+                                    IYoungTextField(
                                         value = draft.intervalMinutes,
                                         onValueChange = { draft = draft.copy(intervalMinutes = it) },
                                         modifier = Modifier.fillMaxWidth().testTag("plan-editor-interval-minutes").keepsKeyboard(),
@@ -411,8 +411,8 @@ fun PlanEditorDialog(
                                 Text(
                                     tr(R.string.plans_next_in, friendly, formatDuration(firstAtMs - nowMs, locale)),
                                     Modifier.padding(start = 16.dp, top = 2.dp, bottom = 10.dp).testTag("plan-editor-next"),
-                                    style = MikaType.Caption,
-                                    color = MikaTheme.colors.ink2,
+                                    style = IYoungType.Caption,
+                                    color = IYoungTheme.colors.ink2,
                                 )
                             }
                         }
@@ -431,7 +431,7 @@ fun PlanEditorDialog(
                                 first = true,
                                 onClick = { moreOpen = !moreOpen },
                                 modifier = Modifier.testTag("plan-editor-more"),
-                            ) { Icon(if (moreOpen) MikaIcons.Up else MikaIcons.Down, null, Modifier.size(18.dp), tint = MikaTheme.colors.ink3) }
+                            ) { Icon(if (moreOpen) IYoungIcons.Up else IYoungIcons.Down, null, Modifier.size(18.dp), tint = IYoungTheme.colors.ink3) }
                             if (moreOpen && !draft.reminder) {
                                 val onConditionChange: (Boolean) -> Unit = { on ->
                                     conditionExpanded = on
@@ -443,7 +443,7 @@ fun PlanEditorDialog(
                                     subtitle = tr(R.string.plans_condition_placeholder),
                                     onClick = { onConditionChange(!conditionExpanded) },
                                 ) {
-                                    MikaSwitch(
+                                    IYoungSwitch(
                                         checked = conditionExpanded,
                                         onCheckedChange = onConditionChange,
                                         modifier = Modifier.testTag("plan-editor-condition-toggle"),
@@ -451,7 +451,7 @@ fun PlanEditorDialog(
                                 }
                                 AnimatedVisibility(conditionExpanded) {
                                     Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) {
-                                        MikaTextField(
+                                        IYoungTextField(
                                             value = draft.condition,
                                             onValueChange = { draft = draft.copy(condition = it) },
                                             modifier = Modifier.fillMaxWidth().testTag("plan-editor-condition").keepsKeyboard(),
@@ -473,7 +473,7 @@ fun PlanEditorDialog(
                                                 tags = listOf("plan-editor-notify-change", "plan-editor-notify-each"),
                                             )
                                             Spacer(Modifier.height(10.dp))
-                                            MikaTextField(
+                                            IYoungTextField(
                                                 value = draft.cooldownMinutes,
                                                 onValueChange = { draft = draft.copy(cooldownMinutes = it) },
                                                 modifier = Modifier.fillMaxWidth().testTag("plan-editor-cooldown").keepsKeyboard(),
@@ -516,18 +516,18 @@ fun PlanEditorDialog(
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             fun clockText(text: String) = runCatching { ClockFormat.formatTime(LocalTime.parse(text.trim()), use24Hour, locale) }.getOrDefault(text)
                                             PickerTapTile(
-                                                icon = MikaIcons.Clock, label = tr(R.string.plans_window_from), value = clockText(draft.windowStart),
+                                                icon = IYoungIcons.Clock, label = tr(R.string.plans_window_from), value = clockText(draft.windowStart),
                                                 tag = "plan-editor-window-start-pick", modifier = Modifier.weight(1f),
                                                 onClick = { pickingTime = TimeTarget.WindowStart },
                                             )
                                             PickerTapTile(
-                                                icon = MikaIcons.Clock, label = tr(R.string.plans_window_to), value = clockText(draft.windowEnd),
+                                                icon = IYoungIcons.Clock, label = tr(R.string.plans_window_to), value = clockText(draft.windowEnd),
                                                 tag = "plan-editor-window-end-pick", modifier = Modifier.weight(1f),
                                                 onClick = { pickingTime = TimeTarget.WindowEnd },
                                             )
                                         }
                                         Spacer(Modifier.height(6.dp))
-                                        Text(tr(R.string.plans_window_custom_hint, draft.executionZone), style = MikaType.Caption, color = MikaTheme.colors.ink3)
+                                        Text(tr(R.string.plans_window_custom_hint, draft.executionZone), style = IYoungType.Caption, color = IYoungTheme.colors.ink3)
                                     }
                                 }
                             }
@@ -546,7 +546,7 @@ fun PlanEditorDialog(
                                     subtitle = tr(R.string.plans_when_idle_sub),
                                     onClick = { draft = draft.copy(whenIdle = !draft.whenIdle) },
                                 ) {
-                                    MikaSwitch(draft.whenIdle, { draft = draft.copy(whenIdle = it) }, Modifier.testTag("plan-editor-idle"))
+                                    IYoungSwitch(draft.whenIdle, { draft = draft.copy(whenIdle = it) }, Modifier.testTag("plan-editor-idle"))
                                 }
                             }
                             if (moreOpen && !draft.reminder) {
@@ -559,7 +559,7 @@ fun PlanEditorDialog(
                                         if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = "")
                                     },
                                 ) {
-                                    MikaSwitch(
+                                    IYoungSwitch(
                                         checked = callPreauthExpanded,
                                         onCheckedChange = { on ->
                                             callPreauthExpanded = on
@@ -585,12 +585,12 @@ fun PlanEditorDialog(
 
                         if (attempted && preview == null) {
                             val reason = (candidate.exceptionOrNull() as? PlanValidationException)?.reason
-                            Spacer(Modifier.height(MikaSpace.S8))
+                            Spacer(Modifier.height(IYoungSpace.S8))
                             Text(
                                 reason?.let { planValidationText(it) } ?: tr(R.string.op_failed),
                                 Modifier.testTag("plan-editor-error"),
-                                style = MikaType.Caption,
-                                color = MikaTheme.colors.bad,
+                                style = IYoungType.Caption,
+                                color = IYoungTheme.colors.bad,
                             )
                         }
                         Spacer(Modifier.height(48.dp))

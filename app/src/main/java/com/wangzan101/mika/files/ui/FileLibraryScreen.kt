@@ -30,9 +30,9 @@ import com.wangzan101.mika.chat.LibraryFile
 import com.wangzan101.mika.task.DeviceImportStore
 import kotlinx.coroutines.flow.catch
 import com.wangzan101.mika.ui.components.*
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -367,11 +367,11 @@ internal fun FileLibraryScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
                     Text(
                         "$conversationLabel · $sourceLabel · $typeLabel", Modifier.weight(1f).testTag("file-library-scope"),
-                        style = MikaType.Hint, color = MikaTheme.colors.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = IYoungType.Hint, color = IYoungTheme.colors.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         stringResource(R.string.file_library_file_count, rows.size), Modifier.padding(start = 12.dp),
-                        style = MikaType.Hint, color = MikaTheme.colors.ink3, maxLines = 1,
+                        style = IYoungType.Hint, color = IYoungTheme.colors.ink3, maxLines = 1,
                     )
                 }
             } else {
@@ -453,7 +453,7 @@ internal fun FileLibraryScreen(
             }
             if (loaded?.partial == true && loaded?.failed == false) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.file_library_partial), Modifier.weight(1f).padding(vertical = 12.dp), style = MikaType.Hint, color = MikaTheme.colors.warn)
+                    Text(stringResource(R.string.file_library_partial), Modifier.weight(1f).padding(vertical = 12.dp), style = IYoungType.Hint, color = IYoungTheme.colors.warn)
                     TextButton(onClick = { revision++ }) { Text(stringResource(R.string.file_library_retry)) }
                 }
             }
@@ -512,7 +512,7 @@ internal fun FileLibraryScreen(
                         Text(
                             stringResource(R.string.file_library_file_count, rows.size),
                             Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
-                            style = MikaType.Hint, color = MikaTheme.colors.ink3, textAlign = TextAlign.Center,
+                            style = IYoungType.Hint, color = IYoungTheme.colors.ink3, textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -534,21 +534,21 @@ internal fun FileLibraryScreen(
         // 没有来源会话时不给这一项
         val canOpenInChat = item.source != null
         val openInChatAction = SheetAction(
-            stringResource(R.string.file_library_open_in_chat), icon = MikaIcons.Message,
+            stringResource(R.string.file_library_open_in_chat), icon = IYoungIcons.Message,
         ) { openInChat(item) }
         val actions = if (actionsAvailable == false) buildList {
-            add(SheetAction(stringResource(R.string.file_library_retry), icon = MikaIcons.Refresh) { revision++ })
+            add(SheetAction(stringResource(R.string.file_library_retry), icon = IYoungIcons.Refresh) { revision++ })
             if (canOpenInChat) add(openInChatAction)
         } else buildList {
-            add(SheetAction(stringResource(R.string.file_library_preview), icon = MikaIcons.Eye) { preview(item) })
-            add(SheetAction(stringResource(R.string.file_library_add), icon = MikaIcons.ListPlus) { addOne(item) })
-            add(SheetAction(stringResource(R.string.file_library_share), icon = MikaIcons.Share) { shareOne(item) })
+            add(SheetAction(stringResource(R.string.file_library_preview), icon = IYoungIcons.Eye) { preview(item) })
+            add(SheetAction(stringResource(R.string.file_library_add), icon = IYoungIcons.ListPlus) { addOne(item) })
+            add(SheetAction(stringResource(R.string.file_library_share), icon = IYoungIcons.Share) { shareOne(item) })
             if (canOpenInChat) add(openInChatAction)
         }
         ActionSheet(title = item.name, actions = actions, onDismiss = { actionsFor = null })
     }
     choosing?.let { item ->
-        MikaDialog(onDismissRequest = { choosing = null }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
+        IYoungDialog(onDismissRequest = { choosing = null }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.file_library_new), Modifier.fillMaxWidth().clickable {
                     choosing = null
@@ -566,7 +566,7 @@ internal fun FileLibraryScreen(
         }, confirmButton = { TextButton(onClick = { choosing = null }) { Text(stringResource(R.string.cancel)) } })
     }
     if (choosingBatch) {
-        MikaDialog(onDismissRequest = { choosingBatch = false }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
+        IYoungDialog(onDismissRequest = { choosingBatch = false }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.file_library_new), Modifier.fillMaxWidth().clickable {
                     choosingBatch = false
@@ -589,7 +589,7 @@ internal fun FileLibraryScreen(
     }
     batchResult?.let { result ->
         val outcome = result.outcome
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { batchResult = null },
             title = { Text(stringResource(R.string.file_library_batch_title)) },
             text = {
@@ -625,7 +625,7 @@ internal fun FileLibraryScreen(
         )
     }
     shareResult?.let { outcome ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { shareResult = null },
             title = { Text(stringResource(R.string.file_library_share)) },
             text = {
@@ -646,7 +646,7 @@ internal fun FileLibraryScreen(
         )
     }
     error?.let { message ->
-        MikaDialog(onDismissRequest = { error = null }, text = { Text(stringResource(message)) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.done)) } })
+        IYoungDialog(onDismissRequest = { error = null }, text = { Text(stringResource(message)) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.done)) } })
     }
-    if (savedElsewhere) MikaDialog(onDismissRequest = { savedElsewhere = false }, text = { Text(stringResource(R.string.file_library_draft_saved)) }, confirmButton = { TextButton(onClick = { savedElsewhere = false }) { Text(stringResource(R.string.done)) } })
+    if (savedElsewhere) IYoungDialog(onDismissRequest = { savedElsewhere = false }, text = { Text(stringResource(R.string.file_library_draft_saved)) }, confirmButton = { TextButton(onClick = { savedElsewhere = false }) { Text(stringResource(R.string.done)) } })
 }

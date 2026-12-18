@@ -1,6 +1,6 @@
 package com.wangzan101.mika.slack
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.channel.ChannelPlaceholders
@@ -24,7 +24,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
- * Slack 渠道:私信只收主人在和应用的私信里发的消息;频道里只收 @Mika 的消息(app_mention),而且要群聊开关让收
+ * Slack 渠道:私信只收主人在和应用的私信里发的消息;频道里只收 @iYoung 的消息(app_mention),而且要群聊开关让收
  * ([SlackStore.groups])。收件规则(提问编号、停止、图片收不下来)走共用的 [ChannelInbox],和微信、Telegram、Discord 一致。
  */
 class SlackChannel(
@@ -66,13 +66,13 @@ class SlackChannel(
                 when (delivery) {
                     is Delivery.Image -> {
                         if (!images.verify(peer, delivery)) {
-                            MikaLog.w(TAG, "Skipping unverified outbound Slack image: ${delivery.uri}")
+                            IYoungLog.w(TAG, "Skipping unverified outbound Slack image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
                         // 本地读图出错:肯定没发出去
                         val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
                         catch (e: Exception) {
-                            MikaLog.w(TAG, "Failed to read outbound Slack image", e)
+                            IYoungLog.w(TAG, "Failed to read outbound Slack image", e)
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
@@ -88,7 +88,7 @@ class SlackChannel(
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, targetOf(peer), it) }
                 SendOutcome.Delivered
             } catch (e: Exception) {
-                sendOutcomeOf(e).also { MikaLog.w(TAG, "Slack delivery send $it", e) }
+                sendOutcomeOf(e).also { IYoungLog.w(TAG, "Slack delivery send $it", e) }
             }
         }
     }
@@ -99,12 +99,12 @@ class SlackChannel(
         return api.postMessage(account.botToken, targetOf(peer), body, threadTs)
     }
 
-    /** 发到哪个 Slack 会话:群里那一轮回到那个频道(挂在 @Mika 那条消息的消息列里),私聊回到私信。 */
+    /** 发到哪个 Slack 会话:群里那一轮回到那个频道(挂在 @iYoung 那条消息的消息列里),私聊回到私信。 */
     private fun targetOf(peer: ChannelPeer): String = peer.group ?: peer.threadId
 
     /**
-     * 这条消息是谁、在哪说的,以及要办的事(频道里去掉 @Mika 之后的那段)。私信要是主人的;
-     * 频道里要 @ 到 Mika、开关让收,还得带了点东西(只 @ 一下不算)。都不是时为 null,这条什么也不做。
+     * 这条消息是谁、在哪说的,以及要办的事(频道里去掉 @iYoung 之后的那段)。私信要是主人的;
+     * 频道里要 @ 到 iYoung、开关让收,还得带了点东西(只 @ 一下不算)。都不是时为 null,这条什么也不做。
      */
     private fun addressed(message: SlackMessage, account: SlackAccount): Pair<ChannelPeer, String>? = when (message.channelType) {
         "im" -> ChannelPeer(ID, message.userId, message.channelId) to message.text.trim()

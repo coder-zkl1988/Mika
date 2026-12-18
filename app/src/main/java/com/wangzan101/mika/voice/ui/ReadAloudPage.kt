@@ -38,13 +38,13 @@ import com.wangzan101.mika.settings.ui.models.VendorFilter
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.VoicePlayback
 import com.wangzan101.mika.voice.VoicePlayer
 import com.wangzan101.mika.voice.model.TtsProtocol
@@ -143,7 +143,7 @@ internal fun ReadAloudPage(
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
                     Text(
                         tr(R.string.voice_tts_shut_down, catalog.shutDownNotice.joinToString(", ")),
-                        style = MikaType.Caption, color = MikaTheme.colors.ink2,
+                        style = IYoungType.Caption, color = IYoungTheme.colors.ink2,
                     )
                     TextButton(onClick = { voiceModels.catalog.clearShutDownNotice() }) { Text(tr(R.string.ok_got_it)) }
                 }
@@ -218,11 +218,11 @@ internal fun ReadAloudPage(
             GroupCard {
                 ListRow(
                     null, tr(R.string.voice_auto_read), first = true,
-                    trailing = { MikaSwitch(state.autoRead, settings::setAutoRead) },
+                    trailing = { IYoungSwitch(state.autoRead, settings::setAutoRead) },
                 )
                 ListRow(
                     null, tr(R.string.voice_speak_tool), subtitle = tr(R.string.voice_speak_tool_note),
-                    trailing = { MikaSwitch(state.speakTool, settings::setSpeakTool) },
+                    trailing = { IYoungSwitch(state.speakTool, settings::setSpeakTool) },
                 )
             }
         }
@@ -248,10 +248,10 @@ private fun TtsRow(
     val probe = fp?.let { probes[it] } ?: VoiceProbeUi.Idle
     RadioRow(
         title, selected = selected, onClick = onPick, subtitle = subtitle, first = first,
-        titleStyle = if (mono) ModelIdStyle else MikaType.Body,
+        titleStyle = if (mono) ModelIdStyle else IYoungType.Body,
         modifier = Modifier.testTag("voice-choice-${option.ref.serviceId}-${option.ref.modelId}"),
         below = if (selected && probe is VoiceProbeUi.Failed) {
-            { Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), fontSize = 13.sp, lineHeight = 18.sp, color = MikaTheme.colors.bad) }
+            { Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), fontSize = 13.sp, lineHeight = 18.sp, color = IYoungTheme.colors.bad) }
         } else null,
     ) {
         if (selected) {

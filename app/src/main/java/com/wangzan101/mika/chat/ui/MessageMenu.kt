@@ -53,11 +53,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.wangzan101.mika.ui.components.GlassBlurSupported
 import com.wangzan101.mika.ui.components.cardSurface
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.settings.ui.models.edit
 import com.wangzan101.mika.ui.Route
 
@@ -145,14 +145,14 @@ internal fun MessageMenu(
     LongPressMenu(
         target.bounds, progress, pane = stringResource(R.string.chat_message_actions), tag = "message-menu",
         entries = buildList {
-            add(MenuEntry(stringResource(R.string.chat_copy), MikaIcons.Copy, "message-menu-copy", onClick = onCopy))
-            add(MenuEntry(stringResource(R.string.chat_quote), MikaIcons.Quote, "message-menu-quote", onClick = onQuote))
-            add(MenuEntry(stringResource(R.string.chat_select_text), MikaIcons.SelectText, "message-menu-select", onClick = onSelect))
-            onSaveTask?.let { add(MenuEntry(stringResource(R.string.saved_task_save), MikaIcons.Star, "message-menu-save-task", onClick = it)) }
-            onBranch?.let { add(MenuEntry(stringResource(R.string.chat_branch), MikaIcons.Route, "message-menu-branch", onClick = it)) }
-            onBranchRetry?.let { add(MenuEntry(stringResource(R.string.chat_branch_retry), MikaIcons.Route, "message-menu-branch-retry", onClick = it)) }
-            onEdit?.let { add(MenuEntry(stringResource(R.string.chat_edit_message), MikaIcons.Edit, "message-menu-edit", onClick = it)) }
-            onWithdraw?.let { add(MenuEntry(stringResource(R.string.chat_withdraw_message), MikaIcons.Close, "message-menu-withdraw", onClick = it)) }
+            add(MenuEntry(stringResource(R.string.chat_copy), IYoungIcons.Copy, "message-menu-copy", onClick = onCopy))
+            add(MenuEntry(stringResource(R.string.chat_quote), IYoungIcons.Quote, "message-menu-quote", onClick = onQuote))
+            add(MenuEntry(stringResource(R.string.chat_select_text), IYoungIcons.SelectText, "message-menu-select", onClick = onSelect))
+            onSaveTask?.let { add(MenuEntry(stringResource(R.string.saved_task_save), IYoungIcons.Star, "message-menu-save-task", onClick = it)) }
+            onBranch?.let { add(MenuEntry(stringResource(R.string.chat_branch), IYoungIcons.Route, "message-menu-branch", onClick = it)) }
+            onBranchRetry?.let { add(MenuEntry(stringResource(R.string.chat_branch_retry), IYoungIcons.Route, "message-menu-branch-retry", onClick = it)) }
+            onEdit?.let { add(MenuEntry(stringResource(R.string.chat_edit_message), IYoungIcons.Edit, "message-menu-edit", onClick = it)) }
+            onWithdraw?.let { add(MenuEntry(stringResource(R.string.chat_withdraw_message), IYoungIcons.Close, "message-menu-withdraw", onClick = it)) }
         },
         onDismiss = onDismiss,
         alignEnd = target.from == QuoteMessage.From.You,
@@ -173,11 +173,11 @@ internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier
 
 /** 把消息的纯文字放进剪贴板,提示一句「已复制」。 */
 internal fun copyMessage(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Mika", text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("iYoung", text))
     Toast.makeText(context, context.getString(R.string.chat_copied), Toast.LENGTH_SHORT).show()
 }
 
-/** 引用怎么念给读屏:「引用 Mika:……」「引用你的话:……」。 */
+/** 引用怎么念给读屏:「引用 iYoung:……」「引用你的话:……」。 */
 @Composable
 private fun quoteDescription(q: QuoteMessage.Quote): String =
     stringResource(if (q.from == QuoteMessage.From.Mika) R.string.chat_quoting_mika else R.string.chat_quoting_you, q.text)
@@ -185,7 +185,7 @@ private fun quoteDescription(q: QuoteMessage.Quote): String =
 /** 输入框上方待发的引用:左边一道竖线,引的内容最多两行,右边 × 去掉。 */
 @Composable
 internal fun QuoteChip(quote: QuoteMessage.Quote, onRemove: () -> Unit, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val remove = stringResource(R.string.chat_quote_remove)
     val said = quoteDescription(quote)
     Row(
@@ -195,7 +195,7 @@ internal fun QuoteChip(quote: QuoteMessage.Quote, onRemove: () -> Unit, modifier
         Box(Modifier.width(3.dp).height(30.dp).background(c.accent, CircleShape))
         Text(
             quote.text, Modifier.weight(1f).padding(start = 10.dp).semantics { contentDescription = said },
-            style = MikaType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            style = IYoungType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
         Box(
             Modifier.size(40.dp).clip(CircleShape)
@@ -204,7 +204,7 @@ internal fun QuoteChip(quote: QuoteMessage.Quote, onRemove: () -> Unit, modifier
                 .testTag("quote-remove"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
+            Icon(IYoungIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
         }
     }
 }
@@ -212,7 +212,7 @@ internal fun QuoteChip(quote: QuoteMessage.Quote, onRemove: () -> Unit, modifier
 /** 用户的话里引的那条:气泡上方一小块淡色,最多两行。 */
 @Composable
 internal fun SentQuote(quote: QuoteMessage.Quote, maxWidth: Dp) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val said = quoteDescription(quote)
     Row(
         Modifier.padding(bottom = 4.dp).widthIn(max = maxWidth).background(c.ink.copy(alpha = 0.05f), QuoteShape)
@@ -222,13 +222,13 @@ internal fun SentQuote(quote: QuoteMessage.Quote, maxWidth: Dp) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(2.dp).height(16.dp).background(c.ink3, CircleShape))
-        Text(quote.text, Modifier.padding(start = 8.dp), style = MikaType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(quote.text, Modifier.padding(start = 8.dp), style = IYoungType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 internal fun EditMessageBanner(editing: EditingMessage, onCancel: () -> Unit, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val cancelLabel = stringResource(R.string.chat_edit_cancel)
     val title = stringResource(R.string.chat_editing_message)
     Row(
@@ -236,11 +236,11 @@ internal fun EditMessageBanner(editing: EditingMessage, onCancel: () -> Unit, mo
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).height(30.dp).background(c.accent, CircleShape))
-        Icon(MikaIcons.Edit, null, Modifier.padding(start = 10.dp).size(15.dp), tint = c.accent)
+        Icon(IYoungIcons.Edit, null, Modifier.padding(start = 10.dp).size(15.dp), tint = c.accent)
         androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(start = 8.dp)) {
-            Text(title, style = MikaType.Caption, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = IYoungType.Caption, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (editing.previewText.isNotEmpty()) {
-                Text(editing.previewText, style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(editing.previewText, style = IYoungType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Box(
@@ -250,9 +250,9 @@ internal fun EditMessageBanner(editing: EditingMessage, onCancel: () -> Unit, mo
                 .testTag("composer-edit-cancel"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(MikaIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
+            Icon(IYoungIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
         }
     }
 }
 
-private val QuoteShape = MikaShapes.Chip
+private val QuoteShape = IYoungShapes.Chip

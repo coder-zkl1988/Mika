@@ -43,10 +43,10 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.uiLocale
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -99,7 +99,7 @@ internal fun PlanTimePickerDialog(
     val periodFirst = remember(locale) { PlanTimeFormat.dayPeriodFirst(locale) }
     val periods = remember(locale) { PlanTimeFormat.amPm(locale) }
 
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -146,7 +146,7 @@ internal fun PlanTimePickerDialog(
 
 @Composable
 private fun Colon() {
-    Text(":", style = MikaType.Title, color = MikaTheme.colors.ink3, modifier = Modifier.padding(horizontal = 6.dp))
+    Text(":", style = IYoungType.Title, color = IYoungTheme.colors.ink3, modifier = Modifier.padding(horizontal = 6.dp))
 }
 
 /** 每格 48dp:既是滚轮的行高,也是点按一格的最小触控尺寸。 */
@@ -166,7 +166,7 @@ private fun LabelWheel(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val itemPx = with(LocalDensity.current) { WheelItem.roundToPx() }
     val last = (labels.size - 1).coerceAtLeast(0)
     val scroll = rememberScrollState(initial.coerceIn(0, last) * itemPx)
@@ -185,7 +185,7 @@ private fun LabelWheel(
     }
     LaunchedEffect(selected) { onValueChange(selected) }
     Box(modifier.height(WheelItem * 5f), contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(WheelItem).background(c.fill, MikaShapes.Tile))
+        Box(Modifier.fillMaxWidth().height(WheelItem).background(c.fill, IYoungShapes.Tile))
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).testTag(tag),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -194,14 +194,14 @@ private fun LabelWheel(
             labels.forEachIndexed { index, text ->
                 Box(
                     Modifier.fillMaxWidth().height(WheelItem)
-                        .clip(MikaShapes.Tile)
+                        .clip(IYoungShapes.Tile)
                         .clickable { scope.launch { scroll.animateScrollTo(index * itemPx) } }
                         .testTag("$tag-$index"),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text,
-                        style = MikaType.Title.copy(fontFeatureSettings = "tnum"),
+                        style = IYoungType.Title.copy(fontFeatureSettings = "tnum"),
                         fontWeight = if (index == selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (index == selected) c.ink else c.ink3,
                         maxLines = 1,

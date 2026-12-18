@@ -1,5 +1,5 @@
 /*
- * Mika 小应用组件库第 1 版（设计稿 §8.2、§8.3）。页面经 https://lib.mika.local/1/mika-ui.js 引用。
+ * iYoung 小应用组件库第 1 版（设计稿 §8.2、§8.3）。页面经 https://lib.mika.local/1/mika-ui.js 引用。
  * 纯 JS 自定义元素，不联网、不引库、不用构建。行里的值一律当文字放进页面（textContent），从不当 HTML。
  *
  * ---- 桥的线上约定（原生一侧照此实现）----
@@ -131,10 +131,10 @@
     undo: 'Undo this',
     undone: 'Undone',
     empty: 'No data yet',
-    byMika: 'Added by Mika',
+    byMika: 'Added by iYoung',
     auto: 'Added automatically',
     imported: 'Imported',
-    asked: 'Sent to Mika',
+    asked: 'Sent to iYoung',
     loadFailed: "Couldn't load",
     failed: 'Failed',
     chooseFile: 'Choose file',
@@ -143,7 +143,7 @@
     nextMonth: 'Next month',
     done: 'Done',
     cannotRun: "This phone can't run scripts",
-    needsTap: 'Tap a button to hand this to Mika',
+    needsTap: 'Tap a button to hand this to iYoung',
     busy: 'Still working on the last one, try again in a moment',
     aiTimeout: 'No answer in time, please try again',
   };
@@ -353,7 +353,7 @@
     return S('auto');
   }
 
-  class MikaSourceBadge extends Component {
+  class IYoungSourceBadge extends Component {
     static get observedAttributes() { return ['source', 'batch', 'table', 'row']; }
 
     render() {
@@ -410,7 +410,7 @@
 
   var PLACEHOLDER = /\{\{\s*([^{}\s]+)\s*\}\}/g;
 
-  class MikaList extends Component {
+  class IYoungList extends Component {
     static get observedAttributes() { return ['query', 'action', 'item', 'delete']; }
     get live() { return true; }
 
@@ -496,7 +496,7 @@
 
   // ---------------------------------------------------------------- mika-form
 
-  class MikaForm extends Component {
+  class IYoungForm extends Component {
     static get observedAttributes() { return ['table', 'action', 'fields', 'labels']; }
 
     fetchData() { return schema(); }
@@ -653,7 +653,7 @@
 
   // ---------------------------------------------------------------- mika-stat
 
-  class MikaStat extends Component {
+  class IYoungStat extends Component {
     static get observedAttributes() { return ['query', 'label', 'format']; }
     get live() { return true; }
 
@@ -686,7 +686,7 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
   }
 
-  class MikaChart extends Component {
+  class IYoungChart extends Component {
     static get observedAttributes() { return ['query', 'kind', 'x', 'y']; }
     get live() { return true; }
 
@@ -961,7 +961,7 @@
 
   // ---------------------------------------------------------------- mika-checklist
 
-  class MikaChecklist extends Component {
+  class IYoungChecklist extends Component {
     static get observedAttributes() { return ['table', 'done', 'label', 'update']; }
     get live() { return true; }
 
@@ -1022,7 +1022,7 @@
     return isFinite(n) && n > 0 ? dayKey(new Date(n)) : null;
   }
 
-  class MikaCalendar extends Component {
+  class IYoungCalendar extends Component {
     static get observedAttributes() { return ['query', 'date', 'label']; }
     get live() { return true; }
 
@@ -1110,12 +1110,12 @@
 
   // ---------------------------------------------------------------- mika-empty、mika-ask
 
-  class MikaEmpty extends Component {
+  class IYoungEmpty extends Component {
     static get observedAttributes() { return ['text']; }
     render() { this.replaceChildren(emptyBox(this.attr('text'))); }
   }
 
-  class MikaAsk extends Component {
+  class IYoungAsk extends Component {
     static get observedAttributes() { return ['action', 'params']; }
 
     fetchData() { return schema(); }
@@ -1126,7 +1126,7 @@
       var action = s.actions[name];
       var b = el('button', 'mk-ask');
       b.type = 'button';
-      b.appendChild(el('span', 'mk-ask-mark', 'Mika'));
+      b.appendChild(el('span', 'mk-ask-mark', 'iYoung'));
       b.appendChild(el('span', 'mk-ask-title', (action && action.title) || name));
       b.addEventListener('click', function () {
         var params;
@@ -1154,7 +1154,7 @@
    * schema 里这个动作带着 unavailable（这台手机没有沙箱）时按钮置灰、旁边写明原因，点不了（设计稿 §7.5）。
    * 只给脚本动作用：ai 动作的按钮要带「AI」标记（§13），不归它；动作名写错或不是脚本动作时当场报错，试跑就能看出来。
    */
-  class MikaRun extends Component {
+  class IYoungRun extends Component {
     static get observedAttributes() { return ['action', 'params']; }
 
     fetchData() { return schema(); }
@@ -1195,16 +1195,16 @@
   // ---------------------------------------------------------------- 注册
 
   var defs = {
-    'mika-list': MikaList,
-    'mika-form': MikaForm,
-    'mika-stat': MikaStat,
-    'mika-chart': MikaChart,
-    'mika-checklist': MikaChecklist,
-    'mika-calendar': MikaCalendar,
-    'mika-empty': MikaEmpty,
-    'mika-ask': MikaAsk,
-    'mika-run': MikaRun,
-    'mika-source-badge': MikaSourceBadge,
+    'mika-list': IYoungList,
+    'mika-form': IYoungForm,
+    'mika-stat': IYoungStat,
+    'mika-chart': IYoungChart,
+    'mika-checklist': IYoungChecklist,
+    'mika-calendar': IYoungCalendar,
+    'mika-empty': IYoungEmpty,
+    'mika-ask': IYoungAsk,
+    'mika-run': IYoungRun,
+    'mika-source-badge': IYoungSourceBadge,
   };
   Object.keys(defs).forEach(function (tag) {
     if (!customElements.get(tag)) customElements.define(tag, defs[tag]);

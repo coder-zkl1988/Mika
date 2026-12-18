@@ -1,11 +1,11 @@
 package com.wangzan101.mika.cap.phone.shell
 
 /**
- * 任务结束时 Mika 屏上的 App 怎么办(外壳一侧的规则,不碰系统接口,单元测试直接测)。
+ * 任务结束时 iYoung 屏上的 App 怎么办(外壳一侧的规则,不碰系统接口,单元测试直接测)。
  *
- * 默认留下:挪到主屏、排在最后面,用户在最近任务里看得到它停在 Mika 做完的那一页,下次 Mika 打开它也接着这一页。
+ * 默认留下:挪到主屏、排在最后面,用户在最近任务里看得到它停在 iYoung 做完的那一页,下次 iYoung 打开它也接着这一页。
  * 此刻正在出声(播放音视频)的默认关掉,免得任务结束、静音还原时突然响起来。模型按用户的话标过的([keep] / [close])
- * 优先于默认。Mika 自己的页面、不是普通 App 页面的(桌面、最近任务一类)一律随屏关掉。
+ * 优先于默认。iYoung 自己的页面、不是普通 App 页面的(桌面、最近任务一类)一律随屏关掉。
  */
 object AppsAfterTask {
     /** 一个任务的去留为什么这样定;[wire] 写进结果和运行记录。 */
@@ -14,23 +14,23 @@ object AppsAfterTask {
         Marked("marked"),
         /** 此刻正在出声。 */
         Playing("playing"),
-        /** 读不到在不在出声,而它正被 Mika 静着:还原静音时可能突然响,按出声算。 */
+        /** 读不到在不在出声,而它正被 iYoung 静着:还原静音时可能突然响,按出声算。 */
         PlaybackUnknown("playback_unknown"),
         /** 默认:留下。 */
         Default("default"),
-        /** Mika 自己的页面。 */
+        /** iYoung 自己的页面。 */
         Own("mika"),
         /** 不是普通 App 的页面。 */
         NotApp("not_app"),
         /** 这台系统挪不了任务,照旧随屏关掉。 */
         MoveUnsupported("move_not_supported"),
-        /** 挪到主屏后等到超时还看得见:不能留在用户眼前,挪回 Mika 的屏随屏关掉。 */
+        /** 挪到主屏后等到超时还看得见:不能留在用户眼前,挪回 iYoung 的屏随屏关掉。 */
         StillInFront("still_in_front"),
     }
 
     /**
      * 屏上的一个任务:[keys] 是它的页面所属的包换成的键(见 [keyOf]),[playing] 读不到时为 null,
-     * [muted] 是它此刻正被 Mika 静着(收尾时会还原)。
+     * [muted] 是它此刻正被 iYoung 静着(收尾时会还原)。
      */
     data class Task(val id: Int, val keys: List<String>, val standard: Boolean, val own: Boolean, val playing: Boolean?, val muted: Boolean = false)
 
@@ -38,11 +38,11 @@ object AppsAfterTask {
         val key: String get() = task.keys.firstOrNull().orEmpty()
     }
 
-    /** 键:本来那份(Mika 所在的用户)就是包名,另一份是 包名@用户,和静音记录同一种写法([AppAudioKey])。 */
+    /** 键:本来那份(iYoung 所在的用户)就是包名,另一份是 包名@用户,和静音记录同一种写法([AppAudioKey])。 */
     fun keyOf(packageName: String, userId: Int, myUser: Int): String =
         AppAudioKey.of(packageName, userId.takeIf { it != myUser && it >= 0 })
 
-    /** 模型标的键换成同一种写法:写成 Mika 所在用户的另一份等于本来那份;不合格式的丢掉。 */
+    /** 模型标的键换成同一种写法:写成 iYoung 所在用户的另一份等于本来那份;不合格式的丢掉。 */
     fun normalize(keys: Array<String>?, myUser: Int): Set<String> = keys.orEmpty().mapNotNull { k ->
         AppAudioKey.parse(k)?.let { (pkg, user) -> AppAudioKey.of(pkg, user?.takeIf { it != myUser }) }
     }.toSet()
@@ -125,7 +125,7 @@ object AppsAfterTask {
 internal data class KeptTask(val key: String, val keptAt: Long) {
     /**
      * 留下之后用户自己把它拉到过前台(系统记的最后活跃时刻 [lastActiveTime] 晚于留下时刻)就是用户的了:
-     * Mika 再开这个 App 不挪它、重开不关它。读不到最后活跃时刻(null)照旧算 Mika 留下的。
+     * iYoung 再开这个 App 不挪它、重开不关它。读不到最后活跃时刻(null)照旧算 iYoung 留下的。
      */
     fun userTookOver(lastActiveTime: Long?): Boolean = lastActiveTime != null && lastActiveTime > keptAt
 }

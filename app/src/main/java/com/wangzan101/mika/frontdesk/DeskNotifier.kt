@@ -1,6 +1,6 @@
 package com.wangzan101.mika.frontdesk
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
@@ -44,7 +44,7 @@ data class DeskNotice(val conversationId: String, val title: String, val text: S
  * (聊天页的进度条和问题卡看的是任务的实时状态,不靠会话里的行)。写下的行带上那件任务最近一轮导出的文件、存和写过的小应用、生成的图和视频([taskOutput]),
  * 打开会话时下面出文件卡片、小应用卡片、照片和视频,和页面开着时写的一样。前台正跟着的那次运行收尾时任务不再自己发「任务完成」
  * ([DeskRegistry.reportsEnding]),所以一件任务办完只有这一条。
- * 只有这条会话没有入口接着时才会走到这里(用户没在看它),所以不管 Mika 在不在前台都发。
+ * 只有这条会话没有入口接着时才会走到这里(用户没在看它),所以不管 iYoung 在不在前台都发。
  */
 class DeskNotifier(
     private val conversations: ConversationStore,
@@ -72,7 +72,7 @@ class DeskNotifier(
     companion object {
         /** 前台兜底写回会话的那一行的状态。 */
         const val STATUS = DeskTurn.REPORT_STATUS
-        private const val TAG = "MikaDesk"
+        private const val TAG = "IYoungDesk"
 
         /**
          * 收尾的汇报写回会话的那一行:办好了是完整结果原文(结果为空时退回「这件:办好了」),停下的是补写的交代原文,没办成是「这件:…」一句再接上已做完的进度;
@@ -128,7 +128,7 @@ class DeskNotifier(
                         .build())
             } catch (e: Exception) {
                 // 发不出通知(没有通知权限等)时汇报已经写回会话,打开会话照样看得到。
-                MikaLog.w(TAG, "could not post desk notice", e)
+                IYoungLog.w(TAG, "could not post desk notice", e)
             }
         }
     }

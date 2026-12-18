@@ -3,10 +3,9 @@ package com.wangzan101.mika.about.ui
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.about.CheckStatus
-import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.UpdateState
 
-/** 关于页的文字,以及「检查更新」一行、设置首页「关于 Mika」一行、侧栏入口上的提示怎么显示。 */
+/** 关于页的文字,以及「检查更新」一行、设置首页「关于 iYoung」一行、侧栏入口上的提示怎么显示。 */
 object AboutCopy {
     val TITLE: String get() = tr(R.string.settings_about)
     val TAGLINE: String get() = tr(R.string.about_tagline)
@@ -21,24 +20,6 @@ object AboutCopy {
     val CHANGELOG_EMPTY: String get() = tr(R.string.about_changelog_empty)
     val CHANGELOG_ALL: String get() = tr(R.string.about_changelog_all)
 
-    val FEEDBACK: String get() = tr(R.string.about_feedback)
-    val FEEDBACK_SHEET_SUB: String get() = tr(R.string.about_feedback_sheet_sub)
-    val FEEDBACK_GITHUB: String get() = tr(R.string.about_feedback_github)
-    val FEEDBACK_GITHUB_SUB: String get() = tr(R.string.about_feedback_github_sub)
-
-    val GROUP: String get() = tr(R.string.about_group)
-    val GROUP_SUB: String get() = tr(R.string.about_group_sub)
-    val GROUP_SHEET_TITLE: String get() = tr(R.string.about_group_sheet_title)
-    val GROUP_SHEET_SUB: String get() = tr(R.string.about_group_sheet_sub)
-    val GROUP_HINT: String get() = tr(R.string.about_group_hint)
-    val SAVE_QR: String get() = tr(R.string.about_save_qr)
-    val QR_SAVED: String get() = tr(R.string.about_qr_saved)
-    val QR_SAVE_FAILED: String get() = tr(R.string.about_qr_save_failed)
-
-    val FOLLOW: String get() = tr(R.string.about_follow)
-
-    val DIAGNOSTICS: String get() = tr(R.string.diagnostics_copy)
-    val DIAGNOSTICS_SUB: String get() = tr(R.string.diagnostics_copy_sub)
     val DIAGNOSTICS_TITLE: String get() = tr(R.string.diagnostics_title)
     val DIAGNOSTICS_NOTE: String get() = tr(R.string.diagnostics_note)
     val DIAGNOSTICS_COPY: String get() = tr(R.string.diagnostics_copy_button)
@@ -46,12 +27,7 @@ object AboutCopy {
     val DIAGNOSTICS_COPIED: String get() = tr(R.string.diagnostics_copied)
     val DIAGNOSTICS_LOADING: String get() = tr(R.string.diagnostics_loading)
 
-    val REPO: String get() = tr(R.string.about_repo)
-    val GUIDE: String get() = tr(R.string.about_guide)
-
     val DATA_NOTE: String get() = tr(R.string.about_data_note)
-    val LICENSE_LINK: String get() = tr(R.string.about_license_link)
-    val AUTHOR: String get() = tr(R.string.about_author)
     val LICENSE_TITLE: String get() = tr(R.string.about_license_title)
 
     val UPDATE_DOWNLOAD: String get() = tr(R.string.about_update_download)
@@ -80,7 +56,7 @@ object AboutCopy {
         else -> CheckValue(null)
     }
 
-    /** 设置首页「关于 Mika」一行右边:有新版写「x 可更新」带红点,不然写当前版本号。 */
+    /** 设置首页「关于 iYoung」一行右边:有新版写「x 可更新」带红点,不然写当前版本号。 */
     fun settingsValue(updateVersion: String?, versionName: String): CheckValue =
         if (updateVersion != null) CheckValue(available(updateVersion), dot = true, highlight = true)
         else CheckValue(versionName.takeIf { it.isNotEmpty() })

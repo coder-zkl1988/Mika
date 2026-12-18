@@ -10,7 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.settings.ModelChoice
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -31,7 +31,7 @@ class MainModelChipTest {
         val ui = mutableStateOf(MainModelUi(available = true, label = "DeepSeek V3"))
         var clicked = 0
         var reset = 0
-        compose.setContent { MikaTheme { Row { MainModelChip(ui.value, onClick = { clicked++ }, onReset = { reset++ }) } } }
+        compose.setContent { IYoungTheme { Row { MainModelChip(ui.value, onClick = { clicked++ }, onReset = { reset++ }) } } }
         compose.onNodeWithTag("main-model-chip").assertDoesNotExist()
         compose.runOnIdle { ui.value = MainModelUi(available = true, override = model, label = "Claude") }
         compose.onNodeWithText("Claude").assertIsDisplayed().performClick()
@@ -46,7 +46,7 @@ class MainModelChipTest {
         var picked: ModelChoice? = model
         var closed = false
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 MainModelSheet(MainModelUi(available = true, override = model, label = "DeepSeek V3", globalLabel = "DeepSeek V3"),
                     onPick = { picked = it }, onMore = {}, onDismiss = { closed = true })
             }
@@ -61,7 +61,7 @@ class MainModelChipTest {
     @Test fun sheetPicksAGroup() {
         var picked: ModelChoice? = null
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 MainModelSheet(MainModelUi(available = true,
                     options = listOf(MainModelOption(group, "主力兜底", group = true, memberCount = 2))),
                     onPick = { picked = it }, onMore = {}, onDismiss = {})

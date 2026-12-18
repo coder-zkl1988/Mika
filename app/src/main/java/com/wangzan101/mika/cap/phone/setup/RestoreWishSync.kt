@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.cap.phone.shell.HelperHub
 import com.wangzan101.mika.core.device.shell.A11yObservation
 import com.wangzan101.mika.core.device.shell.RecoveryCapability
@@ -21,9 +21,9 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 
 /**
- * 把「Mika 被杀后要不要拉起来」([RestoreWish])交给内置助手:胶囊模式、有没有任务在跑、「替我打开无障碍」、
- * 系统列表里有没有 Mika 的无障碍服务,任一变了、或换了助手,就经 [IMikaShell.setRestoreWish] 再交一次。
- * 助手读不到 Mika 的设置,Mika 死后只按最后交到的这一份行事。
+ * 把「iYoung 被杀后要不要拉起来」([RestoreWish])交给内置助手:胶囊模式、有没有任务在跑、「替我打开无障碍」、
+ * 系统列表里有没有 iYoung 的无障碍服务,任一变了、或换了助手,就经 [IMikaShell.setRestoreWish] 再交一次。
+ * 助手读不到 iYoung 的设置,iYoung 死后只按最后交到的这一份行事。
  */
 class RestoreWishSync(
     private val hub: HelperHub,
@@ -36,14 +36,14 @@ class RestoreWishSync(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sender = RestoreWishSender<IMikaShell> { shell, wish ->
         runCatching { shell.setRestoreWish(wish.flags) }
-            .onFailure { MikaLog.w(TAG, "cannot hand the restore wish to the helper", it) }
+            .onFailure { IYoungLog.w(TAG, "cannot hand the restore wish to the helper", it) }
             .isSuccess
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         var lastOn: Boolean? = null
-        // 列表里没了 Mika 的服务要过一会儿才交出去:进程被强行停止时系统会先拿掉它,不能让这一下把心愿改掉;
+        // 列表里没了 iYoung 的服务要过一会儿才交出去:进程被强行停止时系统会先拿掉它,不能让这一下把心愿改掉;
         // 一直没有(用户在系统设置里关掉了)才不替他写回
         val accessibilityOn = accessibility.map { it.enabled }.distinctUntilChanged().mapLatest { on ->
             if (!on && lastOn == true) delay(OFF_SETTLE_MS)
@@ -57,7 +57,7 @@ class RestoreWishSync(
     }
 
     private companion object {
-        const val TAG = "MikaRestoreWish"
+        const val TAG = "IYoungRestoreWish"
         const val OFF_SETTLE_MS = 3_000L
     }
 }

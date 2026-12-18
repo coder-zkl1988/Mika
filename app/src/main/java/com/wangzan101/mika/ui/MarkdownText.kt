@@ -73,11 +73,11 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaShapes
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungShapes
 
 /** 按 Markdown 显示一段回答；流式草稿用临时闭合的语法预览。 */
 private val LocalReportStyle = staticCompositionLocalOf { false }
@@ -124,7 +124,7 @@ val LocalMarkdownLook = staticCompositionLocalOf { MarkdownLook() }
 @Composable
 fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifier, streaming: Boolean = false, reportStyle: Boolean = false) {
     val look = LocalMarkdownLook.current
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val body = if (look.bodyInk.isSpecified && style.color == colors.ink) style.copy(color = look.bodyInk) else style
     MarkdownDocument(markdown, streaming, reportStyle) { blocks ->
         MarkdownBlocks(blocks, body, modifier, gap = if (reportStyle) 16 else look.gap)
@@ -134,7 +134,7 @@ fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifi
 @Composable
 internal fun MarkdownDocument(markdown: String, streaming: Boolean = false, reportStyle: Boolean = false, content: @Composable (List<MdBlock>) -> Unit) {
     // 流式片段更新频繁，在后台解析；上一帧保留到新片段准备好，避免主线程卡顿和文字闪空。
-    val colors = MikaTheme.colors
+    val colors = IYoungTheme.colors
     val look = LocalMarkdownLook.current
     val styles = remember(colors, reportStyle, look) {
         MarkdownModel.Styles.of(
@@ -298,26 +298,26 @@ private fun Block(b: MdBlock, style: TextStyle, depth: Int) {
         is MdBlock.Code -> CodeBlock(b, style)
         is MdBlock.Quote -> if (look.quoteFill.isSpecified) {
             MarkdownBlocks(
-                b.blocks, style.copy(color = MikaTheme.colors.ink2),
-                Modifier.fillMaxWidth().background(look.quoteFill, MikaShapes.Button).padding(horizontal = 11.dp, vertical = 7.dp), depth + 1, look.gap,
+                b.blocks, style.copy(color = IYoungTheme.colors.ink2),
+                Modifier.fillMaxWidth().background(look.quoteFill, IYoungShapes.Button).padding(horizontal = 11.dp, vertical = 7.dp), depth + 1, look.gap,
             )
         } else Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(3.dp).fillMaxHeight().background(MikaTheme.colors.hair, MikaShapes.Micro))
-            MarkdownBlocks(b.blocks, style.copy(color = MikaTheme.colors.ink2), Modifier.padding(start = 10.dp), depth + 1)
+            Box(Modifier.width(3.dp).fillMaxHeight().background(IYoungTheme.colors.hair, IYoungShapes.Micro))
+            MarkdownBlocks(b.blocks, style.copy(color = IYoungTheme.colors.ink2), Modifier.padding(start = 10.dp), depth + 1)
         }
         is MdBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy(if (b.tight) (if (look.flatHeadings) 4.dp else 3.dp) else look.gap.dp)) {
             b.items.forEachIndexed { i, item ->
                 val reportItem = LocalReportStyle.current && depth == 0
-                Row(Modifier.then(if (reportItem) Modifier.fillMaxWidth().clip(MikaShapes.Button)
-                    .background(MikaTheme.colors.bg).padding(14.dp) else Modifier)) {
+                Row(Modifier.then(if (reportItem) Modifier.fillMaxWidth().clip(IYoungShapes.Button)
+                    .background(IYoungTheme.colors.bg).padding(14.dp) else Modifier)) {
                     val marker = if (b.start != null) "${b.start + i}." else if (depth % 2 == 0) "•" else "◦"
-                    Text(marker, Modifier.widthIn(min = 18.dp).padding(end = 6.dp), style = style.copy(color = if (reportItem) MikaTheme.colors.accent else look.markerInk.takeOrElse { MikaTheme.colors.ink2 }))
+                    Text(marker, Modifier.widthIn(min = 18.dp).padding(end = 6.dp), style = style.copy(color = if (reportItem) IYoungTheme.colors.accent else look.markerInk.takeOrElse { IYoungTheme.colors.ink2 }))
                     MarkdownBlocks(item, style, depth = depth + 1, gap = if (b.tight) 3 else 8)
                 }
             }
         }
         is MdBlock.Table -> TableBlock(b, style)
-        MdBlock.Rule -> Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(0.5.dp).background(MikaTheme.colors.hair))
+        MdBlock.Rule -> Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(0.5.dp).background(IYoungTheme.colors.hair))
     }
 }
 
@@ -331,15 +331,15 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
     // 单元格按左对齐:表格列宽本来就是定的,两端对齐只会把短句也拉满
     val cellStyle = style.copy(fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Start)
     val rows = listOf(t.header) + t.rows
-    Box(Modifier.then(if (report) Modifier.clip(MikaShapes.Card).background(MikaTheme.colors.surface) else Modifier)
+    Box(Modifier.then(if (report) Modifier.clip(IYoungShapes.Card).background(IYoungTheme.colors.surface) else Modifier)
         .horizontalScroll(rememberScrollState())) {
         Layout(
             content = {
                 rows.forEachIndexed { r, row ->
                     row.forEach { cell ->
                         Box(
-                            Modifier.then(if (report) Modifier else Modifier.border(0.5.dp, MikaTheme.colors.hair))
-                                .then(if (r == 0) Modifier.background(MikaTheme.colors.fill) else Modifier)
+                            Modifier.then(if (report) Modifier else Modifier.border(0.5.dp, IYoungTheme.colors.hair))
+                                .then(if (r == 0) Modifier.background(IYoungTheme.colors.fill) else Modifier)
                                 .padding(horizontal = if (report) 12.dp else 9.dp, vertical = if (report) 12.dp else 6.dp),
                         ) {
                             Text(
@@ -350,7 +350,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
                     }
                 }
             },
-            modifier = if (report) Modifier else Modifier.border(0.5.dp, MikaTheme.colors.hair, MikaShapes.Micro),
+            modifier = if (report) Modifier else Modifier.border(0.5.dp, IYoungTheme.colors.hair, IYoungShapes.Micro),
         ) { measurables, _ ->
             val maxCol = 240.dp.roundToPx()
             val minCol = 48.dp.roundToPx()
@@ -380,7 +380,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
 /** 代码块:顶部一条轻量顶栏(左显示语言标签,右放「复制 / 已复制」按钮),下面横向滚动显示代码正文。 */
 @Composable
 private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val find = LocalFindHighlight.current
     val context = LocalContext.current
     var copyVersion by remember(b.code) { mutableIntStateOf(0) }
@@ -391,7 +391,7 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
             copyVersion = 0
         }
     }
-    val shape = MikaShapes.Tile
+    val shape = IYoungShapes.Tile
     val language = b.language
     Column(Modifier.fillMaxWidth().clip(shape).background(c.fill)) {
         // 包进 SelectionContainer(如「选择文字」模式或个人助理回答)时,顶栏标签和按钮不参与拖选。
@@ -404,7 +404,7 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
                     Text(
                         text = language,
                         modifier = Modifier.weight(1f).padding(end = 8.dp).testTag("code-block-language"),
-                        style = MikaType.Hint.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium),
+                        style = IYoungType.Hint.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium),
                         color = c.ink2,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -416,7 +416,7 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
                 val tint = if (copied) c.ok else c.ink2
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(MikaRadius.BubbleTail))
+                        .clip(RoundedCornerShape(IYoungRadius.BubbleTail))
                         .alpha(if (b.code.isNotEmpty()) 1f else 0.4f)
                         .clickable(
                             enabled = b.code.isNotEmpty(),
@@ -432,8 +432,8 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(if (copied) MikaIcons.Check else MikaIcons.Copy, contentDescription = null, modifier = Modifier.size(14.dp), tint = tint)
-                    Text(label, style = MikaType.Hint.copy(fontWeight = FontWeight.Medium), color = tint, maxLines = 1)
+                    Icon(if (copied) IYoungIcons.Check else IYoungIcons.Copy, contentDescription = null, modifier = Modifier.size(14.dp), tint = tint)
+                    Text(label, style = IYoungType.Hint.copy(fontWeight = FontWeight.Medium), color = tint, maxLines = 1)
                 }
             }
         }

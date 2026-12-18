@@ -27,6 +27,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isSelected
@@ -50,8 +51,8 @@ import androidx.core.content.FileProvider
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.chat.AttachFilesProvider
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -72,6 +73,32 @@ class ChatAttachmentsTest {
     /** 假的图:每张都是一块 40×30 的空图,不读手机。 */
     private val images = AttachImages { _, _ -> ImageBitmap(40, 30) }
 
+    @Test fun composerEffortSelectsAvailableLevelsAndCanFollowSettingsAgain() {
+        var model by mutableStateOf(MainModelUi(available = true, label = "A", globalEffort = "low", efforts = listOf("low", "high")))
+        compose.setContent {
+            IYoungTheme {
+                var open by remember { mutableStateOf(false) }
+                Composer(
+                    Modifier.width(320.dp), "保留草稿", {}, ComposerMode.Idle, hasHistory = true,
+                    onSend = { error("Selecting an effort must not send") }, onStop = {},
+                    mainModel = model, onThinking = { open = true },
+                )
+                if (open) ThinkingLevelDialog(model, { model = model.copy(effort = it) }, { open = false })
+            }
+        }
+        val shortcut = compose.onNodeWithTag("composer-thinking")
+        shortcut.assertIsDisplayed().assertTextContains("低", substring = true).performClick()
+        compose.onAllNodesWithTag("thinking-option-max").assertCountEquals(0)
+        compose.onNodeWithTag("thinking-option-high").performClick()
+        shortcut.assertTextContains("高", substring = true)
+        compose.onNodeWithText("保留草稿").assertIsDisplayed()
+        compose.runOnIdle { model = model.copy(efforts = emptyList()) }
+        shortcut.performClick()
+        compose.onNodeWithTag("thinking-option-default").performClick()
+        compose.onAllNodesWithTag("composer-thinking").assertCountEquals(0)
+        compose.runOnIdle { assertEquals(null, model.effort) }
+    }
+
     private fun composer(
         attachments: List<PendingAttachment> = emptyList(),
         text: String = "",
@@ -81,7 +108,7 @@ class ChatAttachmentsTest {
         onPlus: (() -> Unit)? = null,
         attachBlocked: Boolean = false,
     ) = compose.setContent {
-        MikaTheme {
+        IYoungTheme {
             CompositionLocalProvider(LocalAttachImages provides images) {
                 var t by remember { mutableStateOf(text) }
                 Box(Modifier.fillMaxSize()) {
@@ -161,7 +188,7 @@ class ChatAttachmentsTest {
     @Test fun removingFromTheTrayCallsBack() {
         val removed = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 CompositionLocalProvider(LocalAttachImages provides images) {
                     PendingTray(listOf(PendingAttachment("content://f/9", "a.pdf", 10)), { removed += it })
                 }
@@ -175,7 +202,7 @@ class ChatAttachmentsTest {
         val opened = mutableListOf<String>()
         val removed = mutableListOf<String>()
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 CompositionLocalProvider(LocalAttachImages provides images) {
                     PendingTray(
                         items = listOf(
@@ -202,7 +229,7 @@ class ChatAttachmentsTest {
         try {
             val uri = FileProvider.getUriForFile(context, AttachFilesProvider.authority(context.packageName), file).toString()
             compose.setContent {
-                MikaTheme {
+                IYoungTheme {
                     CompositionLocalProvider(LocalAttachImages provides images) {
                         PendingTray(listOf(PendingAttachment(uri, "pending-preview.txt", file.length())), onRemove = {})
                     }
@@ -223,7 +250,7 @@ class ChatAttachmentsTest {
         try {
             val uri = Uri.fromFile(file).toString()
             compose.setContent {
-                MikaTheme {
+                IYoungTheme {
                     CompositionLocalProvider(LocalAttachImages provides images) {
                         PendingTray(listOf(PendingAttachment(uri, "external-pending.txt", file.length())), onRemove = {})
                     }
@@ -240,7 +267,7 @@ class ChatAttachmentsTest {
 
     private fun photosPage(access: PhotoAccess, recent: List<PendingAttachment>?, selected: List<PendingAttachment> = emptyList(), onGrant: () -> Unit = {}) =
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 CompositionLocalProvider(LocalAttachImages provides images) {
                     PlusPhotosPage(access, recent, selected, {}, onGrant, {}, {})
                 }
@@ -285,7 +312,7 @@ class ChatAttachmentsTest {
         extra: @Composable () -> Unit = {},
     ) = compose.setContent {
         val density = LocalDensity.current
-        MikaTheme {
+        IYoungTheme {
             CompositionLocalProvider(
                 LocalAttachImages provides images,
                 LocalDensity provides Density(density.density, density.fontScale * fontScale),
@@ -324,7 +351,7 @@ class ChatAttachmentsTest {
         // 320dp 的窄屏加 1.3 倍字号:一句四个字的标签在这里放不下,修复前折成「全部照/片」
         recentRow(fontScale = 1.3f) {
             // 同样的字不限宽度再画一遍,用来比宽度:没被省略时两处一样宽
-            Text(AttachCopy.MORE, Modifier.testTag("unconstrained-label"), style = MikaType.Caption)
+            Text(AttachCopy.MORE, Modifier.testTag("unconstrained-label"), style = IYoungType.Caption)
         }
         val label = compose.onNodeWithTag("plus-more-photos-label", useUnmergedTree = true)
         val layout = mutableListOf<TextLayoutResult>()
@@ -395,7 +422,7 @@ class ChatAttachmentsTest {
         // 避免「首次打开弹照片权限」打断断言
         RecentPhotos.markAsked(compose.activity)
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ChatPlusSheet(
                     selected = emptyList(),
                     onDismiss = {},
@@ -411,7 +438,7 @@ class ChatAttachmentsTest {
                 )
             }
         }
-        // 第一排四个按钮,中间教 Mika 和技能,下面一行「常用任务」
+        // 第一排四个按钮,中间教 iYoung 和技能,下面一行「常用任务」
         listOf("plus-camera", "plus-album", "plus-files", "plus-clipboard", "plus-teach", "plus-skills")
             .forEach { compose.onNodeWithTag(it).assertExists() }
         compose.onNodeWithText("常用任务").assertExists()
@@ -427,7 +454,7 @@ class ChatAttachmentsTest {
         RecentPhotos.markAsked(compose.activity)
         var opened = 0
         compose.setContent {
-            MikaTheme {
+            IYoungTheme {
                 ChatPlusSheet(
                     selected = emptyList(),
                     mainModel = MainModelUi(available = true, label = "DeepSeek V3"),
@@ -444,7 +471,7 @@ class ChatAttachmentsTest {
     }
 
     private fun bubble(text: String) = compose.setContent {
-        MikaTheme {
+        IYoungTheme {
             CompositionLocalProvider(LocalAttachImages provides images) {
                 Box(Modifier.width(360.dp)) { UserBubble(text, "c-test") }
             }

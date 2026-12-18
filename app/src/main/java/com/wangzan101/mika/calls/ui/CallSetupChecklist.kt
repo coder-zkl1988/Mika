@@ -26,14 +26,14 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.IconTile
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaCard
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungCard
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.chat.ui.readiness
 import com.wangzan101.mika.memory.ui.Link
 import com.wangzan101.mika.settings.ui.models.Page
@@ -65,11 +65,11 @@ internal fun callBackgroundStandbyNote(state: CallRuntimeState, lockScreenNote: 
 ).joinToString("\n")
 
 private fun CallSetupStep.icon() = when (this) {
-    CallSetupStep.Voice -> MikaIcons.Mic
-    CallSetupStep.Phone -> MikaIcons.Phone
-    CallSetupStep.Helper -> MikaIcons.Link
-    CallSetupStep.Audio -> MikaIcons.Sound
-    CallSetupStep.Standby -> MikaIcons.Shield
+    CallSetupStep.Voice -> IYoungIcons.Mic
+    CallSetupStep.Phone -> IYoungIcons.Phone
+    CallSetupStep.Helper -> IYoungIcons.Link
+    CallSetupStep.Audio -> IYoungIcons.Sound
+    CallSetupStep.Standby -> IYoungIcons.Shield
 }
 
 private fun CallSetupStep.title(): Int = when (this) {
@@ -83,18 +83,18 @@ private fun CallSetupStep.title(): Int = when (this) {
 /** Top of the receive and call tabs: ready, or how many steps are left, one tap from the checklist. */
 @Composable
 internal fun CallReadyCard(missing: List<CallSetupStep>, config: CallConfig, standby: Boolean, onOpen: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val done = missing.isEmpty()
-    MikaCard(Modifier.padding(bottom = 10.dp).testTag("call-ready-card")) {
+    IYoungCard(Modifier.padding(bottom = 10.dp).testTag("call-ready-card")) {
         Row(
             Modifier.fillMaxWidth().background(if (done) c.surface else c.warnSoft).padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (done) IconTile(MikaIcons.Check, TileTone.Ok)
+            if (done) IconTile(IYoungIcons.Check, TileTone.Ok)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     if (done) stringResource(R.string.calls_ready_title) else stringResource(R.string.calls_ready_missing, missing.size),
-                    style = MikaType.Title, color = if (done) c.ink else c.warn,
+                    style = IYoungType.Title, color = if (done) c.ink else c.warn,
                 )
                 Text(
                     when {
@@ -104,10 +104,10 @@ internal fun CallReadyCard(missing: List<CallSetupStep>, config: CallConfig, sta
                         standby -> stringResource(R.string.calls_ready_standby, config.autoAnswerDelaySeconds)
                         else -> stringResource(R.string.calls_ready_manual)
                     },
-                    style = MikaType.Caption, color = c.ink2,
+                    style = IYoungType.Caption, color = c.ink2,
                 )
             }
-            MikaButton(
+            IYoungButton(
                 stringResource(if (done) R.string.calls_ready_view else R.string.calls_ready_finish), onOpen,
                 Modifier.testTag("call-ready-open"), kind = if (done) ButtonKind.Tonal else ButtonKind.Primary, size = ButtonSize.Small,
             )
@@ -163,7 +163,7 @@ internal fun CallChecklistPage(
                     first = index == 0, tone = if (todo) TileTone.Warn else TileTone.Ok,
                     modifier = Modifier.testTag("call-step-" + step.name.lowercase()),
                 ) {
-                    if (label != null && action != null) MikaButton(
+                    if (label != null && action != null) IYoungButton(
                         stringResource(label), action, Modifier.testTag("call-step-" + step.name.lowercase() + "-go"),
                         kind = if (todo) ButtonKind.Primary else ButtonKind.Tonal, size = ButtonSize.Small,
                     )
@@ -180,10 +180,10 @@ internal fun CallChecklistPage(
     }
 }
 
-/** ⑫: three cells, the lit one is what Mika is doing now, so a pause never looks like a hang. */
+/** ⑫: three cells, the lit one is what iYoung is doing now, so a pause never looks like a hang. */
 @Composable
 internal fun CallVoiceStageRow(stage: CallVoiceStage, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val now = stringResource(R.string.calls_stage_now, stringResource(stage.label()))
     Row(modifier.testTag("call-voice-stage").semantics(mergeDescendants = true) { contentDescription = now },
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -191,9 +191,9 @@ internal fun CallVoiceStageRow(stage: CallVoiceStage, modifier: Modifier = Modif
             val lit = s == stage
             Text(
                 stringResource(s.label()),
-                Modifier.background(if (lit) c.okSoft else c.fill, MikaShapes.Pill).padding(horizontal = 10.dp, vertical = 3.dp)
+                Modifier.background(if (lit) c.okSoft else c.fill, IYoungShapes.Pill).padding(horizontal = 10.dp, vertical = 3.dp)
                     .then(if (lit) Modifier.testTag("call-voice-stage-now") else Modifier),
-                style = MikaType.Caption, color = if (lit) c.ok else c.ink3,
+                style = IYoungType.Caption, color = if (lit) c.ok else c.ink3,
             )
         }
     }

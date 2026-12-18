@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * 真机:在 Mika 的屏上冷启动几个常带开屏广告的 App,打开之后跑 [SplashAdSkipper],看点没点掉、点完还在不在广告页。
+ * 真机:在 iYoung 的屏上冷启动几个常带开屏广告的 App,打开之后跑 [SplashAdSkipper],看点没点掉、点完还在不在广告页。
  * 广告不是每次都出,所以只要求出了广告的那几个都点掉了。要测的 App 没装就跳过。
  */
 @RunWith(AndroidJUnit4::class)

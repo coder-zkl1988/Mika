@@ -14,15 +14,15 @@ interface ChannelRuntime {
     val channel: Channel
     /** 渠道名(字符串资源),给提示文案用。 */
     val titleRes: Int
-    /** 保活长连接的前台服务;导入备份后关闭 Mika 时按它停掉。 */
+    /** 保活长连接的前台服务;导入备份后关闭 iYoung 时按它停掉。 */
     val service: Class<out Service>
     /** 这个渠道的任务能否自动亮屏解锁(还要「手机操作 › 亮屏和解锁」开着,并按 [canUnlock] 认人)。 */
     val remoteUnlock: Boolean get() = false
     /** 实际解锁时每次复核:当前绑定、主人与私聊线程都对得上才行。 */
     fun canUnlock(peer: ChannelPeer): Boolean = false
     /**
-     * 这一方能不能让 Mika 用手机和主人的资料(记忆、资料卡、技能……)办事。私聊的主人一律能;
-     * 群里别人 @Mika 而主人没打开「别人也能用手机」时不能,那一轮只聊天(见 RunSpec.guest)。
+     * 这一方能不能让 iYoung 用手机和主人的资料(记忆、资料卡、技能……)办事。私聊的主人一律能;
+     * 群里别人 @iYoung 而主人没打开「别人也能用手机」时不能,那一轮只聊天(见 RunSpec.guest)。
      */
     fun allowsPhoneTasks(peer: ChannelPeer): Boolean = peer.group == null
     /** 发这条消息的是不是主人:私聊一律是;群里看发言人是不是绑定的那个人。 */
@@ -45,7 +45,7 @@ class RemoteChannel(val id: String, runtime: () -> ChannelRuntime) {
 }
 
 /**
- * app 里全部远程渠道的登记表(`MikaApp.channels`)。新增渠道只在登记处加一行,
+ * app 里全部远程渠道的登记表(`IYoungApp.channels`)。新增渠道只在登记处加一行,
  * 按渠道 id 找收发接口、问能否解锁、启动时拉起、关闭时停下都遍历这里,不再逐个写死。
  */
 class RemoteChannels(val all: List<RemoteChannel>) {
@@ -65,7 +65,7 @@ class RemoteChannels(val all: List<RemoteChannel>) {
     /** 每个渠道各自拉起;一个出错不挡后面的。 */
     fun ensureRunning() = all.forEach { runCatching { it.runtime.ensureRunning() } }
 
-    /** 导入备份后关闭 Mika:每个渠道停下监听,再停掉它的前台服务。 */
+    /** 导入备份后关闭 iYoung:每个渠道停下监听,再停掉它的前台服务。 */
     fun stopAll(stopService: (Class<out Service>) -> Unit) = all.forEach {
         runCatching { it.runtime.stop() }
         runCatching { stopService(it.runtime.service) }

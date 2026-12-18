@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -52,13 +53,13 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.zIndex
 import com.wangzan101.mika.R
-import com.wangzan101.mika.ui.components.DirectionalIcon
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlin.math.roundToInt
 
 /** 侧栏里的一个功能:存顺序用的 [key]、图标、名字、测试标签和点了做什么。 */
@@ -68,7 +69,7 @@ internal data class DrawerEntry(val key: String, val icon: ImageVector, val labe
 internal const val NAV_DIVIDER = "|"
 
 /**
- * 第一次打开时:让 AI 用 Mika、消息渠道、浏览器排最前(在手机外面找 Mika、Mika 最不一样的两件事和最常用的工具),
+ * 第一次打开时:让 AI 用 iYoung、消息渠道、浏览器排最前(在手机外面找 iYoung、iYoung 最不一样的两件事和最常用的工具),
  * 常用任务、定时任务跟着;文件和其余收在「更多」里。
  */
 internal val DefaultNavOrder = listOf("connect", "channels", "browser", "saved", "plans", NAV_DIVIDER, "files", "mini", "calls", "teach")
@@ -78,7 +79,7 @@ private val RaisedNav = listOf("connect", "channels", "browser")
 
 /**
  * 存下的顺序和此刻有的功能对齐:不认识的丢掉;新加的功能接在最后,也就是收在「更多」里。
- * 存的顺序里还没有「让 AI 用 Mika」的(那时它还不在侧栏),把 [RaisedNav] 挪到最上面;拖过一次存下来就带上它,不会再挪。
+ * 存的顺序里还没有「让 AI 用 iYoung」的(那时它还不在侧栏),把 [RaisedNav] 挪到最上面;拖过一次存下来就带上它,不会再挪。
  */
 internal fun normalizeNavOrder(saved: List<String>?, keys: List<String>): List<String> {
     val base = saved?.takeIf { NAV_DIVIDER in it }?.let { s -> if ("connect" in s) s else RaisedNav + (s - RaisedNav.toSet()) } ?: DefaultNavOrder
@@ -110,9 +111,9 @@ internal object DrawerNavPrefs {
     fun setOpen(context: Context, open: Boolean) = prefs(context).edit().putBoolean(OPEN, open).apply()
 }
 
-private val NavRowHeight = DrawerNavRowHeight
-private val NavRowShape = RoundedCornerShape(24.dp)
+private val NavRowShape = RoundedCornerShape(13.dp)
 private val NavBlockShape = RoundedCornerShape(16.dp)
+private val TileShape = RoundedCornerShape(10.dp)
 private const val TAP = 1
 private const val CANCEL = 2
 private const val LONG = 3
@@ -125,7 +126,7 @@ private const val LONG = 3
  */
 @Composable
 internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val keys = entries.map { it.key }
@@ -137,8 +138,9 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
     var pressed by remember { mutableStateOf<String?>(null) }
     val divider = order.indexOf(NAV_DIVIDER)
     val expanded = open || dragKey != null
-    val height by animateDpAsState(NavRowHeight * (if (expanded) order.size else divider + 1), tween(280, easing = FastOutSlowInEasing), label = "nav-height")
-    val rowPx = with(LocalDensity.current) { NavRowHeight.toPx() }
+    val rowHeight = DrawerNavRowHeight
+    val height by animateDpAsState(rowHeight * (if (expanded) order.size else divider + 1), tween(280, easing = FastOutSlowInEasing), label = "nav-height")
+    val rowPx = with(LocalDensity.current) { rowHeight.toPx() }
     val byKey = entries.associateBy { it.key }
     // 手势只装一次,里面读的顺序和回调要是最新的
     val latestOrder by rememberUpdatedState(order)
@@ -151,13 +153,14 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
         open = !open
         DrawerNavPrefs.setOpen(context, open)
     }
+    val toggleLabel = stringResource(if (open) R.string.collapse else R.string.expand)
     val upLabel = stringResource(R.string.drawer_nav_move_up)
     val downLabel = stringResource(R.string.drawer_nav_move_down)
     val pinLabel = stringResource(R.string.drawer_nav_pin)
     val unpinLabel = stringResource(R.string.drawer_nav_unpin)
     Box(
         modifier.fillMaxWidth().height(height).clipToBounds().testTag("drawer-nav")
-            .pointerInput(Unit) {
+            .pointerInput(rowPx) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val start = (down.position.y / rowPx).toInt()
@@ -203,24 +206,24 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
         // 淡底:从分界线那一行铺到最后,高度跟着展开动画走;收起时淡出
         val blockAlpha by animateFloatAsState(if (expanded) 1f else 0f, tween(220), label = "nav-block")
         if (blockAlpha > 0f) {
-            val top = NavRowHeight * divider
+            val top = rowHeight * divider
             Box(
-                Modifier.offset(y = top).fillMaxWidth().height((height - top).coerceAtLeast(NavRowHeight))
+                Modifier.offset(y = top).fillMaxWidth().height((height - top).coerceAtLeast(rowHeight))
                     .padding(horizontal = DrawerRowOuter).graphicsLayer { alpha = blockAlpha }
-                    .background(c.fill, NavBlockShape),
+                    .background(c.ink.copy(alpha = if (c.isDark) 0.05f else 0.035f), NavBlockShape),
             )
         }
         order.forEachIndexed { i, k ->
             key(k) {
                 val hidden = !expanded && i > divider
                 val lifted = k == dragKey
-                val slot by animateDpAsState(NavRowHeight * i, tween(200, easing = FastOutSlowInEasing), label = "nav-slot")
+                val slot by animateDpAsState(rowHeight * i, tween(200, easing = FastOutSlowInEasing), label = "nav-slot")
                 val lift by animateFloatAsState(if (lifted) 1f else 0f, tween(180), label = "nav-lift")
                 val entry = byKey[k]
                 val a11y = if (hidden) Modifier.clearAndSetSemantics {} else if (entry == null) {
                     Modifier.semantics(mergeDescendants = true) {
                         role = Role.Button
-                        onClick { toggleOpen(); true }
+                        onClick(label = toggleLabel) { toggleOpen(); true }
                     }
                 } else {
                     Modifier.semantics(mergeDescendants = true) {
@@ -235,7 +238,7 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
                     }
                 }
                 Row(
-                    Modifier.fillMaxWidth().height(NavRowHeight)
+                    Modifier.fillMaxWidth().height(rowHeight)
                         .offset { IntOffset(0, if (lifted) dragY.roundToInt() else slot.roundToPx()) }
                         .zIndex(if (lifted) 1f else 0f)
                         .padding(horizontal = DrawerRowOuter)
@@ -256,29 +259,46 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
                         )
                         .then(a11y)
                         .then(if (entry != null) Modifier.testTag(entry.tag) else Modifier.testTag("drawer-all-features"))
-                        .padding(horizontal = DrawerRowInner),
+                        .padding(start = DrawerTileInset, end = DrawerRowInner),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DrawerIconGap),
+                    horizontalArrangement = Arrangement.spacedBy(DrawerTileGap),
                 ) {
                     if (entry != null) {
-                        Icon(entry.icon, null, Modifier.size(DrawerIconColumn), tint = c.ink)
-                        Text(entry.label, Modifier.weight(1f), style = NavText, color = c.ink, maxLines = 1)
-                        if (dragKey != null) Icon(MikaIcons.Grip, null, Modifier.size(20.dp), tint = c.ink3)
+                        DrawerGlyph(entry.icon, nested = i > divider)
+                        Text(
+                            entry.label, Modifier.weight(1f), style = DrawerNavText, color = c.ink,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                        if (dragKey != null) Icon(IYoungIcons.Grip, null, Modifier.size(18.dp), tint = c.ink3)
                     } else if (dragKey == null) {
-                        // 箭头紧跟文字(和项目分组一样):原地展开,不是「点进去还有一页」
-                        val turn by animateFloatAsState(if (open) 90f else 0f, tween(250), label = "nav-chevron")
-                        Icon(MikaIcons.Apps, null, Modifier.size(DrawerIconColumn), tint = c.ink)
-                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.drawer_all_features), style = NavText, color = c.ink, maxLines = 1)
-                            DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(12.dp).rotate(turn), tint = c.ink3)
+                        val turn by animateFloatAsState(if (open) -90f else 90f, tween(220), label = "nav-chevron")
+                        DrawerGlyph(IYoungIcons.Apps, active = open)
+                        Row(
+                            Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.drawer_all_features), style = DrawerNavText, color = c.ink,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            if (open) Text(
+                                stringResource(R.string.drawer_nav_drag_hint), Modifier.weight(1f),
+                                style = IYoungType.Hint, color = c.ink2, maxLines = 2, textAlign = TextAlign.End,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                        // 展开时写在分界线上:拖过这一行就是放进 / 拿出侧栏
-                        if (open) Text(stringResource(R.string.drawer_nav_drag_hint), style = MikaType.Hint, color = c.ink3, maxLines = 1)
+                        Icon(IYoungIcons.Chevron, null, Modifier.size(16.dp).rotate(turn), tint = c.ink2)
                     } else {
                         // 拖动时分界线写清上下各是什么
-                        Text("↑ " + stringResource(R.string.drawer_nav_pinned_hint), style = MikaType.Hint, color = c.ink3, maxLines = 1)
-                        Box(Modifier.weight(1f).height(1.dp).background(c.hair))
-                        Text(stringResource(R.string.drawer_nav_more_hint) + " ↓", style = MikaType.Hint, color = c.ink3, maxLines = 1)
+                        Text(
+                            "↑ " + stringResource(R.string.drawer_nav_pinned_hint), Modifier.weight(1f),
+                            style = IYoungType.Hint, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                        Box(Modifier.width(12.dp).height(1.dp).background(c.edge))
+                        Text(
+                            stringResource(R.string.drawer_nav_more_hint) + " ↓", Modifier.weight(1f),
+                            style = IYoungType.Hint, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End,
+                        )
                     }
                 }
             }
@@ -286,5 +306,16 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
     }
 }
 
-// 导航和对话同一档字,靠图标区分
-private val NavText = ConversationTitle
+/** Shared by the reorderable list and optional enterprise and screen actions. */
+@Composable
+internal fun DrawerGlyph(icon: ImageVector, nested: Boolean = false, active: Boolean = false) {
+    val c = IYoungTheme.colors
+    val background = when {
+        active -> c.ink
+        nested -> if (c.isDark) c.ink.copy(alpha = 0.075f) else c.surface
+        else -> c.ink.copy(alpha = if (c.isDark) 0.085f else 0.048f)
+    }
+    Box(Modifier.size(DrawerTileSize).background(background, TileShape), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(20.dp), tint = if (active) c.bg else c.inkSoft)
+    }
+}

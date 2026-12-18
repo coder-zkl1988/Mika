@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 用户在「语言与外观」里从相册选一张图，App 内和悬浮胶囊的 Mika 标志当场换成它，可恢复默认；关于页保持原 logo。
+**Goal:** 用户在「语言与外观」里从相册选一张图，App 内和悬浮胶囊的 iYoung 标志当场换成它，可恢复默认；关于页保持原 logo。
 
-**Architecture:** 照搬背景图片（`ui/theme/SkinImage.kt`）：图存 `files/logo/logo.webp`，`FeatureFlags` 存版本号并提供变化流；一个 `rememberMikaLogoPainter()` 按版本号读图，没有就用 `R.drawable.mika_launcher_art`，所有要跟着换的地方都用它。
+**Architecture:** 照搬背景图片（`ui/theme/SkinImage.kt`）：图存 `files/logo/logo.webp`，`FeatureFlags` 存版本号并提供变化流；一个 `rememberIYoungLogoPainter()` 按版本号读图，没有就用 `R.drawable.iyoung_launcher_art`，所有要跟着换的地方都用它。
 
 **Tech Stack:** Kotlin、Jetpack Compose、`ImageDecoder`、SharedPreferences（`FeatureFlags`）、JUnit（app 单元测试用 `FeatureFlagsCapsuleTest.MemoryPrefs`）。
 
@@ -94,13 +94,13 @@ git commit -m "自定义 logo：存图与版本号"
 
 **Interfaces:**
 - Consumes：Task 1 的 `FeatureFlags.logoVersionChanges()`、`LogoImage.load(...)`。
-- Produces：`@Composable fun rememberMikaLogoPainter(): Painter`（在 `Logo.kt`）。`MikaLogo` 签名不变。
+- Produces：`@Composable fun rememberIYoungLogoPainter(): Painter`（在 `Logo.kt`）。`IYoungLogo` 签名不变。
 
-- [ ] **Step 1: 在 `Logo.kt` 加 `rememberMikaLogoPainter()`，`MikaLogo` 改用它**
+- [ ] **Step 1: 在 `Logo.kt` 加 `rememberIYoungLogoPainter()`，`IYoungLogo` 改用它**
 
-按版本号 `produceState` 在 IO 线程 `LogoImage.load`，拿到就 `BitmapPainter`，否则 `painterResource(R.drawable.mika_launcher_art)`。
+按版本号 `produceState` 在 IO 线程 `LogoImage.load`，拿到就 `BitmapPainter`，否则 `painterResource(R.drawable.iyoung_launcher_art)`。
 
-- [ ] **Step 2: `AppNebula.kt`、`WelcomeScreen.kt` 的 `painterResource(R.drawable.mika_launcher_art)` 换成 `rememberMikaLogoPainter()`**
+- [ ] **Step 2: `AppNebula.kt`、`WelcomeScreen.kt` 的 `painterResource(R.drawable.iyoung_launcher_art)` 换成 `rememberIYoungLogoPainter()`**
 
 - [ ] **Step 3: 编译**
 
@@ -123,7 +123,7 @@ git commit -m "自定义 logo：App 内与悬浮胶囊跟着换"
 - Modify: 13 个 `app/src/main/res/values*/strings_settings.xml`
 
 **Interfaces:**
-- Consumes：Task 1 的 `LogoImage.import/clear`、`FeatureFlags.logoVersionChanges()`；Task 2 的 `MikaLogo`。
+- Consumes：Task 1 的 `LogoImage.import/clear`、`FeatureFlags.logoVersionChanges()`；Task 2 的 `IYoungLogo`。
 
 - [ ] **Step 1: 加字符串（中文原文；英文及其他语言照意翻译，繁体对应简体）**
 
@@ -138,7 +138,7 @@ git commit -m "自定义 logo：App 内与悬浮胶囊跟着换"
 
 - [ ] **Step 2: 在 `LanguageScreen` 加「Logo」组**
 
-一行：没换过 `logo_pick`，换过 `logo_change`，行尾 `MikaLogo(28.dp)` 预览；换过时再加一行 `logo_reset` 调 `LogoImage.clear`；组下 `FooterNote(logo_about)`。选图用 `PickVisualMedia.ImageOnly`，`import` 返回 false 时 Toast `logo_failed`。组加 `focusHighlightTarget(SettingsFocusKey.LOGO)`。
+一行：没换过 `logo_pick`，换过 `logo_change`，行尾 `IYoungLogo(28.dp)` 预览；换过时再加一行 `logo_reset` 调 `LogoImage.clear`；组下 `FooterNote(logo_about)`。选图用 `PickVisualMedia.ImageOnly`，`import` 返回 false 时 Toast `logo_failed`。组加 `focusHighlightTarget(SettingsFocusKey.LOGO)`。
 
 - [ ] **Step 3: 跑字符串和设置相关测试**
 

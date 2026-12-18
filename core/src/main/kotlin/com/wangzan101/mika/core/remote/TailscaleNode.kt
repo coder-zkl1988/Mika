@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 /**
  * 「用 Tailscale」的远程连接:子进程 [binary](companions/tailscale 编出的 libmikats.so)用用户自己的 Tailscale 账号
  * 拿到公网 https 地址(Funnel),把每个请求转给这里只在本机回环上监听的入口,入口再交给 [handler]——和经自建网关来的
- * 请求走同一个认证门口。子进程认不出 Mika 也就不收它的请求:每个请求带着启动时给它的 [secret](不对一律 403)。
+ * 请求走同一个认证门口。子进程认不出 iYoung 也就不收它的请求:每个请求带着启动时给它的 [secret](不对一律 403)。
  *
  * 进程的事件(要登录、要开 Funnel、就绪)变成 [state];进程意外退出就隔一会儿重起,登录状态留在 [stateDir] 里不丢。
  * [network] 是当前网络的 JSON(网卡、默认网卡、DNS),安卓不让子进程自己读,由 App 给、换网时再给。

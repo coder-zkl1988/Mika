@@ -100,7 +100,7 @@ data class TelegramMessage(
     /** 一次相册(多选图片一起发)的几条消息共用它;单发一条时为 null。Bot API 里是字符串。 */
     @SerialName("media_group_id") val mediaGroupId: String? = null,
     @SerialName("reply_to_message") val replyToMessage: TelegramMessage? = null,
-    // 下面几种 Mika 收不了,只看有没有,内容不解析
+    // 下面几种 iYoung 收不了,只看有没有,内容不解析
     val voice: JsonElement? = null,
     val audio: JsonElement? = null,
     val video: JsonElement? = null,

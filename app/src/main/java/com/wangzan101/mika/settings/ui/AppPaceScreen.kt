@@ -43,14 +43,14 @@ import com.wangzan101.mika.proactive.label
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.ui.components.AppIcon
 import com.wangzan101.mika.ui.components.LoadingNote
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.SearchField
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -185,7 +185,7 @@ fun AppPaceScreen(
         label("per-app") { stringResource(R.string.settings_pace_per_app) }
         item(key = "search", contentType = 3) {
             Column {
-            Text(stringResource(R.string.settings_pace_per_app_sub), Modifier.padding(start = 4.dp, bottom = 8.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3)
+            Text(stringResource(R.string.settings_pace_per_app_sub), Modifier.padding(start = 4.dp, bottom = 8.dp), style = IYoungType.Caption, color = IYoungTheme.colors.ink3)
             SearchField(
                 search, { search = it }, stringResource(R.string.settings_pace_per_app_search),
                 Modifier.testTag("app-pace-search"),
@@ -230,24 +230,24 @@ fun AppPaceScreen(
 /** 一个 App:图标、名字,右边是它的档位;点整行改。 */
 @Composable
 private fun AppPaceRow(item: AppPaceItem, value: String, first: Boolean, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val hairStart = with(LocalDensity.current) { 60.dp.toPx() }
     Row(
         Modifier.fillMaxWidth()
             .drawBehind { if (!first) drawLine(c.hair, Offset(hairStart, 0f), Offset(size.width, 0f), strokeWidth = 1f) }
             .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = MikaSize.RowMin)
+            .heightIn(min = IYoungSize.RowMin)
             .padding(horizontal = 16.dp)
             .testTag("app-pace-row-${item.packageName}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(item.packageName)
         Spacer(Modifier.width(14.dp))
-        Text(item.label, Modifier.weight(1f).padding(vertical = 11.dp), style = MikaType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(item.label, Modifier.weight(1f).padding(vertical = 11.dp), style = IYoungType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(12.dp))
         // 名字占满剩下的宽度,档位贴右边(RowValue 自己也带 weight,会和名字平分);和箭头的间距照 ListRow 行尾
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(value, style = MikaType.Value, color = c.ink3, maxLines = 1)
+            Text(value, style = IYoungType.Value, color = c.ink3, maxLines = 1)
             RowChevron()
         }
     }
@@ -262,8 +262,8 @@ private fun AppPaceEditDialog(
     onSelect: (OperatingPace?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = MikaTheme.colors
-    MikaDialog(
+    val c = IYoungTheme.colors
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -274,7 +274,7 @@ private fun AppPaceEditDialog(
         },
         text = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.fillMaxWidth().clip(MikaShapes.Button).background(c.fill)) {
+                Column(Modifier.fillMaxWidth().clip(IYoungShapes.Button).background(c.fill)) {
                     RadioRow(
                         title = stringResource(R.string.settings_pace_follow_global_now, globalName),
                         selected = current == null,

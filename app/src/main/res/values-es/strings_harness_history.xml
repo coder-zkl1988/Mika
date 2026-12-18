@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="harness_history">Chats sincronizados</string>
+    <string name="harness_choose">Elegir un chat local</string>
+    <string name="harness_select_notice">Sincroniza este chat y sus archivos originales en tus dispositivos. El original se conserva.</string>
+    <string name="harness_empty">Aquí aparecen los chats de empresa nuevos y los anteriores que elijas.</string>
+    <string name="harness_sync">Sincronizar</string>
+    <string name="harness_pending">Pendiente</string>
+    <string name="harness_remove">Eliminar copia en la nube</string>
+    <string name="harness_remove_notice">Se borrarán el historial y los adjuntos de la nube y de la caché. Se conservan los originales locales y los archivos guardados aparte.</string>
+    <string name="harness_sync_error">Comprueba la conexión y los archivos originales. Vuelve a actualizar.</string>
+    <string name="harness_history_disabled">El servidor no admite la sincronización.</string>
+    <string name="harness_file_error">No se pudo abrir o guardar el archivo.</string>
+    <string name="harness_download_help">Toca un archivo para verlo sin conexión tras la descarga. El botón de descarga guarda una copia aparte.</string>
+    <string name="harness_offline">Se muestran los chats guardados. Se reintentará al conectar.</string>
+    <string name="harness_deleting">Los chats y originales se eliminarán de la nube al terminar la sincronización.</string>
+</resources>

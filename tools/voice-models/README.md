@@ -1,5 +1,7 @@
 # Voice packs
 
+By default the bundled catalog downloads pinned upstream model files directly. To publish an optional release mirror, set `HIYOUNG_VOICE_REPOSITORY` to the distribution owner/repository before generating the catalog and uploading files. The upload command requires an explicit repository.
+
 Offline speech-recognition model files for the app, pinned to fixed HuggingFace commits.
 
 - `packs.json` is the hand-edited source: packs, pinned repo and commit, every file with its role,

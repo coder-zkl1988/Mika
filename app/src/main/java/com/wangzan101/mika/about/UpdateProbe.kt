@@ -54,7 +54,7 @@ internal object UpdateProbe {
         }
         if (api != null) {
             try {
-                Releases.fromGitHub(api, deviceAbis)
+                Releases.fromGitHub(api, deviceAbis, releasesUrl)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -92,12 +92,13 @@ internal object UpdateProbe {
     suspend fun test(
         prefix: String,
         client: OkHttpClient = testClient,
-        apiUrl: String = MikaLinks.LATEST_RELEASE_API,
-        releasesUrl: String = MikaLinks.RELEASES,
+        apiUrl: String = ReleaseSource.api.orEmpty(),
+        releasesUrl: String = ReleaseSource.page.orEmpty(),
         timeoutMs: Long = 12_000L,
     ): ReleaseInfo? = withTimeoutOrNull(timeoutMs) {
+        if (apiUrl.isBlank() || releasesUrl.isBlank()) return@withTimeoutOrNull null
         try {
-            fetch(client, prefix, apiUrl, releasesUrl, emptyList(), "Mika")
+            fetch(client, prefix, apiUrl, releasesUrl, emptyList(), "iYoung")
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

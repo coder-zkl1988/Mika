@@ -25,7 +25,7 @@ import com.wangzan101.mika.core.model.usage.UsageRange
 import com.wangzan101.mika.core.model.usage.UsageReport
 import com.wangzan101.mika.core.model.usage.UsageRow
 import com.wangzan101.mika.core.model.usage.UsageSnapshot
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -68,7 +68,7 @@ class UsageScreenTest {
         onPreset: (UsagePreset) -> Unit = {}, onPickCustom: () -> Unit = {},
     ) {
         compose.setContent {
-            MikaTheme(dark = dark) { UsageContent(r, preset, today, null, onPreset, onPickCustom, onSelect = {}, onBack = {}) }
+            IYoungTheme(dark = dark) { UsageContent(r, preset, today, null, onPreset, onPickCustom, onSelect = {}, onBack = {}) }
         }
     }
 
@@ -137,7 +137,7 @@ class UsageScreenTest {
         var selected by mutableStateOf<String?>(null)
         val r = report()
         compose.setContent {
-            MikaTheme { UsageContent(r, UsagePreset.Week, today, selected, onPreset = {}, onPickCustom = {}, onSelect = { selected = it }, onBack = {}) }
+            IYoungTheme { UsageContent(r, UsagePreset.Week, today, selected, onPreset = {}, onPickCustom = {}, onSelect = { selected = it }, onBack = {}) }
         }
         compose.onNodeWithTag("usage-rank-provider-p1").performScrollTo().performClick()
         assertEquals("p1", selected)

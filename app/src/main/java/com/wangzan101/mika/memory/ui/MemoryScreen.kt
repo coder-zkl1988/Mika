@@ -1,7 +1,7 @@
 package com.wangzan101.mika.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.ui.res.stringResource
@@ -12,9 +12,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaNoticeDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungNoticeDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,9 +47,9 @@ import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.components.SubPage
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,7 +68,7 @@ private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_ab
 @Composable
 internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
     val scope = rememberCoroutineScope()
-    val app = LocalContext.current.applicationContext as MikaApp
+    val app = LocalContext.current.applicationContext as IYoungApp
     return produceState<MemoryViewModel?>(null, runtime) {
         value = withContext(Dispatchers.IO) {
             val bundled = GuideCatalog.loadBundled()
@@ -83,7 +83,7 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
     }
 }
 
-/** 设置里的两页:记忆(Mika 知道你什么)、技能(Mika 会做什么)。同一个 VM,各看各的部分。 */
+/** 设置里的两页:记忆(iYoung 知道你什么)、技能(iYoung 会做什么)。同一个 VM,各看各的部分。 */
 enum class MemoryPart { Memory, Skills }
 
 /** 记忆页或技能页。 */
@@ -102,8 +102,8 @@ fun MemoryDataScreen(
 }
 
 /**
- * 设置 › 数据与隐私 › 记忆:Mika 记住的你。关于你、偏好、做法,最后一行手写一条;点一条改一改、置顶、删除。
- * 没有开关、没有全部清除;办过的任务是 Mika 自己查的,不在这里列。
+ * 设置 › 数据与隐私 › 记忆:iYoung 记住的你。关于你、偏好、做法,最后一行手写一条;点一条改一改、置顶、删除。
+ * 没有开关、没有全部清除;办过的任务是 iYoung 自己查的,不在这里列。
  */
 @Composable
 fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
@@ -112,10 +112,10 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
         stringResource(R.string.memory_memory), onBack,
-        right = { BarIconButton(MikaIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search("") }) },
+        right = { BarIconButton(IYoungIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search("") }) },
     ) {
         ui.brokenNotice?.let {
-            GroupCard { Text(stringResource(R.string.memory_unreadable), Modifier.padding(16.dp), style = MikaType.Caption, color = MikaTheme.colors.warn) }
+            GroupCard { Text(stringResource(R.string.memory_unreadable), Modifier.padding(16.dp), style = IYoungType.Caption, color = IYoungTheme.colors.warn) }
         }
         if (searching || ui.query.isNotEmpty()) {
             SearchField(ui.query, vm::search, stringResource(R.string.search), Modifier.testTag("memory-search"))
@@ -126,8 +126,8 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
 }
 
 /**
- * 设置 › 技能:Mika 会做什么。只有我的技能(最后一行导入技能);Mika 自己起草的技能直接进来试用。
- * 做法在记忆页;App 知识和操作路线是 Mika 自己的经验,自己记、自己用,不在这里出现。
+ * 设置 › 技能:iYoung 会做什么。只有我的技能(最后一行导入技能);iYoung 自己起草的技能直接进来试用。
+ * 做法在记忆页;App 知识和操作路线是 iYoung 自己的经验,自己记、自己用,不在这里出现。
  */
 @Composable
 fun SkillsScreen(
@@ -178,7 +178,7 @@ internal fun MemoryEntries(
     if (allowAdd) {
         // 空组名会留一大段空白,这里只隔一张卡片的距离
         GroupCard(Modifier.padding(top = 8.dp)) {
-            ListRow(MikaIcons.Plus, stringResource(R.string.memory_add), first = true, titleColor = MikaTheme.colors.ink, tone = TileTone.Accent, onClick = { adding = true })
+            ListRow(IYoungIcons.Plus, stringResource(R.string.memory_add), first = true, titleColor = IYoungTheme.colors.ink, tone = TileTone.Accent, onClick = { adding = true })
         }
     }
 
@@ -205,7 +205,7 @@ internal fun MemoryEntries(
 @Composable
 internal fun MemoryMessage(vm: MemoryViewModel, message: String?) {
     message?.let { m ->
-        MikaNoticeDialog(m, onDismiss = vm::dismissMessage)
+        IYoungNoticeDialog(m, onDismiss = vm::dismissMessage)
     }
 }
 
@@ -222,7 +222,7 @@ private fun MemoryRow(r: Row, first: Boolean, onClick: (() -> Unit)?) {
 
 @Composable
 internal fun Link(text: String, onClick: () -> Unit) {
-    Text(text, Modifier.clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 2.dp), style = MikaType.Hint, fontWeight = FontWeight.Medium, color = MikaTheme.colors.ink)
+    Text(text, Modifier.clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 2.dp), style = IYoungType.Hint, fontWeight = FontWeight.Medium, color = IYoungTheme.colors.ink)
 }
 
 /**
@@ -240,13 +240,13 @@ private fun EditDialog(
     var problem by remember { mutableStateOf<String?>(null) }
     val length = MemoryStore.storedLength(text)
     val overLength = length > MemoryStore.MAX_CONTENT
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
             KeyboardDismissArea { Column {
                 if (kinds.size > 1) SegmentedControl(kinds.map { it.second }, kind, { kind = it }, Modifier.padding(bottom = 8.dp), tags = kinds.map { "memory-kind-${it.first.name}" })
-                MikaTextField(
+                IYoungTextField(
                     text, { text = it; problem = null }, Modifier.fillMaxWidth().keepsKeyboard().testTag("memory-content"),
                     label = { Text(stringResource(R.string.memory_content)) },
                     isError = overLength,
@@ -254,7 +254,7 @@ private fun EditDialog(
                         Text(stringResource(R.string.memory_length, length, MemoryStore.MAX_CONTENT), Modifier.testTag("memory-length"))
                     },
                 )
-                problem?.let { Text(it, Modifier.padding(top = 6.dp).testTag("memory-problem"), style = MikaType.Hint, color = MikaTheme.colors.bad) }
+                problem?.let { Text(it, Modifier.padding(top = 6.dp).testTag("memory-problem"), style = IYoungType.Hint, color = IYoungTheme.colors.bad) }
             } }
         },
         confirmButton = {

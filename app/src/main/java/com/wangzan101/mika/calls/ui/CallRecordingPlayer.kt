@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,7 +51,7 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
     DisposableEffect(id) { onDispose { stop() } }
     if (!present) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        MikaButton(
+        IYoungButton(
             text = stringResource(if (player != null) R.string.calls_recording_stop else R.string.calls_recording_play),
             onClick = {
                 if (player != null) stop()
@@ -76,7 +76,7 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
             size = ButtonSize.Small,
             modifier = Modifier.weight(1f).testTag("call-record-recording-play"),
         )
-        MikaButton(
+        IYoungButton(
             text = stringResource(R.string.calls_recording_delete),
             onClick = {
                 stop()

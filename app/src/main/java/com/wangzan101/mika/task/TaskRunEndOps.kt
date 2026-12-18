@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.app.Service.STOP_FOREGROUND_REMOVE
 
 import com.wangzan101.mika.i18n.tr
@@ -41,10 +41,10 @@ import com.wangzan101.mika.task.TaskService.Companion.answer
 internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationStore) {
     MemoryRuntime.of(this).scope.launch(store.meter(run.conversationId)) {
         try {
-            val text = runCatching { run.stopSummary(draft) }.onFailure { MikaLog.w(TAG, "stop summary failed", it) }.getOrNull()
+            val text = runCatching { run.stopSummary(draft) }.onFailure { IYoungLog.w(TAG, "stop summary failed", it) }.getOrNull()
             if (text != null) withContext(Dispatchers.IO) {
                 runCatching { store.updateTurn(run.conversationId, runId) { it.copy(outcome = text, outcomeSystemType = null) } }
-                    .onFailure { MikaLog.w(TAG, "could not save stop summary", it) }
+                    .onFailure { IYoungLog.w(TAG, "could not save stop summary", it) }
             }
         } finally {
             taskState._summarizing.update { it - runId }
@@ -58,10 +58,10 @@ internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: S
     MemoryRuntime.of(this).scope.launch {
         try {
             val text = runCatching { run.checkpointSummary() }
-                .onFailure { if (it is CancellationException) throw it; MikaLog.w(TAG, "failure summary failed", it) }.getOrNull()
+                .onFailure { if (it is CancellationException) throw it; IYoungLog.w(TAG, "failure summary failed", it) }.getOrNull()
             if (text != null) withContext(Dispatchers.IO) {
                 runCatching { store.updateTurn(run.conversationId, runId) { it.copy(outcome = reason + "\n" + text) } }
-                    .onFailure { MikaLog.w(TAG, "could not save failure summary", it) }
+                    .onFailure { IYoungLog.w(TAG, "could not save failure summary", it) }
             }
         } finally {
             taskState._closing.update { it - run.conversationId }
@@ -161,7 +161,7 @@ internal fun TaskService.keptNotification(page: com.wangzan101.mika.cap.web.Kept
 }
 
 /**
- * 给模型的上文里,留页那一轮的页面此刻是不是还开着:记着「留着」却已经不在了(Mika 中途退出过)的,按已关算。
+ * 给模型的上文里,留页那一轮的页面此刻是不是还开着:记着「留着」却已经不在了(iYoung 中途退出过)的,按已关算。
  */
 internal fun TaskService.withKeptState(t: Turn): Turn =
     if (t.keptPage != null && t.keptPageClosed == null && keeper.page.value?.runId != t.runId) t.copy(keptPageClosed = KeptPageClose.AppExit.wire) else t
@@ -187,5 +187,5 @@ internal fun TaskService.recordTurn(store: ConversationStore, run: TaskRun, end:
         .let { t -> keeper.recordFor(runId)?.let { (host, closed) -> t.copy(keptPage = host, keptPageClosed = closed) } ?: t }
     // 带上创建时的对话代次:对话在收尾前被删了的话,这一轮写不回去(不会把已删的对话写回来)
     runCatching { store.append(run.conversationId, turn, files, runEpoch = run.conversationEpoch) }
-        .onFailure { MikaLog.w(TAG, "could not save conversation turn", it) }
+        .onFailure { IYoungLog.w(TAG, "could not save conversation turn", it) }
 }

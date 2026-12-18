@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import com.wangzan101.mika.chat.WorkspaceResolver
@@ -74,13 +74,13 @@ import com.wangzan101.mika.core.workspace.SandboxError
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.terminal.TerminalSession
 import com.wangzan101.mika.ui.components.BarIconButton
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.TopBar
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaRadius
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,7 +89,7 @@ import kotlinx.coroutines.launch
 /** 终端页的入口:打开(或附着)这个工作区或对话的会话,把状态交给 [TerminalScreen]。 */
 @Composable
 internal fun TerminalRoute(
-    app: MikaApp,
+    app: IYoungApp,
     conversationId: String?,
     workspaceKey: WorkspaceKey?,
     title: String?,
@@ -170,7 +170,7 @@ private fun TerminalScreen(
     onClose: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     var confirmClose by remember { mutableStateOf(false) }
     var moreExpanded by remember(session) { mutableStateOf(false) }
@@ -209,7 +209,7 @@ private fun TerminalScreen(
         Column(Modifier.fillMaxSize().imePadding()) {
             TopBar(
                 title = tr(R.string.terminal_title),
-                left = MikaIcons.Back,
+                left = IYoungIcons.Back,
                 onLeft = { if (finished) onBack() else confirmClose = true },
                 leftLabel = stringResource(R.string.back),
                 subtitle = listOfNotNull(
@@ -218,7 +218,7 @@ private fun TerminalScreen(
                 ).joinToString(" · "),
                 right = {
                     BarIconButton(
-                        MikaIcons.Keyboard,
+                        IYoungIcons.Keyboard,
                         tr(R.string.terminal_keyboard),
                         onClick = { handle?.showKeyboard() },
                         enabled = handle != null && !finished,
@@ -226,7 +226,7 @@ private fun TerminalScreen(
                         iconSize = 20.dp,
                     )
                     BarIconButton(
-                        MikaIcons.Copy,
+                        IYoungIcons.Copy,
                         tr(R.string.terminal_copy_all),
                         onClick = { handle?.copyAll() },
                         enabled = handle != null,
@@ -234,7 +234,7 @@ private fun TerminalScreen(
                         iconSize = 20.dp,
                     )
                     BarIconButton(
-                        MikaIcons.Close,
+                        IYoungIcons.Close,
                         tr(R.string.terminal_close),
                         onClick = { if (finished) onBack() else confirmClose = true },
                         modifier = Modifier.testTag("terminal-close"),
@@ -247,7 +247,7 @@ private fun TerminalScreen(
                 Text(
                     tr(R.string.terminal_task_running),
                     Modifier.fillMaxWidth().background(c.warn.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MikaType.Hint,
+                    style = IYoungType.Hint,
                     color = c.warn,
                 )
             }
@@ -291,7 +291,7 @@ private fun TerminalScreen(
     }
 
     if (confirmClose) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmClose = false },
             title = { Text(tr(R.string.terminal_close_title)) },
             text = { Text(tr(R.string.terminal_close_body)) },
@@ -308,27 +308,27 @@ private fun TerminalScreen(
 @Composable
 private fun Message(text: String) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.TopStart) {
-        Text(text, style = MikaType.Body, color = ConsoleDim)
+        Text(text, style = IYoungType.Body, color = ConsoleDim)
     }
 }
 
 @Composable
 private fun ErrorBox(error: SandboxError, onRetry: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp)) {
-        Text(errorText(error), style = MikaType.Body, color = ConsoleFg)
+        Text(errorText(error), style = IYoungType.Body, color = ConsoleFg)
         Spacer(Modifier.height(16.dp))
-        TextButton(onClick = onRetry) { Text(tr(R.string.terminal_retry), color = MikaTheme.colors.ink) }
+        TextButton(onClick = onRetry) { Text(tr(R.string.terminal_retry), color = IYoungTheme.colors.ink) }
     }
 }
 
 @Composable
 private fun ResultBanner(phase: TerminalSession.Phase, exitCode: Int?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(
         modifier.fillMaxWidth().background(c.surface.copy(alpha = 0.96f)).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(resultText(phase, exitCode), Modifier.weight(1f), style = MikaType.Body, color = c.ink)
+        Text(resultText(phase, exitCode), Modifier.weight(1f), style = IYoungType.Body, color = c.ink)
         TextButton(onClick = onRetry) { Text(tr(R.string.terminal_retry), color = c.ink) }
     }
 }
@@ -346,7 +346,7 @@ internal fun ExtraKeys(
     onLongPressAlt: () -> Unit,
     onToggleMore: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Column(Modifier.fillMaxWidth().background(c.surface).navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         if (moreExpanded) {
@@ -408,7 +408,7 @@ private fun MorePanel(
     onChar: (Char) -> Unit,
     onCombo: (TerminalCombo) -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val compact = maxWidth < 360.dp || LocalDensity.current.fontScale > 1.15f
         val symbolColumns = if (compact) 6 else 8
@@ -484,14 +484,14 @@ private fun MorePanel(
                                 ) {
                                     Text(
                                         combo.badge,
-                                        style = MikaType.Hint.copy(fontWeight = FontWeight.Medium),
+                                        style = IYoungType.Hint.copy(fontWeight = FontWeight.Medium),
                                         color = c.ink,
                                         maxLines = 1,
                                         softWrap = false,
                                     )
                                     Text(
                                         label,
-                                        style = MikaType.Micro,
+                                        style = IYoungType.Micro,
                                         color = c.ink2,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -511,8 +511,8 @@ private fun PanelSectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         modifier.padding(horizontal = 2.dp),
-        style = MikaType.Micro,
-        color = MikaTheme.colors.ink3,
+        style = IYoungType.Micro,
+        color = IYoungTheme.colors.ink3,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -528,7 +528,7 @@ private fun Key(
     active: Boolean? = null,
     contentDescription: String? = null,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val isActive = active == true
     Box(
         modifier
@@ -547,7 +547,7 @@ private fun Key(
     ) {
         Text(
             text,
-            style = if (isActive) MikaType.Caption.copy(fontWeight = FontWeight.Medium) else MikaType.Caption,
+            style = if (isActive) IYoungType.Caption.copy(fontWeight = FontWeight.Medium) else IYoungType.Caption,
             color = if (isActive) c.accent else c.ink,
             maxLines = 1,
             softWrap = false,
@@ -566,7 +566,7 @@ private fun ModifierKey(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val bg = when (state) {
         ModifierState.Off -> c.fill
         ModifierState.OneShot -> c.accentSoft
@@ -607,7 +607,7 @@ private fun ModifierKey(
     ) {
         Text(
             label,
-            style = if (state == ModifierState.Off) MikaType.Caption else MikaType.Caption.copy(fontWeight = FontWeight.SemiBold),
+            style = if (state == ModifierState.Off) IYoungType.Caption else IYoungType.Caption.copy(fontWeight = FontWeight.SemiBold),
             color = fg,
             maxLines = 1,
             softWrap = false,
@@ -625,7 +625,7 @@ private fun RepeatableKey(
     modifier: Modifier = Modifier,
     height: Dp = MainKeyHeight,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val currentTrigger by rememberUpdatedState(onTrigger)
     var pressed by remember { mutableStateOf(false) }
     val repeatLabel = tr(R.string.terminal_key_repeat)
@@ -696,7 +696,7 @@ private fun RepeatableKey(
     ) {
         Text(
             label,
-            style = MikaType.Caption,
+            style = IYoungType.Caption,
             color = c.ink,
             maxLines = 1,
             softWrap = false,
@@ -717,7 +717,7 @@ private fun comboLabelRes(combo: TerminalCombo): Int = when (combo) {
     TerminalCombo.CtrlE -> R.string.terminal_combo_line_end
 }
 
-private val KeyShape = RoundedCornerShape(MikaRadius.BubbleTail)
+private val KeyShape = RoundedCornerShape(IYoungRadius.BubbleTail)
 private val MainKeyHeight = 36.dp
 private val CompactKeyWidth = 52.dp
 private val PanelKeyHeight = 32.dp

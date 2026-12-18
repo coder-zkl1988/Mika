@@ -207,7 +207,7 @@ class ManifestCheckTest {
     /**
      * 通知类数据来源:then 动作的每个必填参数都要有来处——fill 写了;正则命名组取得到且是动作收的列;开了 ai 且是动作收的列。
      * 哪里都没有时每条命中都写不进、不留痕迹,存的时候就指出来。改、删的 _id 和 insert 的必填列是同一条规则。
-     * 定时、网页条件的由 Mika 去办,参数它自己给,不看这些。
+     * 定时、网页条件的由 iYoung 去办,参数它自己给,不看这些。
      */
     @Test fun notificationFeedRequiredParamsNeedASource() {
         val bank = ledger.feeds.single()
@@ -243,7 +243,7 @@ class ManifestCheckTest {
         assertEquals(emptyList<String>(), ManifestCheck.issues(withMarkById.copy(feeds = listOf(toMark)), files))
         assertEquals(listOf(idIssue("update", "mark")), ManifestCheck.issues(withMarkById.copy(feeds = listOf(toMark.copy(ai = false))), files))
 
-        // 定时的由无人在场的 Mika 去办,参数它自己给,不看 fill
+        // 定时的由无人在场的 iYoung 去办,参数它自己给,不看 fill
         val scheduled = bank.copy(on = FeedOn(schedule = ScheduleOn(everyMinutes = 60)), then = "remove", goal = "删掉核对过的", fill = emptyMap())
         assertEquals(emptyList<String>(), ManifestCheck.issues(ledger.copy(feeds = listOf(scheduled)), files))
     }

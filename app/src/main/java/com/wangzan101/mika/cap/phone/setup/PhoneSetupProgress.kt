@@ -17,9 +17,9 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlin.math.roundToInt
 
 /** The setup hint follows the user-started navigation and never handles touches. */
@@ -28,10 +28,10 @@ internal class PhoneSetupProgress(service: ScreenAccessibility) {
     private val host = service.overlays()
     private val bottom = host.area().insetBottom + (12 * service.resources.displayMetrics.density).roundToInt()
     private val window = host.open(OverlayPlacement(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, y = bottom), touchable = false) {
-        MikaTheme {
-            val colors = MikaTheme.colors
+        IYoungTheme {
+            val colors = IYoungTheme.colors
             Surface(
-                shape = MikaShapes.Pill,
+                shape = IYoungShapes.Pill,
                 color = colors.surface,
                 border = BorderStroke(1.dp, colors.hair),
             ) {
@@ -46,7 +46,7 @@ internal class PhoneSetupProgress(service: ScreenAccessibility) {
                     Text(
                         stringResource(if (waiting.value) R.string.phone_setup_confirm_prompt else R.string.phone_setup_mika_working),
                         color = colors.ink,
-                        style = MikaType.Label,
+                        style = IYoungType.Label,
                     )
                 }
             }

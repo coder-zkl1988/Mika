@@ -17,7 +17,7 @@ import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.ValueTone
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /**
  * ChatGPT 的连接:账号(邮箱)、退出登录或再登录、管理用量(打开 ChatGPT 的用量页)。
@@ -25,7 +25,7 @@ import com.wangzan101.mika.ui.theme.MikaTheme
  */
 @Composable
 internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: ProviderDetailActions) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val account = ui.chatGptAccount
     val signedIn = account?.signedIn == true
     GroupCard(note = if (signedIn) ModelsCopy.CHATGPT_PLAN_NOTE else null) {
@@ -58,7 +58,7 @@ internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: Pro
  */
 @Composable
 internal fun AccountConnection(ui: ModelSetupUi, p: Provider, state: ListState?, actions: ProviderDetailActions) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val kind = if (p.kind == ProviderConfig.Kind.Xai) SignInKind.Xai else SignInKind.OpenRouter
     val account = if (kind == SignInKind.Xai) ui.xaiAccount else ui.openRouterAccount
     val signedIn = account?.signedIn == true

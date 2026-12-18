@@ -1,6 +1,6 @@
 package com.wangzan101.mika.record
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -39,7 +39,7 @@ private const val JPEG_QUALITY = 70
  * screens/NNNN.jpg(读屏画面)。保留 [keepDays] 天内的全部,且至少最近 [keep] 次;两者之外的删掉,
  * 再按总字节上限 [maxBytes] 从最旧的删起(和详细追踪同一套配额,见 [DirQuota])。写盘出错只记日志,不影响任务。
  * 每次运行的小结([RunMetrics])另存在 `files/run-metrics.jsonl`([metrics]),不随记录清理。
- * 进程里只有一份(由 MikaApp 持有):在跑集合和目录体积缓存都记在这一份身上。
+ * 进程里只有一份(由 IYoungApp 持有):在跑集合和目录体积缓存都记在这一份身上。
  */
 class RunRecordStore internal constructor(
     filesDir: File,
@@ -164,7 +164,7 @@ class RunRecordStore internal constructor(
             if (!AtomicFiles.write(summaryFile, text, durable = false, move = AtomicFiles.Move.Rename)) error("rename failed")
             invalidateSize(root, runId)
             if (e is RunEvent.OutcomeJudged) metrics.update(runId) { it.copy(judged = e.outcome) }
-        }.onFailure { runCatching { MikaLog.w(TAG, "could not append to run $runId", it) } }
+        }.onFailure { runCatching { IYoungLog.w(TAG, "could not append to run $runId", it) } }
     }
 
     fun screen(runId: String, id: Int): File? = dirOf(runId)?.let { File(it, screenPath(id)) }?.takeIf { it.isFile }
@@ -179,7 +179,7 @@ class RunRecordStore internal constructor(
     fun copyTo(runId: String, dest: File): Boolean {
         val src = dirOf(runId) ?: return false
         return runCatching { src.copyRecursively(dest, overwrite = true) }
-            .onFailure { runCatching { MikaLog.w(TAG, "could not copy run $runId", it) } }
+            .onFailure { runCatching { IYoungLog.w(TAG, "could not copy run $runId", it) } }
             .getOrDefault(false)
     }
 
@@ -360,7 +360,7 @@ class RunHandle internal constructor(
     private inline fun <T> safely(what: String, block: () -> T): T? = try {
         block()
     } catch (e: Throwable) {
-        runCatching { MikaLog.w(TAG, "could not write run $what", e) }
+        runCatching { IYoungLog.w(TAG, "could not write run $what", e) }
         null
     }
 

@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaTextField
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +46,7 @@ import com.wangzan101.mika.settings.canEditBaseUrl
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
-import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.FieldClearButton
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
@@ -56,10 +56,10 @@ import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.components.ValueTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaShapes
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungShapes
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.model.VoiceModelRef
 
 class ProviderDetailActions(
@@ -110,7 +110,7 @@ internal fun KeyPoolSection(
     onToggleShow: () -> Unit, onRemove: ((String) -> Unit)?, onAdd: (() -> Unit)?,
     rejected: Set<String> = emptySet(), onReactivate: () -> Unit = {},
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GroupLabel(KeyPoolCopy.sectionTitle(keys.size), Modifier.weight(1f))
         if (keys.isNotEmpty()) {
@@ -158,7 +158,7 @@ internal fun KeyPoolSection(
                         Text(
                             stringResource(R.string.model_key_remove),
                             color = c.bad,
-                            style = MikaType.Caption,
+                            style = IYoungType.Caption,
                             modifier = Modifier
                                 .clickable { onRemove(k) }
                                 .padding(start = 12.dp, top = 2.dp, bottom = 2.dp)
@@ -169,7 +169,7 @@ internal fun KeyPoolSection(
             }
         }
         if (onAdd != null) ListRow(
-            icon = MikaIcons.Plus,
+            icon = IYoungIcons.Plus,
             title = stringResource(R.string.model_key_add),
             subtitle = stringResource(if (keys.isEmpty()) R.string.model_key_add_first_hint else R.string.model_key_add_another_hint),
             first = keys.isEmpty(),
@@ -184,7 +184,7 @@ internal fun KeyPoolSection(
  */
 @Composable
 fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActions, onBack: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var changingKey by remember { mutableStateOf(false) }
     var addingKey by remember { mutableStateOf(false) }
     var showKeys by remember { mutableStateOf(false) }
@@ -257,7 +257,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             GroupLabel(ModelsCopy.MODELS, Modifier.weight(1f))
-            BarIconButton(MikaIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
+            BarIconButton(IYoungIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
         }
         GroupCard(note = if (list.isNotEmpty()) ModelsCopy.MODELS_NOTE else null) {
             list.take(MODEL_PREVIEW).forEachIndexed { i, o ->
@@ -278,7 +278,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         }
         ui.usedChatModels(p).forEach { model ->
             val retest = ui.retest[p.id to model]
-            MikaButton(
+            IYoungButton(
                 if (retest == ListState.Running) ModelSetupCopy.TESTING else tr(R.string.models_retest_model, model),
                 { confirmRetest = model },
                 Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("provider-retest-${model}"),
@@ -293,12 +293,12 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         }
 
         GroupCard(Modifier.padding(top = 8.dp)) {
-            ListRow(MikaIcons.Trash, ModelsCopy.DELETE, titleColor = c.bad, tone = TileTone.Bad, first = true, onClick = { confirmDelete = true })
+            ListRow(IYoungIcons.Trash, ModelsCopy.DELETE, titleColor = c.bad, tone = TileTone.Bad, first = true, onClick = { confirmDelete = true })
         }
     }
 
     confirmRetest?.let { model ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmRetest = null },
             title = { Text(tr(R.string.models_retest_confirm_title)) },
             text = { Text(tr(R.string.models_retest_confirm_body, model, ModelsCopy.providerName(p))) },
@@ -318,19 +318,19 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         var notice by remember { mutableStateOf(ApiKeyText.Notice.None) }
         val blocked = notice == ApiKeyText.Notice.IllegalCharacters
         val parsedKeys = remember(key) { com.wangzan101.mika.core.model.KeyPoolManager.shared.parseKeys(key) }
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { changingKey = false },
             title = { Text(ModelsCopy.CHANGE_KEY) },
             text = {
                 KeyboardDismissArea {
                     Column(Modifier.fillMaxWidth()) {
                         Row(
-                            Modifier.fillMaxWidth().keepsKeyboard().background(c.fill, MikaShapes.Button)
+                            Modifier.fillMaxWidth().keepsKeyboard().background(c.fill, IYoungShapes.Button)
                                 .padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.weight(1f)) {
-                                if (key.isEmpty()) Text(ModelSetupCopy.KEY_POOL_HINT, style = MikaType.Body, color = c.ink3)
+                                if (key.isEmpty()) Text(ModelSetupCopy.KEY_POOL_HINT, style = IYoungType.Body, color = c.ink3)
                                 BasicTextField(
                                     key,
                                     { raw ->
@@ -339,7 +339,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                         notice = accepted.notice
                                     },
                                     Modifier.fillMaxWidth().testTag("new-key"), singleLine = false, maxLines = 4,
-                                    textStyle = MikaType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent),
+                                    textStyle = IYoungType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent),
                                     visualTransformation = PasswordVisualTransformation(),
                                 )
                             }
@@ -358,7 +358,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                         if (parsedKeys.size > 1) {
                             Text(
                                 KeyPoolCopy.detectedChange(parsedKeys.size),
-                                style = MikaType.Caption,
+                                style = IYoungType.Caption,
                                 color = c.ok,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
@@ -388,7 +388,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         var notice by remember { mutableStateOf(ApiKeyText.Notice.None) }
         val blocked = notice == ApiKeyText.Notice.IllegalCharacters
         val parsedAdding = remember(newKeyText) { com.wangzan101.mika.core.model.KeyPoolManager.shared.parseKeys(newKeyText) }
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { addingKey = false },
             title = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -410,18 +410,18 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                     Column(Modifier.fillMaxWidth()) {
                         Text(
                             stringResource(R.string.model_key_add_note),
-                            style = MikaType.Caption, color = c.ink2,
+                            style = IYoungType.Caption, color = c.ink2,
                             modifier = Modifier.padding(bottom = 10.dp),
                         )
                         Box(
                             Modifier.fillMaxWidth().keepsKeyboard()
-                                .background(c.fill, MikaShapes.Button)
+                                .background(c.fill, IYoungShapes.Button)
                                 .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             if (newKeyText.isEmpty()) {
                                 Text(
                                     stringResource(R.string.model_key_hint),
-                                    style = MikaType.Body, color = c.ink3,
+                                    style = IYoungType.Body, color = c.ink3,
                                 )
                             }
                             BasicTextField(
@@ -434,7 +434,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                 Modifier.fillMaxWidth().testTag("add-key-input"),
                                 singleLine = false,
                                 maxLines = 5,
-                                textStyle = MikaType.Body.copy(
+                                textStyle = IYoungType.Body.copy(
                                     color = c.ink,
                                     fontFamily = if (showAddKey) FontFamily.Monospace else null,
                                 ),
@@ -446,12 +446,12 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                         when {
                             parsedAdding.size > 1 -> Text(
                                 KeyPoolCopy.detectedAdd(parsedAdding.size),
-                                style = MikaType.Caption, color = c.ok,
+                                style = IYoungType.Caption, color = c.ok,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
                             newKeyText.isNotBlank() && !blocked -> Text(
                                 stringResource(R.string.model_key_one_ready),
-                                style = MikaType.Caption, color = c.ok,
+                                style = IYoungType.Caption, color = c.ok,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
                             else -> ApiKeyNoticeNote(notice, tag = "add-key-notice")
@@ -474,7 +474,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         )
     }
     if (confirmDelete) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(ModelsCopy.deleteTitle(ModelsCopy.providerName(p))) },
             text = { Text(ModelsCopy.deleteBody(ui.rolesOf(p), actions.voiceUsage(p.id))) },
@@ -493,11 +493,11 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
 @Composable
 internal fun ProviderRenameDialog(current: String?, onDismiss: () -> Unit, onConfirm: (String?) -> Unit) {
     var text by remember { mutableStateOf(current.orEmpty()) }
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.provider_rename_title)) },
         text = {
-            MikaTextField(
+            IYoungTextField(
                 value = text,
                 onValueChange = { text = nicknameInput(it) },
                 modifier = Modifier.fillMaxWidth().testTag("provider-rename-input"),
@@ -518,7 +518,7 @@ internal fun ProviderRenameDialog(current: String?, onDismiss: () -> Unit, onCon
 /** 就地改已保存服务商的接口地址；先做本地校验，保存成功才关掉弹窗。 */
 @Composable
 internal fun ProviderBaseUrlDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> BaseUrlUpdate) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     var text by remember { mutableStateOf(current) }
     var saveError by remember { mutableStateOf<BaseUrlUpdate?>(null) }
     val problem = baseUrlProblem(text)
@@ -530,13 +530,13 @@ internal fun ProviderBaseUrlDialog(current: String, onDismiss: () -> Unit, onSav
         else -> null
     }
     val warnUnencrypted = problem == null && LocalHosts.unencryptedRemote(text)
-    MikaDialog(
+    IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.provider_edit_url_title)) },
         text = {
             KeyboardDismissArea {
                 Column(Modifier.fillMaxWidth()) {
-                    MikaTextField(
+                    IYoungTextField(
                         value = text,
                         onValueChange = {
                             text = it

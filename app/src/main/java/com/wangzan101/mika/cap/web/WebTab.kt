@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.web
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
@@ -266,7 +266,7 @@ class WebTab(
 
             // 返回 true 才不会连带整个 App 被杀;标签作废,由标签池销毁
             override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
-                MikaLog.w(TAG, "renderer gone for tab $id crashed=${detail.didCrash()}")
+                IYoungLog.w(TAG, "renderer gone for tab $id crashed=${detail.didCrash()}")
                 crashed = true
                 reclaimed = !detail.didCrash()
                 loading = false
@@ -400,7 +400,7 @@ class WebTab(
     suspend fun load(url: String, timeoutMs: Long = 20_000): Boolean = withContext(Dispatchers.Main) {
         if (crashed) return@withContext false
         WebUrlPolicy.checkNavigable(url)?.let {
-            MikaLog.w(TAG, "refused to load a non-web address on tab $id: $it")
+            IYoungLog.w(TAG, "refused to load a non-web address on tab $id: $it")
             lastLoadFinished = false
             return@withContext false
         }
@@ -415,7 +415,7 @@ class WebTab(
         val done = CompletableDeferred<Boolean>()
         pending = done
         loading = true
-        // Mika 去打开一个网址,要的是这一刻的页面:主文档像浏览器「刷新」一样先问服务器(没改过回 304,照用缓存),
+        // iYoung 去打开一个网址,要的是这一刻的页面:主文档像浏览器「刷新」一样先问服务器(没改过回 304,照用缓存),
         // 不把没写明有效期的旧副本直接当新的;页面里的图片、脚本照常走缓存
         view.loadUrl(url, REVALIDATE)
         val ok = withTimeoutOrNull(timeoutMs) { done.await() }
@@ -450,7 +450,7 @@ class WebTab(
     }
 
     companion object {
-        private const val TAG = "MikaWebTab"
+        private const val TAG = "IYoungWebTab"
         private const val PROFILE = "mika"
         /** 让页面里的视频、音频暂停:主文档和同源 iframe,至多往下 4 层;跨源的读 document 会抛,接住就回来。 */
         private const val PAUSE_MEDIA = "(function(){function p(w,d){var m,i,f;try{m=w.document.querySelectorAll('video,audio')}catch(e){return}" +

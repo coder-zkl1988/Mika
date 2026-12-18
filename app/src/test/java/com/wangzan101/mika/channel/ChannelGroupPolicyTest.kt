@@ -55,9 +55,9 @@ class ChannelGroupPolicyTest {
         assertEquals("line one\nline two", ChannelGroupMentions.extractUserIdMention("<@12345> line one\nline two", "12345"))
         assertNull(ChannelGroupMentions.extractUserIdMention("hello everyone", "12345"))
 
-        assertEquals("status?", ChannelGroupMentions.extractTelegramGroupText("@Mika_Bot status?", "mika_bot", isReplyToBot = false))
-        assertNull(ChannelGroupMentions.extractTelegramGroupText("@mika_bot2 status?", "mika_bot", isReplyToBot = false))
-        assertEquals("follow up", ChannelGroupMentions.extractTelegramGroupText("follow up", "mika_bot", isReplyToBot = true))
-        assertNull(ChannelGroupMentions.extractTelegramGroupText("random chat", "mika_bot", isReplyToBot = false))
+        assertEquals("status?", ChannelGroupMentions.extractTelegramGroupText("@iYoung_Bot status?", "iyoung_bot", isReplyToBot = false))
+        assertNull(ChannelGroupMentions.extractTelegramGroupText("@iyoung_bot2 status?", "iyoung_bot", isReplyToBot = false))
+        assertEquals("follow up", ChannelGroupMentions.extractTelegramGroupText("follow up", "iyoung_bot", isReplyToBot = true))
+        assertNull(ChannelGroupMentions.extractTelegramGroupText("random chat", "iyoung_bot", isReplyToBot = false))
     }
 }

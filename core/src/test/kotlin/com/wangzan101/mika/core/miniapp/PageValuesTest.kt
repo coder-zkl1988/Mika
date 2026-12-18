@@ -108,7 +108,7 @@ class PageValuesTest {
         assertEquals("<untrusted> 是什么意思？查 " + Untrusted.wrap("牛奶", PageValues.SOURCE), PageValues.forModel(typed))
     }
 
-    /** 按原字找、在带标记的字里换:跨过标记也找得到;Mika 的占位不算值,别的页面值照样标着;换出来的值、没换的字都不丢标记。 */
+    /** 按原字找、在带标记的字里换:跨过标记也找得到;iYoung 的占位不算值,别的页面值照样标着;换出来的值、没换的字都不丢标记。 */
     @Test fun replaceMatchesThePlainWordsAndKeepsTheMarks() {
         val asked = "电话 " + PageValues.mark("138 0013") + " 8000,找 " + PageValues.mark("老妈")
         val placed = PageValues.replace(asked, Regex("\\d[\\d ]+\\d"), ours = true) { "<参数>" }

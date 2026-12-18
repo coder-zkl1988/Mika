@@ -43,7 +43,7 @@ import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
 import com.wangzan101.mika.ui.theme.LightColors
 import java.net.URLDecoder
-import com.wangzan101.mika.ui.theme.MikaColors
+import com.wangzan101.mika.ui.theme.IYoungColors
 
 /** 回答里的 Markdown 解析成的显示模型:块级结构 + 带样式的行内文字。纯数据,不依赖界面。 */
 sealed interface MdBlock {
@@ -73,7 +73,7 @@ object MarkdownModel {
         val strongColor: Color = Color.Unspecified,
     ) {
         companion object {
-            fun of(c: MikaColors, strong: FontWeight = FontWeight.SemiBold, strongColor: Color = Color.Unspecified, codeFill: Color = c.fill) = Styles(
+            fun of(c: IYoungColors, strong: FontWeight = FontWeight.SemiBold, strongColor: Color = Color.Unspecified, codeFill: Color = c.fill) = Styles(
                 code = SpanStyle(fontFamily = FontFamily.Monospace, background = codeFill),
                 link = TextLinkStyles(SpanStyle(color = c.accent)),
                 strong = strong,

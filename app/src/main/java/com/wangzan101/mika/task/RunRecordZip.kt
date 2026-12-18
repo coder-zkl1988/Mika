@@ -14,7 +14,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * 「查看过程」里的「导出本次记录」:先用 [RunRecordStore.copyTo] 取一份快照(任务还在跑也不读到写了一半的目录),
- * 再按电脑拉取运行记录那一套([RunRecordExport])脱敏,和 Mika 自己的日志、崩溃记录(按诊断信息那一套脱敏)一起打成 zip。
+ * 再按电脑拉取运行记录那一套([RunRecordExport])脱敏,和 iYoung 自己的日志、崩溃记录(按诊断信息那一套脱敏)一起打成 zip。
  * 不带截图。
  */
 object RunRecordZip {

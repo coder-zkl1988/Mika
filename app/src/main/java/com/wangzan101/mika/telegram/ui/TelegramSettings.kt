@@ -48,10 +48,10 @@ import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.Hairline
 import com.wangzan101.mika.ui.components.InputRow
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
-import com.wangzan101.mika.ui.components.MikaCard
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungButton
+import com.wangzan101.mika.ui.components.IYoungCard
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RowActions
@@ -59,9 +59,9 @@ import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -98,7 +98,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     val state by runtime.state.collectAsState()
     val scope = rememberCoroutineScope()
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
 
     var account by remember { mutableStateOf(runtime.store.account()) }
     var tokenInput by remember { mutableStateOf("") }
@@ -195,31 +195,31 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
             ChannelConnectionState.Connected -> Quad(
                 stringResource(R.string.telegram_state_connected),
                 account?.let { "@${it.botUsername}" }.orEmpty(),
-                MikaIcons.Check,
+                IYoungIcons.Check,
                 TileTone.Ok,
             )
             ChannelConnectionState.Connecting -> Quad(
                 stringResource(R.string.telegram_state_connecting),
                 stringResource(R.string.telegram_state_connecting_sub),
-                MikaIcons.Refresh,
+                IYoungIcons.Refresh,
                 TileTone.Accent,
             )
             ChannelConnectionState.Off -> Quad(
                 stringResource(R.string.telegram_state_paused),
                 stringResource(R.string.telegram_state_paused_sub),
-                MikaIcons.Chats,
+                IYoungIcons.Chats,
                 TileTone.Neutral,
             )
             is ChannelConnectionState.Failed -> Quad(
                 stringResource(R.string.telegram_state_failed),
                 s.message,
-                MikaIcons.Exclaim,
+                IYoungIcons.Exclaim,
                 TileTone.Warn,
             )
             ChannelConnectionState.NeedsBinding -> Quad(
                 stringResource(R.string.telegram_state_unbound),
                 "",
-                MikaIcons.Chats,
+                IYoungIcons.Chats,
                 TileTone.Neutral,
             )
         }
@@ -228,7 +228,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
         val currentPairing = pairing
         if (currentPairing != null) {
             GroupLabel(stringResource(R.string.telegram_pair_step2_label))
-            MikaCard(Modifier.padding(bottom = 12.dp)) {
+            IYoungCard(Modifier.padding(bottom = 12.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -243,12 +243,12 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(R.string.telegram_pair_qr_hint),
-                        style = MikaType.Hint,
+                        style = IYoungType.Hint,
                         color = c.ink2,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(14.dp))
-                    MikaButton(
+                    IYoungButton(
                         stringResource(R.string.telegram_open_in_telegram),
                         onClick = { openUrl(currentPairing.deepLink) },
                         modifier = Modifier.fillMaxWidth().testTag("telegram-open-pair"),
@@ -258,7 +258,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.telegram_copy_pair_link),
                             onClick = {
                                 clipboard.setText(AnnotatedString(currentPairing.deepLink))
@@ -268,7 +268,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
                         )
-                        MikaButton(
+                        IYoungButton(
                             stringResource(R.string.cancel),
                             onClick = ::cancelPairing,
                             modifier = Modifier.weight(1f),
@@ -286,13 +286,13 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     openUrl("https://t.me/BotFather")
                 }
                 ListRow(
-                    MikaIcons.Plus,
+                    IYoungIcons.Plus,
                     stringResource(R.string.telegram_step1_title),
                     subtitle = stringResource(R.string.telegram_step1_sub),
                     first = true,
                     onClick = openBotFather,
                 ) {
-                    MikaButton(
+                    IYoungButton(
                         stringResource(R.string.telegram_open_botfather),
                         onClick = openBotFather,
                         kind = ButtonKind.Tonal,
@@ -301,7 +301,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     )
                 }
                 ListRow(
-                    MikaIcons.Key,
+                    IYoungIcons.Key,
                     stringResource(R.string.telegram_step2_title),
                     subtitle = stringResource(R.string.telegram_step2_sub),
                 )
@@ -335,7 +335,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
 
             setupError?.let { FooterNote(it, Modifier.testTag("telegram-setup-error"), color = c.bad) }
 
-            MikaButton(
+            IYoungButton(
                 stringResource(if (verifying) R.string.telegram_verifying else R.string.telegram_verify_and_pair),
                 onClick = ::startVerificationAndPairing,
                 modifier = Modifier.fillMaxWidth().testTag("telegram-verify-pair"),
@@ -347,7 +347,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
             GroupCard {
                 val receiving = state !is ChannelConnectionState.Off && state !is ChannelConnectionState.NeedsBinding
                 ListRow(
-                    MikaIcons.Message,
+                    IYoungIcons.Message,
                     stringResource(R.string.telegram_receive),
                     first = true,
                     onClick = if (actionBusy) null else ({
@@ -367,12 +367,12 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         }
                     }),
                 ) {
-                    MikaSwitch(receiving, null, Modifier.testTag("telegram-enabled"), enabled = !actionBusy)
+                    IYoungSwitch(receiving, null, Modifier.testTag("telegram-enabled"), enabled = !actionBusy)
                 }
-                ListRow(MikaIcons.Spark, stringResource(R.string.telegram_bot_label)) {
+                ListRow(IYoungIcons.Spark, stringResource(R.string.telegram_bot_label)) {
                     RowValue("@${boundAccount.botUsername}")
                 }
-                ListRow(MikaIcons.Chats, stringResource(R.string.telegram_owner_label)) {
+                ListRow(IYoungIcons.Chats, stringResource(R.string.telegram_owner_label)) {
                     val ownerText = boundAccount.ownerUsername?.let { "@$it" }
                         ?: boundAccount.ownerDisplayName
                         ?: boundAccount.ownerUserId.toString()
@@ -380,10 +380,10 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 }
                 Hairline(start = 16.dp)
                 RowActions(Modifier.padding(top = 12.dp)) {
-                    MikaButton(
+                    IYoungButton(
                         stringResource(R.string.telegram_test_send),
                         onClick = {
-                            if (actionBusy) return@MikaButton
+                            if (actionBusy) return@IYoungButton
                             actionBusy = true
                             actionFeedback = null
                             scope.launch {
@@ -404,7 +404,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         enabled = !actionBusy,
                         modifier = Modifier.testTag("telegram-test-send"),
                     )
-                    MikaButton(
+                    IYoungButton(
                         stringResource(R.string.telegram_open_bot_chat),
                         onClick = { openUrl("https://t.me/${boundAccount.botUsername}") },
                         size = ButtonSize.Small,
@@ -456,7 +456,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
     }
 
     if (confirmUnbind) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmUnbind = false },
             title = { Text(stringResource(R.string.telegram_unbind)) },
             text = { Text(stringResource(R.string.telegram_unbind_confirm)) },

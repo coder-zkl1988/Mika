@@ -27,7 +27,7 @@ data class PersonalSkill(
     /** 导入的技能从哪儿来(见 [SkillOrigin]);别家标准格式的([SkillOrigin.standard])原样保存整个目录,读取时加附注。 */
     val origin: SkillOrigin? = null,
 ) {
-    /** 别家标准格式、原样保存的导入技能:不按 Mika 的五小节校验,自学不起它的更新草稿。 */
+    /** 别家标准格式、原样保存的导入技能:不按 iYoung 的五小节校验,自学不起它的更新草稿。 */
     val standardImport: Boolean get() = origin?.standard == true
 
     val createdByUser: Boolean get() = source == SOURCE_USER

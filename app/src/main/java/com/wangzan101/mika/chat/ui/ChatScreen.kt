@@ -58,7 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
@@ -68,18 +68,18 @@ import com.wangzan101.mika.settings.TaskTemplate
 import com.wangzan101.mika.settings.RecommendedTaskStore
 import com.wangzan101.mika.ui.components.ActionSheet
 import com.wangzan101.mika.ui.components.SheetAction
-import com.wangzan101.mika.ui.components.MikaDialog
+import com.wangzan101.mika.ui.components.IYoungTitle
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.ScrollToBottomButton
 import com.wangzan101.mika.ui.components.glassSource
 import com.wangzan101.mika.ui.components.rememberGlassBackdrop
 import com.wangzan101.mika.ui.components.scrollListToBottom
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaMotion
-import com.wangzan101.mika.ui.theme.MikaSize
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
-import com.wangzan101.mika.ui.theme.WordmarkWeight
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungMotion
+import com.wangzan101.mika.ui.theme.IYoungSize
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.HoldToTalk
 import com.wangzan101.mika.voice.VoiceSource
 import kotlinx.coroutines.Job
@@ -131,7 +131,7 @@ fun ChatScreen(
     openSpeechModel: () -> Unit = {},
     /** 「还不能语音输入」里的「下载离线语音包」。 */
     openVoicePacks: () -> Unit = {},
-    /** 输入框里还没发出的字，交给「教 Mika」预填，不会自己开始。 */
+    /** 输入框里还没发出的字，交给「教 iYoung」预填，不会自己开始。 */
     onOpenTeach: (String) -> Unit = {},
     /** 首页推荐任务。不传时用本机保存的那一份;测试传入单独的存储,避免改到用户的数据。 */
     recommendations: RecommendedTaskStore? = null,
@@ -145,7 +145,7 @@ fun ChatScreen(
     openCallSettings: () -> Unit = {},
 ) {
     val recommendationStore = recommendations
-        ?: (LocalContext.current.applicationContext as? MikaApp)?.recommendedTasks
+        ?: (LocalContext.current.applicationContext as? IYoungApp)?.recommendedTasks
     val appContext = LocalContext.current.applicationContext
     val recommendedTasksFlow = remember(recommendationStore) {
         recommendationStore?.also {
@@ -374,6 +374,18 @@ fun ChatScreen(
         listState.scrollToItem(end, offset)
     }
 
+    // A completed surface may replace a short streaming placeholder without changing the row count.
+    // Wait for the composer inset so the bottom action is above the floating input bar.
+    val completedReply = (last?.status as? ExchangeStatus.Done)?.answer
+    val lastCard = remember(completedReply) {
+        completedReply?.takeIf { MobileCards.read(it).cards.isNotEmpty() }
+    }
+    LaunchedEffect(lastCard, composerHeight, ui.conversationId) {
+        if (lastCard == null || jump != null || !followingTail || composerHeight <= 0 || rowCount == 0) return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        if (!listState.isScrollInProgress && followingTail) listState.scrollToItem(rowCount - 1)
+    }
+
     // 输入栏变高(多半是输入法弹起,也可能是附件、多行输入):原本跟着最新消息时,对话流一起往上顶同样的距离,
     // 最后一条仍贴着输入栏;用户正往上翻看时不动。变矮时列表到底自己会收回来。
     var lastComposerHeight by remember { mutableIntStateOf(composerHeight) }
@@ -385,7 +397,7 @@ fun ChatScreen(
 
     val context = LocalContext.current
 
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val backdrop = rememberGlassBackdrop()
     /** 长按了的那条消息;菜单开着(收起的动画放完才清掉)。 */
     var menu by remember { mutableStateOf<MessageTarget?>(null) }
@@ -402,7 +414,7 @@ fun ChatScreen(
     }
     LaunchedEffect(menu) {
         if (menu != null) {
-            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = MikaMotion.Decelerate))
+            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = IYoungMotion.Decelerate))
         }
     }
     LaunchedEffect(ui.pendingSharedDraft, ui.sharedDraft) {
@@ -419,7 +431,7 @@ fun ChatScreen(
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
-            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = MikaMotion.Decelerate))
+            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = IYoungMotion.Decelerate))
             menu = null
         }
     }
@@ -458,6 +470,14 @@ fun ChatScreen(
                         onTaskDetail = openDeskTask,
                         taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
                         via = viaShown(ui.exchanges, i),
+                        interaction = CardInteraction(
+                            next = ui.exchanges.getOrNull(i + 1)?.goal,
+                            send = if (i == ui.exchanges.lastIndex && ui.canSendCardReply() && !voiceHolding) { reply ->
+                                val current = vm.ui.value
+                                if (current.conversationId == ui.conversationId && current.exchanges.lastOrNull() == ex &&
+                                    current.canSendCardReply()) vm.send(reply, check)
+                            } else null,
+                        ),
                     )
                     // 「去设置」挂在发现手机没就绪的那一轮后面;配不上具体轮次时(下面)照旧挂在最后
                     if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }
@@ -480,46 +500,41 @@ fun ChatScreen(
         }
 
         // 状态栏和顶栏后面从页面底色淡出到透明:往上滚的内容不和时间、电量叠在一起
-        val topFade = MikaTheme.colors.bg.let { bg -> remember(bg) { Brush.verticalGradient(0f to bg, 0.4f to bg, 1f to bg.copy(alpha = 0f)) } }
+        val topFade = IYoungTheme.colors.bg.let { bg -> remember(bg) {
+            Brush.verticalGradient(0f to bg, 0.86f to bg, 1f to bg.copy(alpha = 0f))
+        } }
         Column(Modifier.behindMenu(menuOpen) { lift.value }.background(topFade).onSizeChanged { topHeight = it.height }) {
-            // 悬浮玻璃三块:左组(菜单、新对话) / 标题 / 右组(通话、更多),不铺一整条
-            Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-                // 标题按整行居中,不跟着两边挤
-                Box(
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            // One flat toolbar, with the centre constrained by the two action groups.
+            Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // 左右各一块玻璃,组里几个图标共用这一块底:左边菜单 + 新对话,右边通话 + 更多
-                    GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterStart), shape = TopBarShape) {
-                        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            // 别的对话里还有任务在跑(并行时):菜单右上角一个小圆点,侧栏「进行中」里能切过去
-                            if (!adaptive.hasNavigation || screenDocked) {
-                                TopBarIcon(MikaIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
-                            }
-                            TopBarIcon(MikaIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        if (!adaptive.hasNavigation || screenDocked) {
+                            TopBarIcon(IYoungIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
                         }
+                        TopBarIcon(IYoungIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
                     }
-                    GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
-                        Row(Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
-                            .testTag("chat-usage-title").height(MikaSize.IconButton + 4.dp).padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(ChatCopy.APP_TITLE, style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink, maxLines = 1)
-                        }
+                    Box(
+                        Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
+                            .testTag("chat-usage-title").height(IYoungSize.IconButton + 4.dp).padding(horizontal = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        IYoungTitle()
                     }
-                    GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
-                        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            // 语音通话是整段对话的事,入口放顶栏,不挤在输入框里
-                            if (onVoiceCall != null) {
-                                TopBarIcon(MikaIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
-                            }
-                            ChatMoreMenu(
-                                backdrop,
-                                onRecords = { showRecords = true },
-                                onTasks = { showTasks = true },
-                                onCallSettings = openCallSettings,
-                                onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
-                                bare = true,
-                            )
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                        if (onVoiceCall != null) {
+                            TopBarIcon(IYoungIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
                         }
+                        ChatMoreMenu(
+                            backdrop,
+                            onRecords = { showRecords = true },
+                            onTasks = { showTasks = true },
+                            onCallSettings = openCallSettings,
+                            onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
+                            bare = true,
+                        )
                     }
                 }
                 if (currentProject != null) {
@@ -533,8 +548,8 @@ fun ChatScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                Icon(MikaIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
-                                Text(currentProject.name, style = MikaType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(IYoungIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
+                                Text(currentProject.name, style = IYoungType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -583,6 +598,7 @@ fun ChatScreen(
             mainModel = ui.mainModel,
             onMainModel = { showMainModel = true },
             onResetMainModel = { vm.chooseMainModel(null) },
+            onThinking = { showThinking = true },
             voice = voice,
             // 说的话接在已有的字后面;任务在跑时先作为补充消息排队
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },
@@ -719,7 +735,7 @@ fun ChatScreen(
             },
             onReopen = { if (deskPip != null) deskPipClosed = deskPipClosed - deskPip.taskId else vm.reopenPip() },
             onToggleSound = { if (deskPip != null) vm.togglePipSoundIn(deskPip.taskId) else vm.togglePipSound() },
-            // 要你处理时点小窗:收起,滚到要你处理的那张卡片。Mika 在办的事滚到它的问题卡(没有就打开它的过程记录);
+            // 要你处理时点小窗:收起,滚到要你处理的那张卡片。iYoung 在办的事滚到它的问题卡(没有就打开它的过程记录);
             // 自己的任务的卡片在最后一问一答里,它后面只可能还有文件卡片和去设置那一行
             onAttention = {
                 if (deskPip != null) {
@@ -831,7 +847,7 @@ fun ChatScreen(
     }
 
     retryFailures?.takeIf { it.first == ui.conversationId }?.let { (_, details) ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { retryFailures = null },
             title = { Text(stringResource(R.string.chat_branch_attachments_skipped)) },
             text = { Text(details) },
@@ -840,7 +856,7 @@ fun ChatScreen(
     }
 
     if (confirmEditSave) ui.editing?.let { editing ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmEditSave = false },
             title = { Text(stringResource(R.string.chat_edit_save_title)) },
             text = {
@@ -868,7 +884,7 @@ fun ChatScreen(
 
     confirmResendTurn?.let { turnIndex ->
         val hasLater = turnIndex < ui.exchanges.lastIndex
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { confirmResendTurn = null },
             title = { Text(stringResource(R.string.chat_resend_edited_title)) },
             text = {
@@ -905,7 +921,7 @@ fun ChatScreen(
     }
 
     pendingExample?.let { example ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { pendingExample = null },
             title = { Text(stringResource(R.string.chat_example_replace_title)) },
             text = { Text(stringResource(R.string.chat_example_replace_body)) },
@@ -920,7 +936,7 @@ fun ChatScreen(
     }
 
     if (ui.pendingSharedDraft != null) {
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = vm::cancelPendingSharedDraft,
             title = { Text(stringResource(R.string.chat_example_replace_title)) },
             text = { Text(stringResource(R.string.share_draft_replace_body)) },

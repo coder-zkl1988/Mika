@@ -1,7 +1,6 @@
 package com.wangzan101.mika.core.selfcheck
 
 import com.wangzan101.mika.core.model.takeWhole
-import java.net.URLEncoder
 import java.util.Locale
 
 /**
@@ -10,7 +9,7 @@ import java.util.Locale
  * 最后整段交给 [sanitize](App 里是「复制诊断信息」那一套脱敏),每一项的事实先压成一行、截短。
  */
 object SelfCheckReport {
-    const val HEADER = "Mika self-check"
+    const val HEADER = "iYoung self-check"
     private const val MAX_DETAIL = 200
 
     fun render(state: SelfCheckState, sanitize: (String) -> String = { it }): String = sanitize(buildString {
@@ -60,19 +59,4 @@ object SelfCheckReport {
 
     private fun gb(bytes: Long): String =
         if (bytes <= 0) "unknown" else String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024 * 1024))
-
-    /** 反馈问题的标题:`[兼容性] Android <版本> <型号>`,型号就是系统给的那个(不另加厂商名)。 */
-    fun issueTitle(f: DeviceFacts?): String =
-        if (f == null) "[兼容性]" else "[兼容性] Android ${f.androidRelease} ${f.model.trim()}".trim()
-
-    /**
-     * 新建问题的地址:选好设备反馈的模板,只预填标题。报告太长,不放进地址里(地址有长度上限),由用户粘贴。
-     * [newIssue] 是仓库的新建问题地址。
-     */
-    fun issueUrl(newIssue: String, f: DeviceFacts?): String =
-        "$newIssue?template=$ISSUE_TEMPLATE&title=${encode(issueTitle(f))}"
-
-    const val ISSUE_TEMPLATE = "device-report.yml"
-
-    private fun encode(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 }

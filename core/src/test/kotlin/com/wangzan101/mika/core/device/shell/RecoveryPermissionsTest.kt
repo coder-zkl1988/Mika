@@ -290,7 +290,7 @@ class RecoveryPermissionsTest {
     }
 
     @Test
-    fun unpairLeavesAloneWhatMikaNeverTurnedOn() = runTest {
+    fun unpairLeavesAloneWhatIYoungNeverTurnedOn() = runTest {
         // 用户自己在系统里开的无障碍、自己加的电池白名单,不是这里给的,解除配对不去动
         val shell = FakeShell(a11y = "$mika:$other")
         val p = RecoveryPermissions({ shell }, Store(), pkg)
@@ -360,7 +360,7 @@ class RecoveryPermissionsTest {
     }
 
     @Test
-    fun restartAccessibilityWhenMikaIsTheOnlyService() = runTest {
+    fun restartAccessibilityWhenIYoungIsTheOnlyService() = runTest {
         val shell = FakeShell(a11y = mika)
         assertEquals(PermissionResult.Done, RecoveryPermissions({ shell }, Store(), pkg).restartAccessibility(0))
         assertEquals(PermissionCommands.writeAccessibility("") + PermissionCommands.writeAccessibility(mika), shell.ran)

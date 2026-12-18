@@ -6,21 +6,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 任务期间让 Mika 屏上的 App 不出声。PLAY_AUDIO 按「包 + 用户」设([AppAudioKey]),本来那份和另一份(分身、工作资料)分开静。
+ * 任务期间让 iYoung 屏上的 App 不出声。PLAY_AUDIO 按「包 + 用户」设([AppAudioKey]),本来那份和另一份(分身、工作资料)分开静。
  *
- * - [beforeOpen]:Mika 要启动某个 App 时,发出启动之前先静上,开头几秒就没声;这一步失败先不报,等它真开出来再试。
- * - [opened]:Mika 屏上冒出一个 App(启动的目标,或从别的 App 里点开、另一份顶上来的):没静过就静,静不了记成「可能出声」。
+ * - [beforeOpen]:iYoung 要启动某个 App 时,发出启动之前先静上,开头几秒就没声;这一步失败先不报,等它真开出来再试。
+ * - [opened]:iYoung 屏上冒出一个 App(启动的目标,或从别的 App 里点开、另一份顶上来的):没静过就静,静不了记成「可能出声」。
  * - [notOpened]:启动被拒(没装、用户正用着…),提前静上又没开出来的那个马上还原,不让它在任务期间白白没声。
  * - [release]:用户接管时把这个 App 的声音还回去;之后再 [opened] 又会静上。
  * - [unmute]:用户明确恢复声音;这次任务里之后不再自动静它,即使接管交回也保持有声。
  * - [muteAgain]:用户明确再静上([unmute] 的反向);不走自动静音的判定,主屏上看得见也静着。
  * - [releaseShownOnMain]:已静的 App 跑到了用户主屏上看得见(用户自己打开、挪过去、通知点开):把声音还回去,
- *   不管任务此刻在干活、暂停还是等用户;它再回到 Mika 屏上时 [opened] 照常静上。
+ *   不管任务此刻在干活、暂停还是等用户;它再回到 iYoung 屏上时 [opened] 照常静上。
  * - [check]:每隔几秒核对一次系统报告的「此刻真在出声」。静上了却连着两次都在出声的,是这台手机的 PLAY_AUDIO 没拦住它:
- *   先走第二条路(给它的播放器套静音曲线),还在出声就记成「可能出声」;Mika 屏上在出声、还没静过的别的 App 照常静。
+ *   先走第二条路(给它的播放器套静音曲线),还在出声就记成「可能出声」;iYoung 屏上在出声、还没静过的别的 App 照常静。
  *   小窗的声音按钮看 [silenced](真静着的),不只看静音命令成没成。系统不报静音原因(安卓 14 以前)时不核对,照命令结果算。
  *
- * 不碰的:Mika 自己;没有桌面入口的系统包(系统界面、选择框、权限框这一类,静了会连带系统的声音);
+ * 不碰的:iYoung 自己;没有桌面入口的系统包(系统界面、选择框、权限框这一类,静了会连带系统的声音);
  * 用户此刻在主屏上看得见的(静音按包作用,静了用户手上的也没声)。
  * 收尾时由 [AudioMute.restoreAll] 一起还原,包括任务中途静上的。
  */
@@ -165,7 +165,7 @@ class AppMuter(
     fun check(displayId: Int) {
         val keys = synchronized(this) { muted.toSet() }
         val heard = audible(displayId, keys) ?: return
-        // Mika 屏上在出声、还没静过的别的 App(同一屏上不在最前面的那个):第一次听到时照常静
+        // iYoung 屏上在出声、还没静过的别的 App(同一屏上不在最前面的那个):第一次听到时照常静
         val newcomers = synchronized(this) { heard - muted - heardBefore }
         newcomers.forEach { key -> AppAudioKey.parse(key)?.let { (pkg, user) -> opened(pkg, user) } }
         synchronized(this) {

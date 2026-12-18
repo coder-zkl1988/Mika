@@ -1,0 +1,200 @@
+{
+  "choice": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "choice",
+        "catalogId": "urn:iyoung:cards:1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "choice",
+        "components": [
+          {
+            "id": "root",
+            "component": "Choice",
+            "title": "哪天方便开会？",
+            "summary": "可多选，我会根据你的选择起草邀请。",
+            "multiple": true,
+            "options": [
+              "周一上午 10:00",
+              "周二下午 2:00",
+              "周三上午 11:00"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "confirm",
+        "catalogId": "urn:iyoung:cards:1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "confirm",
+        "components": [
+          {
+            "id": "root",
+            "component": "Confirmation",
+            "title": "按这个时间起草邀请吗？",
+            "summary": "周二下午 2:00 · 产品周会 · 30 分钟。只生成草稿，不会发送。"
+          }
+        ]
+      }
+    }
+  ],
+  "progress": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "progress",
+        "catalogId": "urn:iyoung:cards:1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "progress",
+        "components": [
+          {
+            "id": "root",
+            "component": "Progress",
+            "title": "周报整理进度",
+            "steps": [
+              "汇总本周数据",
+              "核对渠道来源",
+              "撰写周报摘要"
+            ],
+            "completed": 2
+          }
+        ]
+      }
+    }
+  ],
+  "data": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "data",
+        "catalogId": "urn:iyoung:cards:1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "data",
+        "components": [
+          {
+            "id": "root",
+            "component": "Data",
+            "title": "本周新增客户",
+            "summary": "按来源统计，共 120 人。",
+            "unit": " 人",
+            "rows": [
+              {
+                "label": "自然搜索",
+                "value": 62
+              },
+              {
+                "label": "好友推荐",
+                "value": 38
+              },
+              {
+                "label": "其他渠道",
+                "value": 20
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "delivery": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "delivery",
+        "catalogId": "urn:iyoung:cards:1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "delivery",
+        "components": [
+          {
+            "id": "root",
+            "component": "Delivery",
+            "title": "会议记录已整理",
+            "summary": "点按原件下载，之后可离线查看。"
+          }
+        ]
+      }
+    }
+  ],
+  "report": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "report",
+        "catalogId": "urn:iyoung:cards:1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "report",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "progress",
+              "data"
+            ]
+          },
+          {
+            "id": "progress",
+            "component": "Progress",
+            "title": "周报整理进度",
+            "steps": [
+              "汇总本周数据",
+              "核对渠道来源",
+              "撰写周报摘要"
+            ],
+            "completed": 2
+          },
+          {
+            "id": "data",
+            "component": "Data",
+            "title": "本周新增客户",
+            "summary": "按来源统计，共 120 人。",
+            "unit": " 人",
+            "rows": [
+              {
+                "label": "自然搜索",
+                "value": 62
+              },
+              {
+                "label": "好友推荐",
+                "value": 38
+              },
+              {
+                "label": "其他渠道",
+                "value": 20
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

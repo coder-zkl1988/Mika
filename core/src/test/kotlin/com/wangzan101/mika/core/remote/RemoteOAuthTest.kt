@@ -12,7 +12,7 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 
 class RemoteOAuthTest {
-    private val base = "https://mika.example.com"
+    private val base = "https://relay.example.com"
     private var now = 1_000_000L
     private var stored: String? = null
     private fun server(issuer: String? = base) = RemoteOAuth({ issuer }, McpEndpoint.path, { stored }, { stored = it }, { now })
@@ -54,7 +54,7 @@ class RemoteOAuthTest {
             "response_type" to "code", "code_challenge" to RemoteOAuth.s256(verifier), "code_challenge_method" to "S256"),
             headers = mapOf("accept-language" to "zh-CN,zh;q=0.9")))!!
         assertEquals(200, page.status)
-        assertTrue(page.body.toString(Charsets.UTF_8).contains("允许「Claude」使用你手机上的 Mika"))
+        assertTrue(page.body.toString(Charsets.UTF_8).contains("允许「Claude」使用你手机上的 iYoung"))
         assertTrue(page.body.toString(Charsets.UTF_8).contains("<b>claude.ai</b>"))
 
         val shown = oauth.code.value

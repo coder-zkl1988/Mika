@@ -44,12 +44,12 @@ import com.wangzan101.mika.settings.ui.models.Page
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.IYoungDialog
+import com.wangzan101.mika.ui.components.IYoungSwitch
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.StatusPill
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
 import com.wangzan101.mika.voice.model.VoiceModelEnvironment
 import com.wangzan101.mika.voice.ondevice.OnDeviceCatalog
@@ -91,33 +91,32 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     Column(Modifier.testTag("voice-packs")) {
         Text(
             stringResource(R.string.voice_packs_lead), Modifier.padding(top = 4.dp, bottom = 12.dp),
-            style = MikaType.Body, color = MikaTheme.colors.ink2,
+            style = IYoungType.Body, color = IYoungTheme.colors.ink2,
         )
         notice?.let { n ->
-            FooterNote(noticeText(n), Modifier.padding(bottom = 8.dp).testTag("voice-pack-notice"), color = MikaTheme.colors.bad)
+            FooterNote(noticeText(n), Modifier.padding(bottom = 8.dp).testTag("voice-pack-notice"), color = IYoungTheme.colors.bad)
         }
         GroupCard {
             cards.forEachIndexed { i, card ->
                 VoicePackRow(
-                    card, first = i == 0, mirrorEnabled = mirrorEnabled,
+                    card, first = i == 0, mirrorEnabled = !viewModel.hasReleaseMirror || mirrorEnabled,
                     onDownload = { viewModel.download(card.entry) },
                     onCancel = { viewModel.cancel(card.entry) },
                     onDelete = { deleting = card.entry },
                 )
             }
         }
-        // 和关于页「使用镜像下载」是同一个开关:国内连 GitHub 常常很慢
-        GroupCard(Modifier.padding(top = 12.dp)) {
+        if (viewModel.hasReleaseMirror) GroupCard(Modifier.padding(top = 12.dp)) {
             ListRow(
                 null, stringResource(R.string.voice_pack_mirror), subtitle = stringResource(R.string.voice_pack_mirror_note), first = true,
             ) {
-                MikaSwitch(mirrorEnabled, viewModel::setMirrorEnabled, Modifier.testTag("voice-pack-mirror-switch"))
+                IYoungSwitch(mirrorEnabled, viewModel::setMirrorEnabled, Modifier.testTag("voice-pack-mirror-switch"))
             }
         }
     }
 
     (prompt as? VoicePackPrompt.Metered)?.let { p ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = viewModel::dismissPrompt,
             title = { Text(stringResource(R.string.voice_pack_metered_title)) },
             text = { Text(stringResource(R.string.voice_pack_metered_body, size(context, p.bytes))) },
@@ -131,7 +130,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     }
 
     deleting?.let { entry ->
-        MikaDialog(
+        IYoungDialog(
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.voice_pack_delete_title)) },
             text = { Text(stringResource(R.string.voice_pack_delete_body, entry.displayName)) },
@@ -143,7 +142,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
                         viewModel.delete(entry)
                     },
                     modifier = Modifier.testTag("voice-pack-delete-confirm"),
-                ) { Text(stringResource(R.string.voice_pack_delete), color = MikaTheme.colors.bad) }
+                ) { Text(stringResource(R.string.voice_pack_delete), color = IYoungTheme.colors.bad) }
             },
         )
     }
@@ -159,7 +158,7 @@ private fun VoicePackRow(
     onCancel: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val context = LocalContext.current
     val entry = card.entry
     val id = entry.id
@@ -182,7 +181,7 @@ private fun VoicePackRow(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(entry.displayName, style = MikaType.Body, color = c.ink)
+                    Text(entry.displayName, style = IYoungType.Body, color = c.ink)
                     if (card.recommended) StatusPill(stringResource(R.string.voice_pack_recommended), PillTone.Accent, Modifier.testTag("voice-pack-recommended-$id"))
                 }
                 Text(meta, Modifier.padding(top = 2.dp).testTag("voice-pack-status-$id"), fontSize = 13.sp, lineHeight = 18.sp, color = c.ink3)
@@ -230,10 +229,10 @@ private fun VoicePackRow(
 
 /** 行右边的小按钮,和模型页「试画」「说一句试试」一个样子。 */
 @Composable
-private fun PackPill(label: String, tag: String, onClick: () -> Unit, color: Color = MikaTheme.colors.ink) {
+private fun PackPill(label: String, tag: String, onClick: () -> Unit, color: Color = IYoungTheme.colors.ink) {
     Text(
         label,
-        Modifier.clip(RoundedCornerShape(15.dp)).background(MikaTheme.colors.fill).clickable(onClick = onClick)
+        Modifier.clip(RoundedCornerShape(15.dp)).background(IYoungTheme.colors.fill).clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
         fontSize = 13.5.sp, color = color, maxLines = 1,
     )

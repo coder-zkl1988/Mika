@@ -1,12 +1,12 @@
 package com.wangzan101.mika.proactive
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.proactive.NoticeHints
 import com.wangzan101.mika.settings.FeatureFlags
@@ -23,14 +23,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * 「值得提醒」的入口:胶囊上的条数从这里取;点胶囊上的数字、或主动能力页那一行,就把那几条写成对话里 Mika 的一条消息([openTalk])。
+ * 「值得提醒」的入口:胶囊上的条数从这里取;点胶囊上的数字、或主动能力页那一行,就把那几条写成对话里 iYoung 的一条消息([openTalk])。
  * 不调模型、不触发通知自带的点击或回复;写进对话之后的事(用户回一句、任务开始)和别的对话一样。
  */
 object NoticeHintList {
     /** 还没看的条数;主动能力开关关着时是 0,也不去建主动能力(见 [FeatureFlags.proactiveChanges])。不计时,只跟着变化。 */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun unseenCount(context: Context): Flow<Int> = FeatureFlags.get(context).proactiveChanges().flatMapLatest { on ->
-        if (on) (context.applicationContext as MikaApp).proactive.hints.map { it.unseen } else flowOf(0)
+        if (on) (context.applicationContext as IYoungApp).proactive.hints.map { it.unseen } else flowOf(0)
     }.distinctUntilChanged()
 
     /**
@@ -38,20 +38,20 @@ object NoticeHintList {
      * 只在看得到提醒的地方调(那时主动能力开着)。
      */
     suspend fun openTalk(context: Context): String? = try {
-        (context.applicationContext as MikaApp).proactive.openHintTalk()
+        (context.applicationContext as IYoungApp).proactive.openHintTalk()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        MikaLog.w(TAG, "could not open the notice talk: ${e.javaClass.simpleName}")
+        IYoungLog.w(TAG, "could not open the notice talk: ${e.javaClass.simpleName}")
         null
     }
 
-    private const val TAG = "MikaNoticeHint"
+    private const val TAG = "IYoungNoticeHint"
 }
 
 /**
- * 主动能力页上的那一行(胶囊显示不了提醒时的入口:开关不是「一直显示」、或人在 Mika 里):「值得提醒 (N)」,
- * 下面两个数是看过的和没看就处理了的条数;点开是同一个提醒对话,在 Mika 里打开。
+ * 主动能力页上的那一行(胶囊显示不了提醒时的入口:开关不是「一直显示」、或人在 iYoung 里):「值得提醒 (N)」,
+ * 下面两个数是看过的和没看就处理了的条数;点开是同一个提醒对话,在 iYoung 里打开。
  */
 @Composable
 internal fun NoticeHintEntry(state: NoticeHints.State) {

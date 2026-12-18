@@ -119,7 +119,7 @@ class FunAsrProtocolTest {
 
     // 设置页「部署说明」打开的是仓库里这份文档:挪了文档要一起改
     @Test fun deployGuidePointsAtADocInThisRepo() {
-        val path = FunAsrProtocol.DEPLOY_GUIDE.substringAfter("/blob/main/", "")
+        val path = FunAsrProtocol.DEPLOY_GUIDE
         assertTrue(path, path.isNotEmpty() && java.io.File("..", path).isFile)
     }
 
@@ -130,7 +130,7 @@ class FunAsrProtocolTest {
 
     @Test fun acknowledgementsDoNotChangeText() {
         val p = FunAsrProtocol()
-        assertEquals(LiveAsrUpdate.None, p.read("""{"event": "hotwords_set", "hotwords": ["Mika"]}"""))
+        assertEquals(LiveAsrUpdate.None, p.read("""{"event": "hotwords_set", "hotwords": ["iYoung"]}"""))
         assertEquals(LiveAsrUpdate.None, p.read("""{"event": "language_set", "language": "中文"}"""))
     }
 

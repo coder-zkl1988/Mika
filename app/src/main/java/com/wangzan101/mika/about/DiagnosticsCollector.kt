@@ -9,7 +9,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import com.wangzan101.mika.BuildConfig
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.phone.a11y.AppCopyReader
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
@@ -65,7 +65,7 @@ object DiagnosticsCollector {
     private const val RECENT_LOG = 20
 
     fun collect(context: Context, status: SystemStatus, setup: SetupInputs? = null): DiagnosticsSnapshot {
-        val app = context.applicationContext as MikaApp
+        val app = context.applicationContext as IYoungApp
         val phone = PhoneServices.of(app)
         val inputs = setup ?: status.setupInputs(phone.shellControl.pairingDiscovery.value, phone.pairing.repairing.value)
         return DiagnosticsSnapshot(
@@ -118,13 +118,13 @@ object DiagnosticsCollector {
             crashes = crashes(app),
             crashLoop = com.wangzan101.mika.diag.CrashGuard.crashLoop,
             // 收诊断的同时落一次盘,导出记录时带得上同一份
-            recentLog = com.wangzan101.mika.diag.MikaLog.recent().takeLast(RECENT_LOG).also { com.wangzan101.mika.diag.MikaLog.flush() },
+            recentLog = com.wangzan101.mika.diag.IYoungLog.recent().takeLast(RECENT_LOG).also { com.wangzan101.mika.diag.IYoungLog.flush() },
             startup = com.wangzan101.mika.diag.StartupReport.last,
         )
     }
 
     /** 内置助手连着时问它每份别的用户的判定,再数能打开的另一份有几个(只数,不列包名);问不到为 null。 */
-    private fun appCopies(app: MikaApp, phone: PhoneServices): String? = runCatching {
+    private fun appCopies(app: IYoungApp, phone: PhoneServices): String? = runCatching {
         val shell = phone.hub.shell.value ?: return null
         val summary = shell.appCopyUsers()?.getString(ShellService.KEY_COPY_SUMMARY) ?: return null
         val copies = AppCopyReader.read(shell, launchableApps(app.packageManager, app.packageName))
@@ -167,7 +167,7 @@ object DiagnosticsCollector {
         cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
     }.getOrNull()
 
-    private fun models(app: MikaApp): DiagnosticsSnapshot.Models {
+    private fun models(app: IYoungApp): DiagnosticsSnapshot.Models {
         val store = app.providers
         fun role(r: ModelRole) = store.configFor(r)?.let { DiagnosticsSnapshot.RoleModel(it.model, it.baseUrl) }
         val chatGpt = store.chatGptProvider()
@@ -183,7 +183,7 @@ object DiagnosticsCollector {
     }
 
     /** 语音转文字:选择、手机自带识别的能力和记号、手机上登记的识别服务(组件名、开不开放、要的权限)。 */
-    private fun speech(app: MikaApp): DiagnosticsSnapshot.Speech? = runCatching {
+    private fun speech(app: IYoungApp): DiagnosticsSnapshot.Speech? = runCatching {
         val settings = app.speech
         val cap = SystemSpeech.capability(app, settings.systemSilent.value)
         val choice = when (val c = settings.choice.value) {
@@ -202,7 +202,7 @@ object DiagnosticsCollector {
             silent = settings.systemSilent.value,
             remembered = settings.systemService,
             services = SystemSpeech.services(app).map { svc ->
-                // 它所在的应用自己有没有录音权限:识别服务说没有权限时,缺的常常是这一个,不是 Mika 的
+                // 它所在的应用自己有没有录音权限:识别服务说没有权限时,缺的常常是这一个,不是 iYoung 的
                 val mic = when (com.wangzan101.mika.voice.SpeechServiceMic.state(app, svc.component.substringBefore('/'))) {
                     com.wangzan101.mika.voice.ServiceMic.Granted -> "granted"
                     com.wangzan101.mika.voice.ServiceMic.Missing -> "NOT granted"
@@ -216,14 +216,14 @@ object DiagnosticsCollector {
     }.getOrNull()
 
     /** 最近几次崩溃(只取标题,堆栈不进诊断信息)。 */
-    private fun crashes(app: MikaApp): List<DiagnosticsSnapshot.Crash> = runCatching {
+    private fun crashes(app: IYoungApp): List<DiagnosticsSnapshot.Crash> = runCatching {
         com.wangzan101.mika.diag.CrashGuard.records(app).list().take(RECENT_CRASHES).map {
             DiagnosticsSnapshot.Crash(it.atMs, it.kind.id, it.process, it.headline)
         }
     }.getOrDefault(emptyList())
 
     /** 最近几次运行:结局和步数取小结,模型取概要;目标、回答、失败原话都不取。 */
-    private fun runs(app: MikaApp): List<DiagnosticsSnapshot.Run> = runCatching {
+    private fun runs(app: IYoungApp): List<DiagnosticsSnapshot.Run> = runCatching {
         val store = app.runRecords
         val models = store.list().take(RECENT_RUNS * 2).associate { it.id to it.model }
         store.metrics.recent(RECENT_RUNS).reversed().map { m ->

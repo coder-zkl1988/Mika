@@ -8,7 +8,7 @@ import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.UserScreenSend
 import java.util.UUID
 import kotlinx.coroutines.withContext
-import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.phone.a11y.MainScreenCapture
 import com.wangzan101.mika.cap.phone.a11y.awaitOverlaysGone
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -59,10 +59,10 @@ internal fun CapsuleController.zoom(on: Boolean) {
 
 /**
  * 发出输入框里的话,和在对话页里发的走同一条路(都记进那个对话):在跑、等条件时插话给它,
- * Mika 问你时作为回答,办完后在同一个对话里接着说,空闲时接着最近的对话或开新对话;后两种之后卡片跟着那个对话的任务看回答。
+ * iYoung 问你时作为回答,办完后在同一个对话里接着说,空闲时接着最近的对话或开新对话;后两种之后卡片跟着那个对话的任务看回答。
  */
 internal fun CapsuleController.send() {
-    // 在教 Mika:输入框里的话原样留着,不清掉、不发
+    // 在教 iYoung:输入框里的话原样留着,不清掉、不发
     if (sendBlocked()) return
     val text = inputUi.draft.trim()
     val shot = inputUi.screen?.shot
@@ -76,9 +76,9 @@ internal fun CapsuleController.send() {
     refresh()
 }
 
-/** 在教 Mika 时不发:提示一句,返回 true。 */
+/** 在教 iYoung 时不发:提示一句,返回 true。 */
 internal fun CapsuleController.sendBlocked(): Boolean {
-    val app = context.applicationContext as? com.wangzan101.mika.MikaApp
+    val app = context.applicationContext as? com.wangzan101.mika.IYoungApp
     if (app != null && app.teachReady && app.teach.blocksTasks()) {
         android.widget.Toast.makeText(context, com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
         return true
@@ -162,9 +162,9 @@ internal fun CapsuleController.captureForCard() {
 }
 
 /**
- * 藏起 Mika 自己的全部浮层后截下主屏。普通截屏截完就把浮层放回来;
+ * 藏起 iYoung 自己的全部浮层后截下主屏。普通截屏截完就把浮层放回来;
  * 区域截图要拿着这一帧去框选,[keepHidden] 时由返回的 [FreshShot.conceal] 负责恢复。
- * 前台是 Mika 自己、没授权、截不到时为 null,浮层已经恢复。
+ * 前台是 iYoung 自己、没授权、截不到时为 null,浮层已经恢复。
  */
 internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): FreshShot? {
     val service = windowOn ?: return null
@@ -173,7 +173,7 @@ internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): Fresh
         closeInput()
         withTimeoutOrNull(IME_GONE_MS) { while (imeTop != null) delay(IME_POLL_MS) }
     }
-    val store = (context.applicationContext as MikaApp).appAccess
+    val store = (context.applicationContext as IYoungApp).appAccess
     val strict = store.current().blocked.isNotEmpty()
     val sources = MainScreenCapture.sourcePackages(service, strict) ?: return null
     if (context.packageName in sources) return null
@@ -204,7 +204,7 @@ internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): Fresh
 
 /**
  * 截下用户此刻的屏幕:输入框开着先收起(等输入法下去),浮层藏起来、真的从屏幕上下去了再截,截完马上出来、一颗上闪一下;
- * 再在后台整理屏上的字。前台是 Mika 自己、截不到时为 null。
+ * 再在后台整理屏上的字。前台是 iYoung 自己、截不到时为 null。
  */
 internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
     val service = windowOn ?: return null
@@ -215,7 +215,7 @@ internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
         wake()
         val area = fresh.area
         val r = MainScreenCapture.build(service, fresh.shot, fresh.read, area.insetTop, area.insetBottom) { ConfirmationNotifier.appLabel(context, it) }
-        val store = (context.applicationContext as MikaApp).appAccess
+        val store = (context.applicationContext as IYoungApp).appAccess
         if (store.current().blocked.isNotEmpty() &&
             (fresh.sources.any { !store.current().canShare(it) } || MainScreenCapture.sourcePackages(service, true) != fresh.sources)) return null
         val captured = (r as? MainScreenCapture.Result.Captured)?.shot ?: return null

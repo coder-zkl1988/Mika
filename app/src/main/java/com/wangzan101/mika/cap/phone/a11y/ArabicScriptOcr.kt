@@ -2,7 +2,7 @@ package com.wangzan101.mika.cap.phone.a11y
 
 import android.content.Context
 import android.graphics.Bitmap
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.googlecode.tesseract.android.TessBaseAPI
 import com.wangzan101.mika.core.screen.uistate.VisibleTextLine
 import com.wangzan101.mika.core.screen.uistate.normalize
@@ -43,7 +43,7 @@ internal class ArabicScriptOcr(private val context: Context) {
             tess.setImage(bitmap)
             tess.getUTF8Text()
             if (timedOut.get()) {
-                MikaLog.w(TAG, "Arabic-script recognition timed out after $TIMEOUT_MS ms")
+                IYoungLog.w(TAG, "Arabic-script recognition timed out after $TIMEOUT_MS ms")
                 return null
             }
             val lines = tess.resultIterator ?: return emptyList()
@@ -58,7 +58,7 @@ internal class ArabicScriptOcr(private val context: Context) {
                 lines.delete()
             }
         } catch (e: Throwable) {
-            MikaLog.w(TAG, "Arabic-script recognition failed", e)
+            IYoungLog.w(TAG, "Arabic-script recognition failed", e)
             return null
         } finally {
             done.set(true)
@@ -101,7 +101,7 @@ internal class ArabicScriptOcr(private val context: Context) {
             created.also { api = it }
         } catch (e: Throwable) {
             // 缺原生库(非 arm 设备)或数据放不下:只是少一个识别器,另外两套照常
-            MikaLog.w(TAG, "Arabic-script recognizer unavailable", e)
+            IYoungLog.w(TAG, "Arabic-script recognizer unavailable", e)
             runCatching { tess?.recycle() }
             broken = true
             null

@@ -158,7 +158,7 @@ class CallSettings(
                 .take(CallPolicy.MAX_ALLOWED_NUMBERS).toSet(),
             autoAnswerPausedUntilMs = prefs.getLong("auto_answer_paused_until_ms", 0L)
                 .takeIf { it > System.currentTimeMillis() },
-            // AI 最长通话时长由 Mika 定(不放出来);以前设过别的值的也按默认
+            // AI 最长通话时长由 iYoung 定(不放出来);以前设过别的值的也按默认
             maxCallSeconds = CallPolicy.DEFAULT_SECONDS,
             audioMode = prefs.getString("audio_mode", null)?.let(CallAudioMode::valueOf) ?: defaults.audioMode,
             credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null,

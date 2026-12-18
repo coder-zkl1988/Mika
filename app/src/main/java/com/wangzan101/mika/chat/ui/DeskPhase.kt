@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungTheme
 
 /** 一个阶段的画法:小胶囊里的字、字色、胶囊底色,列表和小标签里的圆点颜色。 */
 internal data class DeskPhaseStyle(val label: String, val fg: Color, val bg: Color, val dot: Color)
@@ -16,7 +16,7 @@ internal fun deskPhaseStyle(view: DeskTaskView): DeskPhaseStyle = deskPhaseStyle
 
 @Composable
 internal fun deskPhaseStyle(phase: DeskTaskPhase, position: Int? = null): DeskPhaseStyle {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     return when (phase) {
         DeskTaskPhase.Running -> DeskPhaseStyle(stringResource(R.string.desk_phase_running), c.accent, c.accentSoft, c.accent)
         DeskTaskPhase.Queued -> DeskPhaseStyle(

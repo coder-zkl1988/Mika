@@ -1,6 +1,6 @@
 package com.wangzan101.mika.mcp
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.mcp.McpRpc
 import android.content.Context
@@ -63,11 +63,11 @@ class McpRuntime(
     val state: StateFlow<McpServerState> = _state.asStateFlow()
     @Volatile private var host: RemoteHost? = null
     private var hostListen = McpModes.Listen.Off
-    private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords } }
+    private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { (context.applicationContext as com.wangzan101.mika.IYoungApp).runRecords } }
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     /**
-     * 凭令牌连进来的 AI(名字、经哪条路、什么时候用过),「让 AI 用 Mika」里列出来,一个一个能移除。
+     * 凭令牌连进来的 AI(名字、经哪条路、什么时候用过),「让 AI 用 iYoung」里列出来,一个一个能移除。
      * 复制连接说明、配置时发给每个 AI 的令牌也在这,只存摘要;名字不是秘密,明文存。
      */
     val tokenClients = com.wangzan101.mika.core.remote.TokenClients(
@@ -78,20 +78,20 @@ class McpRuntime(
         // 小应用的工具:每次请求现取端口,取不到也只是没有这些工具
         miniapps = {
             runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).port }
-                .onFailure { MikaLog.w("McpRuntime", "mini apps unavailable over MCP", it) }.getOrNull()
+                .onFailure { IYoungLog.w("McpRuntime", "mini apps unavailable over MCP", it) }.getOrNull()
         },
         // 电脑交来的 .mikaapp 和导入页走同一条路（清绑定、保存器的检查和试跑、带的数据照样核对后拷进去），来源记导入
         miniappInstall = { content ->
             com.wangzan101.mika.miniapp.MiniAppTransfer.install(context, content, com.wangzan101.mika.core.miniapp.AppOrigin.Imported)
         },
         protocol = McpEndpoint,
-        // 别的 AI 交来的话进对话的前台(和在 Mika 里打字同一条路);电脑交来的文件用任务接口那份分块上传
-        desk = com.wangzan101.mika.frontdesk.ExternalDeskEntry(context.applicationContext as com.wangzan101.mika.MikaApp, tasks.fileAccess?.uploads))
+        // 别的 AI 交来的话进对话的前台(和在 iYoung 里打字同一条路);电脑交来的文件用任务接口那份分块上传
+        desk = com.wangzan101.mika.frontdesk.ExternalDeskEntry(context.applicationContext as com.wangzan101.mika.IYoungApp, tasks.fileAccess?.uploads))
     /** 网页版 AI 的授权:授权码、已授权列表都在这;公网地址(Tailscale 给的或网关的)就是授权服务的地址。 */
     val oauth = com.wangzan101.mika.core.remote.RemoteOAuth(
         issuer = { publicBase() },
         resourcePath = McpEndpoint.path,
-        load = { runCatching { oauthStore?.load() }.onFailure { MikaLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
+        load = { runCatching { oauthStore?.load() }.onFailure { IYoungLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
         save = { text -> oauthStore?.save(text) })
     private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
         grants = { t -> if (relaySettings.config.value.enabled) tokenClients.grantFor(t) else null })
@@ -108,7 +108,7 @@ class McpRuntime(
     val tailscale: TailscaleNode? = File(context.applicationInfo.nativeLibraryDir, TailscaleNode.BINARY).takeIf { it.isFile }?.let { bin ->
         TailscaleNode(bin, File(context.noBackupFilesDir, "tailscale"), CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
             oauth.handle(req) ?: tailscaleAccess.handle(req) { endpoints.handle(it) }
-        }, onError = { MikaLog.w(TAG, "tailscale link error", it) })
+        }, onError = { IYoungLog.w(TAG, "tailscale link error", it) })
     }
     private val tailscaleNetwork = TailscaleNetwork(context) { tailscale?.networkChanged(it) }
 
@@ -208,13 +208,13 @@ class McpRuntime(
 
     /**
      * 有一种开着就把服务起来(已经在跑就让它按开关重新对一遍)。从后台起前台服务可能被系统拒绝,这时记成没开起来,
-     * 等下次打开 Mika 的界面再起。
+     * 等下次打开 iYoung 的界面再起。
      */
     fun ensureRunning() {
         if (!active) return
         runCatching { context.startForegroundService(Intent(context, McpService::class.java)) }
             .onFailure { e ->
-                MikaLog.w(TAG, "could not start computer access service", e)
+                IYoungLog.w(TAG, "could not start computer access service", e)
                 _state.value = McpServerState.Failed(e.message ?: e::class.simpleName.orEmpty())
             }
     }
@@ -229,7 +229,7 @@ class McpRuntime(
         if (host != null && (hostListen != want || host!!.boundPort != settings.port)) stopListener()
         if (want == McpModes.Listen.Off) _state.value = McpServerState.Off
         val ok = want != McpModes.Listen.Off && (host != null || startServer(want))
-        if (ok && usb.enabled.value) runCatching { usb.publish(host!!.boundPort) }.onFailure { MikaLog.w(TAG, "cannot write USB connection info", it) }
+        if (ok && usb.enabled.value) runCatching { usb.publish(host!!.boundPort) }.onFailure { IYoungLog.w(TAG, "cannot write USB connection info", it) }
         else usb.unpublish()
         val remoteOn = relayOn
         if (remoteOn) {
@@ -246,7 +246,7 @@ class McpRuntime(
     private fun startServer(want: McpModes.Listen): Boolean {
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
-            serverVersion = BuildConfig.VERSION_NAME, onError = { MikaLog.w(TAG, "computer access server error", it) },
+            serverVersion = BuildConfig.VERSION_NAME, onError = { IYoungLog.w(TAG, "computer access server error", it) },
             loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
         return try {
             h.start()
@@ -255,7 +255,7 @@ class McpRuntime(
             _state.value = McpServerState.Listening(h.boundPort)
             true
         } catch (e: Exception) {
-            MikaLog.w(TAG, "could not listen on port ${settings.port}", e)
+            IYoungLog.w(TAG, "could not listen on port ${settings.port}", e)
             _state.value = McpServerState.Failed(e.message ?: e::class.simpleName.orEmpty())
             false
         }
@@ -315,7 +315,7 @@ class McpRuntime(
     }
 
     companion object {
-        private const val TAG = "MikaMcp"
+        private const val TAG = "IYoungMcp"
         private const val TOKEN_CLIENTS_FILE = "token-clients.json"
 
         /** 主用户的外部存储在 shell 里也叫 /sdcard;给人看的命令用短写法(和「用电脑启动」的脚本一样)。 */

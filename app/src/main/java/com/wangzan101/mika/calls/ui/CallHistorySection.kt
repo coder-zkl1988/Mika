@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.R
 import com.wangzan101.mika.calls.CallActionResult
 import com.wangzan101.mika.calls.CallDirection
@@ -45,8 +45,8 @@ import com.wangzan101.mika.calls.CallRecord
 import com.wangzan101.mika.calls.CallTranscriptLine
 import com.wangzan101.mika.calls.SummaryStatus
 import com.wangzan101.mika.ui.components.*
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.DateFormat
@@ -150,10 +150,10 @@ internal fun CallHistorySection(
     )
     feedback?.let { result ->
         FooterNote(result.text.display(), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = if (result.ok) MikaTheme.colors.ink3 else MaterialTheme.colorScheme.error)
+            color = if (result.ok) IYoungTheme.colors.ink3 else MaterialTheme.colorScheme.error)
     }
     if (history.isEmpty()) {
-        GroupCard { ListRow(MikaIcons.Clock, stringResource(R.string.calls_history_empty), first = true) }
+        GroupCard { ListRow(IYoungIcons.Clock, stringResource(R.string.calls_history_empty), first = true) }
     } else {
         // Clearing the search keeps the status filter; only "reset filters" goes back to everything.
         SearchField(query, { query = it; showAll = false }, stringResource(R.string.calls_history_search),
@@ -169,11 +169,11 @@ internal fun CallHistorySection(
         }
         if (results.isEmpty()) {
             GroupCard {
-                ListRow(MikaIcons.Search, stringResource(R.string.calls_history_no_match), first = true)
+                ListRow(IYoungIcons.Search, stringResource(R.string.calls_history_no_match), first = true)
                 ListRow(
-                    MikaIcons.Refresh,
+                    IYoungIcons.Refresh,
                     stringResource(R.string.calls_reset_history_filters),
-                    titleColor = MikaTheme.colors.ink,
+                    titleColor = IYoungTheme.colors.ink,
                     tone = TileTone.Accent,
                     onClick = { query = ""; filter = HistoryFilter.ALL; showAll = false; expanded = null },
                     modifier = Modifier.testTag("call-history-reset-filters"),
@@ -215,10 +215,10 @@ internal fun CallHistorySection(
     if (history.isNotEmpty() || historyWriteFailed) {
         GroupCard {
             ListRow(
-                MikaIcons.Trash,
+                IYoungIcons.Trash,
                 stringResource(R.string.calls_history_clear),
                 first = true,
-                titleColor = MikaTheme.colors.bad,
+                titleColor = IYoungTheme.colors.bad,
                 tone = TileTone.Bad,
                 onClick = if (!busy) ({ pendingClear = true }) else null,
                 modifier = Modifier.testTag("call-history-clear"),
@@ -226,7 +226,7 @@ internal fun CallHistorySection(
         }
     }
 
-    if (pendingClear) MikaDialog(
+    if (pendingClear) IYoungDialog(
         onDismissRequest = { pendingClear = false },
         title = { Text(stringResource(R.string.calls_history_clear)) },
         text = { Text(stringResource(R.string.calls_history_clear_confirm)) },
@@ -244,7 +244,7 @@ internal fun CallHistorySection(
     )
 
     val toDelete = history.firstOrNull { it.id == pendingDelete }
-    if (toDelete != null) MikaDialog(
+    if (toDelete != null) IYoungDialog(
         onDismissRequest = { pendingDelete = null },
         title = { Text(stringResource(R.string.calls_history_delete)) },
         text = {
@@ -289,7 +289,7 @@ private fun CallHistoryItem(
     val name = record.number?.let { "\u2066$it\u2069" } ?: stringResource(R.string.calls_unknown_number)
     val expansion = stringResource(if (expanded) R.string.calls_collapse else R.string.calls_transcript)
     val shortTime = remember(record.startedAtMs, locale) { callShortTime(record.startedAtMs, locale) }
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val incoming = record.direction == CallDirection.INCOMING
     val toneColor = if (incoming) c.ok else c.accent
     Column(Modifier.fillMaxWidth().testTag("call-history-item-${record.id}").semantics { stateDescription = "$status · $expansion" }) {
@@ -303,7 +303,7 @@ private fun CallHistoryItem(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             IconTile(
-                icon = if (incoming) MikaIcons.Handset else MikaIcons.Phone,
+                icon = if (incoming) IYoungIcons.Handset else IYoungIcons.Phone,
                 tone = if (incoming) TileTone.Ok else TileTone.Accent,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -331,7 +331,7 @@ private fun CallHistoryItem(
                             Box(Modifier.size(6.dp).background(toneColor, CircleShape))
                             Text(
                                 direction,
-                                style = MikaType.Caption.copy(platformStyle = PlatformTextStyle(includeFontPadding = false)),
+                                style = IYoungType.Caption.copy(platformStyle = PlatformTextStyle(includeFontPadding = false)),
                                 color = toneColor,
                                 maxLines = 1,
                             )
@@ -353,7 +353,7 @@ private fun CallHistoryItem(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!record.handled) Box(Modifier.size(7.dp).background(c.accent, CircleShape))
-                Text(shortTime, style = MikaType.Value, color = c.ink3, maxLines = 1)
+                Text(shortTime, style = IYoungType.Value, color = c.ink3, maxLines = 1)
                 CallExpandPill(expanded)
             }
         }
@@ -387,7 +387,7 @@ private fun CallHistoryItem(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Icon(
-                                        if (incoming) MikaIcons.Handset else MikaIcons.Phone,
+                                        if (incoming) IYoungIcons.Handset else IYoungIcons.Phone,
                                         null,
                                         Modifier.size(14.dp),
                                         tint = toneColor,
@@ -403,7 +403,7 @@ private fun CallHistoryItem(
                                 Text(
                                     resultText,
                                     Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    style = MikaType.Caption.copy(platformStyle = PlatformTextStyle(includeFontPadding = false)),
+                                    style = IYoungType.Caption.copy(platformStyle = PlatformTextStyle(includeFontPadding = false)),
                                     color = c.ink2,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -461,7 +461,7 @@ private fun CallHistoryItem(
                 } else if (record.summaryStatus == SummaryStatus.FAILED) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.calls_summary_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                        MikaButton(
+                        IYoungButton(
                             text = stringResource(R.string.calls_summary_retry),
                             onClick = onRetrySummary,
                             enabled = !busy,
@@ -475,7 +475,7 @@ private fun CallHistoryItem(
                     Text(stringResource(R.string.calls_record_result_unconfirmed),
                         style = MaterialTheme.typography.bodySmall, color = c.ink3)
                     CallHistoryAccordionCard(
-                        icon = MikaIcons.ListChecks,
+                        icon = IYoungIcons.ListChecks,
                         title = stringResource(R.string.calls_record_brief),
                         expanded = showTask,
                         testTag = "call-record-task-toggle",
@@ -504,7 +504,7 @@ private fun CallHistoryItem(
                         }
                     }
                     if (onReuse != null) {
-                        MikaButton(
+                        IYoungButton(
                             text = stringResource(R.string.calls_record_reuse),
                             onClick = onReuse,
                             kind = ButtonKind.Secondary,
@@ -514,7 +514,7 @@ private fun CallHistoryItem(
                     }
                 }
                 CallHistoryAccordionCard(
-                    icon = MikaIcons.Message,
+                    icon = IYoungIcons.Message,
                     title = stringResource(R.string.calls_original_transcript),
                     expanded = showTranscript,
                     testTag = "call-record-transcript-toggle",
@@ -535,7 +535,7 @@ private fun CallHistoryItem(
                 record.audioReport?.let { report ->
                     val label = stringResource(R.string.diagnostics_copy)
                     val copied = stringResource(R.string.diagnostics_copied)
-                    MikaButton(
+                    IYoungButton(
                         text = label,
                         onClick = {
                             val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -550,7 +550,7 @@ private fun CallHistoryItem(
                     )
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MikaButton(
+                    IYoungButton(
                         text = stringResource(if (record.handled) R.string.calls_history_reopen else R.string.calls_history_mark_done),
                         onClick = onMark,
                         enabled = !busy,
@@ -578,7 +578,7 @@ internal fun CallTranscriptText(line: CallTranscriptLine) {
         val who = stringResource(callTranscriptSpeakerLabel(line.role))
         // 每句带上时刻,看得出谁先谁后、隔了多久
         val label = if (line.atMs > 0L) "$who  ${transcriptClock(line.atMs)}" else who
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MikaTheme.colors.ink3)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = IYoungTheme.colors.ink3)
         Text(line.text, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -598,7 +598,7 @@ internal fun callTranscriptSpeakerLabel(role: String): Int = when (role) {
 
 @Composable
 private fun CallExpandPill(expanded: Boolean) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val rotation by animateFloatAsState(if (expanded) -90f else 90f, label = "call-expand-rotation")
     Surface(
         shape = CircleShape,
@@ -607,7 +607,7 @@ private fun CallExpandPill(expanded: Boolean) {
     ) {
         Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
             Icon(
-                MikaIcons.Chevron,
+                IYoungIcons.Chevron,
                 null,
                 Modifier.size(13.dp).rotate(rotation),
                 tint = if (expanded) c.accent else c.ink2,
@@ -625,7 +625,7 @@ private fun CallHistoryAccordionCard(
     onToggle: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),

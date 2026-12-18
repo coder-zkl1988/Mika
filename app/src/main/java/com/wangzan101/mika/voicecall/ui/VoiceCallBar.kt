@@ -26,9 +26,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ui.ChatCopy
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
-import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungTheme
+import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voicecall.VoiceCallState
 
 /** 还没结束的那一通(在通、在连、出错等重试);没有或已经挂了为 null。跟着会话状态变。 */
@@ -45,7 +45,7 @@ fun VoiceCallController.liveCall(): VoiceCallHolder? {
  */
 @Composable
 fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
-    val c = MikaTheme.colors
+    val c = IYoungTheme.colors
     val state by call.session.state.collectAsState()
     val startedAt = (state as? VoiceCallState.Active)?.startedAt
     val clock by produceState("", startedAt) {
@@ -61,12 +61,12 @@ fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(MikaIcons.Wave, null, Modifier.size(15.dp), tint = Color.White)
+        Icon(IYoungIcons.Wave, null, Modifier.size(15.dp), tint = Color.White)
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.voicecall_bar), style = MikaType.Label, color = Color.White, maxLines = 1)
+        Text(stringResource(R.string.voicecall_bar), style = IYoungType.Label, color = Color.White, maxLines = 1)
         if (clock.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            Text(clock, style = MikaType.Label, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+            Text(clock, style = IYoungType.Label, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
         }
     }
 }

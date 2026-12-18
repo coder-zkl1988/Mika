@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.graphics.Bitmap
 import android.view.Display
 import android.view.accessibility.AccessibilityWindowInfo
@@ -19,17 +19,17 @@ import java.io.ByteArrayOutputStream
 /**
  * 截下用户此刻在主屏上看着的那一屏,连同前台 App 和屏上的字(见 [UserScreenText]:先读无障碍树,不够用时认画面上的字)。
  * 屏上有防截屏窗口(截图报错,或截出来几乎全黑而屏上有 App 窗口)时不留画面,只记下是哪个 App、截不到。
- * Mika 自己的浮层要不要先藏起来由调用方定(见 [OverlayHost.conceal]);读树时浮层、输入法本来就不算。
+ * iYoung 自己的浮层要不要先藏起来由调用方定(见 [OverlayHost.conceal]);读树时浮层、输入法本来就不算。
  */
 internal object MainScreenCapture {
-    private const val TAG = "MikaScreenCapture"
+    private const val TAG = "IYoungScreenCapture"
     private const val JPEG_QUALITY = 88
     /** 认字最多等这么久:超时就只用树里的字。 */
     private const val OCR_WAIT_MS = 4_000L
 
     sealed interface Result {
         class Captured(val shot: CapturedScreen) : Result
-        /** 前台是 Mika 自己:不截。 */
+        /** 前台是 iYoung 自己:不截。 */
         data object Self : Result
         data object Unavailable : Result
     }
@@ -70,7 +70,7 @@ internal object MainScreenCapture {
         val label = pkg?.let(appLabel)
         when (shot) {
             is ScreenAccessibility.MainShot.Failed -> {
-                MikaLog.w(TAG, "screenshot failed: ${shot.code}")
+                IYoungLog.w(TAG, "screenshot failed: ${shot.code}")
                 Result.Unavailable
             }
             ScreenAccessibility.MainShot.Secure -> Result.Captured(CapturedScreen(null, UserScreen("", now, pkg, label, blocked = true)))
@@ -115,7 +115,7 @@ internal object MainScreenCapture {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        MikaLog.w(TAG, "text recognition failed", e)
+        IYoungLog.w(TAG, "text recognition failed", e)
         null
     }
 }

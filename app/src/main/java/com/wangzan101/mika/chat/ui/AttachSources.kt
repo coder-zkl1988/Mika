@@ -1,6 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
-import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.diag.IYoungLog
 import android.Manifest
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -86,18 +86,19 @@ object AttachFiles {
         path.removePrefix(SandboxPaths.WORKSPACE + "/").takeIf { it != path && it.isNotEmpty() }
 
     /** 把待查看的流写进缓存里的 viewing/(先清掉上一次的),返回可供 [FileViewer] 授权打开的内容地址。 */
-    private suspend fun copyToViewing(context: Context, name: String, copyTo: (File) -> Unit): Uri? {
+    private suspend fun copyToViewing(context: Context, name: String, history: String? = null, copyTo: (File) -> Unit): Uri? {
         val safe = Attachments.safeName(name)
         val file = withContext(Dispatchers.IO) {
             runCatching {
                 val root = File(context.cacheDir, "attach/viewing")
                 root.deleteRecursively()
-                File(root, UUID.randomUUID().toString().take(8) + "/" + safe).apply {
+                val location = if (history == null) root else File(root, "sync-$history")
+                File(location, UUID.randomUUID().toString().take(8) + "/" + safe).apply {
                     parentFile?.mkdirs()
                     copyTo(this)
                 }
             }.onFailure {
-                MikaLog.w("AttachFiles", "copyToViewing failed name=$safe", it)
+                if (history == null) IYoungLog.w("AttachFiles", "copyToViewing failed name=$safe", it)
             }.getOrNull()
         } ?: return null
         return FileProvider.getUriForFile(context, AttachFilesProvider.authority(context.packageName), file)
@@ -130,8 +131,21 @@ object AttachFiles {
                     }
                     out.toByteArray()
                 }
-            }.onFailure { MikaLog.w("AttachFiles", "read sent $path", it) }.getOrNull()
+            }.onFailure { IYoungLog.w("AttachFiles", "read sent $path", it) }.getOrNull()
         }
+    }
+
+    fun clearSyncedPreview(context: Context, thread: String? = null) {
+        File(context.cacheDir, "attach/viewing").listFiles()?.forEach {
+            if (it.name.startsWith("sync-") && (thread == null || it.name == "sync-$thread")) it.deleteRecursively()
+        }
+    }
+
+    suspend fun openSynced(context: Context, file: File, name: String, thread: String): Boolean {
+        require(thread.matches(Regex("[a-f0-9]{32}")))
+        val uri = copyToViewing(context, name, thread) { out -> file.copyTo(out) } ?: return false
+        FileViewer.open(context, uri, name)
+        return true
     }
 
     suspend fun openSent(context: Context, conversationId: String, path: String): Boolean {
@@ -172,7 +186,7 @@ object AttachFiles {
             FileViewer.open(context, viewUri, name)
             true
         }.onFailure {
-            MikaLog.w("AttachFiles", "openPending failed uri=$uri", it)
+            IYoungLog.w("AttachFiles", "openPending failed uri=$uri", it)
         }.getOrDefault(false)
     }
 }

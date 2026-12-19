@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Pakai iYoung dari AI lain</string>
+    <string name="mcp_title">Pakai WanDot dari AI lain</string>
     <string name="mcp_starting">Memulai…</string>
     <string name="mcp_failed">Gagal memulai: %1$s</string>
     <string name="mcp_no_address">Saat ini tidak terhubung ke Wi-Fi atau jaringan pribadi</string>
@@ -21,7 +21,7 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">Masukkan angka bulat dari 1024 sampai 65535.</string>
     <string name="mcp_port_apply">Terapkan</string>
-    <string name="mcp_cli_install_prompt">Hubungkan komputer ini ke iYoung di ponsel saya. Gunakan alamat MCP yang tertera di ponsel atau iYoung CLI jika MCP tidak tersedia. Periksa melalui daftar alat atau connect. Jangan kirim pesan atau tampilkan token saat penyiapan. Selanjutnya teruskan permintaan saya persis lewat mika_send dan tampilkan jawaban apa adanya.</string>
+    <string name="mcp_cli_install_prompt">Hubungkan komputer ini ke WanDot di ponsel saya. Gunakan alamat MCP yang tertera di ponsel atau WanDot CLI jika MCP tidak tersedia. Periksa melalui daftar alat atau connect. Jangan kirim pesan atau tampilkan token saat penyiapan. Selanjutnya teruskan permintaan saya persis lewat mika_send dan tampilkan jawaban apa adanya.</string>
     <string name="progress_calling_mcp">Memanggil %1$s via MCP…</string>
     <string name="progress_called_mcp">%1$s telah dipanggil via MCP</string>
     <string name="mcp_change_port">Ganti port</string>
@@ -30,17 +30,17 @@
     <string name="mcp_wifi_foot">Koneksi Wi-Fi tidak dienkripsi. Aktifkan hanya di jaringan tepercaya, seperti di rumah atau hotspot sendiri.</string>
     <string name="mcp_relay_row">Koneksi jarak jauh</string>
     <string name="mcp_cli_remote_hint">Koneksi jarak jauh aktif. Hubungkan ke ponsel ini dari jarak jauh, bukan lewat kabel USB: %1$s (MCP: %1$s/mcp), token akses %2$s. Simpan token sebagai file token pribadi; jangan tampilkan atau tempel kembali ke obrolan.</string>
-    <string name="external_nothing_to_send">Tidak ada yang dikirim ke iYoung.</string>
-    <string name="external_no_model">iYoung belum punya model. Buka iYoung di ponsel dan pilih model di Setelan.</string>
+    <string name="external_nothing_to_send">Tidak ada yang dikirim ke WanDot.</string>
+    <string name="external_no_model">WanDot belum punya model. Buka WanDot di ponsel dan pilih model di Setelan.</string>
     <string name="external_conversation_gone">Percakapan ini sudah dihapus di ponsel.</string>
     <string name="external_conversation_replaced">Percakapan sebelumnya sudah dihapus di ponsel, jadi ini percakapan baru.</string>
-    <string name="external_save_failed">iYoung tidak dapat menyimpan balasan. Periksa penyimpanan ponsel dan status tugas sebelum mencoba lagi.</string>
+    <string name="external_save_failed">WanDot tidak dapat menyimpan balasan. Periksa penyimpanan ponsel dan status tugas sebelum mencoba lagi.</string>
     <string name="external_file_gone">File itu sudah tidak ada di ponsel.</string>
     <string name="external_no_files">Ponsel ini tidak bisa menerima file.</string>
-    <string name="mcp_external_title">Percakapan dengan iYoung</string>
+    <string name="mcp_external_title">Percakapan dengan WanDot</string>
     <string name="mcp_external_count">%1$d</string>
-    <string name="mcp_external_empty">Belum ada AI lain yang bicara dengan iYoung. Tambahkan di “Hubungkan AI baru”.</string>
-    <string name="mcp_external_foot">Percakapan tempat AI lain berbicara dengan iYoung. Sama dengan yang ada di bilah samping; menghapus satu akan menghapusnya dari keduanya.</string>
+    <string name="mcp_external_empty">Belum ada AI lain yang bicara dengan WanDot. Tambahkan di “Hubungkan AI baru”.</string>
+    <string name="mcp_external_foot">Percakapan tempat AI lain berbicara dengan WanDot. Sama dengan yang ada di bilah samping; menghapus satu akan menghapusnya dari keduanya.</string>
     <string name="connect_ais">AI yang terhubung</string>
     <string name="connect_ais_in_use">%1$d dipakai</string>
     <string name="connect_add">Hubungkan AI baru</string>
@@ -50,8 +50,8 @@
     <string name="connect_down_body">AI yang sudah terhubung tidak perlu diotorisasi ulang; lanjut saat pulih.</string>
     <string name="connect_local_title">Hanya bisa dijangkau dari dekat</string>
     <string name="connect_intro_title">Hubungkan AI yang kamu pakai</string>
-    <string name="connect_intro_body">AI seperti Claude Code, claude.ai, Manus, dan Today bisa menyerahkan tugas ke iYoung di ponsel ini, memantau kemajuan, dan menerima hasilnya. Nyalakan dulu koneksi jarak jauh: dengan akun Tailscale gratis milikmu, iYoung bisa dijangkau dari mana saja.</string>
-    <string name="connect_intro_body_gateway">AI seperti Claude Code, claude.ai, Manus, dan Today bisa menyerahkan tugas ke iYoung di ponsel ini, memantau kemajuan, dan menerima hasilnya. Atur dulu koneksi jarak jauh lewat gateway sendiri agar iYoung bisa dijangkau dari mana saja.</string>
+    <string name="connect_intro_body">AI seperti Claude Code, claude.ai, Manus, dan Today bisa menyerahkan tugas ke WanDot di ponsel ini, memantau kemajuan, dan menerima hasilnya. Nyalakan dulu koneksi jarak jauh: dengan akun Tailscale gratis milikmu, WanDot bisa dijangkau dari mana saja.</string>
+    <string name="connect_intro_body_gateway">AI seperti Claude Code, claude.ai, Manus, dan Today bisa menyerahkan tugas ke WanDot di ponsel ini, memantau kemajuan, dan menerima hasilnya. Atur dulu koneksi jarak jauh lewat gateway sendiri agar WanDot bisa dijangkau dari mana saja.</string>
     <string name="connect_setup_remote">Atur koneksi jarak jauh</string>
     <string name="connect_ais_empty">Belum ada. Tambahkan di “Hubungkan AI baru”.</string>
     <string name="connect_way_config_field">Konfigurasi MCP (JSON)</string>
@@ -88,7 +88,7 @@
     <string name="connect_local_hint">Nyalakan koneksi jarak jauh agar bisa terhubung dari mana saja</string>
     <string name="connect_tag_remote">Jarak jauh</string>
     <string name="connect_unnamed">AI tanpa nama</string>
-    <string name="connect_ais_foot">Ketuk salah satu untuk melihat percakapannya, atau hapus di sana jika tidak boleh memakai iYoung lagi.</string>
+    <string name="connect_ais_foot">Ketuk salah satu untuk melihat percakapannya, atau hapus di sana jika tidak boleh memakai WanDot lagi.</string>
     <string name="connect_ai_gone">AI ini sudah dihapus.</string>
     <string name="connect_ai_via">Koneksi</string>
     <string name="connect_ai_how">Disiapkan dengan</string>
@@ -105,11 +105,11 @@
     <string name="connect_ai_convs">Percakapannya</string>
     <string name="connect_ai_no_convs">Belum ada percakapan.</string>
     <string name="connect_ai_remove">Hapus %1$s</string>
-    <string name="connect_remove_foot">Setelah dihapus ia langsung tidak bisa memakai iYoung. Percakapannya tetap ada.</string>
+    <string name="connect_remove_foot">Setelah dihapus ia langsung tidak bisa memakai WanDot. Percakapannya tetap ada.</string>
     <string name="connect_usb_unplug">Terhubung lewat kabel USB; cabut kabelnya untuk memutus.</string>
     <string name="connect_shared_body">Ia memakai token bersama lama yang sama dengan %1$s, jadi mereka ikut terputus. Agar tetap bisa dipakai, hubungkan lagi.</string>
     <string name="connect_just_now">baru saja</string>
-    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy, Doubao, dan AI lain bisa terhubung ke iYoung dan menyerahkan tugas ke ponsel. Lihat apa yang diminta AI-mu, lalu pakai salah satu dari tiga cara ini.</string>
+    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy, Doubao, dan AI lain bisa terhubung ke WanDot dan menyerahkan tugas ke ponsel. Lihat apa yang diminta AI-mu, lalu pakai salah satu dari tiga cara ini.</string>
     <string name="connect_way_header">Isi alamat dan token</string>
     <string name="connect_way_url">Cukup URL, lalu kode di halaman otorisasi</string>
     <string name="connect_way_text">Kirim pesan agar ia terhubung sendiri</string>

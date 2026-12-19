@@ -7,11 +7,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AttachedPageTest {
+    @Test fun readsPageAttachmentsSavedBeforeTheRename() {
+        val page = AttachedPage.Page("https://example.org", "原页面")
+        val current = AttachedPage.compose(page, "继续")
+        for (brand in listOf("iYoung", "HiYoung")) {
+            val saved = current.replace("WanDot", brand)
+            assertTrue(AttachedPage.has(saved))
+            assertEquals(page, AttachedPage.parse(saved).page)
+            assertEquals("继续", AttachedPage.words(saved))
+        }
+    }
+
     @Test fun composesEnglishBlockThenWordsAsTyped() {
         val text = AttachedPage.compose(AttachedPage.Page("https://shop.example.com/s?k=耳机", "耳机 - 搜索", "B2 Pro\n¥649"), "  这页里挑一个  ")
         assertEquals(
             """
-            [Web page I'm viewing in iYoung's browser. It is attached to this task as your current web tab.]
+            [Web page I'm viewing in WanDot's browser. It is attached to this task as your current web tab.]
             Title: 耳机 - 搜索
             URL: https://shop.example.com/s?k=耳机
             Selected text:
@@ -36,7 +47,7 @@ class AttachedPageTest {
 
     @Test fun noTitleNoSelectionNoWords() {
         val text = AttachedPage.compose(AttachedPage.Page("https://a.example/", "  "), "")
-        assertEquals("[Web page I'm viewing in iYoung's browser. It is attached to this task as your current web tab.]\nURL: https://a.example/\n[End of page]", text)
+        assertEquals("[Web page I'm viewing in WanDot's browser. It is attached to this task as your current web tab.]\nURL: https://a.example/\n[End of page]", text)
         val p = AttachedPage.parse(text)
         assertEquals(AttachedPage.Page("https://a.example/", "", null), p.page)
         assertEquals("", p.words)

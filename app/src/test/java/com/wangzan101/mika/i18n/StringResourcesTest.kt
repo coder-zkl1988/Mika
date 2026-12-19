@@ -46,14 +46,19 @@ class StringResourcesTest {
     @Test
     fun productNameMatchesLauncherAndAssistantInEveryLocale() {
         val name = en.strings.getValue("app_name")
-        assertEquals("iYoung", name)
+        assertEquals("WanDot", name)
         assertEquals(name, en.strings.getValue("iyoung_name"))
-        assertEquals("Young", en.strings.getValue("iyoung_wordmark_suffix"))
+        assertEquals("SoYoung", en.strings.getValue("iyoung_wordmark_suffix"))
         assertEquals("HARNESS", en.strings.getValue("harness_badge"))
         assertEquals(name, com.wangzan101.mika.core.prompt.PersonaPrompt.DEFAULT_NICKNAME)
-        val previous = Regex("""HiYoung|Mika|(?i:soyoung)|ميكا|میکا|مۇكا|Muka""")
+        assertEquals("你好，我是豌豆（WanDot）", zh.strings.getValue("welcome_title"))
+        assertEquals("你好，我是豌豆（WanDot）", hant.strings.getValue("welcome_title"))
+        val previous = Regex("""iYoung|Mika|ميكا|میکا|مۇكا|Muka""")
         for (texts in listOf(en, zh, hant) + others.map { it.texts }) {
-            assertTrue(texts.strings.getValue("welcome_title").contains(name))
+            val expected = if (texts === zh || texts === hant) "豌豆" else name
+            assertEquals(expected, texts.strings.getValue("app_name"))
+            assertEquals(expected, texts.strings.getValue("iyoung_name"))
+            assertTrue(texts.strings.getValue("welcome_title").contains(expected))
             val stale = texts.strings.filterValues { previous.containsMatchIn(it) }
             assertTrue("Stale product name in ${stale.keys}", stale.isEmpty())
         }

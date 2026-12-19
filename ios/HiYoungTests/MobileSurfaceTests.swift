@@ -1,5 +1,5 @@
 import XCTest
-@testable import iYoung
+@testable import WanDot
 
 final class MobileSurfaceTests: XCTestCase {
     private var sample: String {

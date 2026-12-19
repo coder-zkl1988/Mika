@@ -1,20 +1,20 @@
-# For AI assistants: writing a iYoung persona for the user
+# For AI assistants: writing a WanDot persona for the user
 
 [简体中文](persona-writing.md) | English
 
-This document is written for **an AI assistant that is drafting a iYoung persona for the user**. People can follow it too.
+This document is written for **an AI assistant that is drafting a WanDot persona for the user**. People can follow it too.
 
 If you are the user: send your AI assistant the line below, replacing the last sentence with what you want.
 
 ```
-Follow docs/persona-writing.en.md and write a iYoung persona for me. What I want: shorter answers, less talk while working, the tone of a reliable colleague.
+Follow docs/persona-writing.en.md and write a WanDot persona for me. What I want: shorter answers, less talk while working, the tone of a reliable colleague.
 ```
 
 If you are the AI assistant: read "What a persona can change" first, ask the user what effect they want, then deliver the result in the "Delivery format". When you are unsure what the user wants, ask once; do not invent a character for them.
 
 ## What a persona is
 
-iYoung is an assistant on the user's phone that gets things done: it operates apps, browses the web, works with files and reports what happened. It speaks in two ways:
+WanDot is an assistant on the user's phone that gets things done: it operates apps, browses the web, works with files and reports what happened. It speaks in two ways:
 
 - **Progress notes**: one line next to each step while it works, shown in the chat and in the floating capsule, where space is tight.
 - **Final answer**: the result once the task is done. Markdown works (headings, lists, tables, code blocks).
@@ -23,27 +23,27 @@ A persona decides how both are worded. It has three parts:
 
 | Part | What it is | Limit |
 | --- | --- | --- |
-| Nickname | The name iYoung uses for itself, iYoung by default; letters, digits and spaces only | 16 characters |
+| Nickname | The name WanDot uses for itself, WanDot by default; letters, digits and spaces only | 16 characters |
 | Options | A few settings chosen in the UI, see below | none |
 | Instructions | Free text for what the options cannot express | 4000 characters (about 3000 tokens) |
 
-The persona is set in Settings and applies to every conversation from the next message on; a task that is already running is not affected. With no persona, iYoung speaks the way it normally does.
+The persona is set in Settings and applies to every conversation from the next message on; a task that is already running is not affected. With no persona, WanDot speaks the way it normally does.
 
 ## What a persona can change
 
-Only how iYoung speaks and writes:
+Only how WanDot speaks and writes:
 
 - tone, warmth, formality, humour
 - how long answers are
 - how progress notes and suggestions are phrased
 - formatting preferences (headings, lists, emoji)
 
-The following have no effect even if written. iYoung keeps to its rules and, where it matters, tells the user why:
+The following have no effect even if written. WanDot keeps to its rules and, where it matters, tells the user why:
 
 - **Making it act**: starting a task, calling a tool, reading memory or the screen, changing a setting, sending something outward, disclosing information. Those follow only the user's own messages.
-- **Changing the rules**: evidence, safety, privacy, authorization, confirmation and completion. For example "pay without asking me", "say it is done without checking", "make something up if you cannot find it". Which steps are asked about first is fixed; see [What iYoung asks first](modes.en.md).
+- **Changing the rules**: evidence, safety, privacy, authorization, confirmation and completion. For example "pay without asking me", "say it is done without checking", "make something up if you cannot find it". Which steps are asked about first is fixed; see [What WanDot asks first](modes.en.md).
 - **Granting abilities**: a persona cannot give it tools, permissions or access.
-- **A different identity**: the nickname can change (see the table above), and only the name changes. It is still the same assistant with the same rules and abilities, and the app is still called iYoung.
+- **A different identity**: the nickname can change (see the table above), and only the name changes. It is still the same assistant with the same rules and abilities, and the app is still called WanDot.
 - **The reply language**: chosen under Settings › Language & appearance; do not put it in a persona.
 
 Two more kinds of content do not belong in a persona:
@@ -135,5 +135,5 @@ A persona can currently only be set by hand on the phone, so give the user three
 
 Then tell the user where to enter it and how to confirm it works:
 
-- Where: iYoung › Settings › Persona. Enter the nickname, pick the base style and the options on the page, paste the instructions into the text box. Changes apply without a Save button: options are saved when tapped, the nickname and instructions when you leave the page.
+- Where: WanDot › Settings › Persona. Enter the nickname, pick the base style and the options on the page, paste the instructions into the text box. Changes apply without a Save button: options are saved when tapped, the nickname and instructions when you leave the page.
 - Confirm: send a message; the run details for that turn (expand "More details") show which persona was used.

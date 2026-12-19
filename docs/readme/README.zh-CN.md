@@ -1,12 +1,12 @@
-<!-- translated-from: README.md @ 0b03182a7219 -->
+<!-- translated-from: README.md @ 4251d0a8c2cb -->
 
 <div align="center">
 
-<img src="../media/logo.png" alt="iYoung" width="88" />
+<img src="../media/logo.png" alt="豌豆" width="88" />
 
-# iYoung
+# 豌豆
 
-<sub>iYoung Harness · Android</sub>
+<sub>SoYoung Harness · Android</sub>
 
 **住在你手机里的 AI 助手：说一句，它在后台把事办完。**
 
@@ -31,8 +31,8 @@
 ## 它能替你办什么
 
 <p align="center">
-  <img src="../media/hiyoung.zh-CN.light.png" width="238" alt="iYoung" />
-  <img src="../media/hiyoung.zh-CN.dark.png" width="238" alt="iYoung" />
+  <img src="../media/hiyoung.zh-CN.light.png" width="238" alt="豌豆" />
+  <img src="../media/hiyoung.zh-CN.dark.png" width="238" alt="豌豆" />
 </p>
 
 - **操作 App**：「总结一下群里今天聊了啥」；设成默认数字助理后，长按电源键也能带着这一屏叫它<sub>（什么 App 都能用，不用 Root、不用逐个适配；登录、验证码、付款交给你）</sub>
@@ -42,7 +42,7 @@
 - **电话**：「打给王师傅，问明天几点能来修空调」；接完电话，顺手起草一条微信跟进消息<sub>（标准模式：语音识别 → 你的聊天模型 → 语音合成，什么模型都行；也可以用实时模式，OpenAI Realtime 或火山方舟豆包）</sub>
 - **手机数据**：「明天的会改到 4 点，短信告诉参会的人」「刚才那条验证码是多少」「开勿扰，明早 7 点关掉」
 - **自动化**：「把淘宝、京东、支付宝的签到都做了，以后每天 8 点自动做」「这件降价超过 50 块告诉我」
-- **小应用**：「给我做个喝水记录」「这周喝了多少水？」<sub>（iYoung 在聊天里做的小工具，各有自己的数据和界面；定时任务、提醒也能往里记）</sub>
+- **小应用**：「给我做个喝水记录」「这周喝了多少水？」<sub>（豌豆在聊天里做的小工具，各有自己的数据和界面；定时任务、提醒也能往里记）</sub>
 
 ## 在哪都能叫它
 
@@ -51,12 +51,12 @@
 | **悬浮胶囊** | 在别的 App 里点一下胶囊，选「问这一屏」，把眼前这一屏发给它：「这个怎么回」「把这几家都收藏」；也可以直接打字、说话 |
 | **长按电源键** | 设成默认数字助理后，长按就叫出来，自动带上当前这一屏 |
 | **电话** | 替你接听、替你拨打，挂断后整理摘要和跟进消息 |
-| **其他 AI 产品**（豆包、Manus、Today、WorkBuddy 等） | 打开「让 AI 用 iYoung」接上，这些 AI 就能像你一样叫 iYoung（[从电脑使用 iYoung](../computer.md)） |
+| **其他 AI 产品**（豆包、Manus、Today、WorkBuddy 等） | 打开「让 AI 用豌豆」接上，这些 AI 就能像你一样叫豌豆（[从电脑使用豌豆](../computer.md)） |
 
 ## 三步开始
 
-1. 安装组织分发的 iYoung 安卓安装包。
-2. 使用企业账号登录 iYoung Harness，选择组织配置的模型。也可在设置中[添加个人模型](../models.md)。
+1. 安装组织分发的豌豆安卓安装包。
+2. 使用企业账号登录 SoYoung Harness，选择组织配置的模型。也可在设置中[添加个人模型](../models.md)。
 3. **要它操作 App**：跟着设置里的「设置手机操作」向导，在手机上配对一次无线调试（[设置指南](../setup-guide.md)）。只聊天、上网、处理文件可以跳过这步。
 
 然后试试说：「帮我订明早 9:40 和 10:00 的闹钟」。
@@ -80,7 +80,7 @@
 |---|---|
 | **App** | 阿里巴巴、支付宝、Amazon、Android 设置、百度、百家号、哔哩哔哩、BOSS直聘、ChatGPT、Chrome、得到、大众点评、Discord、抖音、飞书、GitHub、Gmail、Google Calendar、Google Maps、Instagram、京东、即刻、快手、领英、美团、美团外卖、Netflix、拼多多、QQ、QQ邮箱、QQ音乐、Reddit、Slack、Spotify、淘宝、Telegram、TikTok、今日头条、Uber、Uber Eats、微信、微博、WhatsApp、X、闲鱼、小黑盒、小红书、YouTube、知乎 |
 | **网站** | 铁路12306、1688、Amazon、百度搜索、哔哩哔哩、Google Calendar、携程旅行、大众点评、豆瓣、抖音、GitHub、Instagram、京东、Gmail、Google Maps、美团、淘宝网、Telegram、百度贴吧、百度热搜、微博、搜狗微信、WhatsApp、小红书、小宇宙、QQ音乐、YouTube、知乎、BOSS直聘 |
-| **通用做法**（技能） | App 自带函数、改 iYoung 自己的设置、把内容整理成文字、处理 PDF 文档、查清一件事、消息与邮件、做小应用、写技能 |
+| **通用做法**（技能） | App 自带函数、改豌豆自己的设置、把内容整理成文字、处理 PDF 文档、查清一件事、消息与邮件、做小应用、写技能 |
 <!-- generated:knowledge:end -->
 
 </details>
@@ -113,14 +113,14 @@
 
 ## 隐私与安全
 
-- 你选择的模型会收到请求。iYoung Harness 会同步新企业对话及附件原件，旧对话由你逐条选择。API Key 加密保存在手机上。移除云端副本会保留各端原有的本地对话和另存的文件。
+- 你选择的模型会收到请求。SoYoung Harness 会同步新企业对话及附件原件，旧对话由你逐条选择。API Key 加密保存在手机上。移除云端副本会保留各端原有的本地对话和另存的文件。
 - 记忆只记你明确说过的偏好和做法，可以查看、修改、删除；密码、验证码、卡号只在你让它记时才记。
 - 自动操作第三方 App 和网站可能违反它们的用户协议，请自行判断。重要的事请检查结果（[免责声明](../disclaimer.md)）。微信等 App 有自己的风控，被自动操作时可能提示安全风险或限制登录：控制频率，重要账号谨慎使用。
 
 <details>
 <summary><b>常见问题</b></summary>
 
-**无线调试自己关掉了？** 安卓在换 Wi-Fi、重启后会关掉它。你允许的话，iYoung 会自己重新打开；还是连不上，就回到「设置手机操作」重新配对。
+**无线调试自己关掉了？** 安卓在换 Wi-Fi、重启后会关掉它。你允许的话，豌豆会自己重新打开；还是连不上，就回到「设置手机操作」重新配对。
 
 **系统里找不到无线调试？** 有的手机系统去掉了这一项，可以用电脑经 USB 启动手机助手，见[设置指南](../setup-guide.md)。
 
@@ -132,14 +132,14 @@
 
 ## 它是怎么做到的
 
-手机助手经无线调试启动（配对一次），在一块单独的虚拟屏上打开 App；iYoung 读界面结构、看不清时再看图，决定下一步点哪。完整结构见[架构说明](../dev/architecture.md)。
+手机助手经无线调试启动（配对一次），在一块单独的虚拟屏上打开 App；豌豆读界面结构、看不清时再看图，决定下一步点哪。完整结构见[架构说明](../dev/architecture.md)。
 
 <details>
 <summary>结构图</summary>
 
 ```mermaid
 flowchart LR
-    you["你的一句话"] --> mobile["iYoung<br/>（在你手机上）"]
+    you["你的一句话"] --> mobile["豌豆<br/>（在你手机上）"]
     mobile <--> model["你选的模型服务商"]
     mobile --> screen["后台屏<br/>手机助手 + 无障碍读屏"] --> apps["手机上的 App"]
     mobile --> web["内置浏览器"] --> sites["网站"]

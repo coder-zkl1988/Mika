@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_tagline">iYoung Harness 手機端</string>
+    <string name="about_tagline">豌豆 · SoYoung Harness 手機端</string>
     <string name="about_check">檢查更新</string>
     <string name="about_up_to_date">已是最新</string>
     <string name="about_up_to_date_toast">已是最新版本</string>
@@ -9,7 +9,7 @@
     <string name="about_changelog">更新記錄</string>
     <string name="about_changelog_empty">還沒取到更新記錄，連上網後點「檢查更新」</string>
     <string name="about_changelog_all">在 GitHub 上看全部</string>
-    <string name="about_data_note">你選擇的模型會收到請求。iYoung Harness 會同步新的企業對話與附件原檔，舊對話由你逐一選擇。</string>
+    <string name="about_data_note">你選擇的模型會收到請求。SoYoung Harness 會同步新的企業對話與附件原檔，舊對話由你逐一選擇。</string>
     <string name="about_license_title">授權與聲明</string>
     <string name="about_update_download">從 GitHub 下載</string>
     <string name="about_update_later">以後再說</string>
@@ -35,16 +35,16 @@
     <string name="about_update_retry">重新下載</string>
     <string name="about_update_cancel">刪除下載</string>
     <string name="about_update_working">正在處理…</string>
-    <string name="about_update_install_hint">下載完成後點「安裝更新」，在系統安裝頁確認。第一次安裝需要允許 iYoung 安裝未知應用程式。</string>
+    <string name="about_update_install_hint">下載完成後點「安裝更新」，在系統安裝頁確認。第一次安裝需要允許豌豆安裝未知應用程式。</string>
     <string name="about_update_error">下載或安裝沒有完成，請稍後再試。</string>
     <string name="about_update_bad_file">下載的安裝包不完整，或和發布的不一致，已刪除，請重新下載。</string>
-    <string name="about_update_not_newer">下載的安裝包不比已安裝的 iYoung 新，已刪除。</string>
-    <string name="about_update_bad_signer">這個安裝包的簽名和已安裝的 iYoung 不同，不能覆蓋安裝，已刪除。自己編譯的版本請先解除安裝，再裝官方版本。</string>
+    <string name="about_update_not_newer">下載的安裝包不比已安裝的豌豆新，已刪除。</string>
+    <string name="about_update_bad_signer">這個安裝包的簽名和已安裝的豌豆不同，不能覆蓋安裝，已刪除。自己編譯的版本請先解除安裝，再裝官方版本。</string>
     <string name="about_auto_update">自動更新</string>
     <string name="about_auto_update_detail">連著 Wi-Fi 時在背景下載，安裝前會詢問</string>
     <string name="about_auto_update_disable">關閉自動更新</string>
-    <string name="about_auto_update_ready">iYoung %1$s 已下載</string>
-    <string name="about_auto_update_confirm_title">新版 iYoung 已就緒</string>
+    <string name="about_auto_update_ready">豌豆 %1$s 已下載</string>
+    <string name="about_auto_update_confirm_title">新版豌豆已就緒</string>
     <string name="about_auto_update_confirm_detail">可以現在安裝 %1$s，也可以關閉自動更新，之後在設定中手動檢查。</string>
     <string name="about_auto_update_now">立即更新</string>
     <string name="about_mirror_download">使用鏡像下載</string>
@@ -77,11 +77,11 @@
     <string name="about_mirrors_testing">正在測試…</string>
     <string name="about_mirrors_test_ok">可以用來檢查更新。</string>
     <string name="about_mirrors_test_fail">檢查更新用不了這個鏡像；下載仍可能可用。</string>
-    <string name="licenses_gpl_source_offer">PRoot（GPL-2.0-or-later）與 talloc（LGPL-3.0-or-later）以獨立程式的形式隨 iYoung 安裝包發布，iYoung 不連結它們。它們的完整原始碼、iYoung 打的修補和編譯腳本隨每個版本放在 iYoung 的發布頁，檔名 mika-&lt;版本&gt;-gpl-sources.tar.gz；原始碼倉庫的 tools/sandbox/ 裡也有原始碼位址、校驗值、修補與編譯腳本，可以自行重新編譯。</string>
-    <string name="licenses_runtime_note">執行 Python、Node 等程式用的系統隨 iYoung 安裝包發布，來自 Alpine Linux %1$s，下面逐一列出其中的軟體包與授權條款。其中 GPL、LGPL、MPL 軟體包的原始碼（Alpine 的建置配方與上游原始碼）同樣放在 mika-&lt;版本&gt;-gpl-sources.tar.gz 裡。</string>
+    <string name="licenses_gpl_source_offer">PRoot（GPL-2.0-or-later）與 talloc（LGPL-3.0-or-later）以獨立程式的形式隨豌豆安裝包發布，豌豆不連結它們。它們的完整原始碼、豌豆打的修補和編譯腳本隨每個版本放在豌豆的發布頁，檔名 mika-&lt;版本&gt;-gpl-sources.tar.gz；原始碼倉庫的 tools/sandbox/ 裡也有原始碼位址、校驗值、修補與編譯腳本，可以自行重新編譯。</string>
+    <string name="licenses_runtime_note">執行 Python、Node 等程式用的系統隨豌豆安裝包發布，來自 Alpine Linux %1$s，下面逐一列出其中的軟體包與授權條款。其中 GPL、LGPL、MPL 軟體包的原始碼（Alpine 的建置配方與上游原始碼）同樣放在 mika-&lt;版本&gt;-gpl-sources.tar.gz 裡。</string>
     <string name="licenses_alpine_license">各軟體包各自的授權條款</string>
     <string name="licenses_note_version">版本 %1$s。%2$s</string>
-    <string name="licenses_note_app">iYoung 本身，包括執行環境的啟動器、其中的 mika 指令與技能腳本。授權條款全文見本頁頂端。</string>
+    <string name="licenses_note_app">豌豆本身，包括執行環境的啟動器、其中的 mika 指令與技能腳本。授權條款全文見本頁頂端。</string>
     <string name="licenses_note_proot">執行 Python、Node 等程式用的環境，版本 %1$s，打了一個修補（PRoot 結束時終止所有子程序）。%2$s</string>
     <string name="licenses_note_talloc">版本 %1$s，未修改，靜態連結進 PRoot 程式。可用 tools/sandbox/ 的原始碼與腳本重新連結。</string>
     <string name="licenses_note_commons_compress">首次啟動時解開內建的執行環境。%1$s</string>

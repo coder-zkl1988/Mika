@@ -87,7 +87,7 @@ class RemoteTaskHub(
         throw e
     } catch (e: Exception) {
         IYoungLog.w(TAG, "could not start remote task", e)
-        StartOutcome.Refused("iYoung could not start the task on the phone. Check its status before trying again.")
+        StartOutcome.Refused("WanDot could not start the task on the phone. Check its status before trying again.")
     }
 
     private fun startWithFiles(owner: String?, id: String, goal: String, conversation: String?, attachments: List<String>): RemoteTask {
@@ -113,7 +113,7 @@ class RemoteTaskHub(
         receipts.insert(task, newChat = conversation == null, fileRequest = fileRequest)
         try { TaskService.startMcp(context, goal, task.conversation, id, attendance) }
         catch (e: Exception) {
-            receipts.finish(id, TaskState.Failed("iYoung could not start the task on the phone.", FailKind.Environment), emptyList())
+            receipts.finish(id, TaskState.Failed("WanDot could not start the task on the phone.", FailKind.Environment), emptyList())
             throw e
         }
         return task
@@ -123,7 +123,7 @@ class RemoteTaskHub(
         receipts.claimStart(id)
     } catch (e: SQLiteException) {
         IYoungLog.e(TAG, "Could not claim remote task", e)
-        ended(id, TaskState.Failed("iYoung could not record this task's start. Check phone storage.", FailKind.Environment), emptyList())
+        ended(id, TaskState.Failed("WanDot could not record this task's start. Check phone storage.", FailKind.Environment), emptyList())
         false
     }
 

@@ -1,14 +1,14 @@
 name: 机型兼容性反馈 / Device compatibility report
-description: 贴上 iYoung 里「兼容性自检」的报告,告诉我们这台手机上哪些能用 / Paste the report from iYoung's compatibility self-check and tell us what works on your phone
+description: 贴上 WanDot 里「兼容性自检」的报告,告诉我们这台手机上哪些能用 / Paste the report from WanDot's compatibility self-check and tell us what works on your phone
 title: "[兼容性] "
 body:
   - type: markdown
     attributes:
       value: |
-        在 iYoung 设置中打开「兼容性自检」，自检结束后点击「复制报告」。
+        在 WanDot 设置中打开「兼容性自检」，自检结束后点击「复制报告」。
         报告里只有机型、系统版本和每一项的结果,不含账号、App 列表和你的内容;发出前请再看一遍。
 
-        Open Compatibility self-check in iYoung settings. Tap Copy report when the check finishes.
+        Open Compatibility self-check in WanDot settings. Tap Copy report when the check finishes.
         The report only has the phone model, system version and the result of each check, with no accounts, app lists or your content. Please read it before posting.
   - type: input
     id: model
@@ -27,8 +27,8 @@ body:
   - type: input
     id: mika-version
     attributes:
-      label: iYoung 版本 / iYoung version
-      description: 设置 › 关于 iYoung / Settings › About iYoung
+      label: WanDot 版本 / WanDot version
+      description: 设置 › 关于 WanDot / Settings › About WanDot
     validations:
       required: true
   - type: textarea

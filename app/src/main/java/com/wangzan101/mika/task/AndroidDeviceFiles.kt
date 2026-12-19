@@ -112,16 +112,16 @@ internal fun parseDownloadReply(reply: Bundle): List<DeviceFileEntry> =
 
 /** Actionable messages for helper failures; search responses keep the short status codes. */
 internal fun helperStatusMessage(status: String): String = when (status) {
-    "helper_unavailable" -> "Phone helper is unavailable. Reconnect the built-in helper and try again. If it still fails, update iYoung."
-    "helper_incompatible" -> "The phone helper is incompatible with this version of iYoung. Update iYoung, reconnect the built-in helper, and try again."
-    "policy_unsynced" -> "Download access is not synced with the phone helper. Toggle “Read files in Download” off and on, reconnect the helper, or update iYoung if the helper is outdated, then try again."
+    "helper_unavailable" -> "Phone helper is unavailable. Reconnect the built-in helper and try again. If it still fails, update WanDot."
+    "helper_incompatible" -> "The phone helper is incompatible with this version of WanDot. Update WanDot, reconnect the built-in helper, and try again."
+    "policy_unsynced" -> "Download access is not synced with the phone helper. Toggle “Read files in Download” off and on, reconnect the helper, or update WanDot if the helper is outdated, then try again."
     "policy_changed" -> "Download access changed while reading. Check the folder settings and try again."
-    "policy_disabled" -> "Reading Download is turned off. Enable “Read files in Download” in iYoung settings first."
+    "policy_disabled" -> "Reading Download is turned off. Enable “Read files in Download” in WanDot settings first."
     "denied" -> "The phone helper denied access. Check that Download access is on and the file is directly in Download."
     "not_found" -> "The file no longer exists in Download."
     "not_file" -> "Only regular files directly in Download can be opened."
     "not_directory" -> "Download is unavailable on this device."
-    "invalid" -> "The phone helper rejected the request. Update iYoung and the built-in helper, then try again."
+    "invalid" -> "The phone helper rejected the request. Update WanDot and the built-in helper, then try again."
     "io_error" -> "The phone helper could not read this file. Try again."
     "helper_error" -> "The phone helper returned an unexpected response. Reconnect the built-in helper and try again."
     else -> "Could not access the device file ($status)."

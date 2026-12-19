@@ -133,17 +133,17 @@ class ProjectDrawerUiTest {
         }
         compose.onNodeWithTag("drawer-new-project").performClick()
         compose.onNodeWithText("项目里的对话共用一份文件", substring = true).assertIsDisplayed()
-        compose.onNodeWithTag("project-name-field").performTextReplacement("iYoung 研发")
+        compose.onNodeWithTag("project-name-field").performTextReplacement("豌豆研发")
         compose.onNodeWithTag("confirm-create-project").performClick()
         compose.waitForIdle()
 
         val created = projects.projects.value.single()
-        assertEquals("iYoung 研发", created.name)
+        assertEquals("豌豆研发", created.name)
         assertEquals(created.id, vm.ui.value.projectId)
-        compose.onNode(hasText("iYoung 研发") and hasAnyAncestor(hasTestTag("chat-project-pill"))).assertIsDisplayed()
+        compose.onNode(hasText("豌豆研发") and hasAnyAncestor(hasTestTag("chat-project-pill"))).assertIsDisplayed()
 
         compose.onNodeWithContentDescription("菜单").performClick()
-        compose.onNode(hasTestTag("project-header") and hasText("iYoung 研发")).assertExists()
+        compose.onNode(hasTestTag("project-header") and hasText("豌豆研发")).assertExists()
         // 有了项目,「更多」里不再有新建项目,入口是「项目」标题旁的「+」
         compose.onNodeWithTag("drawer-new-project").assertDoesNotExist()
         compose.onNodeWithTag("drawer-projects-new").assertExists()
@@ -151,7 +151,7 @@ class ProjectDrawerUiTest {
         compose.waitForIdle()
 
         assertEquals(created.id, vm.ui.value.projectId)
-        compose.onNode(hasText("iYoung 研发") and hasAnyAncestor(hasTestTag("chat-project-pill"))).assertIsDisplayed()
+        compose.onNode(hasText("豌豆研发") and hasAnyAncestor(hasTestTag("chat-project-pill"))).assertIsDisplayed()
     }
 
     @Test fun collapseRenameAndDeleteProjectRemoveMembersOnly() {

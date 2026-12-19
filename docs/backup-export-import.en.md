@@ -45,9 +45,9 @@ directories listed below. That covers:
 - Mini apps and their data (each mini app's database is written back to disk just
   before export).
 - Linked channel accounts: WeChat, Telegram, Discord and Slack.
-- Connection secrets: the token computers use to reach iYoung's MCP server, the
+- Connection secrets: the token computers use to reach WanDot's MCP server, the
   relay pairing, MCP server credentials, and network/container proxy settings.
-- The device unlock credential (the PIN or password iYoung uses to unlock the phone,
+- The device unlock credential (the PIN or password WanDot uses to unlock the phone,
   if you set one) and project environment variables.
 - Settings, including web search/fetch keys, voice/speech accounts, call history and
   settings, device directory settings, and the app language.
@@ -82,8 +82,8 @@ file that cannot be decrypted fails the whole export.
 - **128 MB cap.** Export stops with an error once the data would exceed 128 MB, and
   import refuses a ZIP whose contents are larger than that (the whole backup is read
   into memory to validate it before anything is written).
-- **Newer backups are refused.** A backup exported by a newer iYoung than the one
-  installed is not imported; the screen asks you to update iYoung first. A backup with
+- **Newer backups are refused.** A backup exported by a newer WanDot than the one
+  installed is not imported; the screen asks you to update WanDot first. A backup with
   an unknown format version is refused too.
 - **Replace all.** When the install already has chats or providers, import needs a
   Replace all confirmation; files that are not in the backup are removed (except the

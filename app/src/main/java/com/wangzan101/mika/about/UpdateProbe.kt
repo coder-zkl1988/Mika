@@ -98,7 +98,7 @@ internal object UpdateProbe {
     ): ReleaseInfo? = withTimeoutOrNull(timeoutMs) {
         if (apiUrl.isBlank() || releasesUrl.isBlank()) return@withTimeoutOrNull null
         try {
-            fetch(client, prefix, apiUrl, releasesUrl, emptyList(), "iYoung")
+            fetch(client, prefix, apiUrl, releasesUrl, emptyList(), "WanDot")
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

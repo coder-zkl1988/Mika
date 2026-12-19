@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">استفاده از iYoung در هوش‌های مصنوعی دیگر</string>
+    <string name="mcp_title">استفاده از WanDot در هوش‌های مصنوعی دیگر</string>
     <string name="mcp_starting">در حال شروع…</string>
     <string name="mcp_failed">شروع نشد: %1$s</string>
     <string name="mcp_no_address">اکنون به Wi-Fi یا شبکهٔ خصوصی متصل نیستید</string>
@@ -15,7 +15,7 @@
     <string name="mcp_network_title">اتصال از طریق Wi-Fi</string>
     <string name="mcp_notif_body_usb">اتصال از طریق USB روی پورت %1$d (فقط در این گوشی)</string>
     <string name="mcp_notif_body_both">پورت %1$d: از طریق USB و در Wi-Fi و شبکه‌های خصوصی</string>
-    <string name="mcp_cli_install_prompt">این رایانه را به iYoung روی تلفنم وصل کن. از نشانی MCP روی تلفن و در صورت نبود پشتیبانی از iYoung CLI استفاده کن. اتصال را با فهرست ابزارها یا connect بررسی کن. هنگام تنظیم پیام نفرست و توکن را نشان نده. سپس با mika_send درخواستم را عیناً بفرست و پاسخ را بدون تغییر نشان بده.</string>
+    <string name="mcp_cli_install_prompt">این رایانه را به WanDot روی تلفنم وصل کن. از نشانی MCP روی تلفن و در صورت نبود پشتیبانی از WanDot CLI استفاده کن. اتصال را با فهرست ابزارها یا connect بررسی کن. هنگام تنظیم پیام نفرست و توکن را نشان نده. سپس با mika_send درخواستم را عیناً بفرست و پاسخ را بدون تغییر نشان بده.</string>
     <string name="mcp_port_apply">اعمال</string>
     <string name="mcp_port_custom">پورت</string>
     <string name="mcp_port_default">پیش‌فرض (%1$d)</string>
@@ -30,17 +30,17 @@
     <string name="mcp_wifi_foot">اتصال Wi-Fi رمزگذاری نمی‌شود. فقط در شبکه‌های مطمئن مثل خانه یا هات‌اسپات خودتان روشنش کنید.</string>
     <string name="mcp_relay_row">اتصال از راه دور</string>
     <string name="mcp_cli_remote_hint">اتصال از راه دور روشن است. از راه دور به همین گوشی وصل شو، نه با کابل USB: %1$s (برای MCP: %1$s/mcp)، توکن دسترسی %2$s. توکن را در یک فایل توکن خصوصی ذخیره کن؛ نمایشش نده و در گفتگو برنگردان.</string>
-    <string name="external_nothing_to_send">چیزی برای فرستادن به iYoung نیست.</string>
-    <string name="external_no_model">هنوز مدلی برای iYoung تنظیم نشده است. iYoung را روی گوشی باز کنید و در تنظیمات یکی انتخاب کنید.</string>
+    <string name="external_nothing_to_send">چیزی برای فرستادن به WanDot نیست.</string>
+    <string name="external_no_model">هنوز مدلی برای WanDot تنظیم نشده است. WanDot را روی گوشی باز کنید و در تنظیمات یکی انتخاب کنید.</string>
     <string name="external_conversation_gone">این گفتگو روی گوشی حذف شده است.</string>
     <string name="external_conversation_replaced">گفتگوی قبلی روی گوشی حذف شده، پس این یک گفتگوی تازه است.</string>
-    <string name="external_save_failed">iYoung نتوانست پاسخ را ذخیره کند. پیش از تلاش دوباره، فضای ذخیره‌سازی گوشی و وضعیت وظیفه را بررسی کنید.</string>
+    <string name="external_save_failed">WanDot نتوانست پاسخ را ذخیره کند. پیش از تلاش دوباره، فضای ذخیره‌سازی گوشی و وضعیت وظیفه را بررسی کنید.</string>
     <string name="external_file_gone">این فایل دیگر روی گوشی نیست.</string>
     <string name="external_no_files">این گوشی نمی‌تواند فایل دریافت کند.</string>
-    <string name="mcp_external_title">گفت‌وگوها با iYoung</string>
+    <string name="mcp_external_title">گفت‌وگوها با WanDot</string>
     <string name="mcp_external_count">%1$d</string>
-    <string name="mcp_external_empty">هنوز هیچ هوش مصنوعی دیگری با iYoung حرف نزده. از «اتصال یک هوش مصنوعی تازه» اضافه کنید.</string>
-    <string name="mcp_external_foot">گفتگوهایی که هوش مصنوعی دیگری در آن‌ها با iYoung صحبت کرده است. همان گفتگوهای نوار کناری هستند؛ حذف یکی آن را از هر دو جا برمی‌دارد.</string>
+    <string name="mcp_external_empty">هنوز هیچ هوش مصنوعی دیگری با WanDot حرف نزده. از «اتصال یک هوش مصنوعی تازه» اضافه کنید.</string>
+    <string name="mcp_external_foot">گفتگوهایی که هوش مصنوعی دیگری در آن‌ها با WanDot صحبت کرده است. همان گفتگوهای نوار کناری هستند؛ حذف یکی آن را از هر دو جا برمی‌دارد.</string>
     <string name="connect_ais">هوش‌های مصنوعی متصل</string>
     <string name="connect_ais_in_use">%1$d در حال استفاده</string>
     <string name="connect_add">اتصال یک هوش مصنوعی تازه</string>
@@ -50,8 +50,8 @@
     <string name="connect_down_body">هوش‌های مصنوعیِ متصل نیازی به مجوز دوباره ندارند و پس از بازگشت ادامه می‌دهند.</string>
     <string name="connect_local_title">فقط از نزدیک در دسترس</string>
     <string name="connect_intro_title">هوش مصنوعی‌ای را که استفاده می‌کنید وصل کنید</string>
-    <string name="connect_intro_body">هوش‌های مصنوعی مانند Claude Code، claude.ai، Manus و Today می‌توانند کار را به iYoung روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه بگیرند. اول اتصال از راه دور را روشن کنید: با حساب رایگان Tailscale خودتان، از هر جا به iYoung می‌رسند.</string>
-    <string name="connect_intro_body_gateway">هوش‌های مصنوعی مانند Claude Code، claude.ai، Manus و Today می‌توانند کار را به iYoung روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه بگیرند. اول اتصال از راه دور را با درگاه شخصی‌تان راه بیندازید تا از هر جا به iYoung برسند.</string>
+    <string name="connect_intro_body">هوش‌های مصنوعی مانند Claude Code، claude.ai، Manus و Today می‌توانند کار را به WanDot روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه بگیرند. اول اتصال از راه دور را روشن کنید: با حساب رایگان Tailscale خودتان، از هر جا به WanDot می‌رسند.</string>
+    <string name="connect_intro_body_gateway">هوش‌های مصنوعی مانند Claude Code، claude.ai، Manus و Today می‌توانند کار را به WanDot روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه بگیرند. اول اتصال از راه دور را با درگاه شخصی‌تان راه بیندازید تا از هر جا به WanDot برسند.</string>
     <string name="connect_setup_remote">راه‌اندازی اتصال از راه دور</string>
     <string name="connect_ais_empty">هنوز نیست. از «اتصال یک هوش مصنوعی تازه» اضافه کنید.</string>
     <string name="connect_way_config_field">پیکربندی MCP (JSON)</string>
@@ -88,7 +88,7 @@
     <string name="connect_local_hint">اتصال از راه دور را روشن کنید تا از هر جا وصل شوید</string>
     <string name="connect_tag_remote">از راه دور</string>
     <string name="connect_unnamed">هوش مصنوعی بی‌نام</string>
-    <string name="connect_ais_foot">روی یکی بزنید تا گفت‌وگوهایش را ببینید، یا اگر دیگر نباید از iYoung استفاده کند همان‌جا حذفش کنید.</string>
+    <string name="connect_ais_foot">روی یکی بزنید تا گفت‌وگوهایش را ببینید، یا اگر دیگر نباید از WanDot استفاده کند همان‌جا حذفش کنید.</string>
     <string name="connect_ai_gone">این هوش مصنوعی حذف شد.</string>
     <string name="connect_ai_via">راه اتصال</string>
     <string name="connect_ai_how">راه‌اندازی با</string>
@@ -105,11 +105,11 @@
     <string name="connect_ai_convs">گفت‌وگوهایش</string>
     <string name="connect_ai_no_convs">هنوز گفت‌وگویی نیست.</string>
     <string name="connect_ai_remove">حذف %1$s</string>
-    <string name="connect_remove_foot">پس از حذف بی‌درنگ دیگر نمی‌تواند از iYoung استفاده کند. گفت‌وگوهایش می‌مانند.</string>
+    <string name="connect_remove_foot">پس از حذف بی‌درنگ دیگر نمی‌تواند از WanDot استفاده کند. گفت‌وگوهایش می‌مانند.</string>
     <string name="connect_usb_unplug">با کابل USB وصل است؛ برای قطع، کابل را جدا کنید.</string>
     <string name="connect_shared_body">با %1$s از همان توکن مشترک قدیمی استفاده می‌کند، پس آن‌ها هم قطع می‌شوند. برای ادامه، دوباره وصلشان کنید.</string>
     <string name="connect_just_now">همین حالا</string>
-    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy، Doubao و هوش‌های مصنوعی دیگر می‌توانند به iYoung وصل شوند و کار را به گوشی بسپارند. ببینید از شما چه می‌خواهد و یکی از این سه راه را انتخاب کنید.</string>
+    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy، Doubao و هوش‌های مصنوعی دیگر می‌توانند به WanDot وصل شوند و کار را به گوشی بسپارند. ببینید از شما چه می‌خواهد و یکی از این سه راه را انتخاب کنید.</string>
     <string name="connect_way_header">نشانی و توکن را وارد کنید</string>
     <string name="connect_way_url">فقط نشانی، بعد کد در صفحهٔ مجوز</string>
     <string name="connect_way_text">پیامی بفرستید تا خودش وصل شود</string>

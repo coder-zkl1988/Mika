@@ -45,7 +45,7 @@ internal class BackupReplaceRequiredException(val mode: BackupImportMode) :
 
 /** 备份由比当前安装更新的 iYoung 导出：旧版本不认识新版本的数据格式，界面提示先升级。 */
 class BackupFromNewerAppException(val backupVersionCode: Long, val currentVersionCode: Long) :
-    BackupException("This backup comes from a newer iYoung (version $backupVersionCode, this install is $currentVersionCode); update iYoung before importing")
+    BackupException("This backup comes from a newer WanDot (version $backupVersionCode, this install is $currentVersionCode); update WanDot before importing")
 
 /**
  * 备份超过 [limitBytes]（导出时要写的内容，或导入时读到的 ZIP）：界面据此说明是大小上限，

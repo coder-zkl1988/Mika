@@ -236,7 +236,7 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     }
 
     override val providers: ProviderStore by lazy {
-        ProviderStore.create(this, usage, "iYoung/${BuildConfig.VERSION_NAME}",
+        ProviderStore.create(this, usage, "WanDot/${BuildConfig.VERSION_NAME}",
             proactiveUsage = usage::proactiveTokensToday,
             proactiveCalls = usage::proactiveCallsToday,
             externalConfigReferences = {

@@ -111,7 +111,7 @@ class Fixture(BaseHTTPRequestHandler):
             access.add(a)
             refresh.add(r)
             return self.reply(dict(access_token=a,refresh_token=r,token_type="Bearer",expires_in=1800,
-                refresh_expires_in=86400,session_id="local-session",tenant={"id":"test-tenant","name":"iYoung 联调"},
+                refresh_expires_in=86400,session_id="local-session",tenant={"id":"test-tenant","name":"豌豆联调"},
                 user={"id":"fixture","username":"fixture","display_name":"模拟器测试"}))
         if path == "/logout":
             refresh.discard(body.get("refresh_token"))

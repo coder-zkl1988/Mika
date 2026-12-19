@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_tagline">iYoung Harness for Android</string>
+    <string name="about_tagline">SoYoung Harness for Android</string>
     <string name="about_check">Check for updates</string>
     <string name="about_up_to_date">Up to date</string>
     <string name="about_up_to_date_toast">You’re on the latest version</string>
@@ -9,7 +9,7 @@
     <string name="about_changelog">Release notes</string>
     <string name="about_changelog_empty">No release notes yet. Go online and tap “Check for updates”.</string>
     <string name="about_changelog_all">See all on GitHub</string>
-    <string name="about_data_note">Your model receives the requests you send it. iYoung Harness syncs new enterprise chats and their original attachments. Older chats sync only when you select them.</string>
+    <string name="about_data_note">Your model receives the requests you send it. SoYoung Harness syncs new enterprise chats and their original attachments. Older chats sync only when you select them.</string>
     <string name="about_license_title">Licenses and notices</string>
     <string name="about_update_download">Download from GitHub</string>
     <string name="about_update_download_in_app">Download update</string>
@@ -19,11 +19,11 @@
     <string name="about_update_retry">Download again</string>
     <string name="about_update_cancel">Delete download</string>
     <string name="about_update_working">Working…</string>
-    <string name="about_update_install_hint">When downloaded, tap “Install update” and confirm in the system installer. You may first need to allow iYoung to install unknown apps.</string>
+    <string name="about_update_install_hint">When downloaded, tap “Install update” and confirm in the system installer. You may first need to allow WanDot to install unknown apps.</string>
     <string name="about_update_error">Download or installation did not complete. Please try again later.</string>
     <string name="about_update_bad_file">The downloaded package is incomplete or does not match the release. It was deleted; please download again.</string>
-    <string name="about_update_not_newer">The downloaded package is not newer than the installed iYoung. It was deleted.</string>
-    <string name="about_update_bad_signer">This package is signed differently from the installed iYoung, so it cannot update it. It was deleted. If you built iYoung yourself, uninstall it first, then install the official version.</string>
+    <string name="about_update_not_newer">The downloaded package is not newer than the installed WanDot. It was deleted.</string>
+    <string name="about_update_bad_signer">This package is signed differently from the installed WanDot, so it cannot update it. It was deleted. If you built WanDot yourself, uninstall it first, then install the official version.</string>
     <string name="about_update_later">Later</string>
     <string name="about_no_browser">No browser available to open the link</string>
     <string name="about_version">Version %1$s</string>
@@ -43,8 +43,8 @@
     <string name="about_auto_update">Auto-update</string>
     <string name="about_auto_update_detail">Downloads in the background on Wi-Fi; asks before installing</string>
     <string name="about_auto_update_disable">Turn off auto-update</string>
-    <string name="about_auto_update_ready">iYoung %1$s downloaded</string>
-    <string name="about_auto_update_confirm_title">A new iYoung version is ready</string>
+    <string name="about_auto_update_ready">WanDot %1$s downloaded</string>
+    <string name="about_auto_update_confirm_title">A new WanDot version is ready</string>
     <string name="about_auto_update_confirm_detail">Install %1$s now, or turn off auto-update and check for updates manually in Settings.</string>
     <string name="about_auto_update_now">Update now</string>
     <string name="about_mirror_download">Use mirrors for downloads</string>
@@ -77,11 +77,11 @@
     <string name="about_mirrors_testing">Testing…</string>
     <string name="about_mirrors_test_ok">Works for update checks.</string>
     <string name="about_mirrors_test_fail">Update checks can’t use this mirror. Downloads may still work.</string>
-    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) and talloc (LGPL-3.0-or-later) ship inside the iYoung package as separate programs; iYoung does not link to them. Their complete source, iYoung’s patches and build scripts are on iYoung’s release page for every version, in mika-&lt;version&gt;-gpl-sources.tar.gz. The tools/sandbox/ folder of the source repository also has the source locations, checksums, patches and build scripts, so you can rebuild them yourself.</string>
-    <string name="licenses_runtime_note">The system used to run Python, Node and other programs ships inside the iYoung package. It comes from Alpine Linux %1$s; its packages and licenses are listed one by one below. Source for the GPL, LGPL and MPL packages (Alpine’s build recipes and upstream source) is also in mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
+    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) and talloc (LGPL-3.0-or-later) ship inside the WanDot package as separate programs; WanDot does not link to them. Their complete source, WanDot’s patches and build scripts are on WanDot’s release page for every version, in mika-&lt;version&gt;-gpl-sources.tar.gz. The tools/sandbox/ folder of the source repository also has the source locations, checksums, patches and build scripts, so you can rebuild them yourself.</string>
+    <string name="licenses_runtime_note">The system used to run Python, Node and other programs ships inside the WanDot package. It comes from Alpine Linux %1$s; its packages and licenses are listed one by one below. Source for the GPL, LGPL and MPL packages (Alpine’s build recipes and upstream source) is also in mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
     <string name="licenses_alpine_license">Each package’s own license</string>
     <string name="licenses_note_version">Version %1$s. %2$s</string>
-    <string name="licenses_note_app">iYoung itself, including the runtime launcher, its mika command and skill scripts. The full license text is at the top of this page.</string>
+    <string name="licenses_note_app">WanDot itself, including the runtime launcher, its mika command and skill scripts. The full license text is at the top of this page.</string>
     <string name="licenses_note_proot">The environment used to run Python, Node and other programs, version %1$s, with one patch (all child processes end when PRoot exits). %2$s</string>
     <string name="licenses_note_talloc">Version %1$s, unmodified, statically linked into the PRoot program. It can be relinked with the source and scripts in tools/sandbox/.</string>
     <string name="licenses_note_commons_compress">Unpacks the bundled runtime on first launch. %1$s</string>

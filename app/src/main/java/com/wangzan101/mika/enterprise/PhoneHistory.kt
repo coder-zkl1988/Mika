@@ -220,7 +220,7 @@ internal class PhoneHistory(
         val title = conversations.title(local)?.takeIf { it.isNotBlank() }
             ?: messages.firstNotNullOfOrNull { it.text.takeIf(String::isNotBlank) }?.lineSequence()?.firstOrNull()
             ?: messages.first().files.firstOrNull()?.name
-        disk.queue(local, title.orEmpty().trim().take(160).ifBlank { "iYoung" }, messages, thread, sources)
+        disk.queue(local, title.orEmpty().trim().take(160).ifBlank { "WanDot" }, messages, thread, sources)
     }
 
     // Read committed snapshots directly, so a slow network request never blocks offline browsing.

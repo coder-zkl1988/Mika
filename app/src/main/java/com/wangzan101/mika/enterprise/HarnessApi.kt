@@ -25,8 +25,19 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 // Published deployment address and DSH provider identifiers remain wire-compatible with Desktop.
-internal const val HARNESS_ORIGIN = "https://harness.sy.soyoung.com"
-internal const val HARNESS_NAME = "iYoung Harness"
+private const val TEST_ORIGIN = "https://harness.sy.soyoung.com"
+private const val PRODUCTION_ORIGIN = "https://harness.soyoung.com"
+internal fun harnessOrigin(buildType: String) = if (buildType == "release") PRODUCTION_ORIGIN else TEST_ORIGIN
+
+/** The test gateway sometimes advertises its old hostname. Never open it or forward extra parameters. */
+internal fun loginPage(origin: String, id: String, advertised: String): String {
+    if (!id.matches(Regex("[a-zA-Z0-9_-]{1,36}"))) invalid()
+    val path = "/desktop-login?auth_id=$id"
+    val expected = origin + path
+    if (advertised != expected && !(origin == TEST_ORIGIN && advertised == "https://harness-test.sy.soyoung.com$path")) invalid()
+    return expected
+}
+internal const val HARNESS_NAME = "SoYoung Harness"
 internal const val HARNESS_ROOT = "/api/v1/dsh"
 internal const val HARNESS_SIGN_IN = "soyoung-enterprise"
 
@@ -58,7 +69,7 @@ internal fun canonicalOrigin(raw: String, debug: Boolean = BuildConfig.DEBUG): S
     return url.toString().removeSuffix("/")
 }
 
-internal fun harnessModelLabel(id: String) = "iYoung #${id.substringAfter(':')}"
+internal fun harnessModelLabel(id: String) = "WanDot #${id.substringAfter(':')}"
 
 internal class Authorization(val id: String, val url: String, val timeoutMs: Long)
 internal class HarnessModel(val listed: ListedModel, val streaming: Boolean, val maxOutput: Int?)
@@ -117,7 +128,7 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
     ): JsonObject {
         require(path.startsWith("/") && !path.contains("..") && !path.contains('\\'))
         val builder = Request.Builder().url("$origin$HARNESS_ROOT$path")
-            .header("Accept", "application/json").header("User-Agent", "iYoung/${BuildConfig.VERSION_NAME}")
+            .header("Accept", "application/json").header("User-Agent", "WanDot/${BuildConfig.VERSION_NAME}")
         token?.let { builder.header("Authorization", "Bearer $it") }
         body?.let { builder.post(it.toString().toRequestBody("application/json".toMediaType())) }
         val request = builder.build()
@@ -138,7 +149,7 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
         if (config.string("client_id") != "dsh-desktop" || config.string("contract_version") !in setOf("0.4.0", "0.5.0")) invalid()
         val auth = request(origin, "/authorizations", body = buildJsonObject {
             put("client_id", "dsh-desktop")
-            put("device_name", "iYoung Android")
+            put("device_name", "WanDot Android")
             put("client_version", BuildConfig.VERSION_NAME)
             put("redirect_uri", redirect)
             put("state", state)
@@ -146,12 +157,9 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
             put("code_challenge_method", "S256")
         })
         val id = auth.required("auth_id", 36)
-        val url = auth.required("authorize_url", 4096).toHttpUrlOrNull() ?: invalid()
-        if (url.newBuilder().query(null).fragment(null).encodedPath("/").build().toString() != "$origin/" ||
-            url.encodedPath != "/desktop-login" || url.fragment != null ||
-            url.queryParameterValues("auth_id") != listOf(id)) invalid()
+        val url = loginPage(origin, id, auth.required("authorize_url", 4096))
         val expires = auth.number("expires_in")?.takeIf { it > 0 } ?: invalid()
-        return Authorization(id, url.toString(), expires.coerceAtMost(300) * 1000L)
+        return Authorization(id, url, expires.coerceAtMost(300) * 1000L)
     }
 
     suspend fun exchange(origin: String, auth: Authorization, verifier: String, ticket: String) =

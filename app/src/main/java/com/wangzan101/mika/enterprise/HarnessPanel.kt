@@ -1,6 +1,5 @@
 package com.wangzan101.mika.enterprise
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -65,10 +64,8 @@ internal fun HarnessEntry(compact: Boolean = false) {
 private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: HarnessState, dismiss: () -> Unit) {
     val c = IYoungTheme.colors
     val id = state.identity
-    var server by rememberSaveable { mutableStateOf(HARNESS_ORIGIN) }
     var ticket by remember(state.waiting) { mutableStateOf("") }
     var confirmLogout by remember { mutableStateOf(false) }
-    var editingHost by rememberSaveable { mutableStateOf(false) }
     val browser = remember(app) { AndroidSignInBrowser(app) }
     val failed = stringResource(R.string.harness_denied)
     IYoungSheet(onDismissRequest = dismiss) {
@@ -89,7 +86,10 @@ private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: Harness
                 }
                 if (state.busy) CircularProgressIndicator(Modifier.size(20.dp), color = c.ink, strokeWidth = 2.dp)
             }
-            state.issue?.let { Text(stringResource(issueLabel(it)), style = IYoungType.Caption, color = c.bad) }
+            state.issue?.let { issue ->
+                val status = state.catalogHttpStatus?.let { " (HTTP $it)" }.orEmpty()
+                Text(stringResource(issueLabel(issue)) + status, style = IYoungType.Caption, color = c.bad)
+            }
             if (id == null) {
                 if (state.waiting) {
                     Text(stringResource(R.string.chatgpt_waiting), style = IYoungType.Body, color = c.ink)
@@ -101,20 +101,8 @@ private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: Harness
                         Modifier.fillMaxWidth(), enabled = ticket.isNotBlank())
                 } else if (!state.busy) {
                     Text(stringResource(R.string.harness_scope), style = IYoungType.Body, color = c.ink2)
-                    if (editingHost) {
-                        IYoungTextField(server, { server = it.take(512) }, Modifier.fillMaxWidth().testTag("harness-origin"),
-                            label = { Text(stringResource(R.string.harness_server)) }, singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false))
-                    } else {
-                        Row(Modifier.fillMaxWidth().clip(IYoungShapes.Chip).background(c.fill)
-                            .clickable { editingHost = true }.testTag("harness-edit-origin").padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Text(server, Modifier.weight(1f), style = IYoungType.Caption, color = c.ink2)
-                            RowChevron()
-                        }
-                    }
-                    IYoungButton(stringResource(R.string.harness_login), { account.start(server, browser, failed) },
-                        Modifier.fillMaxWidth().testTag("harness-login"), enabled = server.isNotBlank())
+                    IYoungButton(stringResource(R.string.harness_login), { account.start(browser, failed) },
+                        Modifier.fillMaxWidth().testTag("harness-login"))
                 }
                 if (state.busy) IYoungButton(stringResource(R.string.cancel), account::cancelLogin,
                     Modifier.fillMaxWidth(), kind = ButtonKind.Text)
@@ -151,7 +139,7 @@ private fun HarnessCatalog(store: ProviderStore, id: HarnessIdentity, account: H
             Text(stringResource(R.string.refresh))
         }
     }
-    if (catalog.isEmpty() && !state.busy) Text(stringResource(R.string.harness_no_models), style = IYoungType.Caption, color = c.ink2)
+    if (catalog.isEmpty() && state.catalogReady && !state.busy && state.issue == null) Text(stringResource(R.string.harness_no_models), style = IYoungType.Caption, color = c.ink2)
     if (catalog.isNotEmpty()) GroupCard {
         catalog.forEachIndexed { index, item ->
             val usable = item.toolCalls == true

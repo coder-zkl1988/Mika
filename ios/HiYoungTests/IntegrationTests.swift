@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import iYoung
+@testable import WanDot
 
 /// Fail every request within this one URLSession, leaving the simulator's network untouched.
 private final class OfflineTransport: URLProtocol, @unchecked Sendable {
@@ -167,7 +167,11 @@ final class IntegrationTests: XCTestCase {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [OfflineTransport.self]
         let unreachable = HarnessAPI(http: HTTPClient(configuration: configuration))
-        let offline = AppStore(directory: root, keychain: keys, api: unreachable)
+        let otherBuild = AppStore(directory: root, keychain: keys, api: unreachable)
+        otherBuild.start()
+        XCTAssertNil(otherBuild.session)
+        XCTAssertTrue(otherBuild.all.isEmpty)
+        let offline = AppStore(directory: root, keychain: keys, api: unreachable, enterpriseOrigin: account.origin)
         offline.start()
         await offline.loadingTask?.value
         await offline.syncTask?.value
@@ -186,7 +190,7 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(offline.current?.messages, original.messages)
         XCTAssertNil(offline.current?.remoteID)
         XCTAssertTrue(vault.available(file, in: cached.id))
-        let restored = AppStore(directory: root, keychain: keys, api: service)
+        let restored = AppStore(directory: root, keychain: keys, api: service, enterpriseOrigin: account.origin)
         restored.start()
         await restored.loadingTask?.value
         await restored.syncTask?.value
@@ -210,7 +214,7 @@ final class IntegrationTests: XCTestCase {
         let dest = Vault(root: root, owner: "download")
         try src.prepare()
         let path = root.appending(path: "原件.bin")
-        try Data("iYoung".utf8).write(to: path)
+        try Data("WanDot".utf8).write(to: path)
         let handle = try FileHandle(forWritingTo: path)
         defer { try? handle.close() }
         try handle.truncate(atOffset: UInt64(Attachment.maxSize) + 1)

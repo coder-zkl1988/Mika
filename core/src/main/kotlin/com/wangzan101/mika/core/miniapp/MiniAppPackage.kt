@@ -187,7 +187,7 @@ object MiniAppPackage {
         val format = obj["format"]?.let { e -> runCatching { e.jsonPrimitive.int }.getOrElse { fail("meta.json format is not a number") } } ?: FORMAT
         if (format < 1) fail("meta.json format $format is not valid")
         if (format > FORMAT) {
-            fail("package format $format is newer than this version of iYoung supports ($FORMAT); update iYoung to import it", PackageProblem.NewerFormat)
+            fail("package format $format is newer than this version of WanDot supports ($FORMAT); update WanDot to import it", PackageProblem.NewerFormat)
         }
         return runCatching { META_CODEC.decodeFromJsonElement(PackageMeta.serializer(), obj) }
             .getOrElse { fail("meta.json is invalid: ${it.message}") }

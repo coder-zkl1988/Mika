@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Yapay zekâlar iYoung’yı kullansın</string>
+    <string name="mcp_title">Yapay zekâlar WanDot’yı kullansın</string>
     <string name="mcp_starting">Başlatılıyor…</string>
     <string name="mcp_failed">Başlatılamadı: %1$s</string>
     <string name="mcp_no_address">Şu an Wi-Fi\'da veya özel bir ağda değil</string>
@@ -21,7 +21,7 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">1024 ile 65535 arasında bir tam sayı girin.</string>
     <string name="mcp_port_apply">Uygula</string>
-    <string name="mcp_cli_install_prompt">Bu bilgisayarı telefondaki iYoung uygulamasına bağla. Telefonda görünen MCP adresini, MCP yoksa iYoung CLI aracını kullan. Araç listesi veya connect ile doğrula. Kurulum sırasında mesaj gönderme ve belirteci gösterme. Sonrasında isteklerimi mika_send ile aynen ilet ve yanıtı değiştirmeden göster.</string>
+    <string name="mcp_cli_install_prompt">Bu bilgisayarı telefondaki WanDot uygulamasına bağla. Telefonda görünen MCP adresini, MCP yoksa WanDot CLI aracını kullan. Araç listesi veya connect ile doğrula. Kurulum sırasında mesaj gönderme ve belirteci gösterme. Sonrasında isteklerimi mika_send ile aynen ilet ve yanıtı değiştirmeden göster.</string>
     <string name="progress_calling_mcp">MCP üzerinden %1$s çağrılıyor…</string>
     <string name="progress_called_mcp">MCP üzerinden %1$s çağrıldı</string>
     <string name="mcp_change_port">Portu değiştir</string>
@@ -30,17 +30,17 @@
     <string name="mcp_wifi_foot">Wi-Fi bağlantısı şifrelenmez. Yalnızca ev ağı ya da kendi erişim noktanız gibi güvendiğiniz ağlarda açın.</string>
     <string name="mcp_relay_row">Uzaktan bağlantı</string>
     <string name="mcp_cli_remote_hint">Uzaktan bağlantı açık. Bu telefona USB kablosuyla değil, uzaktan bağlan: %1$s (MCP: %1$s/mcp), erişim belirteci %2$s. Belirteci özel bir belirteç dosyasına kaydet; gösterme ve sohbete geri yapıştırma.</string>
-    <string name="external_nothing_to_send">iYoung\'ya gönderilecek bir şey yok.</string>
-    <string name="external_no_model">iYoung için henüz bir model ayarlanmadı. Telefonda iYoung\'yı açıp Ayarlar\'dan bir model seçin.</string>
+    <string name="external_nothing_to_send">WanDot\'ya gönderilecek bir şey yok.</string>
+    <string name="external_no_model">WanDot için henüz bir model ayarlanmadı. Telefonda WanDot\'yı açıp Ayarlar\'dan bir model seçin.</string>
     <string name="external_conversation_gone">Bu konuşma telefonda silindi.</string>
     <string name="external_conversation_replaced">Önceki konuşma telefonda silindiği için bu yeni bir konuşma.</string>
-    <string name="external_save_failed">iYoung yanıtı kaydedemedi. Yeniden denemeden önce telefon depolamasını ve görev durumunu kontrol edin.</string>
+    <string name="external_save_failed">WanDot yanıtı kaydedemedi. Yeniden denemeden önce telefon depolamasını ve görev durumunu kontrol edin.</string>
     <string name="external_file_gone">O dosya artık telefonda değil.</string>
     <string name="external_no_files">Bu telefon dosya alamıyor.</string>
-    <string name="mcp_external_title">iYoung ile sohbetler</string>
+    <string name="mcp_external_title">WanDot ile sohbetler</string>
     <string name="mcp_external_count">%1$d</string>
-    <string name="mcp_external_empty">Henüz başka bir yapay zekâ iYoung ile konuşmadı. “Yeni bir yapay zekâ bağla”dan ekle.</string>
-    <string name="mcp_external_foot">Başka bir yapay zekânın iYoung ile konuştuğu sohbetler. Kenar çubuğundakilerle aynıdır; birini silmek iki yerden de kaldırır.</string>
+    <string name="mcp_external_empty">Henüz başka bir yapay zekâ WanDot ile konuşmadı. “Yeni bir yapay zekâ bağla”dan ekle.</string>
+    <string name="mcp_external_foot">Başka bir yapay zekânın WanDot ile konuştuğu sohbetler. Kenar çubuğundakilerle aynıdır; birini silmek iki yerden de kaldırır.</string>
     <string name="connect_ais">Bağlı yapay zekâlar</string>
     <string name="connect_ais_in_use">%1$d kullanımda</string>
     <string name="connect_add">Yeni bir yapay zekâ bağla</string>
@@ -50,8 +50,8 @@
     <string name="connect_down_body">Bağlı yapay zekâların yeniden yetki alması gerekmez; bağlantı dönünce devam ederler.</string>
     <string name="connect_local_title">Yalnızca yakından erişilebilir</string>
     <string name="connect_intro_title">Kullandığın yapay zekâyı bağla</string>
-    <string name="connect_intro_body">Claude Code, claude.ai, Manus ve Today gibi yapay zekâlar bu telefondaki iYoung’ya iş verip ilerlemeyi izleyebilir ve sonuçları alabilir. Önce uzaktan bağlantıyı aç: kendi ücretsiz Tailscale hesabınla iYoung’ya her yerden ulaşılabilir.</string>
-    <string name="connect_intro_body_gateway">Claude Code, claude.ai, Manus ve Today gibi yapay zekâlar bu telefondaki iYoung’ya iş verip ilerlemeyi izleyebilir ve sonuçları alabilir. Önce kendi ağ geçidinle uzaktan bağlantıyı kur; iYoung’ya her yerden ulaşılsın.</string>
+    <string name="connect_intro_body">Claude Code, claude.ai, Manus ve Today gibi yapay zekâlar bu telefondaki WanDot’ya iş verip ilerlemeyi izleyebilir ve sonuçları alabilir. Önce uzaktan bağlantıyı aç: kendi ücretsiz Tailscale hesabınla WanDot’ya her yerden ulaşılabilir.</string>
+    <string name="connect_intro_body_gateway">Claude Code, claude.ai, Manus ve Today gibi yapay zekâlar bu telefondaki WanDot’ya iş verip ilerlemeyi izleyebilir ve sonuçları alabilir. Önce kendi ağ geçidinle uzaktan bağlantıyı kur; WanDot’ya her yerden ulaşılsın.</string>
     <string name="connect_setup_remote">Uzaktan bağlantıyı kur</string>
     <string name="connect_ais_empty">Henüz yok. “Yeni bir yapay zekâ bağla” bölümünden ekle.</string>
     <string name="connect_way_config_field">MCP yapılandırması (JSON)</string>
@@ -88,7 +88,7 @@
     <string name="connect_local_hint">Her yerden bağlanmak için uzak bağlantıyı aç</string>
     <string name="connect_tag_remote">Uzak</string>
     <string name="connect_unnamed">Adsız yapay zekâ</string>
-    <string name="connect_ais_foot">Sohbetlerini görmek için birine dokun; artık iYoung’yı kullanmasın istersen oradan kaldır.</string>
+    <string name="connect_ais_foot">Sohbetlerini görmek için birine dokun; artık WanDot’yı kullanmasın istersen oradan kaldır.</string>
     <string name="connect_ai_gone">Bu yapay zekâ kaldırıldı.</string>
     <string name="connect_ai_via">Bağlantı</string>
     <string name="connect_ai_how">Kurulum</string>
@@ -105,11 +105,11 @@
     <string name="connect_ai_convs">Sohbetleri</string>
     <string name="connect_ai_no_convs">Henüz sohbet yok.</string>
     <string name="connect_ai_remove">%1$s kaldır</string>
-    <string name="connect_remove_foot">Kaldırılınca iYoung’yı hemen kullanamaz. Sohbetleri kalır.</string>
+    <string name="connect_remove_foot">Kaldırılınca WanDot’yı hemen kullanamaz. Sohbetleri kalır.</string>
     <string name="connect_usb_unplug">USB kablosuyla bağlı; kesmek için kabloyu çıkar.</string>
     <string name="connect_shared_body">%1$s ile aynı eski ortak belirteci kullanıyor, onlar da kesilecek. Kullanmaya devam etmek için yeniden bağla.</string>
     <string name="connect_just_now">az önce</string>
-    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy, Doubao ve diğer yapay zekâlar iYoung’ya bağlanıp telefona iş verebilir. Seninkinin ne istediğine bak ve bu üç yoldan birini kullan.</string>
+    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy, Doubao ve diğer yapay zekâlar WanDot’ya bağlanıp telefona iş verebilir. Seninkinin ne istediğine bak ve bu üç yoldan birini kullan.</string>
     <string name="connect_way_header">Adresi ve tokeni gir</string>
     <string name="connect_way_url">Sadece URL, sonra yetki sayfasında kod</string>
     <string name="connect_way_text">Kendi bağlanması için mesaj gönder</string>

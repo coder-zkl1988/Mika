@@ -78,7 +78,7 @@ internal fun ChatCard(
     CardFrame(height) {
         if (r == null) IdleHeader(card, actions, handle)
         else Header(
-            ScreenCopy.plain(thread?.title ?: r.run.goal).ifBlank { "iYoung" },
+            ScreenCopy.plain(thread?.title ?: r.run.goal).ifBlank { com.wangzan101.mika.i18n.tr(com.wangzan101.mika.R.string.app_name) },
             listOfNotNull(CapsuleCards.status(r.kind), elapsed(r.startedAt)).joinToString(" · "),
             actions, handle,
         )

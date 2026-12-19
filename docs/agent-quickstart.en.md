@@ -2,15 +2,15 @@
 
 [简体中文](agent-quickstart.md) | English
 
-For AI agents on a computer: follow these fixed steps to install iYoung and connect the phone, without weighing options. Full details: [Install](computer-install.en.md) and [CLI](cli.en.md).
+For AI agents on a computer: follow these fixed steps to install WanDot and connect the phone, without weighing options. Full details: [Install](computer-install.en.md) and [CLI](cli.en.md).
 
 ## 1. Prepare the matching source
 
-Use the iYoung source package provided with your Android build. Run the commands below from its root directory.
+Use the WanDot source package provided with your Android build. Run the commands below from its root directory.
 
 ## 2. Skill, CLI or MCP
 
-- You are an MCP client (you can add MCP servers): **use MCP by default**; skip steps 1, 3 and 4 and follow "5. Connect over MCP" below. Over MCP you talk to iYoung the way the user does: the same conversations and the same abilities as the user has with iYoung on the phone.
+- You are an MCP client (you can add MCP servers): **use MCP by default**; skip steps 1, 3 and 4 and follow "5. Connect over MCP" below. Over MCP you talk to WanDot the way the user does: the same conversations and the same abilities as the user has with WanDot on the phone.
 - No MCP, but you support skills: install the Skill; it bundles the CLI script.
 - Neither, but you can run commands: install the CLI: `pipx install ./companions/mika`.
 
@@ -33,11 +33,11 @@ When the setup message from the user gives a remote address and an access token,
    mika --url http://PHONE:8765 --token-file /path/to/token doctor --json
    ```
 
-State `unauthorized`: ask the user to allow USB debugging on the phone. `offline`: ask them to replug the cable. Connection information unreadable (`connection_info`): ask them to unlock the phone and open iYoung once, then run `connect` again.
+State `unauthorized`: ask the user to allow USB debugging on the phone. `offline`: ask them to replug the cable. Connection information unreadable (`connection_info`): ask them to unlock the phone and open WanDot once, then run `connect` again.
 
 ## 5. Connect over MCP
 
-Add iYoung as your MCP server (Streamable HTTP, also called "HTTP"). Full details: [Computer connection (MCP)](mcp.en.md).
+Add WanDot as your MCP server (Streamable HTTP, also called "HTTP"). Full details: [Computer connection (MCP)](mcp.en.md).
 
 1. USB (if you can run commands):
    ```sh
@@ -51,7 +51,7 @@ Add iYoung as your MCP server (Streamable HTTP, also called "HTTP"). Full detail
    { "mcpServers": { "mika": { "type": "http", "url": "<url>", "headers": { "Authorization": "Bearer <token>" } } } }
    ```
    Put the token in the config file only; never show it in the conversation. After adding it, list the tools: once `mika_send`, `mika_read` and `mika_file` appear, you are connected.
-4. Use: when the user wants iYoung to do something, pass the user's own words with `mika_send` and show iYoung's reply to the user as it is; follow work in progress with `mika_read` and the returned `cursor` until it is done. Connecting itself needs no message.
+4. Use: when the user wants WanDot to do something, pass the user's own words with `mika_send` and show WanDot's reply to the user as it is; follow work in progress with `mika_read` and the returned `cursor` until it is done. Connecting itself needs no message.
 
 ## Export a run record
 

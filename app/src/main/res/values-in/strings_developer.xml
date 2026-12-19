@@ -3,7 +3,7 @@
     <string name="dev_deep_links">Buka halaman tujuan secara langsung</string>
     <string name="dev_deep_links_sub">Langsung lewat tautan</string>
     <string name="dev_grounding">Penentuan posisi visual terverifikasi</string>
-    <string name="dev_grounding_sub">Aktifkan setelah model visual %1$s teruji menemukan posisi dengan akurat; jika nonaktif, posisi yang ditandainya perlu bukti lain sebelum iYoung mengetuk.</string>
+    <string name="dev_grounding_sub">Aktifkan setelah model visual %1$s teruji menemukan posisi dengan akurat; jika nonaktif, posisi yang ditandainya perlu bukti lain sebelum WanDot mengetuk.</string>
     <string name="dev_experiments">Eksperimen</string>
     <string name="dev_run_log">Catatan eksekusi</string>
     <string name="dev_tools">Alat</string>

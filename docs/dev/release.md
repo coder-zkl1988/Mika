@@ -11,7 +11,7 @@
    - `iYoung-vX-arm64.apk`：只带 arm64-v8a 原生库的小包。
    编译失败时修好后跑 `./gradlew :app:assembleRelease` 和 `release.py verify`，不要重跑 `prepare`（版本号会再加一次）。
 2. `python3 tools/release/release.py changes` 列出上个标签之后的提交，照之前版本的写法写更新说明：新功能、优化、修复三类，写用户能感到的变化。
-3. `python3 tools/release/release.py publish X <更新说明>`：推送 main，打标签 `vX`，创建 `iYoung vX` 发布并标为最新，先传全架构包再传 arm64 包，最后核对远端附件。
+3. `python3 tools/release/release.py publish X <更新说明>`：推送 main，打标签 `vX`，创建 `WanDot vX` 发布并标为最新，先传全架构包再传 arm64 包，最后核对远端附件。
 
 脚本自带测试：`python3 -m unittest discover -s tools/release`。
 
@@ -64,4 +64,4 @@ mikaOldStoreFile=/Users/<you>/.mika-signing/mika-old-debug.keystore
 
 ### 换钥后的一次性影响
 
-手机助手（`HelperProcess`）启动时记下 iYoung 的证书指纹。换钥后第一次升级时，还在运行的旧助手会发现指纹对不上，自行退出。这和平常 iYoung 更新后的情况一样：iYoung 会用新的指纹重新拉起助手；拉不起时，按引导重新启动一次即可。
+手机助手（`HelperProcess`）启动时记下 WanDot 的证书指纹。换钥后第一次升级时，还在运行的旧助手会发现指纹对不上，自行退出。这和平常 WanDot 更新后的情况一样：WanDot 会用新的指纹重新拉起助手；拉不起时，按引导重新启动一次即可。

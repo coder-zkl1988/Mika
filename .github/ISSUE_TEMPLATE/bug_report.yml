@@ -1,12 +1,12 @@
 name: 问题反馈 / Bug report
-description: iYoung 出错、闪退或者结果不对 / iYoung errors out, crashes or gives a wrong result
+description: WanDot 出错、闪退或者结果不对 / WanDot errors out, crashes or gives a wrong result
 title: "[问题] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        请先查看 docs/faq.md。可以在 iYoung 的「关于」页面预览诊断信息，提交前请检查隐私内容。
+        请先查看 docs/faq.md。可以在 WanDot 的「关于」页面预览诊断信息，提交前请检查隐私内容。
         请不要贴账号、密码、API 密钥和私人内容。
 
         Check docs/faq.en.md first. You can preview diagnostics in About. Review them before sharing.
@@ -14,8 +14,8 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: iYoung 版本 / iYoung version
-      description: 设置 › 关于 iYoung / Settings › About iYoung
+      label: WanDot 版本 / WanDot version
+      description: 设置 › 关于 WanDot / Settings › About WanDot
     validations:
       required: true
   - type: input
@@ -36,7 +36,7 @@ body:
     id: steps
     attributes:
       label: 复现步骤 / Steps to reproduce
-      description: 做了哪几步、用的什么模型、让 iYoung 做什么任务 / What you did, which model, what you asked iYoung to do
+      description: 做了哪几步、用的什么模型、让 WanDot 做什么任务 / What you did, which model, what you asked WanDot to do
       placeholder: |
         1.
         2.
@@ -60,5 +60,5 @@ body:
     id: diagnostics
     attributes:
       label: 诊断信息(可选) / Diagnostics (optional)
-      description: 在 iYoung「关于 › 诊断信息」复制后粘贴在这里 / In iYoung, open About › Diagnostics, then paste it here
+      description: 在 WanDot「关于 › 诊断信息」复制后粘贴在这里 / In WanDot, open About › Diagnostics, then paste it here
       render: text

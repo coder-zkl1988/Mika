@@ -224,11 +224,13 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
         filter = initial
         query = ""
     }
-    SearchField(query, { query = it }, stringResource(R.string.vendor_search_hint), Modifier.padding(top = 4.dp, bottom = 10.dp),
-        onClear = { query = "" })
+    // SearchField 的 modifier 只作用于内部输入框，外边距由容器提供。
+    Column(Modifier.padding(top = 4.dp, bottom = 12.dp).testTag("vendor-search-field")) {
+        SearchField(query, { query = it }, stringResource(R.string.vendor_search_hint), onClear = { query = "" })
+    }
     // 筛选一行排开,放不下时横着滑
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp),
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp).testTag("vendor-filters"),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         VendorFilter.entries.forEach { f ->

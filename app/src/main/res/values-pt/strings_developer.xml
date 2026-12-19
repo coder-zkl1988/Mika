@@ -3,7 +3,7 @@
     <string name="dev_deep_links">Abrir direto a página de destino</string>
     <string name="dev_deep_links_sub">Vai direto por um link</string>
     <string name="dev_grounding">Localização visual verificada</string>
-    <string name="dev_grounding_sub">Ative depois de testar que o modelo de visão %1$s localiza as coisas com precisão; desligado, as posições que ele marca precisam de outra evidência antes de o iYoung tocar nelas.</string>
+    <string name="dev_grounding_sub">Ative depois de testar que o modelo de visão %1$s localiza as coisas com precisão; desligado, as posições que ele marca precisam de outra evidência antes de o WanDot tocar nelas.</string>
     <string name="dev_experiments">Experimentos</string>
     <string name="dev_run_log">Registros de execução</string>
     <string name="dev_tools">Ferramentas</string>

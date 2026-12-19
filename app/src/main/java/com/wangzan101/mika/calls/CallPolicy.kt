@@ -167,7 +167,7 @@ internal object CallPolicy {
             ?: "default".takeIf { modes.isEmpty() && noOverride }
     }
 
-    private const val IDENTITY_GREETING = "您好，我是 iYoung AI 电话助手。"
+    private const val IDENTITY_GREETING = "您好，我是豌豆 AI 电话助手。"
     private const val INCOMING_GREETING = "请问有什么需要我转告？"
     const val DEFAULT_GREETING = IDENTITY_GREETING + INCOMING_GREETING
     const val TASK_GREETING = IDENTITY_GREETING + "请问现在方便通话吗？"
@@ -176,6 +176,7 @@ internal object CallPolicy {
         when (stored) {
             "您好，我是 HiYoung AI 电话助手。$INCOMING_GREETING",
             "您好，我是 HiYoung 的 AI 电话助手。$INCOMING_GREETING",
+            "您好，我是 iYoung AI 电话助手。$INCOMING_GREETING",
             "您好，我是 iYoung 的 AI 电话助手。$INCOMING_GREETING" -> DEFAULT_GREETING
             else -> stored
         }
@@ -190,8 +191,8 @@ internal object CallPolicy {
                     else com.wangzan101.mika.R.string.calls_default_greeting,
                 )
             }.getOrElse {
-                if (hasTask) "Hello, I'm iYoung, an AI phone assistant. Is now a good time to talk?"
-                else "Hello, I'm iYoung, an AI phone assistant. Is there anything you'd like me to pass along?"
+                if (hasTask) "Hello, I'm WanDot, an AI phone assistant. Is now a good time to talk?"
+                else "Hello, I'm WanDot, an AI phone assistant. Is there anything you'd like me to pass along?"
             }
         }
         return if (hasTask && greeting == DEFAULT_GREETING) TASK_GREETING else greeting

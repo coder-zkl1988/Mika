@@ -678,7 +678,7 @@ class ShellService(
         // 只连 iYoung 自己进程的调试套接字:别的 App 的网页不经这里
         val uid = runCatching { DevtoolsSocket.procUid(File("/proc/$pid/status").readText()) }.getOrNull()
         if (uid != allowedUid) {
-            IYoungLog.w(TAG, "devtools socket refused: pid $pid is not iYoung's (uid $uid)")
+            IYoungLog.w(TAG, "devtools socket refused: pid $pid is not WanDot's (uid $uid)")
             return null
         }
         val socket = LocalSocket()
@@ -753,7 +753,7 @@ class ShellService(
         const val CLIP_SET = 0
         const val CLIP_UNREADABLE = 1
         const val CLIP_FAILED = 2
-        internal const val CLIP_LABEL = "iYoung"
+        internal const val CLIP_LABEL = "WanDot"
         // AppOpsManager 里这个名字是隐藏的
         internal const val OPSTR_READ_CLIPBOARD = "android:read_clipboard"
         internal const val READ_CLIPBOARD_IN_BACKGROUND = "android.permission.READ_CLIPBOARD_IN_BACKGROUND"

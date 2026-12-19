@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="a11y_service_description">このシステム権限により、iYoung は画面に表示されている内容を読み取って操作できます。iYoung は、頼まれたタスクを自分の仮想画面でこなすときにだけ使い、メイン画面で操作するのは、そこでタスクを任されたときだけです。</string>
+    <string name="a11y_service_description">このシステム権限により、WanDot は画面に表示されている内容を読み取って操作できます。WanDot は、頼まれたタスクを自分の仮想画面でこなすときにだけ使い、メイン画面で操作するのは、そこでタスクを任されたときだけです。</string>
     <string name="channel_attention">あなたの対応が必要</string>
     <string name="takeover_title">あなたの対応が必要</string>
     <string name="takeover_title_reason">対応が必要: %1$s</string>
@@ -12,20 +12,22 @@
     <string name="takeover_handed_over_hint">アプリをメイン画面に移しました。終わったら「完了」をタップしてください。すべて自分で済ませた場合は「自分でやった」をタップします。</string>
     <string name="takeover_web_busy">設定でウェブサイトのログインが開いています。先にそちらで「完了」をタップしてから、「自分でやる」をタップしてください。</string>
     <string name="takeover_move_to_main_failed">アプリをメイン画面に移せませんでした。「自分でやる」をタップして、もう一度お試しください。</string>
-    <string name="takeover_move_back_failed">アプリを iYoung の画面に戻せませんでした。もう一度お試しください。</string>
+    <string name="takeover_move_back_failed">アプリを WanDot の画面に戻せませんでした。もう一度お試しください。</string>
     <string name="action_take_over">自分でやる</string>
     <string name="action_hand_back">完了</string>
     <string name="action_finished_myself">自分でやった</string>
     <string name="action_skip">スキップ</string>
     <string name="action_cancel_task">タスクをキャンセル</string>
     <string name="input_title">回答が必要です</string>
-    <string name="no_answer_note">%1$d 分以内に回答がない場合、iYoung は回答なしで先に進みます。</string>
-    <string name="input_too_late">時間切れ: %1$d 分経過したため、iYoung は回答なしで先に進みました。</string>
+    <string name="no_answer_note">%1$d 分以内に回答がない場合、WanDot は回答なしで先に進みます。</string>
+    <string name="input_too_late">時間切れ: %1$d 分経過したため、WanDot は回答なしで先に進みました。</string>
     <string name="action_approve">許可</string>
     <string name="action_decline">拒否</string>
     <string name="confirmation_locked_hint">ロックを解除すると宛先と内容を確認できます</string>
     <string name="action_reply">返信</string>
     <string name="reply_hint">回答を入力</string>
+    <string name="app_name">WanDot</string>
+    <string name="iyoung_name">WanDot</string>
     <string name="ui_locale">ja</string>
     <string name="list_sep">"、"</string>
     <string name="sentence_sep">""</string>
@@ -125,7 +127,7 @@
     <string name="terminal_close_body">実行中のプログラムも終了します。</string>
     <string name="terminal_close_confirm">閉じる</string>
     <string name="terminal_retry">もう一度開く</string>
-    <string name="terminal_task_running">iYoung もこのワークスペースで作業しています。同時に変更すると互いに影響する場合があります。</string>
+    <string name="terminal_task_running">WanDot もこのワークスペースで作業しています。同時に変更すると互いに影響する場合があります。</string>
     <string name="terminal_copy_all">すべてコピー</string>
     <string name="terminal_copied">コピーしました</string>
     <string name="terminal_keyboard">キーボードを表示</string>
@@ -179,7 +181,7 @@
     <string name="desk_report_succeeded">完了：%1$s</string>
     <string name="desk_report_failed">できませんでした：%1$s</string>
     <string name="desk_report_cancelled">キャンセルしました</string>
-    <string name="desk_task_not_started">タスクを開始できませんでした。iYoung を開いてもう一度お試しください</string>
+    <string name="desk_task_not_started">タスクを開始できませんでした。WanDot を開いてもう一度お試しください</string>
     <string name="sheet_no_matches">一致する項目はありません</string>
     <string name="drawer_project_new_short">新規</string>
     <string name="drawer_project_new_desc">プロジェクト内の会話は同じファイルを共有します。前の会話でダウンロード・作成したファイルを、次の会話ですぐ使えます。何回かに分けて進める作業に向いています。</string>

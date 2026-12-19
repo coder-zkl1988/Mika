@@ -1,8 +1,9 @@
 package com.wangzan101.mika.setup.ui
 
-import com.wangzan101.mika.ui.components.IYoungMark
+import com.wangzan101.mika.ui.components.WandouHomeMark
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -35,7 +36,7 @@ import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.IYoungType
 
-/** 上手第一步:说清 iYoung 是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
+/** 上手第一步:说清豌豆是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
     val c = IYoungTheme.colors
@@ -43,8 +44,15 @@ fun WelcomeScreen(onStart: () -> Unit) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 Column(Modifier.fillMaxWidth().padding(top = 32.dp, start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    IYoungMark(76.dp)
-                    Text(WelcomeCopy.TITLE, Modifier.padding(top = 14.dp), style = IYoungType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
+                    WandouHomeMark(96.dp, reduceMotion = IYoungTheme.reduceMotion)
+                    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) {
+                        val title = WelcomeCopy.TITLE
+                        val style = if (com.wangzan101.mika.i18n.uiLocale().language == "zh") {
+                            val size = (maxWidth.value / 13f).coerceIn(20f, 28f)
+                            IYoungType.LargeTitle.copy(fontSize = size.sp, lineHeight = (size * 1.3f).sp)
+                        } else IYoungType.LargeTitle
+                        Text(title, style = style, color = c.ink, textAlign = TextAlign.Center)
+                    }
                     Text(
                         WelcomeCopy.LEAD, Modifier.padding(top = 8.dp),
                         style = IYoungType.Value, color = c.ink2, textAlign = TextAlign.Center,

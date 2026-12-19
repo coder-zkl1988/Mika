@@ -35,13 +35,13 @@ final class Dictation {
         Task { [self] in
             do {
                 guard await AVAudioApplication.requestRecordPermission() else {
-                    throw HiError.detail("请在系统设置中允许 iYoung 使用麦克风。")
+                    throw HiError.detail("请在系统设置中允许\(AppName.localized)使用麦克风。")
                 }
                 guard generation == id else { return }
                 let permission: SFSpeechRecognizerAuthorizationStatus = await withCheckedContinuation { continuation in
                     SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
                 }
-                guard permission == .authorized, let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")),
+                guard permission == .authorized, let recognizer = SFSpeechRecognizer(locale: Locale(identifier: AppLanguage.current.speechIdentifier)),
                       recognizer.isAvailable else { throw HiError.detail("语音识别不可用，请检查系统语音权限和网络。") }
                 guard generation == id, app.currentID == draftID else { return }
                 let audio = AVAudioSession.sharedInstance()

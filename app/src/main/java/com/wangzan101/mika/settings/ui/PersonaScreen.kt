@@ -85,7 +85,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         ) {
             InputRow(
                 stringResource(R.string.persona_nickname), nickname, { nickname = it.replace('\n', ' ') },
-                placeholder = PersonaPrompt.DEFAULT_NICKNAME, first = true, modifier = Modifier.testTag("persona-nickname"),
+                placeholder = androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.iyoung_name), first = true, modifier = Modifier.testTag("persona-nickname"),
             )
         }
 

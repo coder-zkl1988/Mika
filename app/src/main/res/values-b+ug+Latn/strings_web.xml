@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="web_takeover_login">iYoung ning torkörgüside kiring, kirip bolghandin këyin «tamam» ni chëking</string>
-    <string name="web_takeover_waiting">iYoung sizni kütüwatidu: %1$s</string>
+    <string name="web_takeover_login">WanDot ning torkörgüside kiring, kirip bolghandin këyin «tamam» ni chëking</string>
+    <string name="web_takeover_waiting">WanDot sizni kütüwatidu: %1$s</string>
     <string name="web_reason_security">Bixeterlik delillishi</string>
     <!-- 任务结束后留在后台运行的那一页 -->
     <string name="kept_notif_title">Arqa supa tor bëti ijra boluwatidu</string>
@@ -17,7 +17,7 @@
     <string name="kept_reason_crashed">Tor bette xataliq körüldi</string>
     <string name="kept_reason_user">Siz taqidingiz</string>
     <string name="kept_reason_replaced">Bashqa bir bet qalduruldi</string>
-    <string name="kept_reason_app_exit">iYoung chëkindi</string>
+    <string name="kept_reason_app_exit">WanDot chëkindi</string>
     <string name="kept_chat_sub">Arqa supida 1 tor bet saqlinip turidu</string>
     <string name="kept_capsule">Arqa supa tor bëti ijra boluwatidu</string>
     <string name="kept_card_title">Arqa supa tor bëti</string>

@@ -65,7 +65,31 @@ struct PersonalModel: Codable, Equatable, Sendable {
 }
 
 struct Server {
-    static let standard = "https://harness.sy.soyoung.com"
+    private static let testOrigin = "https://harness.sy.soyoung.com"
+    static let enterprise: URL = {
+        #if DEBUG && targetEnvironment(simulator)
+        if let fixture = ProcessInfo.processInfo.environment["WANDOT_UI_FIXTURE"],
+           let local = try? address(fixture), local.scheme == "http", local.host() == "127.0.0.1", local.port != nil {
+            return local
+        }
+        #endif
+        #if DEBUG || TESTING
+        return URL(string: testOrigin)!
+        #else
+        return URL(string: "https://harness.soyoung.com")!
+        #endif
+    }()
+
+    // Only the test gateway can advertise the old alias. Open the configured origin in all cases.
+    static func loginPage(origin: URL, id: String, advertised: String) throws -> URL {
+        let path = "/desktop-login?auth_id=" + id
+        let expected = origin.absoluteString + path
+        guard UUID(uuidString: id) != nil,
+              advertised == expected || (origin.absoluteString == testOrigin && advertised == "https://harness-test.sy.soyoung.com" + path),
+              let url = URL(string: expected) else { throw HiError.invalidResponse }
+        return url
+    }
+
     static func address(_ text: String, allowPath: Bool = false) throws -> URL {
         guard var parts = URLComponents(string: text.trimmed), let scheme = parts.scheme?.lowercased(),
               let host = parts.host?.lowercased(), !host.isEmpty, parts.user == nil, parts.password == nil,
@@ -100,7 +124,7 @@ struct HTTPClient: Sendable {
     static let shared = HTTPClient()
     let urlSession: URLSession
 
-    init(configuration: URLSessionConfiguration = .ephemeral) {
+    init(configuration: URLSessionConfiguration = .ephemeral, proxy: ProxyAddress? = nil) {
         configuration.httpShouldSetCookies = false
         configuration.httpCookieStorage = nil
         configuration.urlCredentialStorage = nil
@@ -108,7 +132,14 @@ struct HTTPClient: Sendable {
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 75
         configuration.timeoutIntervalForResource = 1200
+        if let proxy {
+            configuration.connectionProxyDictionary = proxy.connectionDictionary
+        }
         urlSession = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+    }
+
+    static func withProxy(_ proxy: ProxyAddress?) -> HTTPClient {
+        HTTPClient(proxy: proxy)
     }
 
     static func check(_ response: URLResponse) throws {
@@ -125,7 +156,7 @@ struct HTTPClient: Sendable {
     func request(_ url: URL, token: String? = nil, json: Data? = nil) -> URLRequest {
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("iYoung-iOS/0.1", forHTTPHeaderField: "User-Agent")
+        request.setValue("WanDot-iOS/0.1", forHTTPHeaderField: "User-Agent")
         if let token, !token.isEmpty {
             request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         }
@@ -169,23 +200,17 @@ struct HarnessAPI: Sendable {
         guard config.client_id == "dsh-desktop", ["0.4.0","0.5.0"].contains(config.contract_version ?? "")
         else { throw HiError.invalidResponse }
         let body = try JSONEncoder().encode([
-            "client_id":"dsh-desktop", "device_name":"iYoung iPhone",
+            "client_id":"dsh-desktop", "device_name":"WanDot iPhone",
             "client_version":Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0",
             "redirect_uri":redirect, "state":state, "code_challenge":verifier.fingerprint,
             "code_challenge_method":"S256"
         ])
-        struct Reply: Decodable { let auth_id: String; let authorize_url: URL; let expires_in: Int }
+        struct Reply: Decodable { let auth_id: String; let authorize_url: String; let expires_in: Int }
         let data = try await http.data(http.request(root.appending(path: "authorizations"), json: body))
         let reply = try JSONDecoder().decode(Reply.self, from: data)
-        guard var url = URLComponents(url: reply.authorize_url, resolvingAgainstBaseURL: false),
-              url.path == "/desktop-login", url.fragment == nil, reply.expires_in > 0,
-              UUID(uuidString: reply.auth_id) != nil,
-              url.queryItems?.filter({ $0.name == "auth_id" }).map(\.value) == [reply.auth_id]
-        else { throw HiError.invalidResponse }
-        url.query = nil
-        url.path = ""
-        guard url.url == origin else { throw HiError.invalidResponse }
-        return AuthorizationRequest(id: reply.auth_id, url: reply.authorize_url, timeout: Double(min(300, reply.expires_in)))
+        guard reply.expires_in > 0 else { throw HiError.invalidResponse }
+        let page = try Server.loginPage(origin: origin, id: reply.auth_id, advertised: reply.authorize_url)
+        return AuthorizationRequest(id: reply.auth_id, url: page, timeout: Double(min(300, reply.expires_in)))
     }
 
     func exchange(origin: URL, auth: AuthorizationRequest, ticket: String, verifier: String) async throws -> EnterpriseSession {
@@ -264,7 +289,7 @@ struct HarnessAPI: Sendable {
                       seen.insert(name).inserted else { return nil }
                 return name
             }
-            let displayName = label.isEmpty || label == id ? "iYoung #\(id.dropFirst(8))" : String(label.prefix(128))
+            let displayName = label.isEmpty || label == id ? "WanDot #\(id.dropFirst(8))" : String(label.prefix(128))
             choices.append(ModelChoice(id: id, label: displayName, streams: streaming, responses: capabilities["responses"] as? Bool == true,
                 vision: inputs?.contains("image") ?? (capabilities["vision"] as? Bool == true),
                 efforts: Array(efforts.prefix(32)), contextWindow: row["context_window"] as? Int))

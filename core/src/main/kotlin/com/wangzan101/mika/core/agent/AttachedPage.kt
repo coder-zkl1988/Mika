@@ -3,10 +3,10 @@ package com.wangzan101.mika.core.agent
 import com.wangzan101.mika.core.model.takeWhole
 
 /**
- * 用户在 iYoung 的浏览器里、对着正看的那一页问 iYoung 时,这句话怎么写:最前面一段说明是哪一页(固定的英文,模型一看就懂;
+ * 用户在 WanDot 的浏览器里、对着正看的那一页问 WanDot 时,这句话怎么写:最前面一段说明是哪一页(固定的英文,模型一看就懂;
  * 对话页、卡片认这一段),空一行后是用户这次说的话(原样)。例如
  * ```
- * [Web page I'm viewing in iYoung's browser. It is attached to this task as your current web tab.]
+ * [Web page I'm viewing in WanDot's browser. It is attached to this task as your current web tab.]
  * Title: 降噪耳机 - 搜索结果
  * URL: https://shop.example.com/s?k=降噪耳机
  * Selected text:
@@ -20,7 +20,9 @@ import com.wangzan101.mika.core.model.takeWhole
  * 选中的字每行以「| 」开头,和说明的其余几行分得开;页面标题、选中的字都会截短。
  */
 object AttachedPage {
-    const val HEADER = "[Web page I'm viewing in iYoung's browser. It is attached to this task as your current web tab.]"
+    const val HEADER = "[Web page I'm viewing in WanDot's browser. It is attached to this task as your current web tab.]"
+    // Existing messages retain the original header in their persisted text.
+    private val headers = setOf(HEADER, HEADER.replace("WanDot", "iYoung"), HEADER.replace("WanDot", "HiYoung"))
     const val END = "[End of page]"
     private const val TITLE = "Title: "
     private const val URL = "URL: "
@@ -59,7 +61,7 @@ object AttachedPage {
 
     fun parse(text: String): Parsed {
         val lines = text.lines()
-        if (lines.firstOrNull()?.trim() != HEADER) return Parsed(null, text)
+        if (lines.firstOrNull()?.trim() !in headers) return Parsed(null, text)
         val end = lines.indexOfFirst { it.trim() == END }
         if (end < 0) return Parsed(null, text)
         var title = ""
@@ -82,7 +84,7 @@ object AttachedPage {
     fun words(text: String): String = parse(text).words
 
     /** 这句话带着页面说明。 */
-    fun has(text: String): Boolean = text.lineSequence().firstOrNull()?.trim() == HEADER
+    fun has(text: String): Boolean = text.lineSequence().firstOrNull()?.trim() in headers
 
     /** 选中的字:去掉首尾空白,每行去掉行尾空白,超过 [MAX_SELECTION] 截断加「…」;空的为 null。说明的结束行不会出现在里面。 */
     fun clip(selection: String?): String? {

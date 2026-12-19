@@ -1,13 +1,9 @@
 import Foundation
 
 extension AppStore {
-    func signIn(address: String) {
+    func signIn() {
         guard !loginBusy, session == nil, !importing, generatingID == nil else { return }
-        let origin: URL
-        do { origin = try Server.address(address) }
-        catch { self.error = HiError.message(error); return }
-        server = origin.absoluteString
-        UserDefaults.standard.set(server, forKey: "harnessOrigin")
+        let origin = enterpriseOrigin
         let flow = BrowserLogin()
         login = flow
         loginBusy = true
@@ -58,7 +54,6 @@ extension AppStore {
         let shelf = try newVault.load()
         try keychain.write(next, key: "enterprise")
         generation = UUID()
-        server = next.origin.absoluteString
         session = next
         accountVault = newVault
         enterprise = shelf

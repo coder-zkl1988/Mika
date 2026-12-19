@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "WanDot";
+"CFBundleName" = "WanDot";
+"NSMicrophoneUsageDescription" = "WanDot uses the microphone to turn your speech into editable text.";
+"NSSpeechRecognitionUsageDescription" = "Transcribe speech you record and let you review it before sending.";

@@ -1,6 +1,7 @@
 package com.wangzan101.mika.enterprise
 
 import com.wangzan101.mika.core.model.ModelError
+import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.core.model.oauth.LoopbackCallback
 import com.wangzan101.mika.core.model.oauth.Pkce
 import com.wangzan101.mika.core.workspace.AtomicFiles
@@ -24,6 +25,7 @@ internal data class HarnessIdentity(
 internal data class HarnessState(
     val identity: HarnessIdentity? = null, val busy: Boolean = false,
     val waiting: Boolean = false, val issue: HarnessIssue? = null, val catalogReady: Boolean = false,
+    val catalogHttpStatus: Int? = null,
 )
 
 internal class HarnessVault(private val root: File, private val cipher: KeyCipher) {
@@ -53,6 +55,7 @@ internal class HarnessAccount(
     private val vault: HarnessVault,
     internal val api: HarnessApi,
     private val ui: CoroutineDispatcher = Dispatchers.Main.immediate,
+    private val origin: String = harnessOrigin(BuildConfig.BUILD_TYPE),
 ) {
     private val mutableState = MutableStateFlow(HarnessState(busy = true))
     val state = mutableState.asStateFlow()
@@ -79,7 +82,7 @@ internal class HarnessAccount(
     suspend fun restore() = withContext(Dispatchers.IO) {
         lock.withLock {
             try {
-                val saved = vault.load()
+                val saved = vault.load()?.takeIf { it.origin == origin }
                 if (saved != null && saved.refreshUntil <= api.now()) {
                     vault.clear()
                     throw HarnessFailure(HarnessIssue.Expired)
@@ -97,13 +100,12 @@ internal class HarnessAccount(
     }
 
     @Synchronized
-    fun start(raw: String, browser: SignInBrowser, failedMessage: String) {
+    fun start(browser: SignInBrowser, failedMessage: String) {
         if (login?.isActive == true || state.value.busy || state.value.identity != null) return
         mutableState.value = HarnessState(busy = true)
         login = scope.launch(Dispatchers.IO) {
             val entered = CompletableDeferred<String>()
             try {
-                val origin = canonicalOrigin(raw)
                 val stateKey = Pkce.verifier()
                 val verifier = Pkce.verifier()
                 LoopbackCallback.harness().use { listener ->
@@ -237,7 +239,7 @@ internal class HarnessAccount(
         if (joined) catalogueLock.lock()
         try {
             if (state.value.identity != id || (joined && state.value.catalogReady)) return
-            mutableState.update { if (it.identity == id) it.copy(busy = true, issue = null) else it }
+            mutableState.update { if (it.identity == id) it.copy(busy = true, issue = null, catalogHttpStatus = null) else it }
             val result = authorized(id, api::models)
             lock.withLock {
                 matching(id)
@@ -248,7 +250,11 @@ internal class HarnessAccount(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            mutableState.update { if (it.identity == id) it.copy(issue = failure(e)) else it }
+            val status = (e as? HarnessFailure)?.status?.takeIf { it in 300..599 }
+            if (BuildConfig.DEBUG) runCatching {
+                android.util.Log.w("WanDotCatalog", "Model refresh: "+failure(e)+" HTTP="+status+" type="+e.javaClass.simpleName)
+            }
+            mutableState.update { if (it.identity == id) it.copy(issue = failure(e), catalogHttpStatus = status) else it }
         } finally {
             mutableState.update { if (it.identity == id) it.copy(busy = false) else it }
             catalogueLock.unlock()

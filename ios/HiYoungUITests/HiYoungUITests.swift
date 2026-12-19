@@ -5,7 +5,7 @@ final class HiYoungUITests: XCTestCase {
     private func launch() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-onboardingDone", "YES"]
         app.launch()
         return app
     }
@@ -21,7 +21,56 @@ final class HiYoungUITests: XCTestCase {
         let name = app.staticTexts["message.assistant.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 3))
         XCTAssertEqual(name.label, "豌豆")
-        XCTAssertTrue(app.buttons["iYoung"].exists)
+        XCTAssertTrue(app.buttons["豌豆"].exists)
+    }
+
+    func testEnglishBrandTitle() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-onboardingDone", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons["WanDot"].waitForExistence(timeout: 15))
+        capture("EnglishHome", in: app)
+    }
+
+    func testWelcomeOnboarding() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-resetState"]
+        app.launch()
+        let start = app.buttons["welcome.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 15))
+        start.tap()
+        let skip = app.buttons["welcome.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        skip.tap()
+        XCTAssertTrue(app.buttons["drawer.open"].waitForExistence(timeout: 10))
+    }
+
+    func testAboutDiagnosticsAndSettingsSearch() {
+        let app = launch()
+        let drawer = app.buttons["drawer.open"]
+        XCTAssertTrue(drawer.waitForExistence(timeout: 15))
+        drawer.tap()
+        XCTAssertTrue(app.buttons["设置"].waitForExistence(timeout: 5))
+        app.buttons["设置"].tap()
+        XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 5))
+
+        let aboutRow = app.buttons["settings.about"].firstMatch
+        let list = app.collectionViews.firstMatch
+        for _ in 0..<5 where !(aboutRow.exists && aboutRow.isHittable) {
+            (list.exists ? list : app).swipeUp()
+        }
+        XCTAssertTrue(aboutRow.waitForExistence(timeout: 5))
+        aboutRow.tap()
+
+        XCTAssertTrue(app.descendants(matching: .any)["SoYoung HARNESS"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["豌豆 · SoYoung Harness 手机端"].exists)
+        XCTAssertTrue(app.staticTexts["版本 0.1.65"].exists)
+        XCTAssertTrue(app.staticTexts["Beta"].exists)
+        XCTAssertTrue(app.staticTexts["· 构建 f9bb515"].exists)
+        XCTAssertTrue(app.buttons["about.diagnostics"].exists)
+        app.buttons["about.diagnostics"].tap()
+        XCTAssertTrue(app.buttons["diagnostics.copy"].waitForExistence(timeout: 5))
+        app.buttons["完成"].firstMatch.tap()
     }
 
     func testHomeDrawerAndSettings() {
@@ -98,13 +147,16 @@ final class HiYoungUITests: XCTestCase {
         }
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages","(zh-Hans)","-AppleLocale","zh_CN","-harnessOrigin",url]
+        app.launchArguments = ["-AppleLanguages","(zh-Hans)","-AppleLocale","zh_CN","-onboardingDone","YES"]
+        app.launchEnvironment["WANDOT_UI_FIXTURE"] = url
         app.launch()
         let button = app.buttons["drawer.open"]
         XCTAssertTrue(button.waitForExistence(timeout: 15))
         button.tap()
         app.buttons["drawer.account"].firstMatch.tap()
         XCTAssertTrue(app.buttons["enterprise.signin"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.staticTexts["企业服务地址"].exists)
+        XCTAssertFalse(app.textFields["enterprise.address"].exists)
         app.buttons["enterprise.signin"].tap()
         XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 20))
         app.buttons["完成"].tap()
@@ -145,7 +197,7 @@ final class HiYoungUITests: XCTestCase {
         let input = app.descendants(matching: .any)["composer"].firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 3))
         input.tap()
-        input.typeText("iYoung")
+        input.typeText("WanDot")
         app.buttons["send"].tap()
         XCTAssertTrue(app.staticTexts["已收到你的消息，流式联调成功。"].waitForExistence(timeout: 8))
         checkAssistantHeader(in: app)

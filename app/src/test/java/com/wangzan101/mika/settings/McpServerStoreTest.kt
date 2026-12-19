@@ -58,8 +58,8 @@ class McpServerStoreTest {
         try {
             UiText.source = ResFileTexts.english
             val s = store()
-            assertTrue(s.oauthPage(true).contains("Sign-in complete. You can return to iYoung."))
-            assertTrue(s.oauthPage(false).contains("Sign-in failed. Return to iYoung and try again."))
+            assertTrue(s.oauthPage(true).contains("Sign-in complete. You can return to WanDot."))
+            assertTrue(s.oauthPage(false).contains("Sign-in failed. Return to WanDot and try again."))
             assertFalse(Regex("[\\u4e00-\\u9fff]").containsMatchIn(s.oauthPage(true) + s.oauthPage(false)))
             UiText.source = ResFileTexts.chinese
             assertTrue(s.oauthPage(true).contains("登录成功"))

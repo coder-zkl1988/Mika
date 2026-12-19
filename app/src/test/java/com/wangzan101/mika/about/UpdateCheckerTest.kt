@@ -68,7 +68,7 @@ class UpdateCheckerTest {
     }
 
     private fun release(tag: String, notes: String = "- 新东西") =
-        MockResponse().setBody("""{"tag_name":"$tag","name":"iYoung $tag","body":"$notes","html_url":"https://github.com/example-org/mobile/releases/tag/$tag","assets":[]}""")
+        MockResponse().setBody("""{"tag_name":"$tag","name":"WanDot $tag","body":"$notes","html_url":"https://github.com/example-org/mobile/releases/tag/$tag","assets":[]}""")
 
     @Test
     fun newerReleaseFromGitHubShowsUpdate() = runTest {
@@ -83,7 +83,7 @@ class UpdateCheckerTest {
         assertEquals(listOf("/api"), hits)
         val req = server.takeRequest()
         assertEquals("application/vnd.github+json", req.getHeader("Accept"))
-        assertTrue(req.getHeader("User-Agent")!!.startsWith("iYoung/"))
+        assertTrue(req.getHeader("User-Agent")!!.startsWith("WanDot/"))
     }
 
     @Test
@@ -557,7 +557,7 @@ class UpdateCheckerTest {
         }
         val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
         c.check(manual = true)
-        assertEquals("iYoung v0.2.0", c.state.value.latest?.name)
+        assertEquals("WanDot v0.2.0", c.state.value.latest?.name)
     }
 
     /** 关掉镜像时一个镜像请求都不发。 */

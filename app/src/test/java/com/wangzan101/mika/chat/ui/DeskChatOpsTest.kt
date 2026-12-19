@@ -1459,7 +1459,7 @@ class DeskChatOpsTest {
             }
         }.metered(UsageSource("p1", "Provider", "desk-model", UsagePurpose.Main), UsageSink { _, _ -> })
         val specs = DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec)
-        val h = harness(null, brains = { LlmBrain(model, "You are iYoung", specs) })
+        val h = harness(null, brains = { LlmBrain(model, "You are WanDot", specs) })
         h.vm.pageShown(true)
         h.vm.openConversation("c")
         runCurrent()

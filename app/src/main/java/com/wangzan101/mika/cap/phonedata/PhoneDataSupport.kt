@@ -71,8 +71,8 @@ internal fun grantCommands(pkg: String, user: Int, missing: List<String>, appOps
  */
 internal fun <T> requireOtherApps(installed: List<T>, ownPackage: String, name: (T) -> String): List<T> {
     if (installed.none { name(it) != ownPackage }) throw SecurityException(
-        "Android lets iYoung see only itself in the installed-apps list: reading the app list is not allowed " +
-            "(some phones have a separate 'read installed apps' permission in iYoung's app permissions).",
+        "Android lets WanDot see only itself in the installed-apps list: reading the app list is not allowed " +
+            "(some phones have a separate 'read installed apps' permission in WanDot's app permissions).",
     )
     return installed
 }

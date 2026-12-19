@@ -50,19 +50,30 @@ extension AppStore {
     func send() {
         guard canSend, generatingID == nil, !importing else { return }
         guard let model else { present(session == nil ? .account : .models); return }
-        let question = draft.text.trimmed
+        let rawQuestion = draft.text.trimmed
+        let question: String
+        if let quote = quotedText?.trimmed, !quote.isEmpty {
+            let quotedBlock = quote.split(separator: "\n", omittingEmptySubsequences: false).prefix(4).map { "> \($0)" }.joined(separator: "\n")
+            question = rawQuestion.isEmpty ? quotedBlock : "\(quotedBlock)\n\n\(rawQuestion)"
+        } else {
+            question = rawQuestion
+        }
         let files = draft.files
         let account = activeID == nil ? session != nil : inEnterprise(currentID)
         var item = current ?? Conversation(
             title: question.isEmpty ? (files.first?.name ?? "新对话") : String(question.split(whereSeparator: \.isNewline).first?.prefix(56) ?? ""),
             id: currentID, cloud: account
         )
+        if current == nil, let activeProjectID {
+            item.projectID = activeProjectID
+        }
         item.lines.append(ChatLine(body: VisibleMessage(.user, question, files: files)))
         item.model = model.label
         item.touch()
         do {
             try store(item, account: account)
             activeID = item.id
+            quotedText = nil
             if item.id == freshID { freshID = Identifier.make() }
             drafts.removeValue(forKey: item.id)
             if item.pending { synchronize() }
@@ -74,6 +85,37 @@ extension AppStore {
         guard generatingID == nil, let current, current.lines.last?.body.role == .user else { return }
         guard let model else { present(.models); return }
         requestAnswer(to: current, model: model)
+    }
+
+    func editAndResend(threadID: String, lineID: String, newText: String) {
+        let trimmed = newText.trimmed
+        guard !trimmed.isEmpty, generatingID == nil, var thread = conversation(threadID),
+              let index = thread.lines.firstIndex(where: { $0.id == lineID }),
+              thread.lines[index].body.role == .user else { return }
+        guard let model else { present(.models); return }
+        let files = thread.lines[index].body.files
+        thread.lines = Array(thread.lines.prefix(index)) + [ChatLine(id: lineID, body: VisibleMessage(.user, trimmed, files: files))]
+        thread.model = model.label
+        thread.touch()
+        do {
+            try store(thread, account: inEnterprise(thread.id))
+            if thread.pending { synchronize() }
+            requestAnswer(to: thread, model: model)
+        } catch { self.error = HiError.message(error) }
+    }
+
+    func regenerateLastReply(threadID: String) {
+        guard generatingID == nil, var thread = conversation(threadID),
+              thread.lines.last?.body.role == .assistant else { return }
+        guard let model else { present(.models); return }
+        thread.lines.removeLast()
+        guard thread.lines.last?.body.role == .user else { return }
+        thread.touch()
+        do {
+            try store(thread, account: inEnterprise(thread.id))
+            if thread.pending { synchronize() }
+            requestAnswer(to: thread, model: model)
+        } catch { self.error = HiError.message(error) }
     }
 
     func stopReply() {
@@ -95,6 +137,12 @@ extension AppStore {
         let service = ChatService(http: api.http)
         let custom = session == nil ? personal : nil
         let effort = enterprise.effort
+        let customNick = workspace.persona.nickname.trimmed
+        let assistantNickname = customNick.isEmpty ? nil : PersonaPromptBuilder.nickname(customNick)
+        let addendum = workspace.systemAddendum(fallbackAssistantName: assistantNickname ?? "WanDot")
+        let tools = boundMCPTools()
+        let providerName = session?.tenantName ?? (custom?.base.host() ?? "Personal")
+
         replyTask = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -112,11 +160,17 @@ extension AppStore {
                 let output: ChatOutput
                 if self.session != nil {
                     output = try await self.authorized { session in
-                        let target = ChatTarget(base: Server.api(session.origin), token: session.access, model: model, effort: effort)
+                        let target = ChatTarget(
+                            base: Server.api(session.origin), token: session.access, model: model, effort: effort,
+                            systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
+                        )
                         return try await service.reply(to: question, target: target, vault: source, onText: progress)
                     }
                 } else if let custom {
-                    let target = ChatTarget(base: custom.base, token: custom.key, model: model, effort: custom.effort.parameter)
+                    let target = ChatTarget(
+                        base: custom.base, token: custom.key, model: model, effort: custom.effort.parameter,
+                        systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
+                    )
                     output = try await service.reply(to: question, target: target, vault: source, onText: progress)
                 } else { throw HiError.missingModel }
                 try self.check(context)
@@ -124,6 +178,11 @@ extension AppStore {
                       latest.lines.last?.id == question.lines.last?.id else { throw CancellationError() }
                 latest.lines.append(ChatLine(body: VisibleMessage(.assistant, output.text)))
                 latest.lastUsage = output.usage
+                if let usage = output.usage {
+                    let prev = latest.totalUsage ?? TokenUsage(input: 0, output: 0)
+                    latest.totalUsage = TokenUsage(input: prev.input + usage.input, output: prev.output + usage.output)
+                    self.recordUsage(conversationID: latest.id, provider: providerName, model: model.label, usage: usage)
+                }
                 latest.model = model.label
                 latest.touch()
                 try self.store(latest, account: self.inEnterprise(latest.id))

@@ -14,14 +14,27 @@ enum Brand {
     })
     static let hair = ink.opacity(0.115)
     static let fill = ink.opacity(0.058)
+
+    static func accent(for accent: ThemeAccent, colorScheme: ColorScheme = .light) -> Color {
+        accent.tintColor(colorScheme: colorScheme)
+    }
+}
+
+enum AppName {
+    static let localized = Bundle.main.localizedString(forKey: "CFBundleDisplayName", value: "WanDot", table: "InfoPlist")
+    static func displayName(for language: AppLanguage = .current) -> String {
+        L10n.appDisplayName(for: language)
+    }
 }
 
 struct BrandTitle: View {
-    @ScaledMetric(relativeTo: .headline) private var height: CGFloat = 20
+    @Environment(\.appLanguage) private var appLanguage
     var body: some View {
-        Image("IYoungTitle").resizable().renderingMode(.template)
-            .aspectRatio(57 / 20, contentMode: .fit).frame(height: min(height, 25))
-            .foregroundStyle(Brand.ink).accessibilityLabel("iYoung")
+        Text(verbatim: AppName.displayName(for: appLanguage))
+            .font(.system(.title3, design: .rounded, weight: .bold))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .foregroundStyle(Brand.ink)
     }
 }
 
@@ -31,7 +44,7 @@ struct Wordmark: View {
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             HiMark(size: height, animated: false)
-            Image(drawer ? "SoYoungLetters" : "YoungLetters").resizable().renderingMode(.template)
+            Image("SoYoungLetters").resizable().renderingMode(.template)
                 .scaledToFit().frame(height: height * 1.25).foregroundStyle(Brand.glyph)
             Text(verbatim: "HARNESS")
                 .font(.system(size: height * 0.325, weight: .bold)).tracking(height * 0.018)
@@ -42,7 +55,7 @@ struct Wordmark: View {
                 .frame(height: drawer ? height * 1.25 : height).padding(.leading, height * 0.22)
         }
         .fixedSize().environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement(children: .ignore).accessibilityLabel(drawer ? "SoYoung HARNESS" : "iYoung HARNESS")
+        .accessibilityElement(children: .ignore).accessibilityLabel("SoYoung HARNESS")
     }
 }
 

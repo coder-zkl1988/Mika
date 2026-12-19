@@ -50,7 +50,7 @@ class DiscordStoreAndChannelTest {
         botToken = "token",
         botUserId = "bot1",
         botUsername = "mika_bot",
-        botDisplayName = "iYoung",
+        botDisplayName = "WanDot",
         applicationId = "app1",
         ownerUserId = "owner1",
         ownerUsername = "alice",
@@ -285,8 +285,8 @@ class DiscordStoreAndChannelTest {
             )
             server.enqueue(MockResponse().setBody("""{"id":"m1","channel_id":"dm1"}"""))
             server.enqueue(MockResponse().setBody("""{"id":"m2","channel_id":"dm1"}"""))
-            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "iYoung is thinking…"))
-            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "iYoung is thinking…"))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "WanDot is thinking…"))
+            channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "WanDot is thinking…"))
             server.takeRequest(); server.takeRequest()
 
             server.enqueue(MockResponse().setBody("""{"id":"m3","channel_id":"dm1"}"""))

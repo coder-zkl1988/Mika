@@ -7,7 +7,7 @@
     <string name="chat_greeting_afternoon">こんにちは</string>
     <string name="chat_greeting_evening">こんばんは</string>
     <string name="chat_greeting_night">夜更かしですね</string>
-    <string name="chat_empty_prompt">iYoung に何をお願いしますか？</string>
+    <string name="chat_empty_prompt">WanDot に何をお願いしますか？</string>
     <string name="chat_example_alarms">明日の朝 9:40、9:50、10:00 にアラームをセットして</string>
     <string name="chat_example_replace_title">現在の下書きを置き換えますか？</string>
     <string name="chat_example_replace_body">おすすめのタスクで、入力済みの内容が置き換えられます。</string>
@@ -43,7 +43,7 @@
     <string name="chat_paused">一時停止中</string>
     <string name="chat_queued">待機中</string>
     <string name="chat_placeholder_busy">補足や変更を入力…</string>
-    <string name="chat_placeholder_answer">iYoung の質問に答える</string>
+    <string name="chat_placeholder_answer">WanDot の質問に答える</string>
     <string name="chat_placeholder_more">さらにひとこと…</string>
     <string name="chat_cannot_start">まだタスクを開始できません</string>
     <string name="chat_missing">不足: %1$s</string>
@@ -52,7 +52,7 @@
     <string name="personal_history_title">パーソナルアシスタント</string>
     <string name="chat_new">新しいチャット</string>
     <string name="chat_view_process">経過を見る</string>
-    <string name="chat_unlock_body">スマホがロックされています。ロックを解除すると、iYoung が続きを進めます。</string>
+    <string name="chat_unlock_body">スマホがロックされています。ロックを解除すると、WanDot が続きを進めます。</string>
     <string name="chat_refuse">拒否</string>
     <string name="chat_allow_once">今回だけ許可</string>
     <string name="chat_continue">続ける</string>
@@ -164,12 +164,12 @@
     <string name="attach_album">写真</string>
     <string name="attach_files">ファイル</string>
     <string name="attach_recent">最近の写真</string>
-    <string name="attach_recent_partial">iYoung にアクセスを許可した写真</string>
+    <string name="attach_recent_partial">WanDot にアクセスを許可した写真</string>
     <string name="attach_all">すべての写真</string>
     <string name="attach_more">その他</string>
     <string name="attach_change">アクセスを変更</string>
     <string name="attach_no_photos">写真はまだありません</string>
-    <string name="attach_need_access">ここで写真を選ぶには、iYoung に写真へのアクセスを許可してください</string>
+    <string name="attach_need_access">ここで写真を選ぶには、WanDot に写真へのアクセスを許可してください</string>
     <string name="attach_grant">写真へのアクセスを許可</string>
     <string name="attach_grant_hint">上の「写真」をタップして、システムの写真ピッカーを使うこともできます</string>
     <string name="attach_full">一度に添付できるのは %1$d 件までです</string>
@@ -190,10 +190,10 @@
     <string name="attach_file_and_more">%1$s ほか %2$d 件のファイル</string>
     <string name="screen_tag">今のあなたの画面</string>
     <string name="screen_blocked">キャプチャできませんでした: このページではスクリーンショットが許可されていません</string>
-    <string name="screen_camera">この画面を iYoung にキャプチャ</string>
+    <string name="screen_camera">この画面を WanDot にキャプチャ</string>
     <string name="screen_remove">このスクリーンショットを削除</string>
-    <string name="screen_send">今の画面を iYoung に送る</string>
-    <string name="pip_screen">iYoung の仮想画面</string>
+    <string name="screen_send">今の画面を WanDot に送る</string>
+    <string name="pip_screen">WanDot の仮想画面</string>
     <string name="collapse">閉じる</string>
     <string name="no_app_for_link">このリンクを開けるアプリがありません</string>
     <string name="source_none">この回答のソースは保存されていません</string>
@@ -221,7 +221,7 @@
     <string name="chat_retry_failed">%1$s: コピーできませんでした</string>
     <string name="chat_select_hint">テキストを長押しして選択します</string>
     <string name="chat_quote_remove">引用を削除</string>
-    <string name="chat_quoting_mika">iYoung を引用: %1$s</string>
+    <string name="chat_quoting_mika">WanDot を引用: %1$s</string>
     <string name="chat_quoting_you">自分を引用: %1$s</string>
     <string name="chat_edit_message">メッセージを編集</string>
     <string name="chat_withdraw_message">メッセージを取り消す</string>
@@ -272,8 +272,8 @@
     <string name="chat_audio_play">再生</string>
     <string name="chat_audio_stop">停止</string>
     <string name="plus_clipboard">クリップボード</string>
-    <string name="plus_sub_teach">一度見せれば iYoung が覚えます</string>
-    <string name="plus_skills_empty">個人スキルはまだありません。やり遂げたタスクから iYoung が覚えたスキルがここに表示されます。</string>
+    <string name="plus_sub_teach">一度見せれば WanDot が覚えます</string>
+    <string name="plus_skills_empty">個人スキルはまだありません。やり遂げたタスクから WanDot が覚えたスキルがここに表示されます。</string>
     <string name="plus_clipboard_empty">クリップボードに貼り付けられる文字がありません</string>
     <string name="plus_skill_directive">「%1$s」スキルを使う：</string>
     <string name="drawer_calls">AI 電話</string>
@@ -304,7 +304,7 @@
     <string name="recommendations_edit_list">編集</string>
     <string name="drawer_nav_drag_hint">長押しで並べ替え</string>
     <string name="drawer_update">更新</string>
-    <string name="plus_no_attach">この端末では画像やファイルを送れません（iYoung がファイルを扱うランタイムは 64 ビット ARM 端末のみ対応）。</string>
+    <string name="plus_no_attach">この端末では画像やファイルを送れません（WanDot がファイルを扱うランタイムは 64 ビット ARM 端末のみ対応）。</string>
     <string name="chat_source_mcp">パソコンから</string>
     <string name="chat_source_via">%1$s 経由</string>
     <string name="chat_source_channel">チャネルから</string>

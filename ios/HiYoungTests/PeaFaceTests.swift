@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import iYoung
+@testable import WanDot
 
 @MainActor
 final class PeaFaceTests: XCTestCase {

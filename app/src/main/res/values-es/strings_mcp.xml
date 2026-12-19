@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Usar iYoung desde otras IA</string>
+    <string name="mcp_title">Usar WanDot desde otras IA</string>
     <string name="mcp_starting">Iniciando…</string>
     <string name="mcp_failed">No se pudo iniciar: %1$s</string>
     <string name="mcp_no_address">Ahora mismo no hay Wi-Fi ni red privada</string>
@@ -21,7 +21,7 @@
     <string name="mcp_port_custom">Puerto</string>
     <string name="mcp_port_invalid">Introduce un número entero entre 1024 y 65535.</string>
     <string name="mcp_port_apply">Aplicar</string>
-    <string name="mcp_cli_install_prompt">Conecta este equipo con iYoung en mi móvil. Usa la dirección MCP que muestra el teléfono o iYoung CLI si MCP no está disponible. Verifica la lista de herramientas o usa connect. Durante la configuración no envíes mensajes ni muestres el token. Después, transmite mis palabras exactas con mika_send y muestra la respuesta sin cambios.</string>
+    <string name="mcp_cli_install_prompt">Conecta este equipo con WanDot en mi móvil. Usa la dirección MCP que muestra el teléfono o WanDot CLI si MCP no está disponible. Verifica la lista de herramientas o usa connect. Durante la configuración no envíes mensajes ni muestres el token. Después, transmite mis palabras exactas con mika_send y muestra la respuesta sin cambios.</string>
     <string name="progress_calling_mcp">Llamando a %1$s mediante MCP…</string>
     <string name="progress_called_mcp">%1$s llamado mediante MCP</string>
     <string name="mcp_change_port">Cambiar puerto</string>
@@ -30,17 +30,17 @@
     <string name="mcp_wifi_foot">La conexión por Wi-Fi no está cifrada. Actívala solo en redes de confianza, como la de casa o tu propio punto de acceso.</string>
     <string name="mcp_relay_row">Conexión remota</string>
     <string name="mcp_cli_remote_hint">La conexión remota está activada. Conéctate a este teléfono en remoto, no por cable USB: %1$s (MCP: %1$s/mcp), token de acceso %2$s. Guarda el token en un archivo de token privado; no lo muestres ni lo pegues de vuelta en el chat.</string>
-    <string name="external_nothing_to_send">No hay nada que enviar a iYoung.</string>
-    <string name="external_no_model">iYoung aún no tiene un modelo configurado. Abre iYoung en el teléfono y elige uno en Ajustes.</string>
+    <string name="external_nothing_to_send">No hay nada que enviar a WanDot.</string>
+    <string name="external_no_model">WanDot aún no tiene un modelo configurado. Abre WanDot en el teléfono y elige uno en Ajustes.</string>
     <string name="external_conversation_gone">Esta conversación se eliminó en el teléfono.</string>
     <string name="external_conversation_replaced">La conversación anterior se eliminó en el teléfono, así que esta es una conversación nueva.</string>
-    <string name="external_save_failed">iYoung no pudo guardar la respuesta. Comprueba el almacenamiento del teléfono y el estado de la tarea antes de volver a intentarlo.</string>
+    <string name="external_save_failed">WanDot no pudo guardar la respuesta. Comprueba el almacenamiento del teléfono y el estado de la tarea antes de volver a intentarlo.</string>
     <string name="external_file_gone">Ese archivo ya no está en el teléfono.</string>
     <string name="external_no_files">Este teléfono no puede recibir archivos.</string>
-    <string name="mcp_external_title">Conversaciones con iYoung</string>
+    <string name="mcp_external_title">Conversaciones con WanDot</string>
     <string name="mcp_external_count">%1$d</string>
-    <string name="mcp_external_empty">Ninguna otra IA ha hablado aún con iYoung. Añade una en «Conectar una IA nueva».</string>
-    <string name="mcp_external_foot">Conversaciones en las que otra IA habló con iYoung. Son las mismas que en la barra lateral; si borras una, desaparece de ambos sitios.</string>
+    <string name="mcp_external_empty">Ninguna otra IA ha hablado aún con WanDot. Añade una en «Conectar una IA nueva».</string>
+    <string name="mcp_external_foot">Conversaciones en las que otra IA habló con WanDot. Son las mismas que en la barra lateral; si borras una, desaparece de ambos sitios.</string>
     <string name="connect_ais">IA conectadas</string>
     <string name="connect_ais_in_use">%1$d en uso</string>
     <string name="connect_add">Conectar una IA nueva</string>
@@ -50,8 +50,8 @@
     <string name="connect_down_body">Las IA ya conectadas no necesitan otra autorización; seguirán cuando vuelva.</string>
     <string name="connect_local_title">Solo accesible de cerca</string>
     <string name="connect_intro_title">Conecta la IA que ya usas</string>
-    <string name="connect_intro_body">IA como Claude Code, claude.ai, Manus y Today pueden encargar tareas a iYoung en este teléfono, seguir el progreso y recibir los resultados. Primero activa la conexión remota: con tu propia cuenta gratuita de Tailscale, podrán llegar a iYoung desde cualquier lugar.</string>
-    <string name="connect_intro_body_gateway">IA como Claude Code, claude.ai, Manus y Today pueden encargar tareas a iYoung en este teléfono, seguir el progreso y recibir los resultados. Primero configura la conexión remota con tu propia pasarela para que lleguen a iYoung desde cualquier lugar.</string>
+    <string name="connect_intro_body">IA como Claude Code, claude.ai, Manus y Today pueden encargar tareas a WanDot en este teléfono, seguir el progreso y recibir los resultados. Primero activa la conexión remota: con tu propia cuenta gratuita de Tailscale, podrán llegar a WanDot desde cualquier lugar.</string>
+    <string name="connect_intro_body_gateway">IA como Claude Code, claude.ai, Manus y Today pueden encargar tareas a WanDot en este teléfono, seguir el progreso y recibir los resultados. Primero configura la conexión remota con tu propia pasarela para que lleguen a WanDot desde cualquier lugar.</string>
     <string name="connect_setup_remote">Configurar la conexión remota</string>
     <string name="connect_ais_empty">Aún no hay. Añade una en «Conectar una IA nueva».</string>
     <string name="connect_way_config_field">Configuración MCP (JSON)</string>
@@ -88,7 +88,7 @@
     <string name="connect_local_hint">Activa la conexión remota para conectar desde cualquier sitio</string>
     <string name="connect_tag_remote">Remoto</string>
     <string name="connect_unnamed">IA sin nombre</string>
-    <string name="connect_ais_foot">Toca una para ver sus conversaciones o quitarla si ya no debe usar iYoung.</string>
+    <string name="connect_ais_foot">Toca una para ver sus conversaciones o quitarla si ya no debe usar WanDot.</string>
     <string name="connect_ai_gone">Esta IA se ha quitado.</string>
     <string name="connect_ai_via">Conexión</string>
     <string name="connect_ai_how">Configurada con</string>
@@ -105,11 +105,11 @@
     <string name="connect_ai_convs">Sus conversaciones</string>
     <string name="connect_ai_no_convs">Aún no hay conversaciones.</string>
     <string name="connect_ai_remove">Quitar %1$s</string>
-    <string name="connect_remove_foot">Al quitarla deja de poder usar iYoung al instante. Sus conversaciones se conservan.</string>
+    <string name="connect_remove_foot">Al quitarla deja de poder usar WanDot al instante. Sus conversaciones se conservan.</string>
     <string name="connect_usb_unplug">Está conectada por cable USB; desconecta el cable para cortarla.</string>
     <string name="connect_shared_body">Usa el mismo token compartido antiguo que %1$s, así que también se desconectarán. Para seguir usándolas, vuelve a conectarlas.</string>
     <string name="connect_just_now">hace un momento</string>
-    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy, Doubao y otras IA pueden conectarse a iYoung y encargarle tareas al teléfono. Mira qué te pide la tuya y usa una de estas tres formas.</string>
+    <string name="connect_add_intro">claude.ai, Claude Desktop, Today, Manus, Claude Code, Codex, WorkBuddy, Doubao y otras IA pueden conectarse a WanDot y encargarle tareas al teléfono. Mira qué te pide la tuya y usa una de estas tres formas.</string>
     <string name="connect_way_header">Escribe la dirección y el token</string>
     <string name="connect_way_url">Solo la URL y un código en su página de autorización</string>
     <string name="connect_way_text">Envíale un mensaje para que se conecte sola</string>

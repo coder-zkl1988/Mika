@@ -164,7 +164,7 @@ final class BrowserLogin {
                 let result = Self.parse(String(decoding: data, as: UTF8.self), port: self.callbackPort,
                                         authID: self.expectedID, state: self.expectedState)
                 let status = result == nil ? "400 Bad Request" : "200 OK"
-                let text = result == nil ? "此链接已失效" : "请返回 iYoung 查看授权结果"
+                let text = result == nil ? "此链接已失效" : "请返回\(AppName.localized)查看授权结果"
                 let page = "HTTP/1.1 \(status)\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: \(text.utf8.count)\r\nConnection: close\r\n\r\n\(text)"
                 connection.send(content: Data(page.utf8), completion: .contentProcessed { _ in connection.cancel() })
                 if let result, let continuation = self.ticket {

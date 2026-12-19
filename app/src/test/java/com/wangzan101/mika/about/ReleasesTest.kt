@@ -9,14 +9,14 @@ class ReleasesTest {
     private val github = """
         {
           "tag_name": "v0.2.0",
-          "name": "iYoung 0.2.0",
+          "name": "WanDot 0.2.0",
           "html_url": "https://github.com/example-org/mobile/releases/tag/v0.2.0",
           "published_at": "2026-11-05T08:30:00Z",
           "prerelease": false,
           "body": "### 新增\r\n- 附件面板\r\n",
           "assets": [
-            {"name": "iYoung-0.2.0-gpl-sources.tar.gz", "browser_download_url": "https://example.org/dist/src.tar.gz"},
-            {"name": "iYoung-0.2.0.apk", "browser_download_url": "https://example.org/dist/iYoung-0.2.0.apk", "size": 12345, "digest": "sha256:abc"}
+            {"name": "WanDot-0.2.0-gpl-sources.tar.gz", "browser_download_url": "https://example.org/dist/src.tar.gz"},
+            {"name": "WanDot-0.2.0.apk", "browser_download_url": "https://example.org/dist/iYoung-0.2.0.apk", "size": 12345, "digest": "sha256:abc"}
           ]
         }
     """.trimIndent()
@@ -25,7 +25,7 @@ class ReleasesTest {
     fun readsGitHubRelease() {
         val r = Releases.fromGitHub(github)
         assertEquals("0.2.0", r.version)
-        assertEquals("iYoung 0.2.0", r.name)
+        assertEquals("WanDot 0.2.0", r.name)
         assertEquals("2026-11-05", r.date)
         assertEquals("https://github.com/example-org/mobile/releases/tag/v0.2.0", r.pageUrl)
         assertEquals("https://example.org/dist/iYoung-0.2.0.apk", r.apkUrl)

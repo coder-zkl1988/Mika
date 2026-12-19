@@ -6,8 +6,8 @@
     <string name="metrics_other">باشقا (كۈتۈش، قايتا سىناش)</string>
     <string name="metrics_title">ئىجرا ستاتىستىكىسى</string>
     <string name="metrics_sub">يېقىنقى بىر قانچە قېتىملىق ئىجرانىڭ ۋاقتى، بېرىپ-كېلىش قېتىم سانى ۋە Token</string>
-    <string name="metrics_empty">تېخى ئىجرا ستاتىستىكىسى يوق. iYoung غا بىر ئىش بۇيرۇسىڭىز، بۇ يەرگە خاتىرىلىنىدۇ.</string>
-    <string name="metrics_note">پەقەت بۇ تېلېفوندىكى يېقىنقى %1$d قېتىملىق ئىجرالا ستاتىستىكا قىلىنىدۇ؛ ۋاقىت iYoung بىر تەرەپ قىلىشنى باشلىغاندىن تارتىپ ھېسابلىنىدۇ، تۇنجى ئىنكاس — ئۇنىڭ نېمە قىلىۋاتقانلىقى تۇنجى قېتىم كۆرۈنگەن ۋاقىت.</string>
+    <string name="metrics_empty">تېخى ئىجرا ستاتىستىكىسى يوق. WanDot غا بىر ئىش بۇيرۇسىڭىز، بۇ يەرگە خاتىرىلىنىدۇ.</string>
+    <string name="metrics_note">پەقەت بۇ تېلېفوندىكى يېقىنقى %1$d قېتىملىق ئىجرالا ستاتىستىكا قىلىنىدۇ؛ ۋاقىت WanDot بىر تەرەپ قىلىشنى باشلىغاندىن تارتىپ ھېسابلىنىدۇ، تۇنجى ئىنكاس — ئۇنىڭ نېمە قىلىۋاتقانلىقى تۇنجى قېتىم كۆرۈنگەن ۋاقىت.</string>
     <string name="metrics_copy">JSON نى كۆچۈرۈش</string>
     <string name="metrics_share">JSON نى ھەمبەھىرلەش</string>
     <string name="metrics_last_10">يېقىنقى 10 قېتىم</string>

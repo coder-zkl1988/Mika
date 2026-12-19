@@ -135,7 +135,7 @@ class AndroidSelfPort(
     override suspend fun copy(text: String): Boolean = withContext(Dispatchers.Main) {
         val cm = app.getSystemService(ClipboardManager::class.java) ?: return@withContext false
         runCatching {
-            cm.setPrimaryClip(ClipData.newPlainText("iYoung", text))
+            cm.setPrimaryClip(ClipData.newPlainText("WanDot", text))
             true
         }.getOrDefault(false)
     }

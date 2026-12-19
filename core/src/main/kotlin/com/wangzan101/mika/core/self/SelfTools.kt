@@ -59,13 +59,13 @@ internal object IYoungStatus : SelfTool {
 /** 打开 iYoung 自己的一页;只改用户眼前的页面,不改任何设置。 */
 internal object IYoungOpenScreen : SelfTool {
     override val verb = Verb.SelfOpenScreen
-    override val label = "打开 iYoung 的页面"
+    override val label = "打开豌豆的页面"
     override val risk = Risk.Write
     override val def = ToolDef(
         "mika_open_screen",
         Prompts.tool("mika_open_screen"),
         mapOf(
-            "screen" to str("Which iYoung screen to open.", SelfScreen.entries.map { it.wire }),
+            "screen" to str("Which WanDot screen to open.", SelfScreen.entries.map { it.wire }),
             "note" to str("Optional short reason shown to the user, in the user's language."),
         ),
         listOf("screen"),
@@ -119,7 +119,7 @@ internal object IYoungNotify : SelfTool {
         mapOf(
             "title" to str("Short notification title, in the user's language."),
             "body" to str("What happened, in one or two sentences, in the user's language."),
-            "screen" to str("Optional iYoung screen to open from the notification.", SelfScreen.entries.map { it.wire }),
+            "screen" to str("Optional WanDot screen to open from the notification.", SelfScreen.entries.map { it.wire }),
         ),
         listOf("title", "body"),
     )

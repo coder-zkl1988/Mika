@@ -1,7 +1,22 @@
 import XCTest
-@testable import iYoung
+@testable import WanDot
 
 final class HiYoungTests: XCTestCase {
+    func testEnterpriseLoginStaysOnBuildOrigin() throws {
+        let test = try Server.address("https://harness.sy.soyoung.com")
+        let prod = try Server.address("https://harness.soyoung.com")
+        let id = UUID().uuidString
+        let path = "/desktop-login?auth_id=" + id
+        let alias = "https://harness-test.sy.soyoung.com" + path
+        XCTAssertEqual(Server.enterprise, test)
+        XCTAssertEqual(try Server.loginPage(origin: test, id: id, advertised: alias).absoluteString, test.absoluteString + path)
+        XCTAssertEqual(try Server.loginPage(origin: prod, id: id, advertised: prod.absoluteString + path).host(), prod.host())
+        XCTAssertThrowsError(try Server.loginPage(origin: prod, id: id, advertised: alias))
+        for bad in [alias + "#x", alias + "&auth_id=" + id, alias + "x", prod.absoluteString + path, "https://other.test" + path] {
+            XCTAssertThrowsError(try Server.loginPage(origin: test, id: id, advertised: bad))
+        }
+    }
+
     func testPersonalEffortWireFormatAndLegacyConfiguration() throws {
         let legacy = Data(#"{"base":"https://example.org/v1","name":"model","key":"","vision":false}"#.utf8)
         var model = try JSONDecoder().decode(PersonalModel.self, from: legacy)
@@ -77,9 +92,9 @@ final class HiYoungTests: XCTestCase {
 
     func testApplicationNameMatchesLauncherAndSettings() {
         let info = Bundle.main.infoDictionary
-        XCTAssertEqual(info?["CFBundleDisplayName"] as? String, "iYoung")
-        XCTAssertEqual(info?["CFBundleName"] as? String, "iYoung")
-        XCTAssertEqual(Panel.about.title, "关于 iYoung")
+        XCTAssertEqual(info?["CFBundleDisplayName"] as? String, "WanDot")
+        XCTAssertEqual(info?["CFBundleName"] as? String, "WanDot")
+        XCTAssertEqual(Panel.about.title, "关于\(AppName.localized)")
     }
 
     func testSidebarGeometry() {

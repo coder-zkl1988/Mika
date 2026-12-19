@@ -36,7 +36,7 @@ class HarnessAccountTest {
         server.start()
         vault = HarnessVault(tmp.newFolder(), cipher)
         store = ProviderStore(tmp.newFolder(), cipher)
-        account = HarnessAccount(scope, store, vault, api, Dispatchers.Unconfined)
+        account = HarnessAccount(scope, store, vault, api, Dispatchers.Unconfined, origin = base)
         store.enterprise = account
     }
 
@@ -76,7 +76,7 @@ class HarnessAccountTest {
         respond(catalog(model("1")))
         val loginPage = CompletableDeferred<String>()
         val ticket = Pkce.verifier()
-        account.start(base, object : SignInBrowser {
+        account.start(object : SignInBrowser {
             override fun open(url: String) { loginPage.complete(url) }
             override fun returnToApp() = Unit
             override fun page(failure: String?) = failure ?: "ok"
@@ -111,8 +111,8 @@ class HarnessAccountTest {
         connect()
         val id = requireNotNull(account.state.value.identity)
         assertEquals(id.providerId, store.providers.value.first().id)
-        assertEquals("iYoung Harness", store.providers.value.first().name)
-        assertEquals("iYoung #2", harnessModelLabel("soyoung:2"))
+        assertEquals("SoYoung Harness", store.providers.value.first().name)
+        assertEquals("WanDot #2", harnessModelLabel("soyoung:2"))
         assertEquals(custom.id, store.configFor(ModelRole.Main)?.providerId)
         assertTrue(store.providerKeys(id.providerId).isEmpty())
         assertFalse(store.provider(id.providerId)!!.canEditBaseUrl)
@@ -183,6 +183,30 @@ class HarnessAccountTest {
         assertEquals(HarnessIssue.LogoutUnconfirmed, account.state.value.issue)
         assertTrue(store.providers.value.none { it.isHarness })
         assertNull(vault.load())
+    }
+
+    @Test fun enterpriseLoginStaysOnTheBuildOrigin() {
+        val test = "https://harness.sy.soyoung.com"
+        val prod = "https://harness.soyoung.com"
+        val old = "https://harness-test.sy.soyoung.com"
+        val path = "/desktop-login?auth_id=id"
+        for (build in listOf("debug", "perf", "logs", "test")) assertEquals(test, harnessOrigin(build))
+        assertEquals(prod, harnessOrigin("release"))
+        assertEquals(test + path, loginPage(test, "id", old + path))
+        assertEquals(prod + path, loginPage(prod, "id", prod + path))
+        for (bad in listOf(prod + path, old + path + "&auth_id=id", old + path + "#x", old + path + "x",
+            old + ".invalid" + path, old + "/other?auth_id=id")) {
+            assertTrue(runCatching { loginPage(test, "id", bad) }.exceptionOrNull() is HarnessFailure)
+        }
+        assertTrue(runCatching { loginPage(prod, "id", old + path) }.exceptionOrNull() is HarnessFailure)
+    }
+
+    @Test fun restoringAnotherEnvironmentDoesNotUseItsSession() = runBlocking {
+        vault.save(HarnessSession(harnessOrigin("release"), "5", "42", "Test", "Test", first, secret,
+            api.now()+3600000, api.now()+86400000, "sid"))
+        account.restore()
+        assertNull(account.state.value.identity)
+        assertEquals(0, server.requestCount)
     }
 
     @Test fun rejectsUnsafeOriginOrOffOriginLogin() = runBlocking {

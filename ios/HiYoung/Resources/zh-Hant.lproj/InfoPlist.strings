@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "豌豆";
+"CFBundleName" = "豌豆";
+"NSMicrophoneUsageDescription" = "啟用語音輸入時，豌豆使用麥克風將你的語音轉成可編輯的文字。";
+"NSSpeechRecognitionUsageDescription" = "將你主動錄入的語音轉為文字，確認後傳送。";

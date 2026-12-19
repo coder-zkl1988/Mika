@@ -25,7 +25,7 @@
     <string name="voice_mic_unavailable">Mikrofonni ishletkili bolmidi, bashqa ep igiliwalghan bolushi mumkin</string>
     <string name="voice_hold_to_talk">Bësip turup sözleng</string>
     <string name="voice_mic_blocked_title">Mikrofonni yenila ishletkili bolmidi</string>
-    <string name="voice_mic_blocked_body">iYoung ning ün\'ge ëlishigha ijazet bërilgen, lëkin yenila awaz alghili bolmidi. Tëz tengshektiki «mikrofon ishlitish ijaziti» almashturghuchining taqaq yaki emeslikige qarap bëqing (Android 12 din bashlap bar), andin sistëmining ijazet bashqurushidin iYoung ning mikrofonining ayrim taqiwëtilgen yaki emeslikini körüng; bashqa ep igiliwalghan bolushimu mumkin.</string>
+    <string name="voice_mic_blocked_body">WanDot ning ün\'ge ëlishigha ijazet bërilgen, lëkin yenila awaz alghili bolmidi. Tëz tengshektiki «mikrofon ishlitish ijaziti» almashturghuchining taqaq yaki emeslikige qarap bëqing (Android 12 din bashlap bar), andin sistëmining ijazet bashqurushidin WanDot ning mikrofonining ayrim taqiwëtilgen yaki emeslikini körüng; bashqa ep igiliwalghan bolushimu mumkin.</string>
     <string name="voice_provider_failed">Tëkistke aylandurghili bolmidi: %1$s</string>
     <string name="voice_unavailable_title">Tëxi awazliq kirgüzgili bolmaydu</string>
     <string name="voice_unavailable_no_engine">Bu tëlëfonning özide awaz tonush iqtidari yoq, tëkistke aylanduridighan modëlmu tëxi tallanmighan. «Tengshek › modël › awazliq kirgüzüsh» tin birer mulazimet teminligüchining awaz modëlini tallisingizla ishletkili bolidu.</string>
@@ -33,7 +33,7 @@
     <string name="voice_unavailable_system_silent">Tëlëfonning özidiki awaz tonush inkas qayturmidi, sözni angliyalmidi. «Tengshek › modël › awazliq kirgüzüsh» tin birer mulazimet teminligüchining awaz modëlini tallisingizla ishletkili bolidu.</string>
     <string name="voice_unavailable_system_failed">Tëlëfonning özidiki awaz tonushni qozghatqili bolmidi. Yene bir qëtim sinap bëqing yaki «tengshek › modël › awazliq kirgüzüsh» tin bashqa tonush usuligha almashturung.</string>
     <string name="voice_service_permission_title">Tëlëfonning awaz tonushi tëxi ün\'ge alalmaydu</string>
-    <string name="voice_service_permission_body">«%1$s» bu tëlëfonda awaz tonushqa mes\'ul ep, uning özide tëxi ün\'ge ëlish ijaziti yoq, shunga sözingizni angliyalmaydu. iYoung ning ün\'ge ëlish ijazitide mesile yoq. Uning ijazet bëtidin «mikrofon» ni ëchip, qaytip këlip qayta bësip turup sözleng; «tengshek › modël › awazliq kirgüzüsh» tin bashqa tonush usuligha almashtursingizmu bolidu.</string>
+    <string name="voice_service_permission_body">«%1$s» bu tëlëfonda awaz tonushqa mes\'ul ep, uning özide tëxi ün\'ge ëlish ijaziti yoq, shunga sözingizni angliyalmaydu. WanDot ning ün\'ge ëlish ijazitide mesile yoq. Uning ijazet bëtidin «mikrofon» ni ëchip, qaytip këlip qayta bësip turup sözleng; «tengshek › modël › awazliq kirgüzüsh» tin bashqa tonush usuligha almashtursingizmu bolidu.</string>
     <string name="voice_service_settings_failed">«%1$s» ning tengshek bëtini achqili bolmidi. Sistëmining ep bashqurushidin uni tëpip, «mikrofon» ni ëching.</string>
     <string name="voice_unavailable_provider_gone">Tallan\'ghan awaz modëli tewe mulazimet teminligüchi öchürüwëtilgen. «Tengshek › modël › awazliq kirgüzüsh» tin qayta birni tallisingizla ishletkili bolidu.</string>
     <string name="voice_unavailable_off">Awazni tëkistke aylandurush «ishletmeslik» ke tengshelgen. «Tengshek › modël › awazliq kirgüzüsh» tin birni tallisingizla ishletkili bolidu.</string>
@@ -41,12 +41,12 @@
     <string name="voice_unavailable_on_device_unsupported">Bu üsküne torsiz tonushni qollimaydu. «Tengshek › modël › awazliq kirgüzüsh» tin bashqa tonush usuligha almashturung.</string>
     <string name="voice_go_pick">Tallashqa bërish</string>
     <string name="voice_permission_title">Bësip turup sözlesh üchün ün\'ge ëlishqa ijazet bërish kërek</string>
-    <string name="voice_permission_body">Bësip turup sözligende sözingizni anglash üchün ün\'ge ëlish kërek. Ilgiri ijazet bërilmigen, tëlëfon emdi qayta sorimaydu: sistëma tengshikidiki iYoung ning ijazet bëtidin «mikrofon» ni achsingizla ishletkili bolidu.</string>
+    <string name="voice_permission_body">Bësip turup sözligende sözingizni anglash üchün ün\'ge ëlish kërek. Ilgiri ijazet bërilmigen, tëlëfon emdi qayta sorimaydu: sistëma tengshikidiki WanDot ning ijazet bëtidin «mikrofon» ni achsingizla ishletkili bolidu.</string>
     <string name="voice_permission_open">Tengshekke bërish</string>
     <!-- 悬浮胶囊:长按说话 -->
     <string name="capsule_voice_talk">Sözlesh</string>
     <string name="capsule_voice_send">Ewetish</string>
-    <string name="capsule_voice_answer_title">iYoung gha jawab bërish</string>
+    <string name="capsule_voice_answer_title">WanDot gha jawab bërish</string>
     <string name="capsule_voice_continue_title">«%1$s» ni dawamlashturup ëytish</string>
     <string name="capsule_voice_cancel">Bikar qilish</string>
     <string name="capsule_voice_edit">Özgertish</string>
@@ -60,9 +60,9 @@
     <string name="capsule_voice_steered">Söz qisturuldi: %1$s</string>
     <string name="capsule_voice_answered">Jawab bërildi: %1$s</string>
     <string name="capsule_voice_sent">Ewetildi: %1$s</string>
-    <string name="capsule_voice_need_mic">Bu yerni chëkip iYoung da ün\'ge ëlishqa ijazet bëring</string>
+    <string name="capsule_voice_need_mic">Bu yerni chëkip WanDot da ün\'ge ëlishqa ijazet bëring</string>
     <string name="capsule_voice_not_ready">Tëxi awazliq kirgüzgili bolmaydu · bu yerni chëking</string>
     <string name="capsule_voice_service_need_mic">Awaz tonush tëxi ün\'ge alalmaydu · bu yerni chëking</string>
-    <string name="capsule_voice_open">iYoung ni ëchish</string>
+    <string name="capsule_voice_open">WanDot ni ëchish</string>
     <string name="voice_tts_shut_down">%1$s ni mulazimet teminligüchi ishlitishtin toxtatti, ünlük oqush sistëma awazigha özgertildi; bashqa modëlgha almashturmaqchi bolsingiz töwendin qayta tallisingiz bolidu.</string>
 </resources>

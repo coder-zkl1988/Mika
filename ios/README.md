@@ -1,4 +1,4 @@
-# iYoung 原生 iPhone 客户端
+# 豌豆（WanDot）原生 iPhone 客户端
 
 使用 SwiftUI、Foundation 和 iOS 系统框架实现。支持 iOS 17 及以上版本。项目和测试使用 Xcode 16 的文件夹同步格式，不需要 CocoaPods、Node 或 Android SDK。当前工程在 Xcode 27.3 和 iOS 27.2 模拟器上验证。
 
@@ -14,7 +14,7 @@ UDID='替换为目标 iPhone 的 UDID'
 xcrun simctl bootstatus "$UDID" -b
 xcodebuild -project ios/HiYoung.xcodeproj -scheme HiYoung -configuration Debug \
   -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath ios/build/local build
-xcrun simctl install "$UDID" ios/build/local/Build/Products/Debug-iphonesimulator/iYoung.app
+xcrun simctl install "$UDID" ios/build/local/Build/Products/Debug-iphonesimulator/WanDot.app
 xcrun simctl launch --terminate-running-process "$UDID" com.hiyoung.harness.ios
 ```
 
@@ -22,7 +22,7 @@ xcrun simctl launch --terminate-running-process "$UDID" com.hiyoung.harness.ios
 
 ## 核心流程
 
-- 左上角打开侧栏，进入「登录企业账号」。默认使用与 Android 一致的 `https://harness.sy.soyoung.com`。如企业使用其他环境，展开「企业服务地址」填写 HTTPS 站点根地址，应用会追加 `/api/v1/dsh`。
+- 左上角打开侧栏，进入「登录企业账号」。开发和测试包使用 `https://harness.sy.soyoung.com`，正式包使用 `https://harness.soyoung.com`。企业地址由构建配置指定，登录时无需填写。
 - 系统浏览器完成授权。客户端沿用 Harness 的 `dsh-desktop` 授权协议，在本机回环地址接收一次性回调，校验授权编号和状态后换取会话。登录令牌和个人模型密钥保存在本机钥匙串。
 - 「模型配置」展示账号授权的模型，支持选择推理强度。未登录时可以配置个人的 Chat Completions 兼容服务，服务地址需包含对应的 API 前缀，例如 `/v1`。
 - 在个人模型设置中填写服务地址和模型 ID 后，可选择「推理强度」并保存。也可点输入框上方的推理按钮，选择会立即保存，下一次发送或重新生成时生效。每个服务地址和模型 ID 分别记忆档位，移除个人模型时一起清除。

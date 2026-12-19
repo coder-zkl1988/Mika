@@ -30,14 +30,14 @@ class DeskTranscriptTest {
         assertEquals(
             """
             User (via Claude): 帮我比较三款扫地机器人
-            iYoung: 好的,我去查。
+            WanDot: 好的,我去查。
               started task_id t1
-            iYoung: 比完了:石头 P10 最合适。
+            WanDot: 比完了:石头 P10 最合适。
             [task_id t1]
               file f1: 扫地机器人对比.md (18 KB)
               image p1: 图.png (2.3 MB)
             User: 再查一下价格
-            iYoung could not reply: 模型没有回应
+            WanDot could not reply: 模型没有回应
 
             In progress:
             - task_id t2 · 查价格 · running · 第 1 步 → 第 2 步
@@ -88,7 +88,7 @@ class DeskTranscriptTest {
         val cursor = DeskFeed.cursor(rows, listOf(running(2)))
         val reported = DeskFeed.since(rows + DeskTranscript.Row(report), emptyList(), cursor)
         assertTrue(reported.urgent)
-        assertTrue(reported.text.startsWith("iYoung: 比完了"))
+        assertTrue(reported.text.startsWith("WanDot: 比完了"))
         val asking = running(2).copy(state = DeskTaskPhase.NeedsYou, need = DeskNeed("要哪个颜色?", listOf("黑", "白")))
         val question = DeskFeed.since(rows, listOf(asking), cursor)
         assertTrue(question.urgent)
@@ -149,20 +149,20 @@ class DeskTranscriptTest {
         assertEquals(
             """
             User (via Claude): 打开设置
-            iYoung: 好的,我来打开。
-            iYoung could not finish its reply: 网络连接失败
+            WanDot: 好的,我来打开。
+            WanDot could not finish its reply: 网络连接失败
               started task_id t1
             """.trimIndent(),
             DeskTranscript.row(DeskTranscript.Row(halfway)),
         )
         // 没说一个字就失败的那种还是原来的一行
-        assertEquals("User: 再查一下价格\niYoung could not reply: 模型没有回应", DeskTranscript.row(DeskTranscript.Row(typed)))
+        assertEquals("User: 再查一下价格\nWanDot could not reply: 模型没有回应", DeskTranscript.row(DeskTranscript.Row(typed)))
     }
 
     @Test fun theFeedCarriesTheReasonWhenAReplyStoppedHalfway() {
         val halfway = DeskTranscript.Row(Turn("打开设置", "好的,我来打开。", DeskTurn.STATUS, note = "网络连接失败"))
         val delta = DeskFeed.since(listOf(halfway), emptyList(), null)
         assertTrue(delta.urgent)
-        assertEquals("User: 打开设置\niYoung: 好的,我来打开。\niYoung could not finish its reply: 网络连接失败", delta.text)
+        assertEquals("User: 打开设置\nWanDot: 好的,我来打开。\nWanDot could not finish its reply: 网络连接失败", delta.text)
     }
 }

@@ -24,7 +24,7 @@ class ClientHeadersTest {
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
     private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.Mika))
     private val session = ModelSession.of("conversation-1")
-    private val headers = ClientHeaders.of("iYoung/9.9.9", "x-test-session", session)
+    private val headers = ClientHeaders.of("WanDot/9.9.9", "x-test-session", session)
 
     @Before fun setUp() { server = MockWebServer().also { it.start() } }
     @After fun tearDown() { server.shutdown() }
@@ -35,7 +35,7 @@ class ClientHeadersTest {
         .setBody(events.joinToString("") { "data: $it\n\n" })
 
     private fun RecordedRequest.assertCarries() {
-        assertEquals("iYoung/9.9.9", getHeader("User-Agent"))
+        assertEquals("WanDot/9.9.9", getHeader("User-Agent"))
         assertEquals(session.id, getHeader("x-test-session"))
     }
 
@@ -47,9 +47,9 @@ class ClientHeadersTest {
     }
 
     @Test fun noSessionHeaderUnlessDeclared() {
-        assertEquals(mapOf("User-Agent" to "iYoung/1"), ClientHeaders.of("iYoung/1", null, session))
-        assertEquals(mapOf("User-Agent" to "iYoung/1"), ClientHeaders.of("iYoung/1", " ", session))
-        assertEquals(session.id, ClientHeaders.of("iYoung/1", "x-s", session)["x-s"])
+        assertEquals(mapOf("User-Agent" to "WanDot/1"), ClientHeaders.of("WanDot/1", null, session))
+        assertEquals(mapOf("User-Agent" to "WanDot/1"), ClientHeaders.of("WanDot/1", " ", session))
+        assertEquals(session.id, ClientHeaders.of("WanDot/1", "x-s", session)["x-s"])
     }
 
     @Test fun chatCompletionsCarriesHeaders() = runTest {

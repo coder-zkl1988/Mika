@@ -9,12 +9,12 @@ enum HiError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidServer: "请输入有效的 HTTPS 企业服务地址。"
-        case .invalidResponse: "服务返回的数据与 iYoung 不兼容。"
+        case .invalidServer: "请输入有效的 HTTPS 服务地址。"
+        case .invalidResponse: "服务返回的数据与\(AppName.localized)不兼容。"
         case .serviceDisabled: "此服务尚未开启企业登录。"
         case .refused: "未取得授权，请确认账号权限。"
         case .expired: "登录已过期，请重新登录。"
-        case .network: "暂时无法连接服务，请检查网络或企业服务地址。"
+        case .network: "暂时无法连接服务，请检查网络后重试。"
         case .missingModel: "请先登录企业账号或配置个人模型。"
         case .unsupported: "当前模型不支持这类附件，请换用支持的模型。"
         case .fileTooLarge: "单个附件不能超过 200 MB。"
@@ -151,6 +151,8 @@ struct Conversation: Codable, Equatable, Sendable, Identifiable {
     var removing = false
     var archived = false
     var lastUsage: TokenUsage?
+    var projectID: String?
+    var totalUsage: TokenUsage?
     var messages: [VisibleMessage] { lines.map(\.body) }
     var date: Date { Date(timeIntervalSince1970: Double(updated) / 1000) }
     var files: [Attachment] {
@@ -191,12 +193,121 @@ struct Conversation: Codable, Equatable, Sendable, Identifiable {
 struct TokenUsage: Codable, Equatable, Sendable {
     var input: Int
     var output: Int
+    var total: Int { input + output }
 }
 
 struct SavedTask: Codable, Equatable, Sendable, Identifiable {
     var id = Identifier.make()
     var title: String
     var text: String
+    var fillIn: Bool?
+
+    var isTemplate: Bool {
+        fillIn == true && !TaskTemplate.fields(text).isEmpty
+    }
+}
+
+enum TaskTemplate {
+    static let maxFields = 12
+    static let nameMax = 40
+    private static let pattern = #"\{\{([^{}\r\n]{1,40})\}\}"#
+
+    static func validName(_ name: String) -> Bool {
+        let trimmed = name.trimmed
+        return !trimmed.isEmpty && trimmed.count <= nameMax &&
+            !trimmed.contains(where: { $0 == "{" || $0 == "}" || $0 == "\r" || $0 == "\n" })
+    }
+
+    static func fields(_ prompt: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let ns = prompt as NSString
+        let matches = regex.matches(in: prompt, range: NSRange(location: 0, length: ns.length))
+        var seen = Set<String>()
+        var result: [String] = []
+        for match in matches where match.numberOfRanges > 1 {
+            let name = ns.substring(with: match.range(at: 1)).trimmed
+            if !name.isEmpty && seen.insert(name).inserted {
+                result.append(name)
+            }
+        }
+        return result
+    }
+
+    static func render(_ prompt: String, values: [String: String]) -> String? {
+        let required = fields(prompt)
+        guard required.count <= maxFields,
+              !required.contains(where: { (values[$0]?.trimmed.isEmpty ?? true) }),
+              let regex = try? NSRegularExpression(pattern: pattern) else {
+            return nil
+        }
+        let ns = prompt as NSString
+        let matches = regex.matches(in: prompt, range: NSRange(location: 0, length: ns.length))
+        let mutable = NSMutableString(string: prompt)
+        for match in matches.reversed() where match.numberOfRanges > 1 {
+            let key = ns.substring(with: match.range(at: 1)).trimmed
+            if let value = values[key]?.trimmed {
+                mutable.replaceCharacters(in: match.range, with: value)
+            }
+        }
+        return mutable as String
+    }
+}
+
+struct Project: Codable, Equatable, Hashable, Identifiable, Sendable {
+    static let maxName = 40
+    var id = Identifier.make()
+    var name: String
+    var createdAt: Int64 = Identifier.now
+    var updatedAt: Int64 = Identifier.now
+}
+
+struct UsageRecord: Codable, Equatable, Identifiable, Sendable {
+    var id = Identifier.make()
+    var timestamp: Date = Date()
+    var conversationID: String
+    var provider: String
+    var model: String
+    var input: Int
+    var output: Int
+    var total: Int { input + output }
+}
+
+struct PersonalProviderProfile: Codable, Equatable, Identifiable, Sendable {
+    var id = Identifier.make()
+    var name: String
+    var presetID: String?
+    var base: URL
+    var model: String
+    var key: String
+    var vision: Bool
+    var responses: Bool = false
+    var effort: PersonalEffort = .automatic
+
+    var asPersonalModel: PersonalModel {
+        var config = PersonalModel(base: base, name: model, key: key, vision: vision, effortByModel: nil)
+        config.effort = effort
+        return config
+    }
+}
+
+struct ProviderPreset: Identifiable, Sendable {
+    let id: String
+    let name: String
+    let baseURL: String
+    let defaultModel: String
+    let visionDefault: Bool
+    let note: String
+
+    static let catalog: [ProviderPreset] = [
+        ProviderPreset(id: "openai", name: "OpenAI", baseURL: "https://api.openai.com/v1", defaultModel: "gpt-4o", visionDefault: true, note: "api.openai.com/v1"),
+        ProviderPreset(id: "deepseek", name: "DeepSeek", baseURL: "https://api.deepseek.com/v1", defaultModel: "deepseek-chat", visionDefault: false, note: "api.deepseek.com/v1"),
+        ProviderPreset(id: "dashscope", name: "通义千问 (阿里云百炼)", baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1", defaultModel: "qwen-plus", visionDefault: false, note: "dashscope.aliyuncs.com"),
+        ProviderPreset(id: "openrouter", name: "OpenRouter", baseURL: "https://openrouter.ai/api/v1", defaultModel: "openai/gpt-4o", visionDefault: true, note: "openrouter.ai/api/v1"),
+        ProviderPreset(id: "zhipu", name: "智谱 GLM", baseURL: "https://open.bigmodel.cn/api/paas/v4", defaultModel: "glm-4-plus", visionDefault: false, note: "open.bigmodel.cn"),
+        ProviderPreset(id: "moonshot", name: "Moonshot (Kimi)", baseURL: "https://api.moonshot.cn/v1", defaultModel: "moonshot-v1-8k", visionDefault: false, note: "api.moonshot.cn/v1"),
+        ProviderPreset(id: "siliconflow", name: "硅基流动 SiliconFlow", baseURL: "https://api.siliconflow.cn/v1", defaultModel: "Qwen/Qwen2.5-72B-Instruct", visionDefault: false, note: "api.siliconflow.cn/v1"),
+        ProviderPreset(id: "custom", name: "自定义 OpenAI 兼容接口", baseURL: "", defaultModel: "", visionDefault: false, note: "HTTPS + /v1"),
+    ]
 }
 
 struct Library: Codable, Sendable, Equatable {
@@ -205,6 +316,7 @@ struct Library: Codable, Sendable, Equatable {
     var modelID: String?
     var effort: String?
     var tasks: [SavedTask]?
+    var projects: [Project]?
     var pendingCount: Int { threads.filter { $0.pending || $0.removing }.count }
 }
 

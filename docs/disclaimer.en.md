@@ -6,17 +6,17 @@
 
 - This is an early public beta. Features and UI are still changing quickly, and upgrades may include breaking changes.
 - So far it has mainly been tested on one Android 14 phone. Other Android versions and other phones may hit problems we have not seen yet; [reports are welcome](../.github/CONTRIBUTING.md#reporting-issues).
-- iYoung operates third-party apps and websites on your behalf. Please read the disclaimer below first.
+- WanDot operates third-party apps and websites on your behalf. Please read the disclaimer below first.
 
 ## Disclaimer
 
 - Operating third-party apps and websites through automation may violate their terms of service and carries a risk of restricted features or account bans. Use your own judgment, at your own risk.
-- You are responsible for actions you approve. For anything important, check the results (for which steps iYoung asks you about first, see [What iYoung asks first](modes.en.md)).
+- You are responsible for actions you approve. For anything important, check the results (for which steps WanDot asks you about first, see [What WanDot asks first](modes.en.md)).
 - This is beta software, provided "as is", without warranty of any kind (see [LICENSE](../LICENSE)).
 
 ## Data and privacy
 
-- Your chosen model provider receives the request text, screen content and screenshots that are needed for the task. iYoung Harness handles enterprise model requests.
+- Your chosen model provider receives the request text, screen content and screenshots that are needed for the task. SoYoung Harness handles enterprise model requests.
 - New enterprise conversations and the older chats you select sync their titles, visible messages and original attachments to your enterprise account. System prompts, tool traces, background jobs, model reasoning and login credentials are excluded from personal history sync. See [Models and sign-in](models.en.md).
 - Enterprise credentials, the sync queue and synced caches are excluded from backups. Removing a cloud copy deletes the record and originals on the platform after sync succeeds. Each device then clears the cached copy. Original local chats and files you saved separately remain available.
 - Automatic updates are disabled in the default build. If a distributor configures an update source, packages are checked for app identity, version and signature before installation.
@@ -24,6 +24,6 @@
 
 ## License and third-party components
 
-iYoung is released under the [Apache License 2.0](../LICENSE); see [NOTICE](../NOTICE) for the copyright notice.
+WanDot is released under the [Apache License 2.0](../LICENSE); see [NOTICE](../NOTICE) for the copyright notice.
 
-Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](../licenses/THIRD_PARTY_NOTICES.md). In particular, the APK contains standalone executables `libproot.so` and `libproot_loader.so` built from PRoot (GPL-2.0-or-later, statically linked with talloc, LGPL-3.0-or-later); iYoung only runs them as child processes. Source locations and checksums are in [`tools/sandbox/sources.lock`](../tools/sandbox/sources.lock), patches are in `tools/sandbox/patches/`, and they can be rebuilt with `tools/sandbox/build-native.sh`. The sandbox runtime (a minimal Alpine Linux 3.22 root filesystem and packages) ships with the APK, and the matching source packages are attached to each release; see [`tools/sandbox/README.md`](../tools/sandbox/README.md) for how.
+Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](../licenses/THIRD_PARTY_NOTICES.md). In particular, the APK contains standalone executables `libproot.so` and `libproot_loader.so` built from PRoot (GPL-2.0-or-later, statically linked with talloc, LGPL-3.0-or-later); WanDot only runs them as child processes. Source locations and checksums are in [`tools/sandbox/sources.lock`](../tools/sandbox/sources.lock), patches are in `tools/sandbox/patches/`, and they can be rebuilt with `tools/sandbox/build-native.sh`. The sandbox runtime (a minimal Alpine Linux 3.22 root filesystem and packages) ships with the APK, and the matching source packages are attached to each release; see [`tools/sandbox/README.md`](../tools/sandbox/README.md) for how.

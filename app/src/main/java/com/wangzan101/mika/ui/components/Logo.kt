@@ -42,10 +42,14 @@ import kotlin.math.sign
 import kotlin.math.sin
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import kotlin.math.roundToInt
 import com.wangzan101.mika.R
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.ui.theme.LogoImage
@@ -118,16 +122,13 @@ fun IYoungMark(size: Dp, modifier: Modifier = Modifier) {
     )
 }
 
-/** Keep the title optically centered, with room below the baseline for the g. */
+/** The localized title follows the app language independently of the drawer artwork. */
 @Composable
 fun IYoungTitle(modifier: Modifier = Modifier) {
-    val height = with(LocalDensity.current) { (IYoungType.Title.fontSize.toDp() * (20f / 17f)).coerceAtMost(25.dp) }
-    val title = painterResource(R.drawable.iyoung_title)
-    Image(
-        title,
-        contentDescription = stringResource(R.string.iyoung_name),
-        modifier = modifier.height(height).aspectRatio(title.intrinsicSize.width / title.intrinsicSize.height),
-        colorFilter = ColorFilter.tint(IYoungTheme.colors.ink),
+    val name = stringResource(R.string.iyoung_name)
+    Text(
+        name, modifier.clearAndSetSemantics { contentDescription = name },
+        style = IYoungType.Wordmark, color = IYoungTheme.colors.ink, maxLines = 1,
     )
 }
 
@@ -135,14 +136,16 @@ fun IYoungTitle(modifier: Modifier = Modifier) {
 @Composable
 fun IYoungWordmark(modifier: Modifier = Modifier, large: Boolean = false, drawer: Boolean = false) {
     val c = IYoungTheme.colors
-    val name = if (drawer) "SoYoung" else stringResource(R.string.iyoung_name)
+    val name = stringResource(R.string.iyoung_wordmark_suffix)
     val badge = stringResource(R.string.harness_badge)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
-            modifier.clearAndSetSemantics { contentDescription = "$name $badge" },
+            modifier
+                .fitWordmarkWidth()
+                .clearAndSetSemantics { contentDescription = "$name $badge" },
             verticalAlignment = Alignment.Top,
         ) {
-            val size = if (large) 44.dp else 30.dp
+            val size = if (large) 38.dp else 30.dp
             if (large) {
                 Image(
                     painterResource(if (c.isDark) R.drawable.iyoung_mark_dark else R.drawable.iyoung_mark_light),
@@ -152,10 +155,10 @@ fun IYoungWordmark(modifier: Modifier = Modifier, large: Boolean = false, drawer
             // The top 32 units of the 40-unit wordmark align capital Y with the mark.
             // Resolve the mark to pixels first, so fractional densities share one baseline.
             val fullHeight = with(LocalDensity.current) { (size.roundToPx() * 1.25f).toDp() }
-            val young = painterResource(if (drawer) R.drawable.soyoung_letters else R.drawable.iyoung_letters)
+            val letters = painterResource(R.drawable.soyoung_letters)
             Image(
-                young, contentDescription = if (drawer) name else stringResource(R.string.iyoung_wordmark_suffix),
-                modifier = Modifier.height(fullHeight).aspectRatio(young.intrinsicSize.width / young.intrinsicSize.height),
+                letters, contentDescription = name,
+                modifier = Modifier.height(fullHeight).aspectRatio(letters.intrinsicSize.width / letters.intrinsicSize.height),
                 contentScale = ContentScale.FillHeight,
                 colorFilter = if (c.isDark) ColorFilter.tint(Color(0xFFF7F7F7)) else null,
             )
@@ -166,6 +169,27 @@ fun IYoungWordmark(modifier: Modifier = Modifier, large: Boolean = false, drawer
                     style = IYoungType.Badge, color = c.surface, maxLines = 1,
                 )
             }
+        }
+    }
+}
+
+/** Scale the lockup down uniformly if a narrow container or large font scale would clip it. */
+private fun Modifier.fitWordmarkWidth() = layout { measurable, constraints ->
+    val mark = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+    val scale = if (constraints.hasBoundedWidth && mark.width > constraints.maxWidth) {
+        constraints.maxWidth.toFloat() / mark.width.coerceAtLeast(1)
+    } else 1f
+    val width = (mark.width * scale).roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth)
+    val height = (mark.height * scale).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
+    layout(width, height) {
+        if (scale < 1f) {
+            mark.placeWithLayer(0, 0) {
+                transformOrigin = TransformOrigin(0f, 0f)
+                scaleX = scale
+                scaleY = scale
+            }
+        } else {
+            mark.place(0, 0)
         }
     }
 }

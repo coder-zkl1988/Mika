@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -55,7 +56,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import com.wangzan101.mika.settings.ui.UsageCopy
-import com.wangzan101.mika.setup.ui.WelcomeCopy
 import com.wangzan101.mika.setup.ui.WelcomeScreen
 import com.wangzan101.mika.ui.appString
 import com.wangzan101.mika.ui.awaitOne
@@ -98,7 +98,8 @@ class ModelSetupScreenTest {
 
     @Test fun welcomeStarts() {
         compose.setContent { IYoungTheme { WelcomeScreen { calls += "start" } } }
-        compose.onNodeWithText(WelcomeCopy.TITLE).assertIsDisplayed()
+        compose.onNodeWithTag("empty-wandou").assertIsDisplayed()
+        compose.onNodeWithText("你好，我是豌豆（WanDot）").assertIsDisplayed()
         compose.onNodeWithTag("welcome-start").performClick()
         assertEquals(listOf("start"), calls)
     }
@@ -109,6 +110,9 @@ class ModelSetupScreenTest {
      */
     @Test fun firstVisitShowsDirectoryAndNextIsDisabled() {
         show(ModelSetupUi(form))
+        val search = compose.onNodeWithTag("vendor-search-field").getUnclippedBoundsInRoot()
+        val filters = compose.onNodeWithTag("vendor-filters").getUnclippedBoundsInRoot()
+        assertEquals(12f, (filters.top - search.bottom).value, 0.5f)
         compose.onNodeWithTag("setup-next").assertIsNotEnabled()
         compose.onNodeWithTag("role-main").assertDoesNotExist()
         compose.onNodeWithTag("setup-later").assertIsEnabled().performClick()

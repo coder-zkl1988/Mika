@@ -11,6 +11,8 @@ import com.wangzan101.mika.settings.FeatureFlags
  */
 fun deskPersona(app: IYoungApp): DeskPersona {
     val persona = if (FeatureFlags.get(app).persona()) app.personas.active() else null
-    val assistant = PersonaPrompt.nickname(persona?.nickname)
+    val assistant = PersonaPrompt.nickname(persona?.nickname).let {
+        if (it == PersonaPrompt.DEFAULT_NICKNAME) app.getString(com.wangzan101.mika.R.string.iyoung_name) else it
+    }
     return DeskPersona(assistant, persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) })
 }

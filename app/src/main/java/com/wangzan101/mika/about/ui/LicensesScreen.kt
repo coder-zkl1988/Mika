@@ -49,7 +49,7 @@ object Licenses {
     private const val ASF_2002 = "Copyright 2002-2025 The Apache Software Foundation."
 
     val ENTRIES: List<Entry> get() = listOf(
-        Entry("iYoung", "Apache-2.0", tr(R.string.licenses_note_app)),
+        Entry(tr(R.string.app_name), "Apache-2.0", tr(R.string.licenses_note_app)),
         Entry("PRoot", "GPL-2.0-or-later", tr(R.string.licenses_note_proot, "5.4.0", GPL_SOURCE_OFFER)),
         Entry("talloc", "LGPL-3.0-or-later", tr(R.string.licenses_note_talloc, "2.4.3")),
         Entry("Apache Commons Compress", "Apache-2.0", tr(R.string.licenses_note_commons_compress, ASF_2002)),
@@ -112,7 +112,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         runCatching { context.assets.open("runtime/packages.json").use { Licenses.runtimePackages(it.readBytes().decodeToString()) } }
             .getOrDefault(emptyList())
     }
-    val thirdParty = Licenses.ENTRIES.filter { it.name != "iYoung" } + runtime
+    val thirdParty = Licenses.ENTRIES.filter { it.name != tr(R.string.app_name) } + runtime
     SubPage(AboutCopy.LICENSE_TITLE, onBack) {
         if (licenseText.isNotEmpty()) {
             IYoungCard(Modifier.padding(bottom = 12.dp).testTag("license-text")) {

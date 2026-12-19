@@ -8,6 +8,9 @@ struct ChatTarget: Sendable {
     let token: String
     let model: ModelChoice
     var effort: String?
+    var systemAddendum: String? = nil
+    var assistantNickname: String? = nil
+    var mcpTools: [MCPBoundTool] = []
 }
 
 struct ChatOutput: Sendable {
@@ -15,18 +18,33 @@ struct ChatOutput: Sendable {
     let usage: TokenUsage?
 }
 
-private typealias Object = [String:Any]
+struct ParsedToolCall: Sendable, Equatable {
+    var id: String = ""
+    var name: String = ""
+    var arguments: String = ""
+}
+
+private typealias Object = [String: Any]
 
 /// Only renderable assistant output is collected. Tool payloads, internal reasoning and raw errors stay out of chat.
 struct ReplyParser {
     var text = ""
     var usage: TokenUsage?
     var finished = false
+    var toolCalls: [Int: ParsedToolCall] = [:]
+
+    var orderedToolCalls: [ParsedToolCall] {
+        toolCalls.keys.sorted().compactMap { key in
+            let item = toolCalls[key]
+            guard let item, !item.name.isEmpty else { return nil }
+            return item
+        }
+    }
 
     mutating func parse(_ data: Data) throws {
         guard let event = try JSONSerialization.jsonObject(with: data) as? Object else { throw HiError.invalidResponse }
         let type = event["type"] as? String
-        if event["error"] is Object || ["response.failed","error","response.incomplete"].contains(type ?? "") {
+        if event["error"] is Object || ["response.failed", "error", "response.incomplete"].contains(type ?? "") {
             throw HiError.interrupted
         }
         let response = event["response"] as? Object ?? event
@@ -36,8 +54,18 @@ struct ReplyParser {
             if let input, let output { usage = TokenUsage(input: input, output: output) }
         }
         if let choice = (event["choices"] as? [Object])?.first {
-            if let delta = choice["delta"] as? Object, let segment = delta["content"] as? String { text += segment }
-            if let message = choice["message"] as? Object, let content = message["content"] as? String { text = content }
+            if let delta = choice["delta"] as? Object {
+                if let segment = delta["content"] as? String { text += segment }
+                if let calls = delta["tool_calls"] as? [Object] {
+                    accumulateToolCalls(calls, append: true)
+                }
+            }
+            if let message = choice["message"] as? Object {
+                if let content = message["content"] as? String { text = content }
+                if let calls = message["tool_calls"] as? [Object] {
+                    accumulateToolCalls(calls, append: false)
+                }
+            }
             if choice["finish_reason"] is String { finished = true }
         }
         if type == "response.output_text.delta" || type == "response.refusal.delta" { text += event["delta"] as? String ?? "" }
@@ -48,6 +76,23 @@ struct ReplyParser {
         }
         if text.isEmpty, let plain = response["output_text"] as? String { text = plain }
         guard text.utf8.count <= 2 * 1024 * 1024 else { throw HiError.limit }
+    }
+
+    private mutating func accumulateToolCalls(_ calls: [Object], append: Bool) {
+        for (fallbackIdx, call) in calls.enumerated() {
+            let idx = call["index"] as? Int ?? fallbackIdx
+            var entry = toolCalls[idx] ?? ParsedToolCall()
+            if let id = call["id"] as? String, !id.isEmpty { entry.id = id }
+            if let fn = call["function"] as? Object {
+                if let name = fn["name"] as? String {
+                    entry.name = append ? entry.name + name : name
+                }
+                if let args = fn["arguments"] as? String {
+                    entry.arguments = append ? entry.arguments + args : args
+                }
+            }
+            toolCalls[idx] = entry
+        }
     }
 
     mutating func event(_ value: String) throws {
@@ -65,9 +110,9 @@ struct ChatService: Sendable {
     var http = HTTPClient.shared
 
     private func jpeg(_ url: URL) throws -> String {
-        let options: [CFString:Any] = [
+        let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 1700
+            kCGImageSourceThumbnailMaxPixelSize: 1700,
         ]
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { throw HiError.unsupported }
@@ -91,7 +136,7 @@ struct ChatService: Sendable {
             guard !result.trimmed.isEmpty else { throw HiError.detail("这份 PDF 没有可提取的文字，请改用文本版或上传页面图片。") }
             return String(result.prefix(48_000))
         }
-        if file.type.conforms(to: .text) || ["json","md","csv","log"].contains((file.name as NSString).pathExtension.lowercased()) {
+        if file.type.conforms(to: .text) || ["json", "md", "csv", "log"].contains((file.name as NSString).pathExtension.lowercased()) {
             let handle = try FileHandle(forReadingFrom: url)
             defer { try? handle.close() }
             let bytes = try handle.read(upToCount: 160_000) ?? Data()
@@ -112,8 +157,8 @@ struct ChatService: Sendable {
             if file.type.conforms(to: .image), target.model.vision {
                 guard images.count < 6 else { throw HiError.detail("每次最多向模型发送 6 张图片。") }
                 let uri = try jpeg(url)
-                if target.model.responses { images.append(["type":"input_image", "image_url":uri]) }
-                else { images.append(["type":"image_url", "image_url":["url":uri]]) }
+                if target.model.responses { images.append(["type": "input_image", "image_url": uri]) }
+                else { images.append(["type": "image_url", "image_url": ["url": uri]]) }
             } else if let extract = try excerpt(url, file: file) {
                 text += label + "\n" + extract + "\n[附件结束]"
             } else {
@@ -122,28 +167,50 @@ struct ChatService: Sendable {
             guard text.utf8.count < 640_000 else { throw HiError.detail("附件中的文字过多，请分次发送。") }
         }
         if images.isEmpty { return text }
-        if !text.isEmpty { images.insert(["type":target.model.responses ? "input_text" : "text", "text":text], at: 0) }
+        if !text.isEmpty { images.insert(["type": target.model.responses ? "input_text" : "text", "text": text], at: 0) }
         return images
     }
 
     func payload(_ thread: Conversation, target: ChatTarget, vault: Vault) throws -> Data {
+        let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
+        return try buildPayload(thread, target: target, vault: vault, extraMessages: [], namedTools: namedTools, allowTools: true)
+    }
+
+    private func buildPayload(_ thread: Conversation, target: ChatTarget, vault: Vault,
+                              extraMessages: [Object], namedTools: [(name: String, bound: MCPBoundTool)], allowTools: Bool) throws -> Data {
         let model = target.model
-        var body: Object = ["model":model.id, "stream":model.streams]
-        var instruction: Object = ["role": "system", "content": MobileSurface.instructions]
+        var body: Object = ["model": model.id, "stream": model.streams]
+        let basePrompt: String
+        if let nick = target.assistantNickname?.trimmed, !nick.isEmpty {
+            basePrompt = "You are \(nick) (WanDot / 豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
+        } else {
+            basePrompt = "You are WanDot (豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
+        }
+        let fullInstruction: String
+        if let addendum = target.systemAddendum?.trimmed, !addendum.isEmpty {
+            fullInstruction = basePrompt + "\n\n" + addendum
+        } else {
+            fullInstruction = basePrompt
+        }
+        var instruction: Object = ["role": "system", "content": fullInstruction]
         if model.responses { instruction["type"] = "message" }
         var messages = [instruction]
         for line in thread.lines.suffix(80) {
             try Task.checkCancellation()
             let input = try content(line.body, target: target, vault: vault, localID: thread.id,
                                     includeFiles: line.id == thread.lines.last?.id)
-            var message: Object = ["role":line.body.role.rawValue, "content":input]
+            var message: Object = ["role": line.body.role.rawValue, "content": input]
             if model.responses { message["type"] = "message" }
             messages.append(message)
         }
+        messages.append(contentsOf: extraMessages)
         body[model.responses ? "input" : "messages"] = messages
         if model.responses { body["store"] = false }
+        if !model.responses && allowTools && !namedTools.isEmpty {
+            body["tools"] = namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
+        }
         if let effort = target.effort, model.efforts.contains(effort) {
-            if model.responses { body["reasoning"] = ["effort":effort] }
+            if model.responses { body["reasoning"] = ["effort": effort] }
             else { body["reasoning_effort"] = effort }
         }
         let json = try JSONSerialization.data(withJSONObject: body)
@@ -154,12 +221,94 @@ struct ChatService: Sendable {
     func reply(to thread: Conversation, target: ChatTarget, vault: Vault,
                onText: @MainActor @Sendable (String) -> Void) async throws -> ChatOutput {
         let path = target.model.responses ? "responses" : "chat/completions"
-        let data = try payload(thread, target: target, vault: vault)
-        var request = http.request(target.base.appending(path: path), token: target.token, json: data)
+        var extraMessages: [Object] = []
+        var totalInput = 0
+        var totalOutput = 0
+        var hasUsage = false
+        let mcpClient = MCPClient(http: http)
+        let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
+        let toolLookup = Dictionary(uniqueKeysWithValues: namedTools.map { ($0.name, $0.bound) })
+
+        for round in 0..<6 {
+            let data = try buildPayload(thread, target: target, vault: vault, extraMessages: extraMessages,
+                                        namedTools: namedTools, allowTools: round < 5)
+            let parser = try await executeRequest(url: target.base.appending(path: path), token: target.token,
+                                                  data: data, target: target, onText: onText)
+            if let u = parser.usage {
+                hasUsage = true
+                totalInput += u.input
+                totalOutput += u.output
+            }
+            let calls = parser.orderedToolCalls
+            if calls.isEmpty || target.model.responses || round == 5 {
+                let text = parser.text
+                guard !text.trimmed.isEmpty else { throw HiError.noReply }
+                return ChatOutput(text: text, usage: hasUsage ? TokenUsage(input: totalInput, output: totalOutput) : nil)
+            }
+            let rawCalls: [Object] = calls.enumerated().map { idx, call in
+                let callID = call.id.isEmpty ? "call_\(round)_\(idx)" : call.id
+                return [
+                    "id": callID,
+                    "type": "function",
+                    "function": ["name": call.name, "arguments": call.arguments],
+                ] as Object
+            }
+            var assistantMsg: Object = ["role": "assistant", "tool_calls": rawCalls]
+            assistantMsg["content"] = parser.text.isEmpty ? NSNull() : parser.text
+            extraMessages.append(assistantMsg)
+
+            for (idx, call) in calls.enumerated() {
+                try Task.checkCancellation()
+                let callID = call.id.isEmpty ? "call_\(round)_\(idx)" : call.id
+                let resultText: String
+                if let bound = toolLookup[call.name] {
+                    let argsData = Data(call.arguments.utf8)
+                    let args = (try? JSONSerialization.jsonObject(with: argsData) as? Object) ?? [:]
+                    do {
+                        resultText = try await mcpClient.callTool(bound.server, token: bound.token, name: bound.tool.name, arguments: args)
+                    } catch {
+                        resultText = "Tool error: \(HiError.message(error))"
+                    }
+                } else {
+                    resultText = "Tool not found: \(call.name)"
+                }
+                extraMessages.append([
+                    "role": "tool",
+                    "tool_call_id": callID,
+                    "content": resultText,
+                ])
+            }
+        }
+        throw HiError.noReply
+    }
+
+    func generateText(system: String, user: String, target: ChatTarget) async throws -> String {
+        let path = target.model.responses ? "responses" : "chat/completions"
+        var body: Object = ["model": target.model.id, "stream": false]
+        var sysMsg: Object = ["role": "system", "content": system]
+        var userMsg: Object = ["role": "user", "content": user]
+        if target.model.responses {
+            sysMsg["type"] = "message"
+            userMsg["type"] = "message"
+            body["input"] = [sysMsg, userMsg]
+            body["store"] = false
+        } else {
+            body["messages"] = [sysMsg, userMsg]
+        }
+        let data = try JSONSerialization.data(withJSONObject: body)
+        let req = http.request(target.base.appending(path: path), token: target.token, json: data)
+        var parser = ReplyParser()
+        try parser.parse(await http.data(req))
+        return try parser.output().text
+    }
+
+    private func executeRequest(url: URL, token: String, data: Data, target: ChatTarget,
+                                onText: @MainActor @Sendable (String) -> Void) async throws -> ReplyParser {
+        var request = http.request(url, token: token, json: data)
         var parser = ReplyParser()
         if !target.model.streams {
             try parser.parse(await http.data(request))
-            return try parser.output()
+            return parser
         }
         request.setValue("text/event-stream, application/json", forHTTPHeaderField: "Accept")
         let (bytes, response) = try await http.urlSession.bytes(for: request)
@@ -193,6 +342,6 @@ struct ChatService: Sendable {
         }
         if rawJSON { try parser.parse(Data(json.utf8)) }
         else if !parser.finished || !event.isEmpty { throw HiError.interrupted }
-        return try parser.output()
+        return parser
     }
 }

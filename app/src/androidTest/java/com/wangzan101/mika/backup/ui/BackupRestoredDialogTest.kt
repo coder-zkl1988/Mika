@@ -56,7 +56,7 @@ class BackupRestoredDialogTest {
         var closed = 0
         dialog(onCloseApp = { closed++ })
         Espresso.pressBack()
-        compose.onNodeWithText("关闭 iYoung").performClick()
+        compose.onNodeWithText("关闭豌豆").performClick()
         compose.runOnIdle { assertEquals(1, closed) }
     }
 }

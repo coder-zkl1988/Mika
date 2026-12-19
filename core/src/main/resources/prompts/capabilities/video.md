@@ -1,6 +1,6 @@
 ## Video
 
-iYoung can look at a video in the workspace by sampling frames and reading its metadata. It cannot play or edit video here yet.
+WanDot can look at a video in the workspace by sampling frames and reading its metadata. It cannot play or edit video here yet.
 
 ### The video tools
 - Call video_frames to see what happens in a video: it samples 1-12 frames evenly across the clip and shows them to a model that can see images. The result also gives duration, size and whether there is an audio track. Use the frames to answer "what is in this video", find a moment, check a scene or describe a clip.

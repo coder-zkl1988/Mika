@@ -23,12 +23,19 @@ struct MainView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.appLanguage) private var appLanguage
+    @AppStorage("onboardingDone") private var onboardingDone = false
+    @AppStorage("skinOpacity") private var skinOpacity = 0.18
+    @AppStorage("skinVersion") private var skinVersion = 0
     @FocusState private var focus: Bool
     @State private var photo: PhotosPickerItem?
     @State private var drag: CGFloat = 0
     @State private var monitoring = NWPathMonitor()
+    @State private var showWelcome = false
+    @State private var skinImage: UIImage?
 
     var body: some View {
+        let _ = appLanguage
         @Bindable var app = app
         GeometryReader { proxy in
             let width = SidebarGeometry.width(proxy.size.width)
@@ -42,14 +49,25 @@ struct MainView: View {
                     .accessibilityHidden(!app.showDrawer)
                 chat
                     .frame(width: proxy.size.width)
-                    .background(Brand.paper)
+                    .background {
+                        ZStack {
+                            Brand.paper
+                            if let skinImage {
+                                Image(uiImage: skinImage)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .opacity(skinOpacity)
+                            }
+                        }
+                        .ignoresSafeArea()
+                    }
                     .blur(radius: 2.5 * progress)
                     .overlay {
                         if progress > 0 {
                             Button { app.showDrawer = false } label: {
                                 Brand.ink.opacity(progress * 0.085).contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain).accessibilityLabel("收起侧栏")
+                            .buttonStyle(.plain).accessibilityLabel(L10n.text("收起侧栏", "收合側欄", "Close drawer"))
                             .accessibilityIdentifier("drawer.close")
                         }
                     }
@@ -63,10 +81,23 @@ struct MainView: View {
             .clipped()
             .accessibilityAction(.escape) { if app.showDrawer { app.showDrawer = false } }
         }
-        .foregroundStyle(Brand.ink).tint(Brand.ink)
+        .foregroundStyle(Brand.ink)
         .background(Brand.paper.ignoresSafeArea())
         .sheet(item: $app.panel) { destination in
             Panels(start: destination)
+        }
+        .sheet(item: $app.pendingTemplateTask) { task in
+            TaskFillSheet(task: task) { rendered in
+                app.draft.text = rendered
+                app.pendingTemplateTask = nil
+                focus = true
+            } onCancel: { app.pendingTemplateTask = nil }
+        }
+        .fullScreenCover(isPresented: $showWelcome) {
+            WelcomeView {
+                onboardingDone = true
+                showWelcome = false
+            }
         }
         .fileImporter(isPresented: $app.showImporter, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
             switch result {
@@ -88,6 +119,9 @@ struct MainView: View {
                 } catch { app.error = HiError.message(error) }
             }
         }
+        .onChange(of: skinVersion) {
+            skinImage = SkinStorage.loadImage()
+        }
         .onChange(of: app.showDrawer) { if app.showDrawer { focus = false; voice.stop() } }
         .onChange(of: app.panel) { if app.panel != nil { focus = false; voice.stop() } }
         .onChange(of: app.currentID) { voice.stop() }
@@ -97,6 +131,13 @@ struct MainView: View {
         }
         .onAppear { [app] in
             app.start()
+            skinImage = SkinStorage.loadImage()
+            if !onboardingDone && app.session == nil && app.personal == nil {
+                showWelcome = true
+            }
+            if !app.workspace.mcpServers.isEmpty {
+                Task { await app.testAllEnabledMCPServers() }
+            }
             monitoring.pathUpdateHandler = { [weak app] path in
                 let reachable = path.status == .satisfied
                 Task { @MainActor in
@@ -162,29 +203,45 @@ struct MainView: View {
             Button { app.present(.usage) } label: {
                 BrandTitle().frame(height: 44).padding(.horizontal, 9).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).accessibilityHint("查看对话用量")
+            .buttonStyle(.plain).accessibilityHint(L10n.text("查看对话用量", "查看對話用量", "View usage"))
             HStack(spacing: 0) {
-                SymbolButton(symbol: "line.3.horizontal", label: "菜单") { app.showDrawer = true }
+                SymbolButton(symbol: "line.3.horizontal", label: L10n.text("菜单", "選單", "Menu")) { app.showDrawer = true }
                     .accessibilityIdentifier("drawer.open")
-                SymbolButton(symbol: "square.and.pencil", label: "新对话") { app.newChat() }
+                SymbolButton(symbol: "square.and.pencil", label: L10n.text("新对话", "新對話", "New chat")) { app.newChat() }
                     .accessibilityIdentifier("chat.new")
                 Spacer()
-                SymbolButton(symbol: voice.listening ? "stop.circle" : "waveform", label: "语音输入") { voice.toggle(app: app) }
+                SymbolButton(symbol: voice.listening ? "stop.circle" : "waveform", label: L10n.text("语音输入", "語音輸入", "Voice input")) { voice.toggle(app: app) }
                 Menu {
-                    Button("选择模型", systemImage: "cpu") { app.present(.models) }
-                    Button("企业账号", systemImage: "person.crop.circle") { app.present(.account) }
-                    Button("云端记录", systemImage: "icloud") { app.present(.history) }
+                    Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
+                    Button(L10n.text("企业账号", "企業帳號", "Enterprise account"), systemImage: "person.crop.circle") { app.present(.account) }
+                    Button(L10n.text("云端记录", "雲端記錄", "Cloud history"), systemImage: "icloud") { app.present(.history) }
+                    Button(L10n.text("对话用量", "對話用量", "Usage"), systemImage: "chart.bar") { app.present(.usage) }
                     if let item = app.current {
-                        Button(item.pinned ? "取消置顶" : "置顶对话", systemImage: "pin") { app.update(item) { $0.pinned.toggle() } }
+                        Button(item.pinned ? L10n.text("取消置顶", "取消置頂", "Unpin") : L10n.text("置顶对话", "置頂對話", "Pin chat"), systemImage: "pin") {
+                            app.update(item) { $0.pinned.toggle() }
+                        }
+                        if !app.workspace.projects.isEmpty {
+                            Menu(L10n.text("移至项目", "移至專案", "Move to project"), systemImage: "folder") {
+                                if item.projectID != nil {
+                                    Button(L10n.text("移出项目", "移出專案", "Remove from project")) { app.assignConversation(item.id, projectID: nil) }
+                                }
+                                ForEach(app.workspace.projects) { project in
+                                    Button(project.name) { app.assignConversation(item.id, projectID: project.id) }
+                                }
+                            }
+                        }
                         ShareLink(item: item.messages.map { $0.role == .assistant ? MobileSurface.read($0.text).plain : $0.text }.joined(separator: "\n\n")) {
-                            Label("分享对话文字", systemImage: "square.and.arrow.up")
+                            Label(L10n.text("分享对话文字", "分享對話文字", "Share text"), systemImage: "square.and.arrow.up")
+                        }
+                        ShareLink(item: app.exportMarkdown(for: item)) {
+                            Label(L10n.text("导出 Markdown", "匯出 Markdown", "Export Markdown"), systemImage: "doc.richtext")
                         }
                     }
-                    Button("设置", systemImage: "gearshape") { app.present(.settings) }
+                    Button(L10n.text("设置", "設定", "Settings"), systemImage: "gearshape") { app.present(.settings) }
                 } label: {
                     Image(systemName: "ellipsis").font(.system(size: 19, weight: .semibold))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
-                }.accessibilityLabel("更多")
+                }.accessibilityLabel(L10n.text("更多", "更多", "More"))
             }
         }
         .frame(height: 52).padding(.horizontal, 10)
@@ -193,28 +250,29 @@ struct MainView: View {
 
 struct Feedback: ViewModifier {
     @Environment(AppStore.self) private var app
+    @Environment(\.appLanguage) private var appLanguage
     let inPanel: Bool
 
     func body(content: Content) -> some View {
         let active = inPanel == (app.panel != nil)
         content
-            .alert("iYoung", isPresented: Binding(get: { active && app.error != nil && app.browser == nil },
+            .alert(AppName.displayName(for: appLanguage), isPresented: Binding(get: { active && app.error != nil && app.browser == nil },
                 set: { if !$0 { app.error = nil } })) {
-                Button("知道了", role: .cancel) {}
+                Button(L10n.text("知道了", "知道了", "OK"), role: .cancel) {}
             } message: { Text(app.error ?? "") }
-            .alert("同步这条本机对话？", isPresented: Binding(get: { active && app.selectionToUpload != nil },
+            .alert(L10n.text("同步这条本机对话？", "同步這條本機對話？", "Sync this local chat?"), isPresented: Binding(get: { active && app.selectionToUpload != nil },
                 set: { if !$0 { app.selectionToUpload = nil } }), presenting: app.selectionToUpload) { item in
-                Button("取消", role: .cancel) {}
-                Button("同步") { app.uploadOld(item) }
+                Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
+                Button(L10n.text("同步", "同步", "Sync")) { app.uploadOld(item) }
             } message: { item in
-                Text("将「\(item.title)」的可见消息和 \(item.files.count) 份附件原件同步到当前企业账号。其余本机对话保持不变。")
+                Text(L10n.text("将「\(item.title)」的可见消息和 \(item.files.count) 份附件原件同步到当前企业账号。其余本机对话保持不变。", "將「\(item.title)」的可見訊息與 \(item.files.count) 份附件原件同步到目前企業帳號。其餘本機對話維持不變。", "Sync visible messages and \(item.files.count) attachments from “\(item.title)” to your enterprise account."))
             }
-            .alert("移除云端记录和附件原件？", isPresented: Binding(get: { active && app.selectionToRemove != nil },
+            .alert(L10n.text("移除云端记录和附件原件？", "移除雲端記錄與附件原件？", "Remove cloud copy?"), isPresented: Binding(get: { active && app.selectionToRemove != nil },
                 set: { if !$0 { app.selectionToRemove = nil } }), presenting: app.selectionToRemove) { item in
-                Button("取消", role: .cancel) {}
-                Button("移除云端副本", role: .destructive) { app.removeCloud(item) }
+                Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
+                Button(L10n.text("移除云端副本", "移除雲端副本", "Remove cloud copy"), role: .destructive) { app.removeCloud(item) }
             } message: { _ in
-                Text("各设备原有的本地会话和你另存的文件会保留。其他设备将在下次同步时移除云端副本。")
+                Text(L10n.text("各设备原有的本地会话和你另存的文件会保留。其他设备将在下次同步时移除云端副本。", "各裝置原有的本機會話與你另存的檔案會保留。其他裝置將在下次同步時移除雲端副本。", "Original local conversations and saved files remain on each device."))
             }
             .sheet(isPresented: Binding(get: { active && app.showPreview != nil }, set: { if !$0 { app.clearPreview() } })) {
                 if let url = app.showPreview {
@@ -222,7 +280,7 @@ struct Feedback: ViewModifier {
                         DocumentPreview(file: url).navigationTitle(url.lastPathComponent)
                             .navigationBarTitleDisplayMode(.inline)
                             .toolbar {
-                                ToolbarItem(placement: .cancellationAction) { Button("完成") { app.clearPreview() } }
+                                ToolbarItem(placement: .cancellationAction) { Button(L10n.text("完成", "完成", "Done")) { app.clearPreview() } }
                                 ToolbarItem(placement: .primaryAction) { ShareLink(item: url) }
                             }
                     }

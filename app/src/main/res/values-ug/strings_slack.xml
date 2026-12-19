@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="slack_title">Slack</string>
-    <string name="slack_entry_subtitle">Socket Mode ئارقىلىق Slack شەخسىي سۆھبىتىدە iYoung غا بۇيرۇق بېرىش</string>
+    <string name="slack_entry_subtitle">Socket Mode ئارقىلىق Slack شەخسىي سۆھبىتىدە WanDot غا بۇيرۇق بېرىش</string>
     <string name="slack_entry_unbound">ئۇلانمىغان</string>
     <string name="slack_entry_paused">ۋاقىتلىق توختىتىلدى</string>
     <string name="slack_entry_connected">ئۇلاندى</string>
@@ -26,7 +26,7 @@
     <string name="slack_open_bot_dm">ماشىنا ئادەم شەخسىي سۆھبىتىنى ئېچىش</string>
     <string name="slack_waiting_pair">جۈپلەش شەخسىي سۆھبىتىنى ئەۋەتىشىڭىزنى كۈتۈۋاتىدۇ…</string>
     <string name="slack_change_tokens">بەلگىلەرنى (token) ئالماشتۇرۇش</string>
-    <string name="slack_pair_confirmed_reply">iYoung بىلەن مۇۋەپپەقىيەتلىك جۈپلەندى! ئەمدى مۇشۇ Slack شەخسىي سۆھبىتىدە ۋەزىپە ۋە رەسىم ئەۋەتسىڭىز بولىدۇ.</string>
+    <string name="slack_pair_confirmed_reply">WanDot بىلەن مۇۋەپپەقىيەتلىك جۈپلەندى! ئەمدى مۇشۇ Slack شەخسىي سۆھبىتىدە ۋەزىپە ۋە رەسىم ئەۋەتسىڭىز بولىدۇ.</string>
     <string name="slack_pair_success">Slack ئەپى جۈپلەندى</string>
     <string name="slack_status_connected">ئۇلاندى</string>
     <string name="slack_status_connected_detail">%1$s خىزمەت رايونىدا شەخسىي سۆھبەت ئۇچۇرلىرىڭىز قوبۇل قىلىنىۋاتىدۇ.</string>
@@ -45,7 +45,7 @@
     <string name="slack_actions_section">مەشغۇلات</string>
     <string name="slack_send_test">سىناق ئۇچۇرى ئەۋەتىش</string>
     <string name="slack_sending_test">ئەۋەتىلىۋاتىدۇ…</string>
-    <string name="slack_test_message">iYoung دىن كەلگەن سىناق ئۇچۇرى: Slack قانىلىڭىز ئۇلاندى.</string>
+    <string name="slack_test_message">WanDot دىن كەلگەن سىناق ئۇچۇرى: Slack قانىلىڭىز ئۇلاندى.</string>
     <string name="slack_test_sent">سىناق ئۇچۇرى ئەۋەتىلدى</string>
     <string name="slack_test_failed">سىناق ئۇچۇرىنى ئەۋەتىش مەغلۇپ بولدى</string>
     <string name="slack_unbind">Slack ئەپىنىڭ باغلىنىشىنى بىكار قىلىش</string>
@@ -70,19 +70,19 @@
     <string name="slack_tokens_label">ئەپ ۋە ماشىنا ئادەم بەلگىلىرى (token)</string>
     <string name="slack_pair_step1_title">1. جۈپلەش بۇيرۇقىنى كۆچۈرۈش</string>
     <string name="slack_pair_step2_title">2. Slack شەخسىي سۆھبىتىنى ئېچىپ ئەۋەتىش</string>
-    <string name="slack_pair_step2_sub">بۇيرۇق ئاپتوماتىك كۆچۈرۈلىدۇ. iYoung ئەپىنىڭ شەخسىي سۆھبىتىگە چاپلاپ ئەۋەتىڭ.</string>
+    <string name="slack_pair_step2_sub">بۇيرۇق ئاپتوماتىك كۆچۈرۈلىدۇ. WanDot ئەپىنىڭ شەخسىي سۆھبىتىگە چاپلاپ ئەۋەتىڭ.</string>
     <string name="slack_open_dm_short">شەخسىي سۆھبەتنى ئېچىش</string>
     <string name="slack_cap_text">تېكىست ئۇچۇرلىرى ۋە كۆپ نۆۋەتلىك جاۋاب</string>
     <string name="slack_cap_images">رەسىم ئەۋەتىش-قوبۇل قىلىش ۋە ھۆججەتلەر</string>
     <string name="slack_cap_long_replies">ئۇزۇن جاۋابلار ئاپتوماتىك بۆلەكلەرگە بۆلۈنىدۇ</string>
     <string name="slack_cap_phone">تېلېفون ۋەزىپىلىرىنى يىراقتىن كونترول قىلىش</string>
     <string name="slack_supported">قوللايدۇ</string>
-    <string name="slack_footer">شەخسىي سۆھبەت: پەقەت سىز جۈپلىگەن Slack ھېساباتىلا بۇ يەردە iYoung بىلەن سۆزلىشەلەيدۇ. «مۇلازىمېتىر ۋە گۇرۇپپا سۆھبىتى» نى ئاچمىغان بولسىڭىز، خىزمەت رايونى قاناللىرى ۋە باشقا كىشىلەرنىڭ ھەممىسى نەزەردىن ساقىت قىلىنىدۇ. بەلگىلەر (token) مۇشۇ ئۈسكۈنىدە بىخەتەر ساقلىنىدۇ.</string>
+    <string name="slack_footer">شەخسىي سۆھبەت: پەقەت سىز جۈپلىگەن Slack ھېساباتىلا بۇ يەردە WanDot بىلەن سۆزلىشەلەيدۇ. «مۇلازىمېتىر ۋە گۇرۇپپا سۆھبىتى» نى ئاچمىغان بولسىڭىز، خىزمەت رايونى قاناللىرى ۋە باشقا كىشىلەرنىڭ ھەممىسى نەزەردىن ساقىت قىلىنىدۇ. بەلگىلەر (token) مۇشۇ ئۈسكۈنىدە بىخەتەر ساقلىنىدۇ.</string>
     <string name="slack_group_step1_title">1. ئەپنىڭ @ نى تاپشۇرۇۋالالىشىغا يول قويۇش</string>
-    <string name="slack_group_step1_sub">iYoung بەرگەن سەپلىمە بىلەن يېڭى قۇرۇلغان ئەپنى ئۆزگەرتىش كېرەك ئەمەس؛ كونا ئەپنى ئۆزگەرتىش ئۇسۇلى تەپسىلاتتا.</string>
+    <string name="slack_group_step1_sub">WanDot بەرگەن سەپلىمە بىلەن يېڭى قۇرۇلغان ئەپنى ئۆزگەرتىش كېرەك ئەمەس؛ كونا ئەپنى ئۆزگەرتىش ئۇسۇلى تەپسىلاتتا.</string>
     <string name="slack_group_old_app">كونا ئەپ @ نى تاپشۇرۇۋېلىشى ئۈچۈن: OAuth &amp; Permissions غا app_mentions:read نى، Event Subscriptions غا app_mention نى قوشۇپ، ئاندىن Reinstall to Workspace نى چېكىڭ.</string>
     <string name="slack_group_step2_title">2. ئەپنى قانالغا تەكلىپ قىلىش</string>
-    <string name="slack_group_step2_sub">قانالدا /invite @iYoung نى ئەۋەتىڭ (ئۆزىڭىزنىڭ ئەپ نامىغا ئالماشتۇرۇڭ).</string>
+    <string name="slack_group_step2_sub">قانالدا /invite @WanDot نى ئەۋەتىڭ (ئۆزىڭىزنىڭ ئەپ نامىغا ئالماشتۇرۇڭ).</string>
     <string name="slack_group_step3_title">3. ئەپنى @ قىلىش</string>
-    <string name="slack_group_step3_sub">«@iYoung + قىلىدىغان ئىش» نى ئەۋەتىڭ. iYoung شۇ ئۇچۇرىڭىزنىڭ ئاستىدىكى ئۇچۇر تىزمىسىدا جاۋاب بېرىدۇ.</string>
+    <string name="slack_group_step3_sub">«@WanDot + قىلىدىغان ئىش» نى ئەۋەتىڭ. WanDot شۇ ئۇچۇرىڭىزنىڭ ئاستىدىكى ئۇچۇر تىزمىسىدا جاۋاب بېرىدۇ.</string>
 </resources>

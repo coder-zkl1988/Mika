@@ -7,7 +7,7 @@
     <string name="chat_greeting_afternoon">بعدازظهر بخیر</string>
     <string name="chat_greeting_evening">عصر بخیر</string>
     <string name="chat_greeting_night">هنوز بیدارید؟</string>
-    <string name="chat_empty_prompt">iYoung چه کاری انجام دهد؟</string>
+    <string name="chat_empty_prompt">WanDot چه کاری انجام دهد؟</string>
     <string name="chat_example_alarms">برای فردا صبح در ساعت‌های ۹:۴۰، ۹:۵۰ و ۱۰:۰۰ زنگ هشدار تنظیم کن.</string>
     <string name="chat_example_replace_title">پیش‌نویس فعلی جایگزین شود؟</string>
     <string name="chat_example_replace_body">این پیشنهاد جایگزین متنی می‌شود که تاکنون نوشته‌اید.</string>
@@ -20,7 +20,7 @@
     <string name="chat_paused">متوقف موقت</string>
     <string name="chat_queued">در صف</string>
     <string name="chat_placeholder_busy">جزئیات را اضافه یا تغییر دهید…</string>
-    <string name="chat_placeholder_answer">به پرسش iYoung پاسخ دهید</string>
+    <string name="chat_placeholder_answer">به پرسش WanDot پاسخ دهید</string>
     <string name="chat_placeholder_more">چیز دیگری بنویسید…</string>
     <string name="chat_cannot_start">هنوز نمی‌توان کارها را شروع کرد</string>
     <string name="chat_missing">موارد لازم: %1$s</string>
@@ -29,7 +29,7 @@
     <string name="personal_history_title">دستیار شخصی</string>
     <string name="chat_new">گفتگوی جدید</string>
     <string name="chat_view_process">مشاهدهٔ روند کار</string>
-    <string name="chat_unlock_body">گوشی شما قفل است. پس از باز کردن قفل، iYoung ادامه می‌دهد.</string>
+    <string name="chat_unlock_body">گوشی شما قفل است. پس از باز کردن قفل، WanDot ادامه می‌دهد.</string>
     <string name="chat_refuse">رد کردن</string>
     <string name="chat_allow_once">فقط این بار اجازه بده</string>
     <string name="chat_continue">ادامه</string>
@@ -144,12 +144,12 @@
     <string name="attach_album">عکس‌ها</string>
     <string name="attach_files">فایل‌ها</string>
     <string name="attach_recent">عکس‌های اخیر</string>
-    <string name="attach_recent_partial">عکس‌هایی که اجازهٔ دسترسی به آن‌ها را به iYoung داده‌اید</string>
+    <string name="attach_recent_partial">عکس‌هایی که اجازهٔ دسترسی به آن‌ها را به WanDot داده‌اید</string>
     <string name="attach_all">همهٔ عکس‌ها</string>
     <string name="attach_more">بیشتر</string>
     <string name="attach_change">تغییر دسترسی</string>
     <string name="attach_no_photos">هنوز عکسی وجود ندارد</string>
-    <string name="attach_need_access">برای انتخاب عکس در اینجا، به iYoung اجازهٔ دسترسی به عکس‌ها را بدهید</string>
+    <string name="attach_need_access">برای انتخاب عکس در اینجا، به WanDot اجازهٔ دسترسی به عکس‌ها را بدهید</string>
     <string name="attach_grant">اجازهٔ دسترسی به عکس‌ها</string>
     <string name="attach_grant_hint">همچنین می‌توانید برای استفاده از انتخاب‌گر عکس سیستم، در بالا روی «عکس‌ها» بزنید</string>
     <string name="attach_full">هر بار حداکثر %1$d پیوست</string>
@@ -171,10 +171,10 @@
     <string name="attach_file_and_more">%1$s و %2$d فایل دیگر</string>
     <string name="screen_tag">صفحهٔ فعلی شما</string>
     <string name="screen_blocked">گرفتن عکس ممکن نشد: این صفحه اجازهٔ عکس‌برداری نمی‌دهد</string>
-    <string name="screen_camera">گرفتن عکس از این صفحه برای iYoung</string>
+    <string name="screen_camera">گرفتن عکس از این صفحه برای WanDot</string>
     <string name="screen_remove">حذف این عکس صفحه</string>
-    <string name="screen_send">ارسال صفحهٔ فعلی شما به iYoung</string>
-    <string name="pip_screen">صفحهٔ مجازی iYoung</string>
+    <string name="screen_send">ارسال صفحهٔ فعلی شما به WanDot</string>
+    <string name="pip_screen">صفحهٔ مجازی WanDot</string>
     <string name="collapse">جمع کردن</string>
     <string name="no_app_for_link">برنامه‌ای برای باز کردن این پیوند وجود ندارد</string>
     <string name="source_none">منبعی برای این پاسخ ذخیره نشده است</string>
@@ -195,7 +195,7 @@
     <string name="chat_branch_attachments_readd">پیوست‌های موردنظر را دوباره اضافه کنید</string>
     <string name="chat_select_hint">برای انتخاب، متن را لمس کنید و نگه دارید</string>
     <string name="chat_quote_remove">حذف نقل‌قول</string>
-    <string name="chat_quoting_mika">نقل‌قول از iYoung: %1$s</string>
+    <string name="chat_quoting_mika">نقل‌قول از WanDot: %1$s</string>
     <string name="chat_quoting_you">نقل‌قول از شما: %1$s</string>
     <string name="chat_edit_message">ویرایش پیام</string>
     <string name="chat_withdraw_message">پس گرفتن پیام</string>
@@ -285,8 +285,8 @@
     <string name="chat_audio_play">پخش</string>
     <string name="chat_audio_stop">توقف</string>
     <string name="plus_clipboard">تخته‌شمار</string>
-    <string name="plus_sub_teach">یک بار نشان بده تا iYoung یاد بگیرد</string>
-    <string name="plus_skills_empty">هنوز مهارت شخصی نداری. مهارت‌هایی که iYoung از کارهای انجام‌شده یاد می‌گیرد اینجا نمایش داده می‌شوند.</string>
+    <string name="plus_sub_teach">یک بار نشان بده تا WanDot یاد بگیرد</string>
+    <string name="plus_skills_empty">هنوز مهارت شخصی نداری. مهارت‌هایی که WanDot از کارهای انجام‌شده یاد می‌گیرد اینجا نمایش داده می‌شوند.</string>
     <string name="plus_clipboard_empty">متنی برای چسباندن از تخته‌شمار نیست</string>
     <string name="plus_skill_directive">از مهارت «%1$s» استفاده کن: </string>
     <string name="drawer_calls">تماس هوش مصنوعی</string>
@@ -317,7 +317,7 @@
     <string name="recommendations_edit_list">ویرایش</string>
     <string name="drawer_nav_drag_hint">برای مرتب‌سازی نگه دارید</string>
     <string name="drawer_update">به‌روزرسانی</string>
-    <string name="plus_no_attach">این گوشی نمی‌تواند عکس و فایل بفرستد: محیط اجرایی که iYoung برای فایل‌ها به کار می‌برد فقط گوشی‌های ARM ۶۴ بیتی را پشتیبانی می‌کند.</string>
+    <string name="plus_no_attach">این گوشی نمی‌تواند عکس و فایل بفرستد: محیط اجرایی که WanDot برای فایل‌ها به کار می‌برد فقط گوشی‌های ARM ۶۴ بیتی را پشتیبانی می‌کند.</string>
     <string name="chat_source_mcp">از رایانه</string>
     <string name="chat_source_via">از طریق %1$s</string>
     <string name="chat_source_channel">از کانال پیام‌رسان</string>

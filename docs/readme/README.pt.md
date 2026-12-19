@@ -1,11 +1,11 @@
-<!-- translated-from: README.md @ 0b03182a7219 -->
+<!-- translated-from: README.md @ 4251d0a8c2cb -->
 <div align="center">
 
-<img src="../media/logo.png" alt="iYoung" width="88" />
+<img src="../media/logo.png" alt="WanDot" width="88" />
 
-# iYoung
+# WanDot
 
-<sub>iYoung Harness · Android</sub>
+<sub>SoYoung Harness · Android</sub>
 
 **O assistente de IA que mora no seu celular: diga uma frase e ele resolve tudo em segundo plano.**
 
@@ -32,31 +32,31 @@ Ele usa apps, navega na web, executa código, cria imagens e vídeos, atende e f
 ## O que ele pode fazer por você
 
 <p align="center">
-  <img src="../media/hiyoung.en.light.png" width="238" alt="iYoung" />
-  <img src="../media/hiyoung.en.dark.png" width="238" alt="iYoung" />
+  <img src="../media/hiyoung.en.light.png" width="238" alt="WanDot" />
+  <img src="../media/hiyoung.en.dark.png" width="238" alt="WanDot" />
 </p>
 
-- **Apps**: "Resuma o que o grupo conversou hoje"; defina o iYoung como assistente digital padrão e mantenha o botão liga/desliga pressionado para chamá-lo com a tela atual <sub>(funciona com qualquer app, sem root e sem integração específica para cada app; logins, códigos de verificação e pagamentos ficam com você)</sub>
+- **Apps**: "Resuma o que o grupo conversou hoje"; defina o WanDot como assistente digital padrão e mantenha o botão liga/desliga pressionado para chamá-lo com a tela atual <sub>(funciona com qualquer app, sem root e sem integração específica para cada app; logins, códigos de verificação e pagamentos ficam com você)</sub>
 - **Web**: "Veja o que as pessoas dizem sobre estes fones e resuma prós e contras", "Baixe o PDF deste artigo e traduza para o português" <sub>(um navegador embutido de nível desktop que continua conectado, faz downloads e uploads)</sub>
 - **Arquivos**: "Transcreva esta gravação e transforme em ata de reunião", "Junte as tabelas destas capturas de tela em uma planilha do Excel" <sub>(cada conversa tem uma sandbox Linux que executa Python, Node e shell)</sub>
 - **Criar**: envie uma foto, "troque o fundo por uma praia"; "faça um vídeo de 5 segundos com esta foto" <sub>(imagens com OpenAI ou Gemini, vídeos com Volcengine Ark Seedance ou OpenAI, tudo com a sua própria chave)</sub>
 - **Ligações**: "Ligue para o técnico e pergunte a que horas ele pode vir consertar o ar-condicionado amanhã"; depois da ligação, rascunhe uma mensagem de acompanhamento <sub>(modo Padrão: reconhecimento de voz → seu modelo de chat → síntese de voz, com qualquer modelo; ou Tempo real com OpenAI Realtime ou Volcengine Ark Doubao)</sub>
 - **Dados do celular**: "Passe a reunião de amanhã para as 4 e mande SMS para todos os convidados", "Qual era aquele código de verificação de agora há pouco?", "Ative o Não perturbe e desative amanhã às 7"
 - **Automação**: "Faça meus check-ins diários nestes apps de compras, e daqui pra frente todo dia às 8", "Me avise quando isto baixar mais de R$ 250"
-- **Miniapps**: "Faça um registro de quanta água eu bebo", "Quanta água eu bebi esta semana?" <sub>(pequenas ferramentas que o iYoung cria no chat, cada uma com seus próprios dados e tela; tarefas agendadas e lembretes também podem registrar nelas)</sub>
+- **Miniapps**: "Faça um registro de quanta água eu bebo", "Quanta água eu bebi esta semana?" <sub>(pequenas ferramentas que o WanDot cria no chat, cada uma com seus próprios dados e tela; tarefas agendadas e lembretes também podem registrar nelas)</sub>
 
 ## Chame de qualquer lugar
 
 | De onde | Como |
 |---|---|
 | **Cápsula flutuante** | Em qualquer app, toque na cápsula e escolha **Perguntar sobre esta tela** para mandar o que você está vendo: "como devo responder?", "salve estes lugares"; também dá para digitar ou falar |
-| **Segurar o botão liga/desliga** | Com o iYoung como assistente digital padrão, mantenha pressionado para chamá-lo já com a tela atual anexada |
+| **Segurar o botão liga/desliga** | Com o WanDot como assistente digital padrão, mantenha pressionado para chamá-lo já com a tela atual anexada |
 | **Ligações** | Atende e faz ligações por você, depois escreve um resumo e mensagens de acompanhamento |
 
 ## Comece em três passos
 
-1. Instale o APK do iYoung fornecido pela sua organização.
-2. **Conecte um modelo**: em Configurações › Modelo, informe uma chave de API, ou simplesmente entre com uma conta do iYoung Harness, ChatGPT, xAI ou OpenRouter ([modelos e login](../models.en.md)). Os modelos são cobrados pelos preços do provedor; o iYoung em si é gratuito.
+1. Instale o APK do WanDot fornecido pela sua organização.
+2. **Conecte um modelo**: em Configurações › Modelo, informe uma chave de API, ou simplesmente entre com uma conta do SoYoung Harness, ChatGPT, xAI ou OpenRouter ([modelos e login](../models.en.md)). Os modelos são cobrados pelos preços do provedor; o WanDot em si é gratuito.
 3. **Para usar os apps do celular**: siga o assistente "Configurar o controle do celular" em Configurações e pareie a depuração sem fio no celular uma única vez ([guia de configuração](../setup-guide.en.md)). Pule esta etapa se você só quer chat, web e arquivos.
 
 Depois, experimente dizer: "Coloque alarmes para 9:40 e 10:00 amanhã de manhã".
@@ -69,7 +69,7 @@ Depois, experimente dizer: "Coloque alarmes para 9:40 e 10:00 amanhã de manhã"
 - **Extensões**: servidores MCP (Notion, GitHub e outros, com configuração guiada) e plugins; um bot do Feishu ([Feishu](../feishu.en.md)).
 - **Veja cada passo**: reveja o que ele tocou e digitou em cada etapa; uso de tokens por dia e por provedor.
 
-O iYoung só consulta você antes de gastar dinheiro (fazer pedidos, pagar) e faz todo o resto sozinho ([o que o iYoung pergunta antes](../modes.en.md)). Para os detalhes de cada recurso, veja [recursos em detalhe](../features.en.md).
+O WanDot só consulta você antes de gastar dinheiro (fazer pedidos, pagar) e faz todo o resto sozinho ([o que o WanDot pergunta antes](../modes.en.md)). Para os detalhes de cada recurso, veja [recursos em detalhe](../features.en.md).
 
 <details>
 <summary>Apps e sites com conhecimento de uso embutido (o que não está na lista também funciona)</summary>
@@ -105,22 +105,22 @@ Chat, web e arquivos funcionam a partir do Android 10; usar apps exige Android 1
 
 ## Privacidade e segurança
 
-- O modelo escolhido recebe seus pedidos. O iYoung Harness sincroniza novas conversas corporativas e anexos originais. Só sincroniza as antigas que você escolher. As chaves API ficam criptografadas no celular. Remover a cópia na nuvem preserva conversas locais e arquivos salvos separadamente.
+- O modelo escolhido recebe seus pedidos. O SoYoung Harness sincroniza novas conversas corporativas e anexos originais. Só sincroniza as antigas que você escolher. As chaves API ficam criptografadas no celular. Remover a cópia na nuvem preserva conversas locais e arquivos salvos separadamente.
 - A memória guarda apenas preferências e jeitos de fazer as coisas que você deixou claros, e você pode ver, editar ou apagar tudo; senhas, códigos e números de cartão só são guardados quando você pede para lembrar.
 - Operar apps e sites de terceiros automaticamente pode violar os termos de serviço deles, então use o bom senso. Para qualquer coisa importante, confira os resultados ([aviso legal](../disclaimer.en.md)). Apps como o WeChat têm seus próprios controles de risco e podem mostrar um alerta de segurança ou restringir o login quando operados automaticamente: mantenha um ritmo moderado e tenha cuidado com contas importantes.
 
 <details>
 <summary><b>Perguntas frequentes</b></summary>
 
-**A depuração sem fio desligou sozinha?** O Android desliga quando você troca de Wi-Fi ou reinicia o celular. Com a sua permissão, o iYoung liga de novo sozinho; se mesmo assim não conectar, volte a "Configurar o controle do celular" e pareie novamente.
+**A depuração sem fio desligou sozinha?** O Android desliga quando você troca de Wi-Fi ou reinicia o celular. Com a sua permissão, o WanDot liga de novo sozinho; se mesmo assim não conectar, volte a "Configurar o controle do celular" e pareie novamente.
 
 **Não acha a depuração sem fio no celular?** Alguns sistemas de celular não têm essa opção. Você pode iniciar o assistente do celular a partir de um computador via USB; veja o [guia de configuração](../setup-guide.en.md).
 
-**Algumas telas não podem ser lidas ou capturadas?** Páginas como as de pagamento e de digitação de senha bloqueiam capturas de tela, então ali o iYoung pede para você assumir.
+**Algumas telas não podem ser lidas ou capturadas?** Páginas como as de pagamento e de digitação de senha bloqueiam capturas de tela, então ali o WanDot pede para você assumir.
 
 **Posso usar um modelo rodando no meu próprio computador?** Sim: escolha "Personalizado" como provedor e informe o endereço dele na sua rede local.
 
-**O app está em português?** Sim. A interface vem em português, inglês, árabe, persa, chinês simplificado, chinês tradicional, japonês, coreano, espanhol, russo, indonésio, turco e vietnamita, acompanha o idioma do sistema e pode ser trocada em Configurações › Idioma e aparência. O conhecimento embutido sobre apps e sites está escrito em chinês, mas isso não limita você: o modelo entende tudo, e você pode falar com o iYoung em português.
+**O app está em português?** Sim. A interface vem em português, inglês, árabe, persa, chinês simplificado, chinês tradicional, japonês, coreano, espanhol, russo, indonésio, turco e vietnamita, acompanha o idioma do sistema e pode ser trocada em Configurações › Idioma e aparência. O conhecimento embutido sobre apps e sites está escrito em chinês, mas isso não limita você: o modelo entende tudo, e você pode falar com o WanDot em português.
 
 Mais respostas no [FAQ](../faq.en.md).
 
@@ -128,14 +128,14 @@ Mais respostas no [FAQ](../faq.en.md).
 
 ## Como funciona
 
-O assistente do celular é iniciado pela depuração sem fio (pareamento uma única vez) e abre os apps numa tela virtual separada; o iYoung lê a estrutura da interface, olha uma captura de tela quando isso não basta e decide onde tocar em seguida. O projeto completo está nas [notas de arquitetura](../dev/architecture.md).
+O assistente do celular é iniciado pela depuração sem fio (pareamento uma única vez) e abre os apps numa tela virtual separada; o WanDot lê a estrutura da interface, olha uma captura de tela quando isso não basta e decide onde tocar em seguida. O projeto completo está nas [notas de arquitetura](../dev/architecture.md).
 
 <details>
 <summary>Diagrama</summary>
 
 ```mermaid
 flowchart LR
-    you["O que você diz"] --> mobile["iYoung<br/>(no seu celular)"]
+    you["O que você diz"] --> mobile["WanDot<br/>(no seu celular)"]
     mobile <--> model["Provedor de modelo que você escolher"]
     mobile --> screen["Tela em segundo plano<br/>assistente do celular + acessibilidade"] --> apps["Apps no celular"]
     mobile --> web["Navegador embutido"] --> sites["Sites"]

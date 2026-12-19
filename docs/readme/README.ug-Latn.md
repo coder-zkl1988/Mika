@@ -1,12 +1,12 @@
-<!-- translated-from: README.md @ 0b03182a7219 -->
+<!-- translated-from: README.md @ 4251d0a8c2cb -->
 
 <div align="center">
 
-<img src="../media/logo.png" alt="iYoung" width="88" />
+<img src="../media/logo.png" alt="WanDot" width="88" />
 
-# iYoung
+# WanDot
 
-<sub>iYoung Harness · Android</sub>
+<sub>SoYoung Harness · Android</sub>
 
 **Tëlëfoningizda yashaydighan AI yardemchi: bir ëghiz dësingizla, ishni arqa supida püttürüp bëridu.**
 
@@ -31,8 +31,8 @@ Eplerni meshghulat qilish, tor körüsh, kod ijra qilish, resim we sin hasil qil
 ## U sizge nëme ishlarni qilip bëreleydu
 
 <p align="center">
-  <img src="../media/hiyoung.zh-CN.light.png" width="238" alt="iYoung" />
-  <img src="../media/hiyoung.zh-CN.dark.png" width="238" alt="iYoung" />
+  <img src="../media/hiyoung.zh-CN.light.png" width="238" alt="WanDot" />
+  <img src="../media/hiyoung.zh-CN.dark.png" width="238" alt="WanDot" />
 </p>
 
 - **Ep meshghulati**: «Guruppida bügün nëmiler dëyilgenlikini yighinchaqlap ber»; köngüldiki reqemlik yardemchi qilip tengshigendin këyin, tok kunupkisini uzun bësipmu nöwettiki ëkran bilen bille chaqirghili bolidu<sub> (herqandaq epni ishliteleydu, Root kërek emes, bir-birlep maslashturush kërek emes; kirish, delillesh kodi we pul tölesh sizge qaldurulidu)</sub>
@@ -42,7 +42,7 @@ Eplerni meshghulat qilish, tor körüsh, kod ijra qilish, resim we sin hasil qil
 - **Tëlëfon**: «Ustamgha tëlëfon qilip, ete sa'et qanchide këlip hawa tengshigüchni rëmont qilalaydighanliqini sorap baq»; tëlëfonni qobul qilip bolghandin këyin, ishni dawamlashturidighan bir ündidar uchurinimu teyyarlap bëridu<sub> (ölchemlik halet: awaz tonush → sizning söhbet modëlingiz → awaz biriktürüsh, herqandaq modël bolidu; heqiqiy waqitliq haletnimu ishletkili bolidu: OpenAI Realtime yaki Volcengine Ark (火山方舟) ning Doubao (豆包) modëli)</sub>
 - **Tëlëfon sanliq melumati**: «Etiki yighinni sa'et 4 ke özgertip, qatnishidighanlargha qisqa uchur bilen uqtur», «Bayiqi delillesh kodi qanche idi», «Aware qilmasliq halitini ach, ete etigen sa'et 7 de taqa»
 - **Aptomatlashturush**: «淘宝, 京东 we 支付宝 ning kündilik yoqlimisini qilip qoy, buningdin këyin her küni sa'et 8 de aptomatik qil», «Bu malning bahasi 50 yüendin köp chüshse manga dep qoy»
-- **Kichik ep**: «Manga su ichish xatirisi yasap ber», «Bu hepte qanchilik su ichtim?»<sub> (iYoung söhbet ichide yasaydighan kichik qorallar, her birining öz sanliq melumati we körünme yüzi bar; qerellik wezipe we eskertishlermu uninggha xatiriliyeleydu)</sub>
+- **Kichik ep**: «Manga su ichish xatirisi yasap ber», «Bu hepte qanchilik su ichtim?»<sub> (WanDot söhbet ichide yasaydighan kichik qorallar, her birining öz sanliq melumati we körünme yüzi bar; qerellik wezipe we eskertishlermu uninggha xatiriliyeleydu)</sub>
 
 ## Uni herqandaq yerdin chaqirghili bolidu
 
@@ -54,8 +54,8 @@ Eplerni meshghulat qilish, tor körüsh, kod ijra qilish, resim we sin hasil qil
 
 ## Üch qedemde bashlash
 
-1. Teshkilatingiz teminligen iYoung APK ni qachilang.
-2. **Modël ulash**: tengshek › modël dëgen yerge bir API Key toldurung, yaki iYoung Harness, ChatGPT, xAI, OpenRouter hësabati bilen biwasite kiring ([modël we kirish](../models.md)). Modël heqqi mulazimet teminligüchining bahasi boyiche hësablinidu, iYoung özi pul almaydu.
+1. Teshkilatingiz teminligen WanDot APK ni qachilang.
+2. **Modël ulash**: tengshek › modël dëgen yerge bir API Key toldurung, yaki SoYoung Harness, ChatGPT, xAI, OpenRouter hësabati bilen biwasite kiring ([modël we kirish](../models.md)). Modël heqqi mulazimet teminligüchining bahasi boyiche hësablinidu, WanDot özi pul almaydu.
 3. **Eplerni meshghulat qildurush**: tengshektiki «Tëlëfon meshghulatini tengshesh» yëtekchisi boyiche, tëlëfonda simsiz sazlashni bir qëtim jüpleng ([tengshesh qollanmisi](../setup-guide.md)). Peqet söhbetlishish, tor körüsh we höjjet bir terep qilish üchünla ishletsingiz, bu qedemni atlap ötsingiz bolidu.
 
 Andin mundaq dep bëqing: «Ete etigen 9:40 we 10:00 ge qongghuraqliq sa'et toghrilap ber».
@@ -102,14 +102,14 @@ Android 10 din bashlap söhbetlishish, tor körüsh we höjjet bir terep qilishq
 
 ## Shexsiy mexpiyetlik we bixeterlik
 
-- Telepliringiz tallighan modëlgha yollinidu. iYoung Harness yëngi karxana söhbetliri we esli qoshumche höjjetlerni masqedemleydu. Kona söhbettin tallighiningizla masqedemlinidu. API achquchi tëlëfonda shifirlinidu. Buluttiki nusxini öchürsingiz yërlik söhbet we ayrim saqlighan höjjetler qalidu.
+- Telepliringiz tallighan modëlgha yollinidu. SoYoung Harness yëngi karxana söhbetliri we esli qoshumche höjjetlerni masqedemleydu. Kona söhbettin tallighiningizla masqedemlinidu. API achquchi tëlëfonda shifirlinidu. Buluttiki nusxini öchürsingiz yërlik söhbet we ayrim saqlighan höjjetler qalidu.
 - Eslimige peqet siz ëniq dëgen mayilliq we usullarla xatirilinidu, körüsh, özgertish we öchürüshke bolidu; parol, delillesh kodi we karta nomuri peqet siz xatirileshni ëytqandila xatirilinidu.
 - Üchinchi terep epliri we tor bëketlirini aptomatik meshghulat qilish ularning ishletküchi këlishimige xilap bolushi mumkin, özingiz höküm qiling. Muhim ishlarda netijini tekshürüng ([mes'uliyetni kechürüm qilish bayanati](../disclaimer.md)). Ündidar qatarliq eplerning öz xeter kontrolluqi bar, aptomatik meshghulat qilin'ghanda bixeterlik xewpi eskertilishi yaki kirish cheklinishi mumkin: meshghulat qëtim sanini kontrol qiling, muhim hësabatlarda ëhtiyat bilen ishliting.
 
 <details>
 <summary><b>Köp uchraydighan so'allar</b></summary>
 
-**Simsiz sazlash özlükidin taqilip qaldimu?** Android Wi-Fi almashturulghanda yaki tëlëfon qayta qozghitilghanda uni taqiwëtidu. Siz ruxset qilsingiz, iYoung uni özi qayta achidu; yenila ulinalmisa, «Tëlëfon meshghulatini tengshesh» ke qaytip qayta jüpleng.
+**Simsiz sazlash özlükidin taqilip qaldimu?** Android Wi-Fi almashturulghanda yaki tëlëfon qayta qozghitilghanda uni taqiwëtidu. Siz ruxset qilsingiz, WanDot uni özi qayta achidu; yenila ulinalmisa, «Tëlëfon meshghulatini tengshesh» ke qaytip qayta jüpleng.
 
 **Sistëmida simsiz sazlash tëpilmidimu?** bezi tëlëfon sistëmilirida bu tür ëliwëtilgen, kompyutërdin USB arqiliq tëlëfon yardemchisini qozghatsingiz bolidu, [tengshesh qollanmisi](../setup-guide.md) gha qarang.
 
@@ -121,14 +121,14 @@ Tëximu köp so'al-jawabni [köp uchraydighan so'allar](../faq.md) din körüng.
 
 ## U buni qandaq qilidu
 
-Tëlëfon yardemchisi simsiz sazlash arqiliq qozghitilidu (bir qëtim jüplinidu), eplerni ayrim bir mewhum ëkranda achidu; iYoung körünme yüz qurulmisini oquydu, ëniq körelmigende resimge qaraydu, andin këyinki qedemde neni chëkishni belgileydu. Toluq qurulmini [qurulma chüshendürüshi](../dev/architecture.md) din körüng.
+Tëlëfon yardemchisi simsiz sazlash arqiliq qozghitilidu (bir qëtim jüplinidu), eplerni ayrim bir mewhum ëkranda achidu; WanDot körünme yüz qurulmisini oquydu, ëniq körelmigende resimge qaraydu, andin këyinki qedemde neni chëkishni belgileydu. Toluq qurulmini [qurulma chüshendürüshi](../dev/architecture.md) din körüng.
 
 <details>
 <summary>Qurulma di'agrammisi</summary>
 
 ```mermaid
 Flowchart LR
-    you["Sizning bir ëghiz gëpingiz"] --> mobile["iYoung<br/>(tëlëfoningizda)"]
+    you["Sizning bir ëghiz gëpingiz"] --> mobile["WanDot<br/>(tëlëfoningizda)"]
     mobile <--> model["Siz tallighan modël mulazimet teminligüchisi"]
     mobile --> screen["Arqa supa ëkrani<br/>Tëlëfon yardemchisi + qolayliq mulazimiti arqiliq ëkran oqush"] --> apps["Tëlëfondiki epler"]
     mobile --> web["Ichki torkörgü"] --> sites["Tor bëketler"]

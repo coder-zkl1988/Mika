@@ -83,12 +83,12 @@ class McpRpcTest {
     }
 
     @Test fun aRefusalFromIYoungIsAToolError() {
-        desk.refuse = "iYoung 还没设置模型"
+        desk.refuse = "WanDot 还没设置模型"
         val r = post("""{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"mika_send","arguments":{"text":"approve"}}}""")
         assertEquals(200, r.status)
         val result = r.json()["result"]!!.jsonObject
         assertTrue(result["isError"]!!.jsonPrimitive.boolean)
-        assertEquals("iYoung 还没设置模型", result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+        assertEquals("WanDot 还没设置模型", result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
         assertTrue(desk.sent.isEmpty())
     }
 

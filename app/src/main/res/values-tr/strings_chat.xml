@@ -7,7 +7,7 @@
     <string name="chat_greeting_afternoon">İyi öğleden sonralar</string>
     <string name="chat_greeting_evening">İyi akşamlar</string>
     <string name="chat_greeting_night">Geç saatlere kadar ayaktasınız</string>
-    <string name="chat_empty_prompt">iYoung ne yapsın?</string>
+    <string name="chat_empty_prompt">WanDot ne yapsın?</string>
     <string name="chat_example_alarms">Yarın sabah 9:40, 9:50 ve 10:00 için alarm kur.</string>
     <string name="chat_example_replace_title">Mevcut taslak değiştirilsin mi?</string>
     <string name="chat_example_replace_body">Bu görev, daha önce yazdıklarınızın yerini alacak.</string>
@@ -43,7 +43,7 @@
     <string name="chat_paused">Duraklatıldı</string>
     <string name="chat_queued">Sıraya alındı</string>
     <string name="chat_placeholder_busy">Ayrıntı ekleyin veya değiştirin…</string>
-    <string name="chat_placeholder_answer">iYoung\'nın sorusunu yanıtlayın</string>
+    <string name="chat_placeholder_answer">WanDot\'nın sorusunu yanıtlayın</string>
     <string name="chat_placeholder_more">Bir şey daha söyleyin…</string>
     <string name="chat_cannot_start">Henüz görev başlatılamıyor</string>
     <string name="chat_missing">Eksik: %1$s</string>
@@ -52,7 +52,7 @@
     <string name="personal_history_title">Kişisel Asistan</string>
     <string name="chat_new">Yeni sohbet</string>
     <string name="chat_view_process">Nasıl gittiğini gör</string>
-    <string name="chat_unlock_body">Telefonunuz kilitli. Kilidi açtığınızda iYoung devam eder.</string>
+    <string name="chat_unlock_body">Telefonunuz kilitli. Kilidi açtığınızda WanDot devam eder.</string>
     <string name="chat_refuse">Reddet</string>
     <string name="chat_allow_once">Bu kez izin ver</string>
     <string name="chat_continue">Devam et</string>
@@ -165,7 +165,7 @@
     <string name="step_declined_not_said">Yazılmadı: kendi sözleriniz değil</string>
     <string name="step_declined_sensitive">Yazılmadı: hassas bilgi</string>
     <string name="step_declined_not_asked">Değiştirilmedi: bunu siz istemediniz</string>
-    <string name="step_declined_not_requested">Yazılmadı: bu mesaj iYoung\'dan hatırlamasını istemedi</string>
+    <string name="step_declined_not_requested">Yazılmadı: bu mesaj WanDot\'dan hatırlamasını istemedi</string>
     <string name="step_number">Adım %1$d</string>
     <string name="source_label">Kaynak</string>
     <string name="attach_add">Ek ekle</string>
@@ -174,12 +174,12 @@
     <string name="attach_album">Fotoğraflar</string>
     <string name="attach_files">Dosyalar</string>
     <string name="attach_recent">Son fotoğraflar</string>
-    <string name="attach_recent_partial">iYoung\'nın erişmesine izin verdiğiniz fotoğraflar</string>
+    <string name="attach_recent_partial">WanDot\'nın erişmesine izin verdiğiniz fotoğraflar</string>
     <string name="attach_all">Tüm fotoğraflar</string>
     <string name="attach_more">Daha fazla</string>
     <string name="attach_change">Erişimi değiştir</string>
     <string name="attach_no_photos">Henüz fotoğraf yok</string>
-    <string name="attach_need_access">Buradan fotoğraf seçmek için iYoung\'nın fotoğraflarınıza erişmesine izin verin</string>
+    <string name="attach_need_access">Buradan fotoğraf seçmek için WanDot\'nın fotoğraflarınıza erişmesine izin verin</string>
     <string name="attach_grant">Fotoğraf erişimine izin ver</string>
     <string name="attach_grant_hint">Sistem fotoğraf seçiciyi kullanmak için yukarıdaki \“Fotoğraflar\”a da dokunabilirsiniz</string>
     <string name="attach_full">Bir seferde en fazla %1$d ek</string>
@@ -201,10 +201,10 @@
     <string name="attach_file_and_more">%1$s ve %2$d dosya daha</string>
     <string name="screen_tag">Şu anki ekranınız</string>
     <string name="screen_blocked">Yakalanamadı: bu sayfa ekran görüntüsüne izin vermiyor</string>
-    <string name="screen_camera">Bu ekranı iYoung için yakala</string>
+    <string name="screen_camera">Bu ekranı WanDot için yakala</string>
     <string name="screen_remove">Bu ekran görüntüsünü kaldır</string>
-    <string name="screen_send">Mevcut ekranınızı iYoung\'ya gönderin</string>
-    <string name="pip_screen">iYoung\'nın sanal ekranı</string>
+    <string name="screen_send">Mevcut ekranınızı WanDot\'ya gönderin</string>
+    <string name="pip_screen">WanDot\'nın sanal ekranı</string>
     <string name="collapse">Daralt</string>
     <string name="no_app_for_link">Bu bağlantıyı açabilecek uygulama yok</string>
     <string name="source_none">Bu yanıt için kaynak kaydedilmedi</string>
@@ -232,7 +232,7 @@
     <string name="chat_retry_failed">%1$s: kopyalanamadı</string>
     <string name="chat_select_hint">Metni seçmek için basılı tutun</string>
     <string name="chat_quote_remove">Alıntıyı kaldır</string>
-    <string name="chat_quoting_mika">iYoung alıntılanıyor: %1$s</string>
+    <string name="chat_quoting_mika">WanDot alıntılanıyor: %1$s</string>
     <string name="chat_quoting_you">Siz alıntılanıyorsunuz: %1$s</string>
     <string name="chat_edit_message">Mesajı düzenle</string>
     <string name="chat_withdraw_message">Mesajı geri al</string>
@@ -285,8 +285,8 @@
     <string name="chat_audio_play">Oynat</string>
     <string name="chat_audio_stop">Durdur</string>
     <string name="plus_clipboard">Pano</string>
-    <string name="plus_sub_teach">Bir kez göster, iYoung öğrensin</string>
-    <string name="plus_skills_empty">Henüz kişisel beceri yok. iYoung\'nın tamamlanan görevlerden öğrendiği beceriler burada görünür.</string>
+    <string name="plus_sub_teach">Bir kez göster, WanDot öğrensin</string>
+    <string name="plus_skills_empty">Henüz kişisel beceri yok. WanDot\'nın tamamlanan görevlerden öğrendiği beceriler burada görünür.</string>
     <string name="plus_clipboard_empty">Panodan yapıştırılacak metin yok</string>
     <string name="plus_skill_directive">“%1$s” becerisini kullan: </string>
     <string name="drawer_calls">AI aramaları</string>
@@ -317,7 +317,7 @@
     <string name="recommendations_edit_list">Düzenle</string>
     <string name="drawer_nav_drag_hint">Sıralamak için basılı tut</string>
     <string name="drawer_update">Güncelle</string>
-    <string name="plus_no_attach">Bu telefon fotoğraf ve dosya gönderemez: iYoung\'nın dosyalar için kullandığı çalışma zamanı yalnızca 64 bit ARM telefonları destekler.</string>
+    <string name="plus_no_attach">Bu telefon fotoğraf ve dosya gönderemez: WanDot\'nın dosyalar için kullandığı çalışma zamanı yalnızca 64 bit ARM telefonları destekler.</string>
     <string name="chat_source_mcp">Bilgisayardan</string>
     <string name="chat_source_via">%1$s üzerinden</string>
     <string name="chat_source_channel">Kanaldan</string>

@@ -93,8 +93,8 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             val uri = withContext(Dispatchers.IO) {
                 try {
                     val dir = File(context.cacheDir, "report-share").apply { mkdirs() }
-                    var file = File(dir, "iYoung-$runId.${format.extension}")
-                    if (file.exists()) file = File(dir, "iYoung-$runId-${System.currentTimeMillis()}.${format.extension}")
+                    var file = File(dir, "WanDot-$runId.${format.extension}")
+                    if (file.exists()) file = File(dir, "WanDot-$runId-${System.currentTimeMillis()}.${format.extension}")
                     file.outputStream().use { TaskReportExport.write(r, format, it) }
                     FileProvider.getUriForFile(context, "${context.packageName}.reportfiles", file)
                 } catch (e: CancellationException) { throw e }
@@ -139,7 +139,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
                 DropdownMenuItem(text = { Text(label) }, onClick = {
                     open = false
                     val format = TaskReportExport.Format.entries[index]
-                    val name = "iYoung-${runId}.${format.extension}"
+                    val name = "WanDot-${runId}.${format.extension}"
                     when (index) { 0 -> md.launch(name); 1 -> word.launch(name); else -> txt.launch(name) }
                 })
             }

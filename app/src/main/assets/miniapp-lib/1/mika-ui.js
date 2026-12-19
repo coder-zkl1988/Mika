@@ -131,10 +131,10 @@
     undo: 'Undo this',
     undone: 'Undone',
     empty: 'No data yet',
-    byMika: 'Added by iYoung',
+    byMika: 'Added by WanDot',
     auto: 'Added automatically',
     imported: 'Imported',
-    asked: 'Sent to iYoung',
+    asked: 'Sent to WanDot',
     loadFailed: "Couldn't load",
     failed: 'Failed',
     chooseFile: 'Choose file',
@@ -143,7 +143,7 @@
     nextMonth: 'Next month',
     done: 'Done',
     cannotRun: "This phone can't run scripts",
-    needsTap: 'Tap a button to hand this to iYoung',
+    needsTap: 'Tap a button to hand this to WanDot',
     busy: 'Still working on the last one, try again in a moment',
     aiTimeout: 'No answer in time, please try again',
   };
@@ -1126,7 +1126,7 @@
       var action = s.actions[name];
       var b = el('button', 'mk-ask');
       b.type = 'button';
-      b.appendChild(el('span', 'mk-ask-mark', 'iYoung'));
+      b.appendChild(el('span', 'mk-ask-mark', 'WanDot'));
       b.appendChild(el('span', 'mk-ask-title', (action && action.title) || name));
       b.addEventListener('click', function () {
         var params;

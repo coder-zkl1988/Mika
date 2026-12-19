@@ -4,6 +4,9 @@ struct Panels: View {
     let start: Panel
     @Environment(AppStore.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var appLanguage
+    @Environment(\.themeAccent) private var themeAccent
+    @Environment(\.colorScheme) private var colorScheme
     @State private var path: [Panel] = []
 
     var body: some View {
@@ -12,7 +15,7 @@ struct Panels: View {
             page(start)
                 .navigationDestination(for: Panel.self) { next in page(next) }
         }
-        .tint(Brand.ink)
+        .tint(Brand.accent(for: themeAccent, colorScheme: colorScheme))
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(app.loginBusy)
         .fullScreenCover(item: $app.browser) { browser in
@@ -24,6 +27,7 @@ struct Panels: View {
 
     @ViewBuilder
     private func page(_ destination: Panel) -> some View {
+        let _ = appLanguage
         Group {
             switch destination {
             case .account: AccountPanel()
@@ -35,61 +39,194 @@ struct Panels: View {
             case .about: AboutPanel()
             case .usage: UsagePanel()
             case .archived: ArchivePanel()
+            case .persona: PersonaPanel()
+            case .memory: MemoryPanel()
+            case .skills: SkillsPanel()
+            case .teach: TeachPanel()
+            case .plans: PlansPanel()
+            case .mcp: MCPServersPanel()
+            case .backup: BackupPanel()
+            case .language: LanguageAppearancePanel()
+            case .advanced: AdvancedPanel()
+            case .projects: ProjectsPanel()
+            case .welcome: WelcomeView(embeddedInNavigationStack: true) { dismiss() }
             }
         }
         .navigationTitle(destination.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("完成") { app.cancelLogin(); dismiss() }
+                Button(L10n.text("完成", "完成", "Done")) { app.cancelLogin(); dismiss() }
             }
         }
     }
 }
 
+private struct SettingsSearchItem: Identifiable {
+    let id: String
+    let title: String
+    let keywords: String
+    let icon: String
+    let panel: Panel
+}
+
 private struct SettingsPanel: View {
     @Environment(AppStore.self) private var app
+    @Environment(\.appLanguage) private var appLanguage
     @AppStorage("appearance") private var appearance = 0
+    @AppStorage("appLanguage") private var appLanguageRaw = AppLanguage.system.rawValue
+    @State private var search = ""
+
+    private var versionName: String {
+        AppBuildInfo.versionName
+    }
+
+    private var personaSummary: String {
+        let p = app.workspace.persona
+        if p.isDefault { return PersonaBase.default.label }
+        if !p.nickname.trimmed.isEmpty { return p.nickname.trimmed }
+        return p.base != .default ? p.base.label : L10n.text("已调整", "已調整", "Custom")
+    }
+
+    private var currentLanguage: AppLanguage {
+        AppLanguage(rawValue: appLanguageRaw) ?? .system
+    }
+
+    private var searchItems: [SettingsSearchItem] {
+        [
+            SettingsSearchItem(id: "account", title: L10n.text("企业账号", "企業帳號", "Enterprise Account"), keywords: "login enterprise harness soyoung", icon: "person.crop.circle", panel: .account),
+            SettingsSearchItem(id: "models", title: L10n.text("模型配置", "模型設定", "Model Settings"), keywords: "model api key openai deepseek reasoning effort", icon: "cpu", panel: .models),
+            SettingsSearchItem(id: "usage", title: L10n.text("Token 用量与上下文", "Token 用量與上下文", "Token Usage"), keywords: "token usage chart stats context", icon: "chart.bar", panel: .usage),
+            SettingsSearchItem(id: "mcp", title: L10n.text("MCP 服务器", "MCP 伺服器", "MCP Servers"), keywords: "mcp server tool http sse context7", icon: "link", panel: .mcp),
+            SettingsSearchItem(id: "skills", title: L10n.text("技能", "技能", "Skills"), keywords: "skill markdown import teach", icon: "wrench.and.screwdriver", panel: .skills),
+            SettingsSearchItem(id: "teach", title: L10n.text("教它做事", "教它做事", "Teach"), keywords: "teach workflow skill", icon: "hand.raised", panel: .teach),
+            SettingsSearchItem(id: "plans", title: L10n.text("定时计划", "定時計畫", "Scheduled Plans"), keywords: "schedule plan notification reminder", icon: "clock", panel: .plans),
+            SettingsSearchItem(id: "persona", title: L10n.text("人格", "人格", "Persona"), keywords: "persona nickname tone emoji style prompt", icon: "person", panel: .persona),
+            SettingsSearchItem(id: "memory", title: L10n.text("记忆", "記憶", "Memory"), keywords: "memory fact preference procedure", icon: "book", panel: .memory),
+            SettingsSearchItem(id: "history", title: L10n.text("云端记录", "雲端記錄", "Cloud History"), keywords: "sync cloud history upload", icon: "icloud", panel: .history),
+            SettingsSearchItem(id: "files", title: L10n.text("文件", "檔案", "Files"), keywords: "files attachments library", icon: "doc.text", panel: .files),
+            SettingsSearchItem(id: "projects", title: L10n.text("项目", "專案", "Projects"), keywords: "projects folder workspace", icon: "folder", panel: .projects),
+            SettingsSearchItem(id: "saved", title: L10n.text("常用任务", "常用任務", "Saved Tasks"), keywords: "saved tasks template prompts", icon: "star", panel: .saved),
+            SettingsSearchItem(id: "archived", title: L10n.text("已归档", "已封存", "Archived"), keywords: "archived conversations", icon: "archivebox", panel: .archived),
+            SettingsSearchItem(id: "language", title: L10n.text("语言与外观", "語言與外觀", "Language & Appearance"), keywords: "language appearance theme dark light accent skin background", icon: "globe", panel: .language),
+            SettingsSearchItem(id: "backup", title: L10n.text("备份与数据", "備份與資料", "Backup & Data"), keywords: "backup export restore zip import", icon: "externaldrive", panel: .backup),
+            SettingsSearchItem(id: "advanced", title: L10n.text("高级", "進階", "Advanced"), keywords: "proxy network socks http cache welcome", icon: "slider.horizontal.3", panel: .advanced),
+            SettingsSearchItem(id: "about", title: L10n.text("关于\(AppName.displayName(for: appLanguage))", "關於\(AppName.displayName(for: appLanguage))", "About \(AppName.displayName(for: appLanguage))"), keywords: "about version diagnostics license notice beta", icon: "info.circle", panel: .about),
+        ]
+    }
 
     var body: some View {
+        let q = search.trimmed
         Form {
-            Section {
-                NavigationLink(value: Panel.account) {
-                    HStack(spacing: 14) {
-                        HiMark(size: 40, animated: false)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(app.session?.name ?? "登录企业账号").font(.headline)
-                            Text(app.session?.tenantName ?? "iYoung Harness").font(.subheadline).foregroundStyle(.secondary)
+            if !q.isEmpty {
+                let hits = searchItems.filter {
+                    $0.title.localizedCaseInsensitiveContains(q) || $0.keywords.localizedCaseInsensitiveContains(q)
+                }
+                Section(L10n.text("搜索结果", "搜尋結果", "Results")) {
+                    if hits.isEmpty {
+                        Text(L10n.text("没有匹配的设置项", "沒有符合的設定項目", "No matching settings")).foregroundStyle(.secondary)
+                    } else {
+                        ForEach(hits) { item in
+                            NavigationLink(value: item.panel) {
+                                Label(item.title, systemImage: item.icon)
+                            }
                         }
-                    }.padding(.vertical, 6)
+                    }
                 }
-            }
-            Section {
-                NavigationLink(value: Panel.models) {
-                    LabeledContent {
-                        Text(app.model?.label ?? "未配置").lineLimit(1)
-                    } label: { Label("模型配置", systemImage: "cpu") }
+            } else {
+                Section {
+                    NavigationLink(value: Panel.account) {
+                        HStack(spacing: 14) {
+                            HiMark(size: 40, animated: false)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(app.session?.name ?? L10n.text("登录企业账号", "登入企業帳號", "Sign in with Enterprise")).font(.headline)
+                                Text(app.session?.tenantName ?? "SoYoung Harness").font(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }.padding(.vertical, 6)
+                    }
                 }
-                NavigationLink("云端记录", value: Panel.history)
-                NavigationLink("文件", value: Panel.files)
-                NavigationLink("已归档", value: Panel.archived)
-            }
-            Section {
-                Picker("外观", selection: $appearance) {
-                    Text("跟随系统").tag(0)
-                    Text("浅色").tag(1)
-                    Text("深色").tag(2)
+                Section {
+                    NavigationLink(value: Panel.models) {
+                        LabeledContent {
+                            Text(app.model?.label ?? L10n.text("未配置", "未設定", "Not set")).lineLimit(1)
+                        } label: { Label(L10n.text("模型配置", "模型設定", "Models"), systemImage: "cpu") }
+                    }
+                    NavigationLink(value: Panel.usage) {
+                        Label(L10n.text("Token 用量与上下文", "Token 用量與上下文", "Token Usage"), systemImage: "chart.bar")
+                    }
                 }
-                NavigationLink("关于 iYoung", value: Panel.about)
+                Section {
+                    NavigationLink(value: Panel.mcp) {
+                        LabeledContent {
+                            Text("\(app.workspace.mcpServers.count)").foregroundStyle(.secondary)
+                        } label: { Label(L10n.text("MCP 服务器", "MCP 伺服器", "MCP Servers"), systemImage: "link") }
+                    }
+                    NavigationLink(value: Panel.skills) {
+                        LabeledContent {
+                            Text("\(app.workspace.skills.count)").foregroundStyle(.secondary)
+                        } label: { Label(L10n.text("技能", "技能", "Skills"), systemImage: "wrench.and.screwdriver") }
+                    }
+                    NavigationLink(value: Panel.plans) {
+                        LabeledContent {
+                            Text("\(app.workspace.plans.filter(\.enabled).count)").foregroundStyle(.secondary)
+                        } label: { Label(L10n.text("定时计划", "定時計畫", "Scheduled Plans"), systemImage: "clock") }
+                    }
+                }
+                Section {
+                    NavigationLink(value: Panel.persona) {
+                        LabeledContent {
+                            Text(personaSummary).foregroundStyle(.secondary)
+                        } label: { Label(L10n.text("人格", "人格", "Persona"), systemImage: "person") }
+                    }
+                    NavigationLink(value: Panel.memory) {
+                        LabeledContent {
+                            Text("\(app.workspace.memories.count)").foregroundStyle(.secondary)
+                        } label: { Label(L10n.text("记忆", "記憶", "Memory"), systemImage: "book") }
+                    }
+                }
+                Section {
+                    NavigationLink(L10n.text("云端记录", "雲端記錄", "Cloud History"), value: Panel.history)
+                    NavigationLink(L10n.text("文件", "檔案", "Files"), value: Panel.files)
+                    NavigationLink(L10n.text("项目", "專案", "Projects"), value: Panel.projects)
+                    NavigationLink(L10n.text("常用任务", "常用任務", "Saved Tasks"), value: Panel.saved)
+                    NavigationLink(L10n.text("已归档", "已封存", "Archived"), value: Panel.archived)
+                }
+                Section {
+                    Picker(L10n.text("外观", "外觀", "Appearance"), selection: $appearance) {
+                        Text(L10n.text("跟随系统", "跟隨系統", "System")).tag(0)
+                        Text(L10n.text("浅色", "淺色", "Light")).tag(1)
+                        Text(L10n.text("深色", "深色", "Dark")).tag(2)
+                    }
+                    NavigationLink(value: Panel.language) {
+                        LabeledContent {
+                            Text(currentLanguage.nativeName).lineLimit(1).foregroundStyle(.secondary)
+                        } label: {
+                            Label(L10n.text("语言与外观", "語言與外觀", "Language & Appearance"), systemImage: "globe")
+                        }
+                    }
+                }
+                Section {
+                    NavigationLink(value: Panel.backup) {
+                        Label(L10n.text("备份与数据", "備份與資料", "Backup & Data"), systemImage: "externaldrive")
+                    }
+                    NavigationLink(value: Panel.advanced) {
+                        Label(L10n.text("高级", "進階", "Advanced"), systemImage: "slider.horizontal.3")
+                    }
+                }
+                Section {
+                    NavigationLink(value: Panel.about) {
+                        LabeledContent(L10n.text("关于\(AppName.displayName(for: appLanguage))", "關於\(AppName.displayName(for: appLanguage))", "About \(AppName.displayName(for: appLanguage))"), value: versionName)
+                    }
+                    .accessibilityIdentifier("settings.about")
+                }
             }
         }
+        .searchable(text: $search, prompt: L10n.text("搜索设置", "搜尋設定", "Search settings"))
     }
 }
 
 private struct AccountPanel: View {
     @Environment(AppStore.self) private var app
-    @State private var address = ""
-    @State private var editing = false
     @State private var logout = false
 
     var body: some View {
@@ -101,8 +238,8 @@ private struct AccountPanel: View {
                         Text(user.name).font(.title3.weight(.semibold))
                         Text(user.tenantName).foregroundStyle(.secondary)
                     } else {
-                        Text("登录企业账号").font(.title3.weight(.semibold))
-                        Text("与电脑共用企业模型、对话和附件。")
+                        Text(L10n.text("登录企业账号", "登入企業帳號", "Sign in with Enterprise")).font(.title3.weight(.semibold))
+                        Text(L10n.text("与电脑共用企业模型、对话和附件。", "與電腦共用企業模型、對話和附件。", "Share enterprise models, chats, and attachments with desktop."))
                             .font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.secondary)
                     }
                 }
@@ -111,57 +248,64 @@ private struct AccountPanel: View {
             .listRowBackground(Color.clear)
             if let session = app.session {
                 Section {
-                    LabeledContent("服务地址", value: session.origin.host() ?? "")
+                    LabeledContent(L10n.text("服务地址", "服務位址", "Server"), value: session.origin.host() ?? "")
                     NavigationLink(value: Panel.models) {
-                        LabeledContent("可用模型", value: "\(app.models.count)")
+                        LabeledContent(L10n.text("可用模型", "可用模型", "Models"), value: "\(app.models.count)")
                     }
-                    NavigationLink("云端记录", value: Panel.history)
+                    NavigationLink(L10n.text("云端记录", "雲端記錄", "Cloud History"), value: Panel.history)
+                }
+                if !app.models.isEmpty {
+                    Section(L10n.text("企业模型", "企業模型", "Enterprise models")) {
+                        ForEach(app.models) { model in
+                            Button { app.selectModel(model) } label: {
+                                HStack {
+                                    Text(model.label).foregroundStyle(Brand.ink)
+                                    Spacer()
+                                    if app.model?.id == model.id {
+                                        Image(systemName: "checkmark.circle.fill")
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                 }
                 if let reason = app.modelError { Section { Text(reason).font(.footnote).foregroundStyle(.secondary) } }
                 Section {
-                    Button("退出企业账号", role: .destructive) { logout = true }.accessibilityIdentifier("enterprise.signout")
-                } footer: { Text("退出后将隐藏此账号的企业模型、会话和附件。再次登录同一账号后可继续使用。") }
+                    Button(L10n.text("退出企业账号", "登出企業帳號", "Sign out"), role: .destructive) { logout = true }.accessibilityIdentifier("enterprise.signout")
+                } footer: { Text(L10n.text("退出后将隐藏此账号的企业模型、会话和附件。再次登录同一账号后可继续使用。", "登出後將隱藏此帳號的企業模型、會話和附件。再次登入同一帳號後可繼續使用。", "Signing out hides this account's enterprise models, chats, and attachments.")) }
             } else {
                 Section {
                     if app.loginBusy {
                         HStack(spacing: 10) {
                             ProgressView().controlSize(.small)
-                            Text("正在连接企业服务…").font(.subheadline)
+                            Text(L10n.text("正在连接企业服务…", "正在連線企業服務…", "Connecting…")).font(.subheadline)
                             Spacer()
-                            Button("取消") { app.cancelLogin() }
+                            Button(L10n.text("取消", "取消", "Cancel")) { app.cancelLogin() }
                         }
                     } else {
-                        Button { app.signIn(address: address) } label: {
-                            Label("使用企业账号登录", systemImage: "person.crop.circle")
+                        Button { app.signIn() } label: {
+                            Label(L10n.text("使用企业账号登录", "使用企業帳號登入", "Sign in with Enterprise"), systemImage: "person.crop.circle")
                                 .font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 48)
                                 .foregroundStyle(Brand.paper).background(Brand.ink, in: RoundedRectangle(cornerRadius: 14))
                         }.buttonStyle(.plain).accessibilityIdentifier("enterprise.signin")
                     }
                 } footer: {
-                    Text("在系统浏览器完成授权。新企业对话与附件原件自动同步，旧会话由你逐条选择。")
+                    Text(L10n.text("在系统浏览器完成授权。新企业对话与附件原件自动同步，旧会话由你逐条选择。", "在系統瀏覽器完成授權。新企業對話與附件原件自動同步，舊會話由你逐條選擇。", "Authorize in the system browser. New enterprise chats and attachments sync automatically."))
                 }
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
                 Section {
-                    DisclosureGroup("企业服务地址", isExpanded: $editing) {
-                        TextField("https://", text: $address).keyboardType(.URL)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("enterprise.address")
-                        Button("恢复默认地址") { address = Server.standard }
-                    }
-                    .disabled(app.loginBusy)
-                } footer: {
-                    if !editing { Text(address).lineLimit(1) }
-                }
-                Section {
-                    NavigationLink(value: Panel.models) { Label("配置个人模型", systemImage: "slider.horizontal.3") }
-                } footer: { Text("未登录时，个人模型的对话只保存在本机。") }
+                    NavigationLink(value: Panel.models) { Label(L10n.text("配置个人模型", "設定個人模型", "Configure personal model"), systemImage: "slider.horizontal.3") }
+                } footer: { Text(L10n.text("未登录时，个人模型的对话只保存在本机。", "未登入時，個人模型的對話只儲存在本機。", "When signed out, personal model chats stay on this device.")) }
             }
         }
-        .onAppear { if address.isEmpty { address = app.server } }
-        .alert("退出企业账号？", isPresented: $logout) {
-            Button("取消", role: .cancel) {}
-            Button("退出", role: .destructive) { app.leave() }
+        .alert(L10n.text("退出企业账号？", "登出企業帳號？", "Sign out?"), isPresented: $logout) {
+            Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
+            Button(L10n.text("退出", "登出", "Sign out"), role: .destructive) { app.leave() }
         } message: {
-            Text(app.enterprise.pendingCount == 0 ? "退出将停止当前同步。" : "尚有 \(app.enterprise.pendingCount) 条未同步的更改，下次登录后会继续。")
+            Text(app.enterprise.pendingCount == 0
+                 ? L10n.text("退出将停止当前同步。", "登出將停止目前同步。", "Signing out stops sync.")
+                 : L10n.text("尚有 \(app.enterprise.pendingCount) 条未同步的更改，下次登录后会继续。", "尚有 \(app.enterprise.pendingCount) 條未同步的變更，下次登入後會繼續。", "\(app.enterprise.pendingCount) pending changes will resume after signing in again."))
         }
     }
 }
@@ -170,7 +314,7 @@ struct PersonalEffortPicker: View {
     @Binding var selection: PersonalEffort
 
     var body: some View {
-        Picker("推理强度", selection: $selection) {
+        Picker(L10n.text("推理强度", "推理強度", "Reasoning effort"), selection: $selection) {
             ForEach(PersonalEffort.allCases, id: \.self) { level in
                 Text(level.label).tag(level)
             }
@@ -180,6 +324,7 @@ struct PersonalEffortPicker: View {
 
 private struct ModelsPanel: View {
     @Environment(AppStore.self) private var app
+    @State private var presetID = ProviderPreset.catalog[0].id
     @State private var base = ""
     @State private var name = ""
     @State private var apiKey = ""
@@ -211,7 +356,8 @@ private struct ModelsPanel: View {
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(model.label).font(.body.weight(.medium)).foregroundStyle(Brand.ink)
-                                    Text([model.vision ? "图文" : "文本", model.streams ? "流式" : nil,
+                                    Text([model.vision ? L10n.text("图文", "圖文", "Vision") : L10n.text("文本", "文字", "Text"),
+                                          model.streams ? L10n.text("流式", "串流", "Stream") : nil,
                                           model.contextWindow.map { "\($0 / 1000)K 上下文" }].compactMap { $0 }.joined(separator: " · "))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
@@ -223,25 +369,70 @@ private struct ModelsPanel: View {
                         .accessibilityValue(app.model?.id == model.id ? "已选择" : "未选择")
                         .accessibilityAddTraits(app.model?.id == model.id ? .isSelected : [])
                     }
-                    if app.modelBusy { HStack { ProgressView(); Text("正在获取模型…").foregroundStyle(.secondary) } }
+                    if app.modelBusy { HStack { ProgressView(); Text(L10n.text("正在获取模型…", "正在取得模型…", "Loading models…")).foregroundStyle(.secondary) } }
                     if let reason = app.modelError { Text(reason).font(.subheadline).foregroundStyle(.secondary) }
-                    Button { app.loadModels() } label: { Label("刷新模型", systemImage: "arrow.clockwise") }
+                    Button { app.loadModels() } label: { Label(L10n.text("刷新模型", "重新整理模型", "Refresh models"), systemImage: "arrow.clockwise") }
                         .disabled(app.modelBusy)
                 } header: { Text(session.tenantName) } footer: {
-                    Text("可用模型由企业统一配置。你的选择仅应用于这台 iPhone。")
+                    Text(L10n.text("可用模型由企业统一配置。你的选择仅应用于这台 iPhone。", "可用模型由企業統一設定。你的選擇僅套用於這台 iPhone。", "Available models are managed by your organization."))
                 }
                 if let model = app.model, !model.efforts.isEmpty {
-                    Picker("推理强度", selection: Binding(get: { app.enterprise.effort ?? "" },
+                    Picker(L10n.text("推理强度", "推理強度", "Reasoning effort"), selection: Binding(get: { app.enterprise.effort ?? "" },
                                                          set: { app.setEffort($0.isEmpty ? nil : $0) })) {
-                        Text("默认").tag("")
+                        Text(L10n.text("默认", "預設", "Default")).tag("")
                         ForEach(model.efforts, id: \.self) { Text($0).tag($0) }
                     }
                 }
             } else {
                 Section {
-                    NavigationLink(value: Panel.account) { Label("登录后获取企业模型", systemImage: "building.2") }
+                    NavigationLink(value: Panel.account) { Label(L10n.text("登录后获取企业模型", "登入後取得企業模型", "Sign in for enterprise models"), systemImage: "building.2") }
+                }
+                if !app.personalProfiles.isEmpty {
+                    Section(L10n.text("已保存的个人配置", "已儲存的個人設定", "Saved personal profiles")) {
+                        ForEach(app.personalProfiles) { profile in
+                            let active = app.personal?.base == profile.base && app.personal?.name == profile.model
+                            Button {
+                                app.selectPersonalProfile(profile.id)
+                                base = profile.base.absoluteString
+                                name = profile.model
+                                apiKey = profile.key
+                                vision = profile.vision
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(profile.name).foregroundStyle(Brand.ink).font(.body.weight(.medium))
+                                        Text("\(profile.model) · \(profile.base.host() ?? "")").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    if active { Image(systemName: "checkmark.circle.fill") }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button(L10n.text("删除", "刪除", "Delete"), role: .destructive) {
+                                    app.deletePersonalProfile(profile.id)
+                                }
+                            }
+                        }
+                    }
                 }
                 Section {
+                    Menu {
+                        ForEach(ProviderPreset.catalog) { preset in
+                            Button(preset.name) {
+                                presetID = preset.id
+                                if !preset.baseURL.isEmpty { base = preset.baseURL }
+                                if !preset.defaultModel.isEmpty { name = preset.defaultModel }
+                                vision = preset.visionDefault
+                            }
+                        }
+                    } label: {
+                        LabeledContent {
+                            Text(L10n.text("快速填入", "快速填入", "Fill preset")).foregroundStyle(.secondary)
+                        } label: {
+                            Label(L10n.text("服务商目录", "服務商目錄", "Provider catalog"), systemImage: "square.grid.2x2")
+                        }
+                    }
                     TextField("服务地址，包含 /v1", text: $base).keyboardType(.URL)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("personal.base")
                     TextField("模型 ID", text: $name).textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -272,6 +463,11 @@ private struct ModelsPanel: View {
                     if app.personal != nil {
                         Button("移除个人模型", role: .destructive) { remove = true }
                     }
+                }
+            }
+            Section {
+                NavigationLink(value: Panel.usage) {
+                    Label(L10n.text("查看 Token 用量", "查看 Token 用量", "View Token Usage"), systemImage: "chart.bar")
                 }
             }
         }

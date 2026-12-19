@@ -2,7 +2,7 @@
 <Scheme LastUpgradeVersion="2700" version="1.7">
   <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
     <BuildActionEntries>
-      <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="iYoung.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildActionEntry>
+      <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="WanDot.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildActionEntry>
     </BuildActionEntries>
   </BuildAction>
   <TestAction buildConfiguration="Debug" shouldUseLaunchSchemeArgsEnv="YES">
@@ -11,9 +11,9 @@
     </Testables>
   </TestAction>
   <LaunchAction buildConfiguration="Debug" useCustomWorkingDirectory="NO" allowLocationSimulation="YES">
-    <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="iYoung.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildableProductRunnable>
+    <BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="WanDot.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildableProductRunnable>
   </LaunchAction>
-  <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="iYoung.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildableProductRunnable></ProfileAction>
+  <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="WanDot.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildableProductRunnable></ProfileAction>
   <AnalyzeAction buildConfiguration="Debug" />
   <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES" />
 </Scheme>

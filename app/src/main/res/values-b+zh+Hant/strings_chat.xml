@@ -43,7 +43,7 @@
     <string name="chat_paused">已暫停</string>
     <string name="chat_queued">排隊中</string>
     <string name="chat_placeholder_busy">補充或改要求…</string>
-    <string name="chat_placeholder_answer">回答 iYoung 的問題</string>
+    <string name="chat_placeholder_answer">回答豌豆的問題</string>
     <string name="chat_placeholder_more">繼續說點什麼…</string>
     <string name="chat_cannot_start">還不能開始任務</string>
     <string name="chat_missing">還缺：%1$s</string>
@@ -164,12 +164,12 @@
     <string name="attach_album">相簿</string>
     <string name="attach_files">檔案</string>
     <string name="attach_recent">最近的照片</string>
-    <string name="attach_recent_partial">你允許 iYoung 存取的照片</string>
+    <string name="attach_recent_partial">你允許豌豆存取的照片</string>
     <string name="attach_all">全部照片</string>
     <string name="attach_more">更多</string>
     <string name="attach_change">更改範圍</string>
     <string name="attach_no_photos">還沒有照片</string>
-    <string name="attach_need_access">在這裡直接選照片，需要允許 iYoung 存取照片</string>
+    <string name="attach_need_access">在這裡直接選照片，需要允許豌豆存取照片</string>
     <string name="attach_grant">允許存取照片</string>
     <string name="attach_grant_hint">不允許也可以點上面的「相簿」，用系統的照片選擇器</string>
     <string name="attach_full">一次最多 %1$d 個附件</string>
@@ -190,10 +190,10 @@
     <string name="attach_file_and_more">%1$s 等 %2$d 個檔案</string>
     <string name="screen_tag">你此刻的螢幕</string>
     <string name="screen_blocked">沒截到：這個頁面不允許截圖</string>
-    <string name="screen_camera">截目前螢幕發給 iYoung</string>
+    <string name="screen_camera">截目前螢幕發給豌豆</string>
     <string name="screen_remove">不要這張截圖</string>
-    <string name="screen_send">把此刻的螢幕發給 iYoung</string>
-    <string name="pip_screen">iYoung 的虛擬螢幕</string>
+    <string name="screen_send">把此刻的螢幕發給豌豆</string>
+    <string name="pip_screen">豌豆的虛擬螢幕</string>
     <string name="collapse">收起</string>
     <string name="no_app_for_link">沒有能開啟這個連結的 App</string>
     <string name="source_none">沒有儲存這次答覆的來源</string>
@@ -221,7 +221,7 @@
     <string name="chat_retry_failed">%1$s：複製失敗</string>
     <string name="chat_select_hint">長按文字就能選取</string>
     <string name="chat_quote_remove">移除引用</string>
-    <string name="chat_quoting_mika">引用 iYoung:%1$s</string>
+    <string name="chat_quoting_mika">引用豌豆：%1$s</string>
     <string name="chat_quoting_you">引用你的話：%1$s</string>
     <string name="chat_edit_message">編輯訊息</string>
     <string name="chat_withdraw_message">收回訊息</string>
@@ -273,7 +273,7 @@
     <string name="chat_audio_stop">停止</string>
     <string name="plus_clipboard">剪貼簿</string>
     <string name="plus_sub_teach">做一遍，讓它學會</string>
-    <string name="plus_skills_empty">還沒有個人技能。iYoung 從做成的任務裡學會的技能會出現在這裡。</string>
+    <string name="plus_skills_empty">還沒有個人技能。豌豆從做成的任務裡學會的技能會出現在這裡。</string>
     <string name="plus_clipboard_empty">剪貼簿裡沒有可貼上的文字</string>
     <string name="plus_skill_directive">用「%1$s」技能：</string>
     <string name="drawer_calls">AI 電話</string>
@@ -304,7 +304,7 @@
     <string name="recommendations_edit_list">編輯</string>
     <string name="drawer_nav_drag_hint">長按拖動排序</string>
     <string name="drawer_update">更新</string>
-    <string name="plus_no_attach">這台手機不能傳送圖片和檔案（iYoung 處理檔案的執行環境只支援 64 位元 ARM 手機）。</string>
+    <string name="plus_no_attach">這台手機不能傳送圖片和檔案（豌豆處理檔案的執行環境只支援 64 位元 ARM 手機）。</string>
     <string name="chat_source_mcp">電腦交來</string>
     <string name="chat_source_via">經 %1$s</string>
     <string name="chat_source_channel">渠道發來</string>

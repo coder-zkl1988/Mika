@@ -75,8 +75,8 @@
     <string name="tool_tap">نقر</string>
     <string name="tool_type">كتابة نص</string>
     <string name="tool_clear">مسح الحقل</string>
-    <string name="tool_mika_status">عرض حالة iYoung</string>
-    <string name="tool_mika_open_screen">فتح صفحة iYoung</string>
+    <string name="tool_mika_status">عرض حالة WanDot</string>
+    <string name="tool_mika_open_screen">فتح صفحة WanDot</string>
     <string name="tool_mika_open_file">فتح ملف</string>
     <string name="tool_mika_notify">إرسال إشعار</string>
     <string name="tool_mika_copy">نسخ النص</string>

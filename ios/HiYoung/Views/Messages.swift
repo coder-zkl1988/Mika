@@ -15,7 +15,7 @@ struct FileRow: View {
                     .background(Brand.fill, in: RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(file.name).font(.subheadline.weight(.medium)).lineLimit(1).truncationMode(.middle)
-                    Text("\(file.sizeLabel) · \(local ? "可离线查看" : "下载原件")")
+                    Text("\(file.sizeLabel) · \(local ? L10n.text("可离线查看", "可離線查看", "Offline ready") : L10n.text("下载原件", "下載原件", "Download"))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -32,12 +32,22 @@ struct FileRow: View {
 }
 
 private struct AssistantHeader: View {
+    @Environment(AppStore.self) private var app
+    @Environment(\.appLanguage) private var appLanguage
     var responding = false
+
+    private var assistantName: String {
+        let custom = app.workspace.persona.nickname.trimmed
+        if !custom.isEmpty {
+            return PersonaPromptBuilder.nickname(custom, fallback: AppName.displayName(for: appLanguage))
+        }
+        return AppName.displayName(for: appLanguage)
+    }
 
     var body: some View {
         HStack(spacing: 6) {
             WandouAvatar(responding: responding)
-            Text("豌豆").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            Text(verbatim: assistantName).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                 .accessibilityIdentifier("message.assistant.name")
         }
     }
@@ -45,24 +55,36 @@ private struct AssistantHeader: View {
 
 struct Transcript: View {
     @Environment(AppStore.self) private var app
+    @Environment(\.appLanguage) private var appLanguage
     let item: Conversation
     let hideKeyboard: () -> Void
     @State private var follow = true
+    @State private var editingLine: ChatLine?
+    @State private var editedText = ""
 
     var body: some View {
+        let _ = appLanguage
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 20) {
                     ForEach(Array(item.lines.enumerated()), id: \.element.id) { index, line in
                         let next = index + 1 < item.lines.count ? item.lines[index + 1].body : nil
-                        MessageBubble(bodyContent: line.body, thread: item.id, lineID: line.id,
-                                      next: next?.role == .user ? next?.text : nil)
+                        let isLast = index == item.lines.count - 1
+                        MessageBubble(
+                            bodyContent: line.body, thread: item.id, lineID: line.id,
+                            next: next?.role == .user ? next?.text : nil,
+                            isLastAssistant: isLast && line.body.role == .assistant && app.generatingID == nil,
+                            onEditUserMessage: {
+                                editingLine = line
+                                editedText = line.body.text
+                            }
+                        )
                     }
                     if app.generatingID == item.id {
                         VStack(alignment: .leading, spacing: 9) {
                             AssistantHeader(responding: true)
                             if app.streaming.isEmpty {
-                                Text("正在思考…").font(.subheadline).foregroundStyle(.secondary)
+                                Text(L10n.text("正在思考…", "正在思考…", "Thinking…")).font(.subheadline).foregroundStyle(.secondary)
                             } else {
                                 let partial = MobileSurface.read(app.streaming, streaming: true)
                                 if !partial.prose.isEmpty {
@@ -75,7 +97,7 @@ struct Transcript: View {
                     } else if item.lines.last?.body.role == .user {
                         VStack(alignment: .leading, spacing: 8) {
                             if let reason = app.lastReplyError { Text(reason).font(.footnote).foregroundStyle(.secondary) }
-                            Button { app.retry() } label: { Label("重新生成", systemImage: "arrow.clockwise") }
+                            Button { app.retry() } label: { Label(L10n.text("重新生成", "重新產生", "Regenerate"), systemImage: "arrow.clockwise") }
                                 .font(.subheadline.weight(.medium)).buttonStyle(.bordered)
                                 .disabled(app.generatingID != nil)
                         }
@@ -92,7 +114,7 @@ struct Transcript: View {
             })
             .overlay(alignment: .bottomTrailing) {
                 if !follow {
-                    SymbolButton(symbol: "arrow.down", label: "回到底部", pointSize: 16) {
+                    SymbolButton(symbol: "arrow.down", label: L10n.text("回到底部", "回到底部", "Scroll to bottom"), pointSize: 16) {
                         follow = true
                         withAnimation { proxy.scrollTo("end") }
                     }
@@ -107,15 +129,39 @@ struct Transcript: View {
             .onChange(of: app.streaming) { if follow { proxy.scrollTo("end", anchor: .bottom) } }
             .onChange(of: app.generatingID) { if follow { proxy.scrollTo("end", anchor: .bottom) } }
         }
+        .sheet(item: $editingLine) { line in
+            NavigationStack {
+                Form {
+                    Section {
+                        TextEditor(text: $editedText).frame(minHeight: 140)
+                    } footer: {
+                        Text(L10n.text("重新发送后，该消息之后的回复将重新生成。", "重新傳送後，該訊息之後的回覆將重新產生。", "Resending will regenerate responses after this message."))
+                    }
+                }
+                .navigationTitle(L10n.text("编辑并重发", "編輯並重發", "Edit & Resend"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(L10n.text("取消", "取消", "Cancel")) { editingLine = nil } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L10n.text("重新发送", "重新傳送", "Resend")) {
+                            app.editAndResend(threadID: item.id, lineID: line.id, newText: editedText)
+                            editingLine = nil
+                        }
+                        .disabled(editedText.trimmed.isEmpty)
+                    }
+                }
+            }
+        }
     }
 }
 
 private struct MessageBubble: View {
     let bodyContent: VisibleMessage
     let thread: String
-
     let lineID: String
     let next: String?
+    var isLastAssistant: Bool = false
+    var onEditUserMessage: () -> Void = {}
     @Environment(AppStore.self) private var app
 
     private func assistantText(_ text: String) -> AttributedString {
@@ -133,7 +179,7 @@ private struct MessageBubble: View {
                     .background(Brand.paper).overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.hair))
             }
             if !isUser && surface.delivery == nil && !bodyContent.files.isEmpty {
-                MobileCardView(card: MobileCard(id: "files", component: "Delivery", title: "文件", summary: ""),
+                MobileCardView(card: MobileCard(id: "files", component: "Delivery", title: L10n.text("文件", "檔案", "Files"), summary: ""),
                                files: bodyContent.files, thread: thread)
             }
             if !bodyContent.text.isEmpty {
@@ -142,6 +188,24 @@ private struct MessageBubble: View {
                         .padding(.horizontal, 15).padding(.vertical, 11)
                         .background(Brand.fill, in: RoundedRectangle(cornerRadius: 20))
                         .padding(.leading, 40)
+                        .contextMenu {
+                            Button(L10n.text("复制", "複製", "Copy"), systemImage: "doc.on.doc") {
+                                UIPasteboard.general.string = bodyContent.text
+                            }
+                            if app.generatingID == nil {
+                                Button(L10n.text("编辑并重发", "編輯並重發", "Edit & resend"), systemImage: "pencil") {
+                                    onEditUserMessage()
+                                }
+                            }
+                            Button(L10n.text("引用回复", "引用回覆", "Quote"), systemImage: "quote.bubble") {
+                                app.quotedText = bodyContent.text
+                            }
+                            Button(L10n.text("存为常用任务", "存為常用任務", "Save as task"), systemImage: "star") {
+                                let existing = (app.session == nil ? app.guest.tasks : app.enterprise.tasks) ?? []
+                                let title = String(bodyContent.text.trimmed.prefix(24))
+                                app.saveTasks(existing + [SavedTask(title: title, text: bodyContent.text)])
+                            }
+                        }
                 } else {
                     if !surface.prose.isEmpty {
                         Text(assistantText(surface.prose)).lineSpacing(5).textSelection(.enabled).tint(.accentColor)
@@ -155,10 +219,18 @@ private struct MessageBubble: View {
                     HStack(spacing: 14) {
                         Button { UIPasteboard.general.string = surface.plain } label: {
                             Image(systemName: "doc.on.doc").frame(minWidth: 30, minHeight: 32)
-                        }.accessibilityLabel("复制回复")
+                        }.accessibilityLabel(L10n.text("复制回复", "複製回覆", "Copy reply"))
                         ShareLink(item: surface.plain) {
                             Image(systemName: "square.and.arrow.up").frame(minWidth: 30, minHeight: 32)
-                        }.accessibilityLabel("分享回复")
+                        }.accessibilityLabel(L10n.text("分享回复", "分享回覆", "Share reply"))
+                        Button { app.quotedText = surface.plain } label: {
+                            Image(systemName: "quote.bubble").frame(minWidth: 30, minHeight: 32)
+                        }.accessibilityLabel(L10n.text("引用回复", "引用回覆", "Quote reply"))
+                        if isLastAssistant {
+                            Button { app.regenerateLastReply(threadID: thread) } label: {
+                                Image(systemName: "arrow.clockwise").frame(minWidth: 30, minHeight: 32)
+                            }.accessibilityLabel(L10n.text("重新生成", "重新產生", "Regenerate"))
+                        }
                     }.font(.subheadline).foregroundStyle(.secondary)
                 }
             }
@@ -170,10 +242,14 @@ private struct MessageBubble: View {
 struct Composer: View {
     @Environment(AppStore.self) private var app
     @Environment(Dictation.self) private var voice
+    @Environment(\.appLanguage) private var appLanguage
     let focus: FocusState<Bool>.Binding
 
     var body: some View {
+        let _ = appLanguage
         @Bindable var app = app
+        let mcpToolCount = app.boundMCPTools().count
+        let projectName = app.projectName(for: app.current?.projectID ?? app.activeProjectID)
         VStack(alignment: .leading, spacing: 7) {
             if let model = app.model {
                 HStack(spacing: 8) {
@@ -215,27 +291,59 @@ struct Composer: View {
                         .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 6)
                 }
             }
+            if projectName != nil || mcpToolCount > 0 {
+                HStack(spacing: 8) {
+                    if let projectName {
+                        Button { app.present(.projects) } label: {
+                            Label(projectName, systemImage: "folder")
+                                .font(.caption2).padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(Brand.fill, in: Capsule())
+                        }.buttonStyle(.plain)
+                    }
+                    if mcpToolCount > 0 {
+                        Button { app.present(.mcp) } label: {
+                            Label("MCP · \(mcpToolCount)", systemImage: "link")
+                                .font(.caption2).padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(Brand.fill, in: Capsule())
+                        }.buttonStyle(.plain)
+                    }
+                }
+                .foregroundStyle(.secondary).padding(.horizontal, 6)
+            }
             VStack(spacing: 8) {
+                if let quoted = app.quotedText, !quoted.trimmed.isEmpty {
+                    HStack(spacing: 8) {
+                        Rectangle().fill(Brand.ink.opacity(0.4)).frame(width: 3)
+                        Text(quoted.trimmed).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        Spacer()
+                        Button { app.quotedText = nil } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        }
+                        .accessibilityLabel(L10n.text("取消引用", "取消引用", "Clear quote"))
+                    }
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Brand.fill, in: RoundedRectangle(cornerRadius: 10))
+                }
                 if !app.draft.files.isEmpty || app.importing {
                     attachmentStrip
                 }
-                TextField(voice.listening ? "正在听…" : "打字，或点按说话", text: $app.draft.text, axis: .vertical)
+                TextField(voice.listening ? L10n.text("正在听…", "正在聽…", "Listening…") : L10n.text("打字，或点按说话", "打字，或點按說話", "Message or tap mic to speak"), text: $app.draft.text, axis: .vertical)
                     .font(.body).lineLimit(1...5).focused(focus)
                     .padding(.horizontal, 14).padding(.top, 8).accessibilityIdentifier("composer")
                 HStack(spacing: 0) {
                     Menu {
-                        Button("从文件添加", systemImage: "folder") { app.showImporter = true }
-                        Button("从相册选择", systemImage: "photo") { app.showPhotos = true }
-                        Button("常用任务", systemImage: "star") { app.present(.saved) }
+                        Button(L10n.text("从文件添加", "從檔案新增", "Add from Files"), systemImage: "folder") { app.showImporter = true }
+                        Button(L10n.text("从相册选择", "從相簿選擇", "Choose from Photos"), systemImage: "photo") { app.showPhotos = true }
+                        Button(L10n.text("常用任务", "常用任務", "Saved tasks"), systemImage: "star") { app.present(.saved) }
                     } label: {
                         Image(systemName: "plus").font(.system(size: 20, weight: .regular))
                             .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    .accessibilityLabel("添加附件").disabled(app.importing)
+                    .accessibilityLabel(L10n.text("添加附件", "新增附件", "Add attachment")).disabled(app.importing)
                     Spacer()
-                    if voice.listening { Text("点按结束").font(.caption).foregroundStyle(.secondary) }
+                    if voice.listening { Text(L10n.text("点按结束", "點按結束", "Tap to stop")).font(.caption).foregroundStyle(.secondary) }
                     SymbolButton(symbol: voice.listening ? "stop.circle.fill" : "mic",
-                                 label: voice.listening ? "结束语音" : "语音输入",
+                                 label: voice.listening ? L10n.text("结束语音", "結束語音", "Stop dictation") : L10n.text("语音输入", "語音輸入", "Voice input"),
                                  pointSize: 20) { voice.toggle(app: app) }
                     let busy = app.generatingID != nil
                     let ready = app.canSend && !app.importing
@@ -250,7 +358,7 @@ struct Composer: View {
                             .frame(width: 44, height: 44).contentShape(Circle())
                     }
                     .buttonStyle(.plain).disabled(!busy && !ready)
-                    .accessibilityLabel(busy ? "停止生成" : "发送").accessibilityIdentifier("send")
+                    .accessibilityLabel(busy ? L10n.text("停止生成", "停止產生", "Stop") : L10n.text("发送", "傳送", "Send")).accessibilityIdentifier("send")
                 }
             }
             .padding(8).background(Brand.paper, in: RoundedRectangle(cornerRadius: 25))

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wechat_notif_title">WeChat متصل</string>
-    <string name="wechat_notif_body">يمكن للرسائل الخاصة بدء مهام iYoung</string>
+    <string name="wechat_notif_body">يمكن للرسائل الخاصة بدء مهام WanDot</string>
     <string name="wechat_turn_off">إيقاف</string>
     <string name="wechat_title">WeChat</string>
     <string name="wechat_status_disconnected">غير متصل</string>
@@ -12,11 +12,11 @@
     <string name="wechat_status_rebind">يلزم إعادة الربط</string>
     <string name="wechat_status_waiting">في انتظار المسح</string>
     <string name="wechat_status_preparing">جارٍ التحضير</string>
-    <string name="wechat_state_disconnected_detail">اربط الحساب لإسناد مهام إلى iYoung مباشرة من WeChat</string>
+    <string name="wechat_state_disconnected_detail">اربط الحساب لإسناد مهام إلى WanDot مباشرة من WeChat</string>
     <string name="wechat_state_connecting_detail">جارٍ الاتصال بـ WeChat…</string>
-    <string name="wechat_state_connected_detail">يمكن الآن للدردشات الخاصة في WeChat إسناد مهام إلى iYoung</string>
+    <string name="wechat_state_connected_detail">يمكن الآن للدردشات الخاصة في WeChat إسناد مهام إلى WanDot</string>
     <string name="wechat_state_paused_detail">تم إيقاف استلام رسائل WeChat الجديدة مؤقتًا</string>
-    <string name="wechat_state_failed_detail">تعذر استلام الرسائل الجديدة الآن؛ ستعيد iYoung المحاولة تلقائيًا</string>
+    <string name="wechat_state_failed_detail">تعذر استلام الرسائل الجديدة الآن؛ ستعيد WanDot المحاولة تلقائيًا</string>
     <string name="wechat_state_rebind_detail">لم يعد تسجيل الدخول هذا صالحًا. امسح رمز QR جديدًا لإعادة الاتصال</string>
     <string name="wechat_state_waiting_detail">أكّد التفويض في WeChat</string>
     <string name="wechat_state_preparing_detail">جارٍ طلب رمز QR…</string>
@@ -36,15 +36,15 @@
     <string name="wechat_rebind">إعادة الربط</string>
     <string name="wechat_unbind">إلغاء الربط</string>
     <string name="wechat_unbind_title">هل تريد إلغاء ربط WeChat؟</string>
-    <string name="wechat_unbind_body">ستتوقف iYoung عن استلام رسائل WeChat الجديدة، وتحذف معلومات الربط المحفوظة على هذا الهاتف.</string>
+    <string name="wechat_unbind_body">ستتوقف WanDot عن استلام رسائل WeChat الجديدة، وتحذف معلومات الربط المحفوظة على هذا الهاتف.</string>
     <string name="wechat_capabilities">الإصدار الأول</string>
     <string name="wechat_capability_text">نصوص وصور خاصة ومهام فعلية</string>
-    <string name="wechat_capability_replies">أسئلة iYoung والنتائج والإشعارات</string>
+    <string name="wechat_capability_replies">أسئلة WanDot والنتائج والإشعارات</string>
     <string name="wechat_capability_phone">تأكيدات الدفع وتولي التحكم في الهاتف</string>
     <string name="wechat_capability_later">الصوت والملفات والمجموعات والحسابات المتعددة</string>
     <string name="wechat_supported">مدعوم</string>
     <string name="wechat_phone_only">الهاتف</string>
     <string name="wechat_later">لاحقًا</string>
-    <string name="wechat_footer">لا تستخدم iYoung خادم ترحيل، لكنها تحتاج إلى اتصال بالإنترنت. تمر الرسائل عبر WeChat؛ وتستخدم النماذج السحابية إعدادات الشبكة الحالية. تُشفَّر بيانات اعتماد البوت باستخدام Android Keystore وتُحفظ على هذا الهاتف فقط.</string>
-    <string name="wechat_image_receive_failed">تعذر على iYoung استقبال الصور، لذا لم تُمرر هذه الرسالة إلى مهمة. تحقق من الاتصال وأعد إرسال 8 صور كحد أقصى، بحجم لا يتجاوز 10 MiB لكل صورة.</string>
+    <string name="wechat_footer">لا تستخدم WanDot خادم ترحيل، لكنها تحتاج إلى اتصال بالإنترنت. تمر الرسائل عبر WeChat؛ وتستخدم النماذج السحابية إعدادات الشبكة الحالية. تُشفَّر بيانات اعتماد البوت باستخدام Android Keystore وتُحفظ على هذا الهاتف فقط.</string>
+    <string name="wechat_image_receive_failed">تعذر على WanDot استقبال الصور، لذا لم تُمرر هذه الرسالة إلى مهمة. تحقق من الاتصال وأعد إرسال 8 صور كحد أقصى، بحجم لا يتجاوز 10 MiB لكل صورة.</string>
 </resources>

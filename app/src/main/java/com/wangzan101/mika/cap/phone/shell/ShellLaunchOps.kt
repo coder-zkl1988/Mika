@@ -361,7 +361,7 @@ internal fun ShellService.launchSystemAction(displayId: Int, intent: Intent, asI
         asIYoung.send(context, 0, null, null, null, null, options.toBundle())
         START_OK
     } catch (t: Throwable) {
-        IYoungLog.w(TAG, "sending ${intent.action} as iYoung failed", t)
+        IYoungLog.w(TAG, "sending ${intent.action} as WanDot failed", t)
         START_ERROR
     }
 }

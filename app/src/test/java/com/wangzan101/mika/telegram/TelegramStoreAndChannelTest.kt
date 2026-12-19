@@ -44,8 +44,8 @@ class TelegramStoreAndChannelTest {
     private val testAccount = TelegramAccount(
         botToken = "123456:ABCdefGHIjklMNOpqrsTUVwxyz",
         botId = 123456L,
-        botUsername = "iyoung_test_bot",
-        botName = "iYoung",
+        botUsername = "wandot_test_bot",
+        botName = "WanDot",
         ownerUserId = 777L,
         ownerChatId = 777L,
         ownerUsername = "owner",
@@ -177,8 +177,8 @@ class TelegramStoreAndChannelTest {
 
         // 同一对话里两件任务先后登记,各有一条占位
         server.enqueue(sent(101)); server.enqueue(sent(102))
-        channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "iYoung is thinking…"))
-        channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "iYoung is thinking…"))
+        channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-1"), peer.threadId, "WanDot is thinking…"))
+        channel.send(peer, Delivery.Notice(RunDeliveryIds.accepted("run-2"), peer.threadId, "WanDot is thinking…"))
         server.takeRequest(); server.takeRequest()
 
         // 第一件的结果:新发一条,再删第一件自己的占位(101),不是后登记的 102
@@ -413,8 +413,8 @@ class TelegramStoreAndChannelTest {
         """{
             "ok": true,
             "result": [
-                {"update_id": $first, "message": {"message_id": 1, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@iYoung_Test_Bot check battery"}},
-                {"update_id": ${first + 1}, "message": {"message_id": 2, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@iyoung_test_bot hi"}},
+                {"update_id": $first, "message": {"message_id": 1, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@WanDot_Test_Bot check battery"}},
+                {"update_id": ${first + 1}, "message": {"message_id": 2, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@wandot_test_bot hi"}},
                 {"update_id": ${first + 2}, "message": {"message_id": 3, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "random chat"}},
                 {"update_id": ${first + 3}, "message": {"message_id": 4, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "and this?", "reply_to_message": {"message_id": 9, "from": {"id": 123456, "is_bot": true}, "chat": {"id": -100, "type": "supergroup"}, "text": "earlier answer"}}}
             ]
@@ -543,8 +543,8 @@ class TelegramStoreAndChannelTest {
                 """{
                     "ok": true,
                     "result": [
-                        {"update_id": 60, "message": {"message_id": 1, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@iyoung_test_bot"}},
-                        {"update_id": 61, "message": {"message_id": 2, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@iyoung_test_bot", "reply_to_message": {"message_id": 9, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "look at this"}}}
+                        {"update_id": 60, "message": {"message_id": 1, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@wandot_test_bot"}},
+                        {"update_id": 61, "message": {"message_id": 2, "from": {"id": 777, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "@wandot_test_bot", "reply_to_message": {"message_id": 9, "from": {"id": 999, "is_bot": false}, "chat": {"id": -100, "type": "supergroup"}, "text": "look at this"}}}
                     ]
                 }""",
             ),

@@ -61,8 +61,8 @@ class CancelLeakDeviceTest {
             assertNotNull("round $i did not end", pollUntil(15_000) { DeviceTaskState.busy.value.takeIf { !it } })
         }
         val displays = sh("dumpsys display")
-        assertFalse("iYoung agent display left behind", "mika-agent" in displays)
-        assertFalse("iYoung web display left behind", "mika-web" in displays)
+        assertFalse("WanDot agent display left behind", "mika-agent" in displays)
+        assertFalse("WanDot web display left behind", "mika-web" in displays)
     }
 
     private companion object {

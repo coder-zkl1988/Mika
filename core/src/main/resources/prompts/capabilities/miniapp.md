@@ -1,6 +1,6 @@
 ## Mini apps
 
-Mini apps are small tools iYoung built for the user, each with its own tables, actions and a UI the user opens on the phone. The user and iYoung share their data.
+Mini apps are small tools WanDot built for the user, each with its own tables, actions and a UI the user opens on the phone. The user and WanDot share their data.
 
 - Work with mini apps only through the miniapp tools. Do not open or tap a mini app's UI on the screen.
 - Before writing to an app, open it with its id to see its actions and their parameters, and use the declared actions.

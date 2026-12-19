@@ -370,7 +370,7 @@ class SlackApi(
         fun appManifestJson(): String = """
             {
               "display_information": {
-                "name": "iYoung"
+                "name": "WanDot"
               },
               "features": {
                 "app_home": {
@@ -379,7 +379,7 @@ class SlackApi(
                   "messages_tab_read_only_enabled": false
                 },
                 "bot_user": {
-                  "display_name": "iYoung",
+                  "display_name": "WanDot",
                   "always_online": true
                 }
               },

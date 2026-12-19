@@ -28,15 +28,15 @@ class OneIYoungWordingTest {
         return prompt.removeRange(start, end)
     }
 
-    @Test fun replyPromptsSpeakAsOneiYoung() {
+    @Test fun replyPromptsSpeakAsOneWanDot() {
         for (spoken in listOf(false, true)) {
             val prompt = DeskPrompt.user(spoken)
-            assertTrue(prompt.startsWith(if (spoken) LlmBrain.SPOKEN_STYLE else "You are iYoung"))
+            assertTrue(prompt.startsWith(if (spoken) LlmBrain.SPOKEN_STYLE else "You are WanDot"))
             assertNoInsideWords("回话提示词(spoken=$spoken)", withoutTheDontSayRule(prompt))
         }
     }
 
-    @Test fun phonePromptSpeaksAsiYoung() {
+    @Test fun phonePromptSpeaksAsWanDot() {
         assertNoInsideWords("电话提示词", DeskPrompt.phone("goal: x", "policy"))
     }
 
@@ -45,7 +45,7 @@ class OneIYoungWordingTest {
         for (set in DeskToolSet.entries) assertNoInsideWords("工具说明 $set", DeskTools.specs(set).joinToString("\n"))
     }
 
-    @Test fun earlierTurnsShowOnlyiYoung() {
+    @Test fun earlierTurnsShowOnlyWanDot() {
         val turns = listOf(
             Turn("帮我订明天的日料", "好,我去订。", DeskTurn.STATUS, deskTasks = listOf("c1")),
             Turn("顺便查汇率", "", DeskTurn.STATUS, deskTasks = listOf("c2")),
@@ -56,7 +56,7 @@ class OneIYoungWordingTest {
     }
 
     /** 聊天页历史开头被截掉时折成的摘要(见 `LlmBrain`):同样只说 iYoung。 */
-    @Test fun foldedEarlierTurnsShowOnlyiYoung() {
+    @Test fun foldedEarlierTurnsShowOnlyWanDot() {
         assertNoInsideWords("历史开头被截掉的几轮", LlmBrain.FOLDED_HEADER)
     }
 }

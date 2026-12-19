@@ -13,14 +13,14 @@ class ChannelGroupMentionsTest {
     @Test
     fun `code blocks and indented lines keep their spaces`() {
         assertEquals(pasted, ChannelGroupMentions.extractUserIdMention("<@123> $pasted", "123"))
-        assertEquals(pasted, ChannelGroupMentions.extractTelegramGroupText("@iYoung_Bot $pasted", "iyoung_bot", isReplyToBot = false))
+        assertEquals(pasted, ChannelGroupMentions.extractTelegramGroupText("@WanDot_Bot $pasted", "wandot_bot", isReplyToBot = false))
     }
 
     @Test
     fun `extra spaces inside a plain line still collapse`() {
         // 正文里多打的空格照旧并成一个,标记两侧的空隙收干净,首尾的空白去掉
         assertEquals("check battery", ChannelGroupMentions.extractUserIdMention("<@!123>   check   battery", "123"))
-        assertEquals("check battery", ChannelGroupMentions.extractTelegramGroupText("@iYoung_Bot   check   battery", "iyoung_bot", isReplyToBot = false))
+        assertEquals("check battery", ChannelGroupMentions.extractTelegramGroupText("@WanDot_Bot   check   battery", "wandot_bot", isReplyToBot = false))
         assertEquals("", ChannelGroupMentions.extractUserIdMention("<@123>   ", "123"))
         // 代码块结束之后的正文照旧
         assertEquals("```\n  a  b\n```\ncheck battery", ChannelGroupMentions.extractUserIdMention("<@123> ```\n  a  b\n```\ncheck   battery", "123"))
@@ -30,9 +30,9 @@ class ChannelGroupMentionsTest {
     fun `no mention means no message`() {
         assertNull(ChannelGroupMentions.extractUserIdMention("hello <@124>", "123"))
         assertNull(ChannelGroupMentions.extractUserIdMention("hello", null))
-        assertNull(ChannelGroupMentions.extractTelegramGroupText("hello @iyoung_bot2", "iyoung_bot", isReplyToBot = false))
+        assertNull(ChannelGroupMentions.extractTelegramGroupText("hello @wandot_bot2", "wandot_bot", isReplyToBot = false))
         // 回复机器人的消息不要 @
-        assertEquals("hi there", ChannelGroupMentions.extractTelegramGroupText("hi there", "iyoung_bot", isReplyToBot = true))
+        assertEquals("hi there", ChannelGroupMentions.extractTelegramGroupText("hi there", "wandot_bot", isReplyToBot = true))
     }
 
     @Test
@@ -41,7 +41,7 @@ class ChannelGroupMentionsTest {
         val bare = ChannelGroupMentions.extractUserIdMention("<@123>  ", "123")!!
         assertTrue(ChannelGroupMentions.isBareMention(bare, hasAttachments = false, quotesMessage = false))
         assertTrue(ChannelGroupMentions.isBareMention(
-            ChannelGroupMentions.extractTelegramGroupText("@iyoung_bot", "iyoung_bot", isReplyToBot = false)!!,
+            ChannelGroupMentions.extractTelegramGroupText("@wandot_bot", "wandot_bot", isReplyToBot = false)!!,
             hasAttachments = false, quotesMessage = false))
         assertFalse(ChannelGroupMentions.isBareMention("check battery", hasAttachments = false, quotesMessage = false))
         assertFalse(ChannelGroupMentions.isBareMention(bare, hasAttachments = true, quotesMessage = false))

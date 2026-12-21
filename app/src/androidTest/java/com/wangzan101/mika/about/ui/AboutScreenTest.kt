@@ -50,7 +50,7 @@ class AboutScreenTest {
         var licenses = 0
     }
 
-    private val sampleDiagnostics = "新氧豌豆诊断信息 / 新氧豌豆 diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
+    private val sampleDiagnostics = "新氧豌豆 诊断信息 / WanDot diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
 
     private val releases = "https://example.org/distribution/releases"
     private fun about(update: UpdateState = UpdateState(), releasePage: String? = releases): Calls {

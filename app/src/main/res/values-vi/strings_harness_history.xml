@@ -14,4 +14,7 @@
     <string name="harness_download_help">Chạm vào tệp để mở ngoại tuyến sau khi tải. Dùng nút tải để lưu một bản riêng.</string>
     <string name="harness_offline">Đang hiển thị các cuộc trò chuyện đã lưu. Sẽ đồng bộ lại khi có kết nối.</string>
     <string name="harness_deleting">Cuộc trò chuyện và tệp gốc trên đám mây sẽ bị xóa khi đồng bộ xong.</string>
+    <string name="harness_workspace_disabled">Máy chủ này chưa hỗ trợ đồng bộ không gian làm việc. Các thay đổi chỉ được lưu trên thiết bị này.</string>
+    <string name="harness_workspace_error">Không thể đồng bộ không gian làm việc. Các thay đổi vẫn được lưu trên thiết bị này. Hãy làm mới để thử lại.</string>
+    <string name="harness_workspace_scope">Nếu máy chủ hỗ trợ, cùng một tài khoản doanh nghiệp sẽ đồng bộ tính cách, ký ức, dự án, tác vụ đã lưu, kỹ năng dạng văn bản và trạng thái ghim, lưu trữ, gán dự án cho cuộc trò chuyện trên đám mây giữa iOS và Android. Khóa và kế hoạch đã lên lịch chỉ được lưu trên thiết bị này.</string>
 </resources>

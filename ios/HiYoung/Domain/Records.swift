@@ -9,32 +9,33 @@ enum HiError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .invalidServer: "请输入有效的 HTTPS 服务地址。"
-        case .invalidResponse: "服务返回的数据与\(AppName.localized)不兼容。"
-        case .serviceDisabled: "此服务尚未开启企业登录。"
-        case .refused: "未取得授权，请确认账号权限。"
-        case .expired: "登录已过期，请重新登录。"
-        case .network: "暂时无法连接服务，请检查网络后重试。"
-        case .missingModel: "请先登录企业账号或配置个人模型。"
-        case .unsupported: "当前模型不支持这类附件，请换用支持的模型。"
-        case .fileTooLarge: "单个附件不能超过 200 MB。"
-        case .corruptFile: "附件校验未通过，请重新下载。"
-        case .missingFile: "附件原件尚未下载。请联网下载后重试。"
-        case .limit: "会话或附件超出同步限制。请新建对话后重试。"
-        case .interrupted: "连接提前结束，请重试。"
-        case .keychain: "无法访问系统钥匙串，请解锁设备后重试。"
-        case .noReply: "模型没有返回文字，请检查模型设置。"
-        case .server(let status): "服务暂时无法完成请求（HTTP \(status)）。"
+        case .invalidServer: L10n.text("请输入有效的 HTTPS 服务地址。", "請輸入有效的 HTTPS 服務位址。", "Enter a valid HTTPS server address.")
+        case .invalidResponse: L10n.text("服务返回的数据与\(AppName.localized)不兼容。", "服務傳回的資料與\(AppName.localized)不相容。", "The server returned data that \(AppName.localized) cannot read.")
+        case .serviceDisabled: L10n.text("此服务尚未开启企业登录。", "此服務尚未開啟企業登入。", "This server has not enabled enterprise sign-in.")
+        case .refused: L10n.text("未取得授权，请确认账号权限。", "未取得授權，請確認帳號權限。", "Authorization was not granted. Check your account permissions.")
+        case .expired: L10n.text("登录已过期，请重新登录。", "登入已過期，請重新登入。", "Your session has expired. Please sign in again.")
+        case .network: L10n.text("暂时无法连接服务，请检查网络后重试。", "暫時無法連線服務，請檢查網路後重試。", "Cannot reach the server right now. Check your connection and try again.")
+        case .missingModel: L10n.text("请先登录企业账号或配置个人模型。", "請先登入企業帳號或設定個人模型。", "Sign in with an enterprise account or configure a personal model first.")
+        case .unsupported: L10n.text("当前模型不支持这类附件，请换用支持的模型。", "目前模型不支援這類附件，請改用支援的模型。", "The current model does not support this kind of attachment. Switch to a model that does.")
+        case .fileTooLarge: L10n.text("单个附件不能超过 200 MB。", "單個附件不能超過 200 MB。", "Each attachment must be 200 MB or smaller.")
+        case .corruptFile: L10n.text("附件校验未通过，请重新下载。", "附件校驗未通過，請重新下載。", "The attachment failed verification. Download it again.")
+        case .missingFile: L10n.text("附件原件尚未下载。请联网下载后重试。", "附件原件尚未下載。請連網下載後重試。", "The original attachment has not been downloaded. Go online, download it, and try again.")
+        case .limit: L10n.text("会话或附件超出同步限制。请新建对话后重试。", "會話或附件超出同步限制。請新建對話後重試。", "The chat or its attachments exceed sync limits. Start a new chat and try again.")
+        case .interrupted: L10n.text("连接提前结束，请重试。", "連線提前結束，請重試。", "The connection ended early. Please try again.")
+        case .keychain: L10n.text("无法访问系统钥匙串，请解锁设备后重试。", "無法存取系統鑰匙圈，請解鎖裝置後重試。", "Cannot access the keychain. Unlock the device and try again.")
+        case .noReply: L10n.text("模型没有返回文字，请检查模型设置。", "模型沒有傳回文字，請檢查模型設定。", "The model returned no text. Check the model settings.")
+        case .server(let status): L10n.text("服务暂时无法完成请求（HTTP \(status)）。", "服務暫時無法完成請求（HTTP \(status)）。", "The server could not complete the request (HTTP \(status)).")
         case .detail(let message): message
         }
     }
 
     static func message(_ error: Error) -> String {
         if let error = error as? HiError { return error.localizedDescription }
+        if let failure = error as? MCPHTTPHeader.Failure { return failure.message }
         if error is URLError { return HiError.network.localizedDescription }
         if error is DecodingError { return HiError.invalidResponse.localizedDescription }
-        if error is CancellationError { return "已取消" }
-        return "操作失败，请检查文件权限或设备存储空间后重试。"
+        if error is CancellationError { return L10n.text("已取消", "已取消", "Canceled") }
+        return L10n.text("操作失败，请检查文件权限或设备存储空间后重试。", "操作失敗，請檢查檔案權限或裝置儲存空間後重試。", "The operation failed. Check file permissions or device storage and try again.")
     }
 }
 
@@ -254,7 +255,11 @@ enum TaskTemplate {
 }
 
 struct Project: Codable, Equatable, Hashable, Identifiable, Sendable {
-    static let maxName = 40
+    static func normalizedName(_ text: String) -> String {
+        var name = String(text.trimmed.prefix(80))
+        while name.utf16.count > 80 { name.removeLast() }
+        return name.trimmed
+    }
     var id = Identifier.make()
     var name: String
     var createdAt: Int64 = Identifier.now
@@ -298,16 +303,16 @@ struct ProviderPreset: Identifiable, Sendable {
     let visionDefault: Bool
     let note: String
 
-    static let catalog: [ProviderPreset] = [
+    static var catalog: [ProviderPreset] { [
         ProviderPreset(id: "openai", name: "OpenAI", baseURL: "https://api.openai.com/v1", defaultModel: "gpt-4o", visionDefault: true, note: "api.openai.com/v1"),
         ProviderPreset(id: "deepseek", name: "DeepSeek", baseURL: "https://api.deepseek.com/v1", defaultModel: "deepseek-chat", visionDefault: false, note: "api.deepseek.com/v1"),
-        ProviderPreset(id: "dashscope", name: "通义千问 (阿里云百炼)", baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1", defaultModel: "qwen-plus", visionDefault: false, note: "dashscope.aliyuncs.com"),
+        ProviderPreset(id: "dashscope", name: L10n.text("通义千问（阿里云百炼）", "通義千問（阿里雲百煉）", "Qwen (Alibaba Cloud Model Studio)"), baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1", defaultModel: "qwen-plus", visionDefault: false, note: "dashscope.aliyuncs.com"),
         ProviderPreset(id: "openrouter", name: "OpenRouter", baseURL: "https://openrouter.ai/api/v1", defaultModel: "openai/gpt-4o", visionDefault: true, note: "openrouter.ai/api/v1"),
-        ProviderPreset(id: "zhipu", name: "智谱 GLM", baseURL: "https://open.bigmodel.cn/api/paas/v4", defaultModel: "glm-4-plus", visionDefault: false, note: "open.bigmodel.cn"),
+        ProviderPreset(id: "zhipu", name: L10n.text("智谱 GLM", "智譜 GLM", "Zhipu GLM"), baseURL: "https://open.bigmodel.cn/api/paas/v4", defaultModel: "glm-4-plus", visionDefault: false, note: "open.bigmodel.cn"),
         ProviderPreset(id: "moonshot", name: "Moonshot (Kimi)", baseURL: "https://api.moonshot.cn/v1", defaultModel: "moonshot-v1-8k", visionDefault: false, note: "api.moonshot.cn/v1"),
-        ProviderPreset(id: "siliconflow", name: "硅基流动 SiliconFlow", baseURL: "https://api.siliconflow.cn/v1", defaultModel: "Qwen/Qwen2.5-72B-Instruct", visionDefault: false, note: "api.siliconflow.cn/v1"),
-        ProviderPreset(id: "custom", name: "自定义 OpenAI 兼容接口", baseURL: "", defaultModel: "", visionDefault: false, note: "HTTPS + /v1"),
-    ]
+        ProviderPreset(id: "siliconflow", name: L10n.text("硅基流动 SiliconFlow", "矽基流動 SiliconFlow", "SiliconFlow"), baseURL: "https://api.siliconflow.cn/v1", defaultModel: "Qwen/Qwen2.5-72B-Instruct", visionDefault: false, note: "api.siliconflow.cn/v1"),
+        ProviderPreset(id: "custom", name: L10n.text("自定义 OpenAI 兼容接口", "自訂 OpenAI 相容介面", "Custom OpenAI-compatible API"), baseURL: "", defaultModel: "", visionDefault: false, note: "HTTPS + /v1"),
+    ] }
 }
 
 struct Library: Codable, Sendable, Equatable {
@@ -317,6 +322,11 @@ struct Library: Codable, Sendable, Equatable {
     var effort: String?
     var tasks: [SavedTask]?
     var projects: [Project]?
+    // Stored atomically with account chats and task order. Absent in legacy and guest libraries.
+    var accountWorkspace: WorkspaceSnapshot?
+    var workspaceBase: WorkspaceVersion?
+    // The history cursor can lag behind the workspace revision. Absence is not a deletion.
+    var pendingThreadFlags: [MobileWorkspace.Thread]?
     var pendingCount: Int { threads.filter { $0.pending || $0.removing }.count }
 }
 

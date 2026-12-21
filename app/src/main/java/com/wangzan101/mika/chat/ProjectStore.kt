@@ -25,6 +25,8 @@ data class Project(
     val name: String,
     val createdAt: Long = 0,
     val updatedAt: Long = 0,
+    // A remote id is never a sandbox or environment key.
+    val remoteId: String? = null,
 )
 
 @Serializable
@@ -42,6 +44,8 @@ class ProjectStore(
 
     private val file = File(dir, "projects-v1.json")
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
+    internal var unreadable = false
+        private set
     private val _projects = MutableStateFlow(load())
     val projects: StateFlow<List<Project>> = _projects.asStateFlow()
     private val _deletions = MutableSharedFlow<String>(extraBufferCapacity = 32)
@@ -82,6 +86,12 @@ class ProjectStore(
         return runCatching { save(next); _deletions.tryEmit(existing.id); true }.getOrDefault(false)
     }
 
+    /** Remote deletion removes only the grouping; never delete device files, runs or credentials. */
+    @Synchronized internal fun replaceGroups(next: List<Project>) {
+        next.forEach(::validate)
+        if (_projects.value != next) save(next)
+    }
+
     private fun normalizeName(raw: String): String = raw.trim().also {
         require(it.isNotEmpty()) { "name is required" }
         require(it.length <= MAX_NAME) { "name is too long" }
@@ -110,6 +120,7 @@ class ProjectStore(
                 .distinctBy { it.id }
         }.getOrElse {
             // 读不懂的旧文件留着,别被下一次保存直接盖掉
+            unreadable = true
             runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameBad, now = clock(), dedupe = false) }
             emptyList()
         }

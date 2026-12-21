@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">My devices</string>
+    <string name="device_section">Connections and devices</string>
+    <string name="device_share">Start sharing</string>
+    <string name="device_sharing">Sharing screen on the local network</string>
+    <string name="device_stop">Stop sharing</string>
+    <string name="device_intro">Open My devices on your computer. Compare the codes on both devices. Screen sharing works over a local connection only.</string>
+    <string name="device_enable">Allow device connections</string>
+    <string name="device_offline">Local only. Sign in for cloud access.</string>
+    <string name="device_available">Cloud relay available</string>
+    <string name="device_wait">Waiting for connection</string>
+    <string name="device_failed">Connection failed. Check the network and retry.</string>
+    <string name="device_address">Desktop address</string>
+    <string name="device_pair">Pair</string>
+    <string name="device_confirm">Codes match, allow</string>
+    <string name="device_approve_desktop">Approve on the computer</string>
+    <string name="device_lan">Local network</string>
+    <string name="device_cloud">Cloud relay</string>
+    <string name="device_message">Message to computer</string>
+    <string name="device_send">Send</string>
+    <string name="device_draft">Open as chat draft</string>
+    <string name="device_disconnect">Disconnect</string>
+    <string name="device_scan">Scan pairing code</string>
+    <string name="device_remote">Remote access via cloud</string>
+</resources>

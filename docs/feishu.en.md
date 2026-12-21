@@ -2,6 +2,20 @@
 
 [简体中文](feishu.md) | English
 
+## Manage tasks in WanDot chat
+
+If your organization has enabled Feishu cloud tasks, sign in with your enterprise account and link Feishu under Messaging channels. Open **+ → Feishu** or **+ → Feishu tasks** in chat. The current command parser and server cards use Simplified Chinese.
+
+- Enter `创建任务 整理日报` to review a daily report task. Check the destination and recipient before confirming.
+- Enter `每天九点整理日报`, choose 09:00 or 21:00, check the time zone and next run, then confirm the schedule.
+- Enter `异常任务` to see issues. Use `仅补发结果` for a failed delivery to resend the existing result without running the task again.
+
+Closing the card leaves submitted tasks running. Check `我的任务` or `我的计划` after a timeout. Cloud tasks can run while your phone is offline. A device request only displays text and requires local approval.
+
+## Legacy desktop connector
+
+The instructions below apply to the older phone task API. Keep the legacy connector stopped for any bot managed by the cloud service.
+
 Send WanDot a private Feishu message, answer its questions and receive its result. An optional connector runs on your computer; the phone still plans and executes the task. No public webhook server is needed.
 
 ## Install

@@ -17,17 +17,16 @@ import com.wangzan101.mika.telegram.ui.TelegramEntryStatus
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.StatusPill
-import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
+import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.wechat.ui.WechatEntryStatus
 
 /**
- * Hub screen grouping all remote messaging channels (WeChat, Telegram, Discord, Slack)
- * with live connection badges and one-tap navigation into each platform's settings.
+ * Hub screen grouping all remote messaging channels (WeChat, Telegram, Discord, Slack) with live
+ * connection badges and one-tap navigation into each platform's settings.
  */
 @Composable
 internal fun MessagingChannelsScreen(
@@ -44,14 +43,20 @@ internal fun MessagingChannelsScreen(
     onBack: () -> Unit,
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    val cloud = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (cloud.value) {
+        FeishuScreen { cloud.value = false }
+        return
+    }
     PageScaffold(
         stringResource(R.string.messaging_channels_title),
         onBack = onBack,
         scrollState = scrollState,
     ) {
-        PageIntro(stringResource(R.string.messaging_channels_intro))
+        GroupLabel(stringResource(R.string.im_cloud))
+        GroupCard { FeishuEntry { cloud.value = true } }
 
-        GroupLabel(stringResource(R.string.messaging_channels_section))
+        GroupLabel(stringResource(R.string.im_local))
         GroupCard {
             ListRow(
                 IYoungIcons.Chats,
@@ -108,16 +113,18 @@ internal fun RowScope.MessagingChannelsSummary(
 ) {
     val discordState = discord?.state?.collectAsState()?.value
     val slackState = slack?.state?.collectAsState()?.value
-    val connectedCount = countConnectedChannels(
-        wechatConnected = wechatState is ChannelConnectionState.Connected,
-        telegramConnected = telegramState is ChannelConnectionState.Connected,
-        discordConnected = discordState is ChannelConnectionState.Connected,
-        slackConnected = slackState is ChannelConnectionState.Connected,
-    )
+    val connectedCount =
+        countConnectedChannels(
+            wechatConnected = wechatState is ChannelConnectionState.Connected,
+            telegramConnected = telegramState is ChannelConnectionState.Connected,
+            discordConnected = discordState is ChannelConnectionState.Connected,
+            slackConnected = slackState is ChannelConnectionState.Connected,
+        )
     // 和设置首页其他行一样用 RowValue:字号、颜色、放不下时省略都跟着行尾的统一规则走
     RowValue(
-        if (connectedCount > 0) stringResource(R.string.messaging_channels_connected_count, connectedCount)
-        else stringResource(R.string.messaging_channels_none_connected),
+        if (connectedCount > 0)
+            stringResource(R.string.messaging_channels_connected_count, connectedCount)
+        else stringResource(R.string.messaging_channels_none_connected)
     )
 }
 

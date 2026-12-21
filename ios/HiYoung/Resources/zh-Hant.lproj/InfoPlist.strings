@@ -1,4 +1,7 @@
 "CFBundleDisplayName" = "新氧豌豆";
 "CFBundleName" = "新氧豌豆";
-"NSMicrophoneUsageDescription" = "啟用語音輸入時，新氧豌豆使用麥克風將你的語音轉成可編輯的文字。";
 "NSSpeechRecognitionUsageDescription" = "將你主動錄入的語音轉為文字，確認後傳送。";
+"NSCameraUsageDescription" = "用於掃描裝置配對碼，以及在你允許時供瀏覽器中的網站使用。";
+"NSLocationWhenInUseUsageDescription" = "允許後，瀏覽器中的網站可以取得你的位置。";
+"NSMicrophoneUsageDescription" = "用於語音輸入，以及在你允許時供瀏覽器中的網站使用。";
+"NSLocalNetworkUsageDescription" = "尋找並連線至你核准的區域網路電腦。";

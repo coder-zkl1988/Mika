@@ -3,6 +3,18 @@ import XCTest
 @testable import WanDot
 
 final class ParityTests: XCTestCase {
+    func testSidebarShortcutsNormalizeAndCrossMore() {
+        let initial = DrawerShortcut.order("", hasProjects: false)
+        XCTAssertEqual(initial, [.browser, .saved, .plans, .files, .more, .teach, .project])
+        XCTAssertEqual(DrawerShortcut.order("files,unknown", hasProjects: false), initial)
+        let custom = DrawerShortcut.order("channels,files,more,files,old,more,project", hasProjects: true)
+        XCTAssertEqual(custom, [.browser, .files, .more, .saved, .plans, .teach])
+        XCTAssertEqual(DrawerShortcut.teach.moved(in: initial, to: 4), [.browser, .saved, .plans, .files, .teach, .more, .project])
+        XCTAssertEqual(DrawerShortcut.files.moved(in: initial, to: 4), [.browser, .saved, .plans, .more, .files, .teach, .project])
+        XCTAssertEqual(DrawerShortcut.order("saved,more,channels,browser", hasProjects: true), [.saved, .more, .browser, .plans, .files, .teach])
+        XCTAssertEqual(DrawerShortcut.more.moved(in: initial, to: 0), initial)
+    }
+
     func testTaskTemplateExtractionAndRendering() {
         let prompt = "请帮我把 {{主题}} 整理成发给 {{收件人}} 的 {{主题}} 摘要。"
         let fields = TaskTemplate.fields(prompt)
@@ -246,6 +258,24 @@ final class ParityTests: XCTestCase {
         let restoredURL = try source.guestVault.file(attachment, in: conv.id)
         XCTAssertEqual(try Data(contentsOf: restoredURL), sampleBytes)
         XCTAssertEqual(source.workspace.proxyAddress, "")
+        var broken = try ZipArchive.decode(archive)
+        var invalidCount = broken
+        var info = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(broken["manifest.json"])) as? [String: Any])
+        info["attachmentCount"] = 0
+        invalidCount["manifest.json"] = try JSONSerialization.data(withJSONObject: info)
+        do {
+            _ = try await BackupService.restore(ZipArchive.encode(invalidCount), mode: .replace, into: source)
+            XCTFail("The attachment count must match the archive")
+        } catch HiError.corruptFile {}
+        let entry = "attachments/\(conv.id)/\(attachment.sha256)"
+        for bytes in [Data("damaged".utf8), nil] {
+            broken[entry] = bytes
+            do {
+                _ = try await BackupService.restore(ZipArchive.encode(broken), mode: .replace, into: source)
+                XCTFail("Incomplete backups must not replace local originals")
+            } catch HiError.corruptFile {}
+            XCTAssertEqual(try Data(contentsOf: restoredURL), sampleBytes)
+        }
     }
 
     func testMCPBoundToolUniqueNamesDeduplicatesCollisions() {

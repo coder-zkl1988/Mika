@@ -116,7 +116,7 @@ final class BrowserLogin {
         timeout = Task { [weak self] in
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
-            self?.finish(.detail("授权已超时，请重新登录。"))
+            self?.finish(.detail(L10n.text("授权已超时，请重新登录。", "授權已逾時，請重新登入。", "Authorization timed out. Please sign in again.")))
         }
     }
 
@@ -164,7 +164,8 @@ final class BrowserLogin {
                 let result = Self.parse(String(decoding: data, as: UTF8.self), port: self.callbackPort,
                                         authID: self.expectedID, state: self.expectedState)
                 let status = result == nil ? "400 Bad Request" : "200 OK"
-                let text = result == nil ? "此链接已失效" : "请返回\(AppName.localized)查看授权结果"
+                let text = result == nil ? L10n.text("此链接已失效", "此連結已失效", "This link is no longer valid")
+                    : L10n.text("请返回\(AppName.localized)查看授权结果", "請返回\(AppName.localized)查看授權結果", "Return to \(AppName.localized) to see the result.")
                 let page = "HTTP/1.1 \(status)\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: \(text.utf8.count)\r\nConnection: close\r\n\r\n\(text)"
                 connection.send(content: Data(page.utf8), completion: .contentProcessed { _ in connection.cancel() })
                 if let result, let continuation = self.ticket {

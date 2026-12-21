@@ -173,6 +173,12 @@ internal class HarnessAccount(
         if (state.value.identity == null) login?.cancel()
     }
 
+    /** Commit an acknowledged local snapshot only while this exact login still owns the session. */
+    internal suspend fun <T> whileCurrent(id: HarnessIdentity, commit: () -> T): T = lock.withLock {
+        matching(id)
+        commit()
+    }
+
     /** Calls are cancelled at sign-out; an old response may never update a new login. */
     suspend fun <T> authorized(id: HarnessIdentity, send: suspend (HarnessSession) -> T): T = coroutineScope {
         val call = coroutineContext.job

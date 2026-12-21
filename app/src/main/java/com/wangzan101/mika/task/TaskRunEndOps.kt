@@ -11,7 +11,6 @@ import android.content.Intent
 import android.util.Log
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ConversationStore
-import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.core.agent.Conversation
 import com.wangzan101.mika.core.agent.TaskState
@@ -39,7 +38,7 @@ import com.wangzan101.mika.task.TaskService.Companion.answer
  * 写好或写不成都从「正在整理」里拿掉。
  */
 internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationStore) {
-    MemoryRuntime.of(this).scope.launch(store.meter(run.conversationId)) {
+    run.memoryRuntime.scope.launch(store.meter(run.conversationId)) {
         try {
             val text = runCatching { run.stopSummary(draft) }.onFailure { IYoungLog.w(TAG, "stop summary failed", it) }.getOrNull()
             if (text != null) withContext(Dispatchers.IO) {
@@ -55,7 +54,7 @@ internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: Strin
 
 /** 失败通知仍只给短原因;对话里补上已确认的进度,下一次「继续」不会把它当成没做过。 */
 internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: String, store: ConversationStore) {
-    MemoryRuntime.of(this).scope.launch {
+    run.memoryRuntime.scope.launch {
         try {
             val text = runCatching { run.checkpointSummary() }
                 .onFailure { if (it is CancellationException) throw it; IYoungLog.w(TAG, "failure summary failed", it) }.getOrNull()

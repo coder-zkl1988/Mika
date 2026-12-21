@@ -141,7 +141,7 @@ struct Vault: Sendable {
         try fm.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
         let part = folder.appending(path: Identifier.make() + ".part")
         guard fm.createFile(atPath: part.path, contents: nil, attributes: [.protectionKey: FileProtectionType.complete]) else {
-            throw HiError.detail("无法保存附件，请检查剩余空间。")
+            throw HiError.detail(L10n.text("无法保存附件，请检查剩余空间。", "無法儲存附件，請檢查剩餘空間。", "Could not save the attachment. Check available storage."))
         }
         defer { try? fm.removeItem(at: part) }
         let (size, hash) = try Self.stream(selected, into: part, maximum: expected?.size ?? Attachment.maxSize)

@@ -49,7 +49,7 @@ English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/re
 | **Floating capsule** | In any app, tap the capsule and pick **Ask about this screen** to send it what you're looking at: "how should I reply?", "save these places"; you can also type or speak |
 | **Long-press power** | Once WanDot is the default digital assistant, long-press to call it with the current screen attached |
 | **Phone calls** | Answers and places calls for you, then writes up a summary and follow-up messages |
-| **Other AI products** (Doubao, Manus, Today, WorkBuddy…) | Open **Use from other AIs** and connect it; that AI then talks to WanDot just like you ([use WanDot from a computer](docs/computer.en.md)) |
+| **SoYoung Harness desktop** | Open [My devices](docs/device-link.md), pair locally or through your enterprise account, send text and view an authorized local screen share. |
 
 ## Get started in three steps
 

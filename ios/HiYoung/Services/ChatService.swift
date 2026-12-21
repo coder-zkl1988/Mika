@@ -110,6 +110,10 @@ struct ChatService: Sendable {
     var http = HTTPClient.shared
 
     private func jpeg(_ url: URL) throws -> String {
+        "data:image/jpeg;base64," + (try Self.jpegData(url)).base64EncodedString()
+    }
+
+    static func jpegData(_ url: URL) throws -> Data {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: 1700,
@@ -121,7 +125,7 @@ struct ChatService: Sendable {
         else { throw HiError.unsupported }
         CGImageDestinationAddImage(dest, thumb, [kCGImageDestinationLossyCompressionQuality: 0.82] as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { throw HiError.unsupported }
-        return "data:image/jpeg;base64," + result.base64EncodedString()
+        return result as Data
     }
 
     private func excerpt(_ url: URL, file: Attachment) throws -> String? {
@@ -133,7 +137,7 @@ struct ChatService: Sendable {
                 if let text = document.page(at: index)?.string { result += text + "\n" }
                 if result.count >= 48_000 { break }
             }
-            guard !result.trimmed.isEmpty else { throw HiError.detail("这份 PDF 没有可提取的文字，请改用文本版或上传页面图片。") }
+            guard !result.trimmed.isEmpty else { throw HiError.detail(L10n.text("这份 PDF 没有可提取的文字，请改用文本版或上传页面图片。", "這份 PDF 沒有可擷取的文字，請改用文字版或上傳頁面圖片。", "This PDF has no extractable text. Use a text-based PDF or upload page images.")) }
             return String(result.prefix(48_000))
         }
         if file.type.conforms(to: .text) || ["json", "md", "csv", "log"].contains((file.name as NSString).pathExtension.lowercased()) {
@@ -156,7 +160,7 @@ struct ChatService: Sendable {
                 let url = try vault.file(file, in: localID)
                 guard vault.available(file, in: localID) else { throw HiError.missingFile }
                 if file.type.conforms(to: .image), target.model.vision {
-                    guard images.count < 6 else { throw HiError.detail("每次最多向模型发送 6 张图片。") }
+                    guard images.count < 6 else { throw HiError.detail(L10n.text("每次最多向模型发送 6 张图片。", "每次最多向模型傳送 6 張圖片。", "Send at most 6 images to the model per message.")) }
                     let uri = try jpeg(url)
                     if target.model.responses { images.append(["type": "input_image", "image_url": uri]) }
                     else { images.append(["type": "image_url", "image_url": ["url": uri]]) }
@@ -165,7 +169,7 @@ struct ChatService: Sendable {
                 } else {
                     text += "\n[仅提供附件名，未向模型发送文件内容：\(file.name)]"
                 }
-                guard text.utf8.count < 640_000 else { throw HiError.detail("附件中的文字过多，请分次发送。") }
+                guard text.utf8.count < 640_000 else { throw HiError.detail(L10n.text("附件中的文字过多，请分次发送。", "附件中的文字過多，請分次傳送。", "The attachments contain too much text. Send them in smaller batches.")) }
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
@@ -290,11 +294,13 @@ struct ChatService: Sendable {
                         let json = call.arguments.isEmpty ? "{}" : call.arguments
                         let args = try JSONSerialization.jsonObject(with: Data(json.utf8))
                         guard let arguments = args as? Object else { throw HiError.invalidResponse }
-                        result = try await mcpClient.callTool(bound.server, token: bound.token, name: bound.tool.name, arguments: arguments)
+                        result = try await mcpClient.callTool(bound.server, token: bound.token, headers: bound.headers, name: bound.tool.name, arguments: arguments)
                     } catch is CancellationError {
                         throw CancellationError()
                     } catch {
-                        result = .init(text: "Tool error: \(HiError.message(error))", isError: true)
+                        // The server may repeat what it was sent. Do not pass the token or header values on.
+                        let secrets = (bound.token.map { [$0] } ?? []) + Array(bound.headers.values)
+                        result = .init(text: "Tool error: \(SecretScrub.remove(HiError.message(error), secrets: secrets))", isError: true)
                     }
                 } else {
                     result = .init(text: "Tool not found: \(call.name)", isError: true)

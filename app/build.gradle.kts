@@ -180,6 +180,9 @@ dependencies {
     implementation(libs.mlkit.text.recognition.chinese)
     // 微信绑定二维码只在本机编码，不调用在线图片服务。
     implementation(libs.zxing.core)
+    implementation(libs.camerax.view)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.camera2)
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
     // 离线语音识别:sherpa-onnx 2.0.3(静态链接 onnxruntime),不在 Maven 上,放在 app/libs,校验值见 app/libs/README.md
@@ -251,4 +254,9 @@ tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(sign
 // LicensesTest 读仓库的 licenses/THIRD_PARTY_NOTICES.md:让它参与测试的增量判断
 tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file("licenses/THIRD_PARTY_NOTICES.md")).withPropertyName("thirdPartyNotices")
+    inputs.file(rootProject.file("docs/mobile-workspace-v1.json")).withPropertyName("workspaceFixture")
+    // Only the disposable simulator harness owns the two phases of this loopback test.
+    val phase = providers.gradleProperty("workspacePhase").orNull
+    if (phase == null) filter.excludeTestsMatching("*.MobileWorkspaceTest.simulatorRoundTrip")
+    else systemProperty("workspacePhase", phase)
 }

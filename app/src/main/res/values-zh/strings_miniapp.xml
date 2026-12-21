@@ -155,7 +155,7 @@
     <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
     <string name="miniapp_import_why_invalid">不是有效的小应用包</string>
     <string name="miniapp_import_why_too_large">超过了 5 MB</string>
-    <string name="miniapp_import_why_newer">是用更新版本的新氧豌豆做的，更新新氧豌豆后才能添加</string>
+    <string name="miniapp_import_why_newer">这个小应用需要更高版本的「新氧豌豆」，请升级后再试</string>
     <string name="miniapp_import_why_not_allowed">不能从这里打开</string>
     <string name="miniapp_import_why_read_failed">读不了这个文件</string>
     <string name="miniapp_import_data_why_unreadable">不是能读的数据库</string>

@@ -217,7 +217,7 @@ private struct ReviewReminder: View {
         content.title = L10n.text("复盘提醒", "複盤提醒", "Review reminder")
         content.body = L10n.text("点按查看之前的回复。", "點按查看先前的回覆。", "Tap to revisit your conversation.")
         content.sound = .default
-        content.userInfo = ["reviewThread": thread]
+        content.userInfo = ["reviewThread": thread, "owner": app.session?.owner ?? "guest"]
         let trigger = UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year,.month,.day,.hour,.minute], from: date), repeats: false)
         do {
             try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))

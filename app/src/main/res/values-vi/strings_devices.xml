@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">Thiết bị của tôi</string>
+    <string name="device_section">Kết nối và thiết bị</string>
+    <string name="device_share">Chia sẻ màn hình</string>
+    <string name="device_sharing">Đang chia sẻ màn hình qua mạng nội bộ</string>
+    <string name="device_stop">Dừng chia sẻ</string>
+    <string name="device_intro">Mở Thiết bị của tôi trên máy tính rồi so sánh mã. Chỉ có thể chia sẻ màn hình qua mạng nội bộ.</string>
+    <string name="device_enable">Cho phép kết nối thiết bị</string>
+    <string name="device_offline">Chỉ có mạng nội bộ. Đăng nhập để dùng đám mây.</string>
+    <string name="device_available">Có thể chuyển tiếp qua đám mây</string>
+    <string name="device_wait">Đang chờ kết nối</string>
+    <string name="device_failed">Kết nối thất bại. Kiểm tra mạng và thử lại.</string>
+    <string name="device_address">Địa chỉ máy tính</string>
+    <string name="device_pair">Ghép đôi</string>
+    <string name="device_confirm">Mã trùng khớp, cho phép</string>
+    <string name="device_approve_desktop">Xác nhận trên máy tính</string>
+    <string name="device_lan">Mạng nội bộ</string>
+    <string name="device_cloud">Qua đám mây</string>
+    <string name="device_message">Tin nhắn cho máy tính</string>
+    <string name="device_send">Gửi</string>
+    <string name="device_draft">Mở dưới dạng bản nháp</string>
+    <string name="device_disconnect">Ngắt kết nối</string>
+    <string name="device_scan">Quét mã ghép đôi</string>
+    <string name="device_remote">Truy cập từ xa qua đám mây</string>
+</resources>

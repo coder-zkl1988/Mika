@@ -8,12 +8,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -43,7 +45,6 @@ internal fun MobileCardList(
 @Composable
 internal fun MobileCardView(card: MobileCard, interaction: CardInteraction = CardInteraction(), files: (@Composable () -> Unit)? = null) {
     val c = IYoungTheme.colors
-    val shape = RoundedCornerShape(16.dp)
     val icon = when (card.component) {
         "Weather" -> IYoungIcons.Cloud
         "Confirmation" -> IYoungIcons.Shield
@@ -53,15 +54,14 @@ internal fun MobileCardView(card: MobileCard, interaction: CardInteraction = Car
         else -> IYoungIcons.ListChecks
     }
     Column(
-        Modifier.fillMaxWidth().testTag("a2ui-" + card.component).background(c.surface, shape)
-            .border(1.dp, c.ink.copy(alpha = .12f), shape).padding(16.dp),
+        Modifier.fillMaxWidth().testTag("a2ui-" + card.component).functionSurface().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(30.dp).background(c.neutralSoft, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(17.dp), tint = c.ink)
+            Box(Modifier.size(32.dp).background(cardTint().copy(alpha=.09f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(17.dp), tint = cardTint())
             }
-            Text(card.title, Modifier.weight(1f), style = IYoungType.BodyStrong, color = c.ink)
+            Text(card.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight=FontWeight.Bold, color = c.ink)
             if (card.component == "Progress") Text("${card.completed} / ${card.labels.size}", style = IYoungType.Caption, color = c.ink2)
         }
         if (card.summary.isNotEmpty()) Text(card.summary, style = IYoungType.Caption, color = c.ink2)
@@ -78,8 +78,8 @@ internal fun MobileCardView(card: MobileCard, interaction: CardInteraction = Car
                 card.labels.forEachIndexed { i, label ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         val done = i < card.completed
-                        Box(Modifier.size(21.dp).background(if (done) Lime else c.neutralSoft, CircleShape), contentAlignment = Alignment.Center) {
-                            if (done) Icon(IYoungIcons.Check, null, Modifier.size(13.dp), tint = Color.Black)
+                        Box(Modifier.size(21.dp).background(if (done) cardTint("success") else c.neutralSoft, CircleShape), contentAlignment = Alignment.Center) {
+                            if (done) Icon(IYoungIcons.Check, null, Modifier.size(13.dp), tint = c.bg)
                             else Text((i + 1).toString(), style = IYoungType.Hint, color = c.ink2)
                         }
                         Text(label, style = if (i == card.completed) IYoungType.BodyStrong else IYoungType.Body, color = if (i > card.completed) c.ink3 else c.ink)
@@ -104,13 +104,13 @@ internal fun MobileCardView(card: MobileCard, interaction: CardInteraction = Car
     }
 }
 
-private val Lime = Color(0xffa9ea6a)
+
 
 @Composable
 private fun Meter(value: Float, negative: Boolean = false) {
     val c = IYoungTheme.colors
     Box(Modifier.fillMaxWidth().height(7.dp).background(c.neutralSoft, CircleShape)) {
-        Box(Modifier.fillMaxWidth(value).fillMaxHeight().background(if (negative) c.warn else Lime, CircleShape))
+        Box(Modifier.fillMaxWidth(value).fillMaxHeight().background(if (negative) cardTint("warning") else cardTint(), CircleShape))
     }
 }
 
@@ -130,23 +130,20 @@ private fun Decision(card: MobileCard, interaction: CardInteraction) {
             Modifier.selectable(chosen, enabled = !locked, role = Role.RadioButton) { bits = mask }
         }
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 46.dp).background(if (chosen) Lime.copy(alpha = .17f) else c.neutralSoft, shape)
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape).background(if (chosen) cardTint().copy(alpha = .12f) else c.neutralSoft, shape)
                 .testTag("a2ui-option-$index").then(action).padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val marker = if (card.multiple) RoundedCornerShape(5.dp) else CircleShape
-            Box(Modifier.size(19.dp).background(if (chosen) Lime else Color.Transparent, marker)
-                .border(1.dp, if (chosen) Lime else c.ink3, marker), contentAlignment = Alignment.Center) {
-                if (chosen) Icon(IYoungIcons.Check, null, Modifier.size(13.dp), tint = Color.Black)
+            Box(Modifier.size(19.dp).background(if (chosen) cardTint() else Color.Transparent, marker)
+                .border(1.dp, if (chosen) cardTint() else c.ink3, marker), contentAlignment = Alignment.Center) {
+                if (chosen) Icon(IYoungIcons.Check, null, Modifier.size(13.dp), tint = c.bg)
             }
             Text(label, style = IYoungType.Body, color = if (locked && !chosen) c.ink3 else c.ink)
         }
     }
-    if (!locked) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        TextButton(onClick = { interaction.send?.invoke(card.reply(selected)) }, enabled = selected.isNotEmpty(),
-            modifier = Modifier.testTag("a2ui-send")) {
-            Text(stringResource(R.string.chat_send), style = IYoungType.BodyStrong, color = if (selected.isEmpty()) c.ink3 else c.ink)
-        }
+    if (!locked) CardPrimary(stringResource(R.string.chat_send),selected.isNotEmpty(),Modifier.testTag("a2ui-send")) {
+        interaction.send?.invoke(card.reply(selected))
     }
 }
 

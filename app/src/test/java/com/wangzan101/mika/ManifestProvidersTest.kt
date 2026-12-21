@@ -49,17 +49,16 @@ class ManifestProvidersTest {
         assertEquals("\${applicationId}.helper", p.getAttributeNS(androidNs, "authorities"))
     }
 
-    /** 电脑连接的服务对外开放只为让 adb shell 起它:普通 App 没有这个权限,起不了、也开关不了 USB 方式。 */
     @Test
-    fun computerAccessServiceIsOnlyStartableWithShellLevelPermission() {
+    fun mirrorOnlyStartsInsideAppAndLegacyAdbEndpointIsAbsent() {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val services = doc.getElementsByTagName("service")
-        val s = (0 until services.length).map { services.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".mcp.McpService" }
-        assertEquals("true", s.getAttributeNS(androidNs, "exported"))
-        assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", s.getAttributeNS(androidNs, "permission"))
-        assertEquals("specialUse", s.getAttributeNS(androidNs, "foregroundServiceType"))
+        val nodes = doc.getElementsByTagName("service")
+        val services = (0 until nodes.length).map { nodes.item(it) as Element }
+        assertTrue(services.none { it.getAttributeNS(androidNs, "name") == ".mcp.McpService" })
+        val s = services.single { it.getAttributeNS(androidNs, "name") == ".device.MirrorService" }
+        assertEquals("false", s.getAttributeNS(androidNs, "exported"))
+        assertEquals("mediaProjection", s.getAttributeNS(androidNs, "foregroundServiceType"))
         // 没有 intent-filter:只能按组件名显式起
         assertEquals(0, s.getElementsByTagName("intent-filter").length)
     }

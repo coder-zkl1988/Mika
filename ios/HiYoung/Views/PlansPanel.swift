@@ -14,6 +14,10 @@ struct PlansPanel: View {
         let _ = appLanguage
         List {
             if !activePlans.isEmpty {
+                if let warning = app.planReminderError {
+                    Label(warning, systemImage: "bell.slash").font(.footnote)
+                        .accessibilityIdentifier("plans.reminderWarning")
+                }
                 Section(L10n.text("进行中", "進行中", "Active")) {
                     ForEach(activePlans) { plan in
                         planRow(plan)

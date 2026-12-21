@@ -9,7 +9,10 @@ enum ZipArchive {
     private static let centralHeaderSig: UInt32 = 0x02014b50
     private static let endOfCentralDirSig: UInt32 = 0x06054b50
     private static let maxEntries = 4096
-    private static let maxUncompressedTotal = 256 * 1024 * 1024
+    fileprivate static let maxUncompressedTotal = 256 * 1024 * 1024
+    fileprivate static var tooLarge: HiError {
+        .detail(L10n.text("备份解压后的总大小不能超过 256 MB。", "備份解壓縮後的總大小不能超過 256 MB。", "The uncompressed backup must not exceed 256 MB."))
+    }
 
     static func crc32(_ data: Data) -> UInt32 {
         var crc: UInt32 = 0xFFFF_FFFF
@@ -25,6 +28,7 @@ enum ZipArchive {
 
     static func encode(_ entries: [String: Data]) throws -> Data {
         guard entries.count <= maxEntries else { throw HiError.limit }
+        guard entries.values.reduce(0, { $0 + $1.count }) <= maxUncompressedTotal else { throw tooLarge }
         var out = Data()
         var central = Data()
         var count: UInt16 = 0
@@ -131,7 +135,7 @@ enum ZipArchive {
             let nameStart = data.startIndex + cursor + 46
             let nameData = Data(data[nameStart..<(nameStart + nameLen)])
             let name = String(decoding: nameData, as: UTF8.self)
-            guard isSafeEntryName(name) else { throw HiError.corruptFile }
+            guard isSafeEntryName(name), result[name] == nil else { throw HiError.corruptFile }
             cursor += 46 + nameLen + extraLen + commentLen
 
             guard localOffset >= 0, localOffset + 30 <= centralOffset,
@@ -241,7 +245,8 @@ enum BackupService {
         encoder.dateEncodingStrategy = .iso8601
 
         entries["guest_library.json"] = try encoder.encode(app.guest)
-        entries["workspace.json"] = try encoder.encode(app.workspace)
+        // Header values are secrets: even an un-migrated workspace must not carry them into an archive.
+        entries["workspace.json"] = try encoder.encode(app.workspaceWithoutSecrets())
 
         let defaults = UserDefaults.standard
         let settings = BackupSettingsSnapshot(
@@ -261,16 +266,27 @@ enum BackupService {
             if !app.mcpTokens.isEmpty {
                 entries["mcp_tokens.json"] = try encoder.encode(app.mcpTokens)
             }
+            if !app.mcpHeaderValues.isEmpty {
+                entries["mcp_headers.json"] = try encoder.encode(app.mcpHeaderValues)
+            }
         }
 
         var attachmentCount = 0
+        var remaining = ZipArchive.maxUncompressedTotal - entries.values.reduce(0) { $0 + $1.count }
         for thread in app.guest.threads {
-            for file in thread.files where app.guestVault.available(file, in: thread.id) {
-                if let url = try? app.guestVault.file(file, in: thread.id),
-                   let bytes = try? Data(contentsOf: url) {
-                    entries["attachments/\(thread.id)/\(file.sha256)"] = bytes
-                    attachmentCount += 1
+            for file in thread.files {
+                let key = "attachments/\(thread.id)/\(file.sha256)"
+                guard entries[key] == nil else { continue }
+                let url = try app.guestVault.file(file, in: thread.id)
+                guard app.guestVault.available(file, in: thread.id) else { throw HiError.missingFile }
+                guard file.size <= remaining else { throw ZipArchive.tooLarge }
+                let bytes = try Data(contentsOf: url)
+                remaining -= bytes.count
+                guard SHA256.hash(data: bytes).map({ String(format: "%02x", $0) }).joined() == file.sha256 else {
+                    throw HiError.corruptFile
                 }
+                entries[key] = bytes
+                attachmentCount += 1
             }
         }
 
@@ -280,10 +296,10 @@ enum BackupService {
             appVersion: version,
             exportedAt: Date(),
             threadCount: app.guest.threads.count,
-            memoryCount: app.workspace.memories.count,
-            skillCount: app.workspace.skills.count,
-            planCount: app.workspace.plans.count,
-            projectCount: app.workspace.projects.count,
+            memoryCount: app.backupWorkspace.memories.count,
+            skillCount: app.backupWorkspace.skills.count,
+            planCount: app.backupWorkspace.plans.count,
+            projectCount: app.backupWorkspace.projects.count,
             attachmentCount: attachmentCount,
             includesSecrets: includeSecrets
         )
@@ -306,6 +322,12 @@ enum BackupService {
 
     @MainActor
     static func restore(_ data: Data, mode: BackupRestoreMode, into app: AppStore) async throws -> BackupManifest {
+        guard app.session == nil, !app.loginBusy, !app.restoringBackup, app.generatingID == nil, !app.importing else {
+            throw HiError.detail(L10n.text("请先退出企业账号并等待当前操作完成，再恢复本机备份。", "請先登出企業帳號並等待目前操作完成，再還原本機備份。", "Sign out and finish pending operations before restoring local data."))
+        }
+        app.restoringBackup = true
+        defer { app.restoringBackup = false }
+        app.cancelMemoryExtraction()
         let entries = try ZipArchive.decode(data)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -315,119 +337,155 @@ enum BackupService {
             throw HiError.detail(L10n.text("备份来自更新版本的客户端，请先升级后再恢复。", "備份來自更新版本的用戶端，請先升級後再還原。", "Backup is from a newer app version."))
         }
 
-        let importedLibrary: Library = try entries["guest_library.json"].map { try decoder.decode(Library.self, from: $0) } ?? Library()
-        let importedWorkspace: WorkspaceSnapshot = try entries["workspace.json"].map { try decoder.decode(WorkspaceSnapshot.self, from: $0) } ?? WorkspaceSnapshot()
-        let previousProxy = app.workspace.proxyAddress
-
-        func stageAttachments(for threads: [Conversation]) async throws {
-            for thread in threads {
-                for file in thread.files {
-                    let key = "attachments/\(thread.id)/\(file.sha256)"
-                    if let fileData = entries[key] {
-                        let temp = URL.temporaryDirectory.appending(path: Identifier.make())
-                        try fileData.write(to: temp)
-                        defer { try? FileManager.default.removeItem(at: temp) }
-                        _ = try await app.guestVault.store(temp, as: file.name, in: thread.id, expected: file)
-                    }
+        guard manifest.formatVersion == currentFormatVersion, let libraryData = entries["guest_library.json"],
+              let workspaceData = entries["workspace.json"] else { throw HiError.corruptFile }
+        let imported = try decoder.decode(Library.self, from: libraryData)
+        let archived = try decoder.decode(WorkspaceSnapshot.self, from: workspaceData)
+        let settings = try entries["settings.json"].map { try decoder.decode(BackupSettingsSnapshot.self, from: $0) }
+        let profiles = try entries["personal_profiles.json"].map { try decoder.decode([PersonalProviderProfile].self, from: $0) }
+        let personal = try entries["personal.json"].map { try decoder.decode(PersonalModel.self, from: $0) }
+        let tokens = try entries["mcp_tokens.json"].map { try decoder.decode([String: String].self, from: $0) }
+        let headers = try entries["mcp_headers.json"].map { try decoder.decode([String: [String: String]].self, from: $0) }
+        func unique<T: Identifiable>(_ rows: [T]) -> Bool where T.ID == String {
+            Set(rows.map(\.id)).count == rows.count && rows.allSatisfy { !$0.id.trimmed.isEmpty }
+        }
+        guard imported.cursor == 0, imported.accountWorkspace == nil, imported.workspaceBase == nil,
+              imported.pendingThreadFlags == nil,
+              unique(imported.threads), unique(imported.tasks ?? []), unique(archived.mcpServers),
+              unique(archived.memories), unique(archived.projects), unique(archived.skills), unique(archived.plans),
+              unique(profiles ?? []), ProxyAddress.isValidInput(archived.proxyAddress),
+              manifest.includesSecrets || (profiles == nil && personal == nil && tokens == nil && headers == nil),
+              manifest.threadCount == imported.threads.count, manifest.memoryCount == archived.memories.count,
+              manifest.projectCount == archived.projects.count, manifest.skillCount == archived.skills.count,
+              manifest.planCount == archived.plans.count else { throw HiError.corruptFile }
+        for config in (profiles ?? []).map(\.asPersonalModel) + [personal].compactMap({ $0 }) {
+            _ = try Server.address(config.base.absoluteString, allowPath: true)
+            guard !config.name.trimmed.isEmpty, config.name.count <= 256,
+                  config.key.utf8.allSatisfy({ (33...126).contains($0) }) else { throw HiError.corruptFile }
+        }
+        for server in archived.mcpServers { _ = try Server.address(server.url, allowPath: true) }
+        for thread in imported.threads {
+            guard thread.id.isHex(32), thread.remoteID == nil, thread.sourceID == nil, thread.revision == 0,
+                  !thread.pending, !thread.removing, unique(thread.lines) else { throw HiError.corruptFile }
+            for file in thread.lines.flatMap(\.body.files) {
+                try file.validate()
+                guard let payload = entries["attachments/\(thread.id)/\(file.sha256)"], payload.count == file.size else {
+                    throw HiError.corruptFile
                 }
             }
         }
 
-        switch mode {
-        case .replace:
-            for existing in app.guest.threads {
-                app.guestVault.eraseFiles(existing.id)
+        // Earlier v1 builds counted different filenames for the same bytes separately.
+        let originals = imported.threads.reduce(0) { $0 + Set($1.files.map(\.sha256)).count }
+        guard entries.keys.filter({ $0.hasPrefix("attachments/") }).count == originals,
+              manifest.attachmentCount == originals || manifest.attachmentCount == imported.threads.reduce(0, { $0 + $1.files.count })
+        else { throw HiError.corruptFile }
+
+        let oldLibrary = app.guest, oldWorkspace = app.workspace
+        func combined<T: Identifiable>(_ old: [T], _ incoming: [T]) -> [T] {
+            guard mode == .merge else { return incoming }
+            let ids = Set(old.map(\.id))
+            return old + incoming.filter { !ids.contains($0.id) }
+        }
+        var library = mode == .merge ? oldLibrary : imported
+        library.threads = combined(oldLibrary.threads, imported.threads)
+        if imported.tasks != nil { library.tasks = combined(oldLibrary.tasks ?? [], imported.tasks ?? []) }
+        var next = mode == .merge ? oldWorkspace : archived
+        next.memories = combined(oldWorkspace.memories, archived.memories)
+        next.skills = combined(oldWorkspace.skills, archived.skills)
+        next.plans = combined(oldWorkspace.plans, archived.plans)
+        next.projects = combined(oldWorkspace.projects, archived.projects)
+        next.mcpServers = combined(oldWorkspace.mcpServers, archived.mcpServers)
+        next.usageLedger = combined(oldWorkspace.usageLedger, archived.usageLedger)
+        if next.persona.isDefault { next.persona = archived.persona }
+        if next.proxyAddress.isEmpty { next.proxyAddress = archived.proxyAddress }
+
+        // The vault verifies hashes before atomically installing each content-addressed file. Do not
+        // prune the old originals until the complete replacement and its index have been saved.
+        let existingIDs = Set(oldLibrary.threads.map(\.id))
+        var staged = [(String, Attachment)]()
+        var committed = false
+        defer {
+            if !committed {
+                for (id, file) in staged { app.guestVault.remove(file, in: id) }
             }
-            try await stageAttachments(for: importedLibrary.threads)
-            try app.commit(importedLibrary, account: false)
-            app.workspace = importedWorkspace
-            try app.saveWorkspace()
-            app.mcpHealth.removeAll()
-            if let active = app.activeID, !app.all.contains(where: { $0.id == active }) {
-                app.activeID = nil
+        }
+        for thread in imported.threads where mode == .replace || !existingIDs.contains(thread.id) {
+            for file in thread.files {
+                guard let bytes = entries["attachments/\(thread.id)/\(file.sha256)"] else { throw HiError.corruptFile }
+                let temp = URL.temporaryDirectory.appending(path: Identifier.make())
+                try bytes.write(to: temp, options: .completeFileProtection)
+                defer { try? FileManager.default.removeItem(at: temp) }
+                let path = try app.guestVault.file(file, in: thread.id)
+                let existed = FileManager.default.fileExists(atPath: path.path)
+                _ = try await app.guestVault.store(temp, as: file.name, in: thread.id, expected: file)
+                if !existed { staged.append((thread.id, file)) }
             }
-            if entries["mcp_tokens.json"] == nil {
-                let validServerIDs = Set(app.workspace.mcpServers.map(\.id))
-                app.mcpTokens = app.mcpTokens.filter { validServerIDs.contains($0.key) }
-                try? app.keychain.write(app.mcpTokens, key: "mcp_tokens")
+        }
+        try Task.checkCancellation()
+        guard oldLibrary == app.guest, oldWorkspace == app.workspace, app.session == nil else { throw HiError.interrupted }
+
+        // Resolve secrets against the final server list, not just the IDs in the ZIP.
+        let oldTokens = app.mcpTokens, oldHeaders = app.mcpHeaderValues
+        var nextTokens = [String: String](), nextHeaders = [String: [String: String]]()
+        for i in next.mcpServers.indices {
+            let server = next.mcpServers[i], id = server.id
+            let old = oldWorkspace.mcpServers.first { $0.id == id }
+            let source = archived.mcpServers.first { $0.id == id }
+            let keep = old.map { CredentialOrigin.isSameOrigin($0.url, server.url) } == true
+            let adopt = source.map { CredentialOrigin.isSameOrigin($0.url, server.url) } == true
+            let keepLocal = keep && (mode == .merge || !manifest.includesSecrets)
+            let token = (keepLocal ? oldTokens[id] : nil) ?? (adopt ? tokens?[id] : nil)
+            if let token, !token.isEmpty {
+                guard token.utf8.allSatisfy({ (33...126).contains($0) }) else { throw HiError.corruptFile }
+                nextTokens[id] = token
             }
-            if let settingsData = entries["settings.json"],
-               let settings = try? decoder.decode(BackupSettingsSnapshot.self, from: settingsData) {
+            let incoming = adopt && manifest.includesSecrets ? headers?[id] ?? source?.headers : nil
+            let values = app.sanitizedHeaderValues((keepLocal ? oldHeaders[id] : nil) ?? incoming ?? [:])
+            if !values.isEmpty { nextHeaders[id] = values }
+            next.mcpServers[i].headers = values.mapValues { _ in "" }
+        }
+        let nextProfiles = profiles.map { combined(app.personalProfiles, $0) } ?? app.personalProfiles
+        let nextPersonal = mode == .replace ? personal ?? app.personal : app.personal ?? personal
+        try app.commitWorkspaceWithMCP(next, tokens: nextTokens, headers: nextHeaders) {
+            do {
+                if nextProfiles != app.personalProfiles { try app.keychain.write(nextProfiles, key: "personal_profiles") }
+                if let nextPersonal, nextPersonal != app.personal { try app.keychain.write(nextPersonal, key: "personal") }
+                try app.commit(library, account: false)
+            } catch {
+                if nextProfiles != app.personalProfiles { try app.keychain.write(app.personalProfiles, key: "personal_profiles") }
+                if nextPersonal != app.personal {
+                    if let previous = app.personal { try app.keychain.write(previous, key: "personal") }
+                    else { try app.keychain.remove("personal") }
+                }
+                throw error
+            }
+        }
+        committed = true
+        app.personalProfiles = nextProfiles
+        app.personal = nextPersonal
+        app.mcpTesting.removeAll()
+        app.mcpHealth.removeAll()
+        if mode == .replace {
+            let retained = Dictionary(uniqueKeysWithValues: library.threads.map { ($0.id, Set($0.files.map(\.sha256))) })
+            for thread in oldLibrary.threads {
+                for file in thread.files where retained[thread.id]?.contains(file.sha256) != true {
+                    app.guestVault.remove(file, in: thread.id)
+                }
+            }
+            app.clearPreview()
+            app.drafts.removeAll()
+            app.newChat()
+            if let settings {
                 UserDefaults.standard.set(settings.appearance, forKey: "appearance")
-                UserDefaults.standard.set(settings.appLanguage, forKey: "appLanguage")
+                UserDefaults.standard.set(AppLanguage(storedValue: settings.appLanguage).rawValue, forKey: "appLanguage")
                 UserDefaults.standard.set(settings.themeAccent, forKey: "themeAccent")
             }
-        case .merge:
-            var nextLib = app.guest
-            let existingIDs = Set(nextLib.threads.map(\.id))
-            let newThreads = importedLibrary.threads.filter { !existingIDs.contains($0.id) }
-            try await stageAttachments(for: newThreads)
-            nextLib.threads.append(contentsOf: newThreads)
-            var tasks = nextLib.tasks ?? []
-            let taskIDs = Set(tasks.map(\.id))
-            for task in importedLibrary.tasks ?? [] where !taskIDs.contains(task.id) {
-                tasks.append(task)
-            }
-            nextLib.tasks = tasks.isEmpty ? nil : tasks
-            try app.commit(nextLib, account: false)
-
-            var nextWS = app.workspace
-            let existingMem = Set(nextWS.memories.map(\.id))
-            nextWS.memories.append(contentsOf: importedWorkspace.memories.filter { !existingMem.contains($0.id) })
-            let existingSkills = Set(nextWS.skills.map(\.id))
-            nextWS.skills.append(contentsOf: importedWorkspace.skills.filter { !existingSkills.contains($0.id) })
-            let existingPlans = Set(nextWS.plans.map(\.id))
-            nextWS.plans.append(contentsOf: importedWorkspace.plans.filter { !existingPlans.contains($0.id) })
-            let existingProjects = Set(nextWS.projects.map(\.id))
-            nextWS.projects.append(contentsOf: importedWorkspace.projects.filter { !existingProjects.contains($0.id) })
-            let existingMCP = Set(nextWS.mcpServers.map(\.id))
-            nextWS.mcpServers.append(contentsOf: importedWorkspace.mcpServers.filter { !existingMCP.contains($0.id) })
-            let existingUsage = Set(nextWS.usageLedger.map(\.id))
-            nextWS.usageLedger.append(contentsOf: importedWorkspace.usageLedger.filter { !existingUsage.contains($0.id) })
-            if nextWS.persona.isDefault && !importedWorkspace.persona.isDefault {
-                nextWS.persona = importedWorkspace.persona
-            }
-            if nextWS.proxyAddress.isEmpty && !importedWorkspace.proxyAddress.isEmpty {
-                nextWS.proxyAddress = importedWorkspace.proxyAddress
-            }
-            app.workspace = nextWS
-            try app.saveWorkspace()
         }
-
-        if let profilesData = entries["personal_profiles.json"],
-           let profiles = try? decoder.decode([PersonalProviderProfile].self, from: profilesData) {
-            if mode == .replace {
-                app.personalProfiles = profiles
-            } else {
-                let ids = Set(app.personalProfiles.map(\.id))
-                app.personalProfiles.append(contentsOf: profiles.filter { !ids.contains($0.id) })
-            }
-            try? app.keychain.write(app.personalProfiles, key: "personal_profiles")
+        if next.proxyAddress != oldWorkspace.proxyAddress {
+            app.api = HarnessAPI(http: ProxyAddress.parse(next.proxyAddress).map(HTTPClient.withProxy) ?? .shared)
         }
-        if let personalData = entries["personal.json"],
-           let personal = try? decoder.decode(PersonalModel.self, from: personalData),
-           mode == .replace || app.personal == nil {
-            try? app.keychain.write(personal, key: "personal")
-            app.personal = personal
-        }
-        if let tokenData = entries["mcp_tokens.json"],
-           let tokens = try? decoder.decode([String: String].self, from: tokenData) {
-            if mode == .replace {
-                app.mcpTokens = tokens
-            } else {
-                for (k, v) in tokens where app.mcpTokens[k] == nil {
-                    app.mcpTokens[k] = v
-                }
-            }
-            try? app.keychain.write(app.mcpTokens, key: "mcp_tokens")
-        }
-        if app.workspace.proxyAddress != previousProxy {
-            app.api = HarnessAPI(http: ProxyAddress.parse(app.workspace.proxyAddress).map(HTTPClient.withProxy) ?? .shared)
-        }
-        await PlanScheduler.shared.sync(plans: app.workspace.plans)
-        if !app.workspace.mcpServers.isEmpty {
-            Task { await app.testAllEnabledMCPServers() }
-        }
+        app.refreshPlanReminders()
         return manifest
     }
 }

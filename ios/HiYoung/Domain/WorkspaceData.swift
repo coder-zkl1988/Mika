@@ -90,7 +90,7 @@ enum PersonaPromptBuilder {
         let trimmed = raw.trimmed
         if trimmed.isEmpty { return true }
         let normalized = trimmed.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-        return nickname(raw, fallback: "") == normalized
+        return trimmed.unicodeScalars.count <= maxNickname && nickname(raw, fallback: "") == normalized
     }
 
     static func styleLines(_ config: PersonaConfig) -> String {
@@ -235,35 +235,40 @@ struct SkillItem: Codable, Equatable, Identifiable, Sendable {
 }
 
 enum SkillMarkdownParser {
-    static func parse(_ raw: String, fallbackName: String = "skill", origin: SkillOrigin = .import, source: String? = nil) -> SkillItem {
-        let normalized = raw.replacingOccurrences(of: "\r\n", with: "\n").trimmed
+    static func slug(_ name: String) -> String {
+        let normalized = name.lowercased().replacingOccurrences(of: #"[^a-z0-9]+"#, with: "-", options: .regularExpression)
+        let slug = String(normalized.prefix(64)).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        return slug.isEmpty ? "skill-\(Identifier.make().prefix(12))" : slug
+    }
+
+    static func split(_ raw: String) -> (meta: [String: String], body: String) {
+        let text = (raw.hasPrefix("\u{FEFF}") ? String(raw.dropFirst()) : raw).replacingOccurrences(of: "\r\n", with: "\n")
+        guard text.hasPrefix("---\n") else { return ([:], text.trimmed) }
         var meta: [String: String] = [:]
-        var body = normalized
-        if normalized.hasPrefix("---\n") {
-            let afterOpen = normalized.dropFirst(4)
-            if let closeRange = afterOpen.range(of: "\n---") {
-                let fm = String(afterOpen[..<closeRange.lowerBound])
-                for line in fm.components(separatedBy: "\n") {
-                    guard let colon = line.firstIndex(of: ":") else { continue }
-                    let key = String(line[..<colon]).trimmed.lowercased()
-                    var value = String(line[line.index(after: colon)...]).trimmed
-                    if (value.hasPrefix("\"") && value.hasSuffix("\"")) || (value.hasPrefix("'") && value.hasSuffix("'")) {
-                        if value.count >= 2 { value = String(value.dropFirst().dropLast()) }
-                    }
-                    if !key.isEmpty && !value.isEmpty { meta[key] = value }
-                }
-                body = String(afterOpen[closeRange.upperBound...]).trimmed
+        for line in text.dropFirst(4).split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.hasPrefix("---"), line.dropFirst(3).allSatisfy(\.isWhitespace) {
+                return (meta, String(text[line.endIndex...]).trimmed)
             }
+            guard let colon = line.firstIndex(of: ":") else { continue }
+            let key = String(line[..<colon]).trimmed
+            var value = String(line[line.index(after: colon)...]).trimmed
+            if value.count >= 2, value.first == value.last, value.first == "\"" || value.first == "'" {
+                value = String(value.dropFirst().dropLast())
+            }
+            if !key.isEmpty { meta[key] = value }
         }
+        return ([:], text.trimmed)
+    }
+
+    static func parse(_ raw: String, fallbackName: String = "skill", origin: SkillOrigin = .import, source: String? = nil) -> SkillItem {
+        let (fields, body) = split(raw.trimmed)
+        let meta = Dictionary(fields.filter { !$0.value.isEmpty }.map { ($0.key.lowercased(), $0.value) },
+                              uniquingKeysWith: { first, _ in first })
         let headingTitle = body.components(separatedBy: "\n")
             .first { $0.trimmed.hasPrefix("# ") }
             .map { String($0.trimmed.dropFirst(2)).trimmed }
         let display = meta["display"] ?? meta["title"] ?? headingTitle ?? meta["name"] ?? fallbackName
-        let slug = (meta["name"] ?? display)
-            .lowercased()
-            .replacingOccurrences(of: #"[^a-z0-9_-]+"#, with: "-", options: .regularExpression)
-            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-        let safeSlug = slug.isEmpty ? "skill-\(Identifier.make().prefix(6))" : String(slug.prefix(48))
+        let safeSlug = slug(meta["name"] ?? display)
         let description = meta["description"] ?? body.components(separatedBy: "\n").first(where: { !$0.trimmed.isEmpty && !$0.trimmed.hasPrefix("#") })?.trimmed ?? ""
         return SkillItem(
             name: safeSlug,
@@ -398,6 +403,8 @@ struct MCPServerConfig: Codable, Equatable, Identifiable, Sendable {
     var url: String
     var transport: MCPTransport = .streamableHTTP
     var enabled: Bool = true
+    /// Names of custom HTTP headers, each mapped to `""`. The values are secrets kept in the Keychain
+    /// (`AppStore.mcpHeaderValues`) and never travel inside this config.
     var headers: [String: String] = [:]
     var timeoutSec: Int = 45
     var presetID: String?
@@ -491,6 +498,7 @@ struct ProxyAddress: Equatable, Sendable {
 struct WorkspaceSnapshot: Codable, Equatable, Sendable {
     var persona: PersonaConfig = PersonaConfig()
     var memories: [MemoryItem] = []
+    var autoRemember: Bool? // nil in earlier saves: follow the Android default.
     var skills: [SkillItem] = []
     var plans: [PlanItem] = []
     var usageLedger: [UsageRecord] = []
@@ -543,8 +551,9 @@ struct WorkspaceSnapshot: Codable, Equatable, Sendable {
         if let personaLayer = PersonaPromptBuilder.layer(persona, assistant: fallbackAssistantName) {
             sections.append(personaLayer)
         }
-        if !memories.isEmpty {
-            let ordered = memories.sorted { ($0.pinned ? 0 : 1, -$0.updatedAt) < ($1.pinned ? 0 : 1, -$1.updatedAt) }
+        let shareable = memories.filter { !MemoryExtraction.sensitive($0.text) }
+        if !shareable.isEmpty {
+            let ordered = shareable.sorted { ($0.pinned ? 0 : 1, -$0.updatedAt) < ($1.pinned ? 0 : 1, -$1.updatedAt) }
             let lines = ordered.prefix(40).map { "- [\($0.kind.rawValue)] \(Self.sanitizeXMLBlock($0.text, maxChars: 500))" }.joined(separator: "\n")
             sections.append("<memory>\n\(lines)\n</memory>")
         }

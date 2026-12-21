@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">Perangkat saya</string>
+    <string name="device_section">Koneksi dan perangkat</string>
+    <string name="device_share">Bagikan layar</string>
+    <string name="device_sharing">Berbagi layar di jaringan lokal</string>
+    <string name="device_stop">Berhenti berbagi</string>
+    <string name="device_intro">Buka Perangkat saya di komputer lalu cocokkan kode. Layar hanya bisa dibagikan di jaringan lokal.</string>
+    <string name="device_enable">Izinkan koneksi perangkat</string>
+    <string name="device_offline">Hanya lokal. Masuk untuk akses cloud.</string>
+    <string name="device_available">Relai cloud tersedia</string>
+    <string name="device_wait">Menunggu koneksi</string>
+    <string name="device_failed">Koneksi gagal. Periksa jaringan lalu coba lagi.</string>
+    <string name="device_address">Alamat komputer</string>
+    <string name="device_pair">Sandingkan</string>
+    <string name="device_confirm">Kode cocok, izinkan</string>
+    <string name="device_approve_desktop">Setujui di komputer</string>
+    <string name="device_lan">Jaringan lokal</string>
+    <string name="device_cloud">Relai cloud</string>
+    <string name="device_message">Pesan ke komputer</string>
+    <string name="device_send">Kirim</string>
+    <string name="device_draft">Buka sebagai draf obrolan</string>
+    <string name="device_disconnect">Putuskan</string>
+    <string name="device_scan">Pindai kode penyandingan</string>
+    <string name="device_remote">Akses jarak jauh via cloud</string>
+</resources>

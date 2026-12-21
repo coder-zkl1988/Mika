@@ -19,78 +19,83 @@ struct HistoryPanel: View {
         List {
             if let session = app.session {
                 Section {
-                    LabeledContent("企业账号", value: session.name)
+                    LabeledContent(L10n.text("企业账号", "企業帳號", "Enterprise Account"), value: session.name)
                     HStack {
                         if app.syncing { ProgressView().controlSize(.small) }
                         if let message = app.syncError {
                             Text(message).font(.footnote).foregroundStyle(.secondary)
                         } else if !app.isConnected {
-                            Text("离线 · 可阅读已同步的记录").font(.footnote)
+                            Text(L10n.text("离线 · 可阅读已同步的记录", "離線 · 可閱讀已同步的記錄", "Offline · Synced records stay readable")).font(.footnote)
                         } else if app.enterprise.pendingCount > 0 {
-                            Text("\(app.enterprise.pendingCount) 条更改待同步").font(.footnote)
+                            Text(L10n.text("\(app.enterprise.pendingCount) 条更改待同步", "\(app.enterprise.pendingCount) 條變更待同步", "\(app.enterprise.pendingCount) changes waiting to sync")).font(.footnote)
                         } else if let last = app.lastSync {
-                            Text("最近同步 \(last.formatted(date: .omitted, time: .standard))").font(.footnote)
-                        } else { Text("同步企业会话与附件").font(.footnote) }
+                            Text(L10n.text("最近同步 \(last.formatted(date: .omitted, time: .standard))", "最近同步 \(last.formatted(date: .omitted, time: .standard))", "Last sync \(last.formatted(date: .omitted, time: .standard))")).font(.footnote)
+                        } else { Text(L10n.text("同步企业会话与附件", "同步企業會話與附件", "Syncs enterprise chats and attachments")).font(.footnote) }
                         Spacer()
-                        Button("立即同步") { app.synchronize() }.disabled(app.syncing)
+                        Button(L10n.text("立即同步", "立即同步", "Sync now")) { app.synchronize() }.disabled(app.syncing)
+                    }
+                    if let warning = app.workspaceSyncError {
+                        Label(warning, systemImage: "exclamationmark.icloud").font(.footnote).foregroundStyle(.orange)
+                    } else if let acknowledged = app.enterprise.workspaceBase {
+                        LabeledContent(L10n.text("工作区版本", "工作區版本", "Workspace revision"), value: String(acknowledged.revision))
                     }
                 } footer: {
-                    Text("同一账号的手机与电脑双向同步。附件原件单个不超过 200 MB，下载后可离线查看。")
+                    Text(L10n.text("同一账号的手机与电脑双向同步。附件原件单个不超过 200 MB，下载后可离线查看。", "同一帳號的手機與電腦雙向同步。附件原件單個不超過 200 MB，下載後可離線查看。", "Phone and computer sync both ways for the same account. Original attachments are limited to 200 MB each and readable offline after download.") + "\n" + L10n.workspaceSyncNotice)
                 }
 
                 let cloud = app.all.filter { $0.hasCloudCopy && matches($0) }
-                Section("企业会话 · \(cloud.count)") {
-                    if cloud.isEmpty { Text("暂无已同步的会话").foregroundStyle(.secondary) }
+                Section(L10n.text("企业会话 · \(cloud.count)", "企業會話 · \(cloud.count)", "Enterprise chats · \(cloud.count)")) {
+                    if cloud.isEmpty { Text(L10n.text("暂无已同步的会话", "暫無已同步的會話", "No synced chats yet")).foregroundStyle(.secondary) }
                     ForEach(cloud) { item in
                         HStack {
                             Button { app.open(item.id) } label: {
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(item.title).lineLimit(1)
-                                    Text(item.pending ? "等待上传" : "\(item.lines.count) 条消息 · \(item.files.count) 份附件")
+                                    Text(L10n.text(item.pending ? "等待上传" : "\(item.lines.count) 条消息 · \(item.files.count) 份附件", item.pending ? "等待上傳" : "\(item.lines.count) 則訊息 · \(item.files.count) 份附件", item.pending ? "Waiting to upload" : "\(item.lines.count) messages · \(item.files.count) files"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                             }.buttonStyle(.plain)
                             Menu {
                                 Button(L10n.text("预览消息内容", "預覽訊息內容", "Preview messages"), systemImage: "eye") { inspecting = item }
-                                Button("移除云端记录和原件", systemImage: "icloud.slash", role: .destructive) { app.selectionToRemove = item }
+                                Button(L10n.text("移除云端记录和原件", "移除雲端記錄與原件", "Remove cloud copy and originals"), systemImage: "icloud.slash", role: .destructive) { app.selectionToRemove = item }
                                     .disabled(app.generatingID == item.id)
                             } label: {
                                 Image(systemName: "ellipsis").frame(width: 38, height: 38).contentShape(Rectangle())
                             }
-                            .buttonStyle(.borderless).accessibilityLabel("管理云端记录")
+                            .buttonStyle(.borderless).accessibilityLabel(L10n.text("管理云端记录", "管理雲端記錄", "Manage cloud history"))
                         }
                     }
                 }
 
                 let local = app.all.filter { $0.remoteID == nil && matches($0) }
                 Section {
-                    if local.isEmpty { Text("暂无可上传的本机对话").foregroundStyle(.secondary) }
+                    if local.isEmpty { Text(L10n.text("暂无可上传的本机对话", "暫無可上傳的本機對話", "No local chats to upload")).foregroundStyle(.secondary) }
                     ForEach(local) { item in
                         HStack {
                             Button { inspecting = item } label: {
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(item.title).lineLimit(1).foregroundStyle(Brand.ink)
-                                    Text("\(item.lines.count) 条消息 · \(item.files.count) 份附件")
+                                    Text(L10n.text("\(item.lines.count) 条消息 · \(item.files.count) 份附件", "\(item.lines.count) 則訊息 · \(item.files.count) 份附件", "\(item.lines.count) messages · \(item.files.count) files"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                             }.buttonStyle(.plain)
                             if app.transferring.contains(item.id) { ProgressView().controlSize(.small) }
                             else {
-                                Button("同步") { app.selectionToUpload = item }
+                                Button(L10n.text("同步", "同步", "Sync")) { app.selectionToUpload = item }
                                     .buttonStyle(.bordered).disabled(app.generatingID == item.id)
                             }
                         }
                     }
-                } header: { Text("仅本机 · \(local.count)") } footer: {
-                    Text("这里的历史记录不会自动上传。选中后将确认同步内容。")
+                } header: { Text(L10n.text("仅本机 · \(local.count)", "僅本機 · \(local.count)", "On this device · \(local.count)")) } footer: {
+                    Text(L10n.text("这里的历史记录不会自动上传。选中后将确认同步内容。", "這裡的歷史記錄不會自動上傳。選中後將確認同步內容。", "History here is not uploaded automatically. You confirm each chat before it syncs."))
                 }
             } else {
                 Section {
-                    NavigationLink(value: Panel.account) { Label("登录企业账号", systemImage: "person.crop.circle") }
+                    NavigationLink(value: Panel.account) { Label(L10n.text("登录企业账号", "登入企業帳號", "Sign in with Enterprise"), systemImage: "person.crop.circle") }
                 } footer: {
-                    Text("登录后可以在手机和电脑间同步新企业对话与附件。原有对话留在本机，由你逐条选择。")
+                    Text(L10n.text("登录后可以在手机和电脑间同步新企业对话与附件。原有对话留在本机，由你逐条选择。", "登入後可以在手機和電腦間同步新企業對話與附件。原有對話留在本機，由你逐條選擇。", "Sign in to sync new enterprise chats and attachments between phone and computer. Existing chats stay on this device until you choose them."))
                 }
             }
         }
@@ -217,11 +222,11 @@ struct FilesPanel: View {
         }
         .overlay {
             if threads.isEmpty {
-                ContentUnavailableView(search.isEmpty && filter == .all ? "暂无附件" : "未找到文件", systemImage: "folder",
-                    description: Text(search.isEmpty && filter == .all ? "对话中的文件将在这里显示。点按云端附件即可下载原件。" : "换个筛选条件或文件名试试。"))
+                ContentUnavailableView(search.isEmpty && filter == .all ? L10n.text("暂无附件", "暫無附件", "No attachments yet") : L10n.text("未找到文件", "找不到檔案", "No files found"), systemImage: "folder",
+                    description: Text(search.isEmpty && filter == .all ? L10n.text("对话中的文件将在这里显示。点按云端附件即可下载原件。", "對話中的檔案會在這裡顯示。點按雲端附件即可下載原件。", "Files from your chats appear here. Tap a cloud attachment to download the original.") : L10n.text("换个筛选条件或文件名试试。", "換個篩選條件或檔名試試。", "Try a different filter or file name.")))
             }
         }
-        .searchable(text: $search, prompt: "按文件名搜索")
+        .searchable(text: $search, prompt: L10n.text("按文件名搜索", "依檔名搜尋", "Search by file name"))
     }
 }
 
@@ -272,7 +277,7 @@ struct ArchivePanel: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                                 .buttonStyle(.plain)
-                                Button("取消归档") { app.update(item) { $0.archived = false } }.buttonStyle(.bordered)
+                                Button(L10n.text("取消归档", "取消封存", "Unarchive")) { app.update(item) { $0.archived = false } }.buttonStyle(.bordered)
                             }
                             .swipeActions {
                                 if item.remoteID == nil {
@@ -289,9 +294,9 @@ struct ArchivePanel: View {
         .overlay {
             if filtered.isEmpty {
                 ContentUnavailableView(
-                    search.isEmpty ? "暂无归档对话" : L10n.text("没有匹配的归档对话", "沒有符合的封存對話", "No matching archived chats"),
+                    search.isEmpty ? L10n.text("暂无归档对话", "暫無封存對話", "No archived chats") : L10n.text("没有匹配的归档对话", "沒有符合的封存對話", "No matching archived chats"),
                     systemImage: "archivebox",
-                    description: Text("长按侧栏中的对话即可归档。")
+                    description: Text(L10n.text("长按侧栏中的对话即可归档。", "長按側欄中的對話即可封存。", "Long-press a chat in the sidebar to archive it."))
                 )
             }
         }
@@ -373,7 +378,7 @@ struct SavedPanel: View {
     var body: some View {
         let _ = appLanguage
         List {
-            Section("快捷任务") {
+            Section(L10n.text("快捷任务", "快速任務", "Quick tasks")) {
                 ForEach(Starter.allCases) { starter in
                     Button { app.draft.text = starter.prompt; app.panel = nil } label: {
                         Label(starter.title, systemImage: starter.icon)
@@ -381,7 +386,7 @@ struct SavedPanel: View {
                 }
             }
             if !items.isEmpty {
-                Section("我的任务") {
+                Section(L10n.text("我的任务", "我的任務", "My tasks")) {
                     ForEach(items) { item in
                         Button { activate(item) } label: {
                             VStack(alignment: .leading, spacing: 4) {
@@ -418,15 +423,15 @@ struct SavedPanel: View {
                 }
             }
             Section {
-                TextField("任务名称", text: $title)
-                TextField("写下经常使用的提示词，可用 {{变量}} 填空", text: $text, axis: .vertical).lineLimit(2...8)
+                TextField(L10n.text("任务名称", "任務名稱", "Task name"), text: $title)
+                TextField(L10n.text("写下经常使用的提示词，可用 {{变量}} 填空", "寫下經常使用的提示詞，可用 {{變數}} 填空", "Write a prompt you use often. Use {{variables}} to fill in later."), text: $text, axis: .vertical).lineLimit(2...8)
                 if !TaskTemplate.fields(text).isEmpty {
                     Toggle(L10n.text("使用时弹窗填空", "使用時彈窗填空", "Prompt to fill {{variables}}"), isOn: $fillIn)
                 }
-                Button("添加任务") {
+                Button(L10n.text("添加任务", "新增任務", "Add task")) {
                     save(items + [SavedTask(title: title.trimmed, text: text.trimmed, fillIn: fillIn)])
                 }.disabled(title.trimmed.isEmpty || text.trimmed.isEmpty)
-            } header: { Text("新建常用任务") } footer: { Text("点按任务将内容填入输入框，由你检查后发送。") }
+            } header: { Text(L10n.text("新建常用任务", "新增常用任務", "New saved task")) } footer: { Text(L10n.text("点按任务将内容填入输入框，由你检查后发送。", "點按任務將內容填入輸入框，由你檢查後傳送。", "Tap a task to put its text in the composer. Review it before sending.")) }
         }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {

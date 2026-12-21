@@ -216,7 +216,7 @@ object RecentPhotos {
         }
     }
 
-    /** 第一次打开面板时问一次;之后只在用户点「允许访问照片」时再问。 */
+    /** 第一次进入照片页时问一次;之后只在用户点「允许访问照片」时再问。 */
     fun asked(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(ASKED, false)
 
     fun markAsked(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(ASKED, true).apply()

@@ -21,7 +21,7 @@ enum Brand {
 }
 
 enum AppName {
-    static let localized = Bundle.main.localizedString(forKey: "CFBundleDisplayName", value: "WanDot", table: "InfoPlist")
+    static var localized: String { displayName() }
     static func displayName(for language: AppLanguage = .current) -> String {
         L10n.appDisplayName(for: language)
     }

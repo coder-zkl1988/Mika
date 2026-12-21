@@ -27,7 +27,7 @@ enum class RecommendedTaskError { BlankTitle, BlankPrompt, TooLong, TooMany, Too
  * 之后用户的增删改就是这份列表本身。空列表也要写进文件,避免下次启动把删掉的默认任务加回来。
  * 文件读不出来时不覆盖原文件,要等用户明确清空。
  */
-class RecommendedTaskStore(private val file: File, private val ids: () -> String = { UUID.randomUUID().toString() }) {
+class RecommendedTaskStore(private val file: File, private val account: Boolean = false, private val ids: () -> String = { UUID.randomUUID().toString() }) {
     private val _tasks = MutableStateFlow<List<RecommendedTask>>(emptyList())
     private val _unreadable = MutableStateFlow(false)
     private var loaded = false
@@ -48,12 +48,13 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
         attempted = true
         when (val read = read()) {
             Read.Missing -> {
-                val seeded = seed().mapNotNull { (title, prompt) ->
+                val seeded = (if (account) emptyList() else seed()).mapNotNull { (title, prompt) ->
                     (normalize(title, prompt) as? Normalized.Ok)?.let { RecommendedTask(ids(), it.title, it.prompt) }
                 }
                 if (write(seeded)) publish(seeded)
             }
             is Read.Ok -> {
+                if (account) return publish(read.tasks)
                 val gone = retired().toSet()
                 publish(read.tasks.filterNot {
                     (it.title to it.prompt) in gone || RetiredRecommendations.matches(it.title, it.prompt)
@@ -116,6 +117,13 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
         return commit(emptyList())
     }
 
+    internal val ready: Boolean get() = loaded && !_unreadable.value
+
+    @Synchronized internal fun replaceSaved(next: List<RecommendedTask>) {
+        check(loaded && !_unreadable.value && next.size <= MAX_TASKS)
+        if (next != _tasks.value) check(commit(next) == null)
+    }
+
     private fun guard(): RecommendedTaskError? = when {
         _unreadable.value -> RecommendedTaskError.Unreadable
         !loaded && file.exists() -> RecommendedTaskError.Unreadable
@@ -146,7 +154,7 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
                 val prompt = text(o, "prompt")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 RecommendedTask(id, title, prompt, (o["fillIn"] as? JsonPrimitive)?.booleanOrNull == true)
             }.distinctBy { it.id }
-            Read.Ok(tasks)
+            if (account && array.size != tasks.size) Read.Corrupt else Read.Ok(tasks)
         } catch (_: SerializationException) {
             Read.Corrupt
         } catch (_: IOException) {

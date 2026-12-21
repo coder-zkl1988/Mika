@@ -82,7 +82,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
      * 其余都交给这条会话的前台(前台在回话时照样能发,不变成「任务在跑」)。正在跟用户学习时一律不发。
      * 前台派出的子任务的对话不走前台(见 [ChatDesk.handles]):任务在跑时这句插给它,空着时开新的一件,带附件时随新任务开。
      */
-    fun send(text: String, check: Prerequisites.Check): Boolean {
+    fun send(text: String, check: Prerequisites.Check, dialogue: ((String) -> Boolean)? = null): Boolean {
         val ui = _ui.value
         if (ui.editing != null) return false
         if (teaching()) {
@@ -91,7 +91,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         }
         if (ui.importing) return false
         // 输入框里的字(打的、说的、粘贴的):去掉小应用页面值的标记,见 PageValues
-        val routed = route(PageValues.plain(text).trim(), ui, check)
+        val routed = route(PageValues.plain(text).trim(), ui, check, dialogue)
         if (routed == Routed.Sent) {
             _ui.value.conversationId?.let(vm::flushPendingMainModel)
             clearSent(ui, text)
@@ -112,7 +112,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
     private fun composeGoal(quotes: QuoteMessage.Quotes?, words: String): String =
         if (quotes == null || quotes.items.isEmpty()) words else QuoteMessage.compose(quotes, words)
 
-    private fun route(words: String, ui: ChatUi, check: Prerequisites.Check): Routed {
+    private fun route(words: String, ui: ChatUi, check: Prerequisites.Check, dialogue: ((String) -> Boolean)?): Routed {
         val goal = composeGoal(ui.quote, words)
         val desk = vm.deskFor(ui.conversationId)
         // 通话里在等主人回话:这句就是回话,交给通话(它会记进这个对话);带着附件也先交给通话,附件留在输入框
@@ -122,6 +122,9 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             act { actions.answerIn(it, goal) }
             return Routed.Sent
         }
+        if (ui.composer == ComposerMode.Idle && ui.attachments.isEmpty() && ui.quote == null &&
+            ui.sharedDraft == null && ui.pendingSharedDraft == null && words == ui.input.trim() &&
+            dialogue?.invoke(words) == true) return Routed.Sent
         // 只有「没主模型」可以由本对话的有效选择补足；其余前置条件原样保留。
         val check = withConversationMainModel(check)
         // 带附件:先复制进这条会话的工作区,再派成前台跟着的一件新任务(文件随它复制进子会话),有没有任务在跑都一样;
@@ -577,7 +580,12 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
      */
     private fun dispatchResend(id: String, goal: String, history: List<String>, check: Prerequisites.Check, commit: () -> Boolean): Boolean {
         val parts = EditableMessageParts.parse(goal)
-        if (parts.files.isEmpty()) return deliver(id, goal, _ui.value.composer, history, beforeSend = commit)
+        if (parts.files.isEmpty()) {
+            val selected = vm.effectiveMainModelChoice(id)
+            val accepted = deliver(id, goal, _ui.value.composer, history, beforeSend = commit)
+            if (accepted) vm.onAcceptedChat(id, false, selected, emptyList())
+            return accepted
+        }
         val items = parts.files.map { (path, _) ->
             PendingAttachment("workspace:$id:$path", path.substringAfterLast('/'), 0L, workspaceConversationId = id, workspacePath = path)
         }

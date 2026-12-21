@@ -30,6 +30,9 @@ struct Panels: View {
         let _ = appLanguage
         Group {
             switch destination {
+            case .devices: DevicesPanel()
+            case .channels: MessagingPanel()
+            case .web: WebBrowserPanel(browser: app.webBrowser)
             case .account: AccountPanel()
             case .models: ModelsPanel()
             case .history: HistoryPanel()
@@ -89,24 +92,27 @@ private struct SettingsPanel: View {
     }
 
     private var currentLanguage: AppLanguage {
-        AppLanguage(rawValue: appLanguageRaw) ?? .system
+        AppLanguage(storedValue: appLanguageRaw)
     }
 
     private var searchItems: [SettingsSearchItem] {
         [
+            SettingsSearchItem(id: "devices", title: Panel.devices.title, keywords: "局域网 远程访问 连接电脑 投屏 desktop mirror", icon: "desktopcomputer", panel: .devices),
+            SettingsSearchItem(id: "channels", title: Panel.channels.title, keywords: "微信 wechat telegram discord slack bot", icon: "bubble.left", panel: .channels),
+            SettingsSearchItem(id: "browser", title: Panel.web.title, keywords: "web browser 网页 網頁", icon: "globe", panel: .web),
             SettingsSearchItem(id: "account", title: L10n.text("企业账号", "企業帳號", "Enterprise Account"), keywords: "login enterprise harness soyoung", icon: "person.crop.circle", panel: .account),
             SettingsSearchItem(id: "models", title: L10n.text("模型配置", "模型設定", "Model Settings"), keywords: "model api key openai deepseek reasoning effort", icon: "cpu", panel: .models),
             SettingsSearchItem(id: "usage", title: L10n.text("Token 用量与上下文", "Token 用量與上下文", "Token Usage"), keywords: "token usage chart stats context", icon: "chart.bar", panel: .usage),
             SettingsSearchItem(id: "mcp", title: L10n.text("MCP 服务器", "MCP 伺服器", "MCP Servers"), keywords: "mcp server tool http sse context7", icon: "link", panel: .mcp),
             SettingsSearchItem(id: "skills", title: L10n.text("技能", "技能", "Skills"), keywords: "skill markdown import teach", icon: "wrench.and.screwdriver", panel: .skills),
-            SettingsSearchItem(id: "teach", title: L10n.text("教它做事", "教它做事", "Teach"), keywords: "teach workflow skill", icon: "hand.raised", panel: .teach),
-            SettingsSearchItem(id: "plans", title: L10n.text("定时计划", "定時計畫", "Scheduled Plans"), keywords: "schedule plan notification reminder", icon: "clock", panel: .plans),
+            SettingsSearchItem(id: "teach", title: Panel.teach.title, keywords: "教它做事 teach workflow skill", icon: "hand.raised", panel: .teach),
+            SettingsSearchItem(id: "plans", title: Panel.plans.title, keywords: "定时计划 定時計畫 schedule plan notification reminder", icon: "clock", panel: .plans),
             SettingsSearchItem(id: "persona", title: L10n.text("人格", "人格", "Persona"), keywords: "persona nickname tone emoji style prompt", icon: "person", panel: .persona),
             SettingsSearchItem(id: "memory", title: L10n.text("记忆", "記憶", "Memory"), keywords: "memory fact preference procedure", icon: "book", panel: .memory),
-            SettingsSearchItem(id: "history", title: L10n.text("云端记录", "雲端記錄", "Cloud History"), keywords: "sync cloud history upload", icon: "icloud", panel: .history),
+            SettingsSearchItem(id: "history", title: Panel.history.title, keywords: "云端记录 雲端記錄 sync cloud history upload", icon: "icloud", panel: .history),
             SettingsSearchItem(id: "files", title: L10n.text("文件", "檔案", "Files"), keywords: "files attachments library", icon: "doc.text", panel: .files),
             SettingsSearchItem(id: "projects", title: L10n.text("项目", "專案", "Projects"), keywords: "projects folder workspace", icon: "folder", panel: .projects),
-            SettingsSearchItem(id: "saved", title: L10n.text("常用任务", "常用任務", "Saved Tasks"), keywords: "saved tasks template prompts", icon: "star", panel: .saved),
+            SettingsSearchItem(id: "saved", title: Panel.saved.title, keywords: "saved tasks template prompts", icon: "star", panel: .saved),
             SettingsSearchItem(id: "archived", title: L10n.text("已归档", "已封存", "Archived"), keywords: "archived conversations", icon: "archivebox", panel: .archived),
             SettingsSearchItem(id: "language", title: L10n.text("语言与外观", "語言與外觀", "Language & Appearance"), keywords: "language appearance theme dark light accent skin background", icon: "globe", panel: .language),
             SettingsSearchItem(id: "backup", title: L10n.text("备份与数据", "備份與資料", "Backup & Data"), keywords: "backup export restore zip import", icon: "externaldrive", panel: .backup),
@@ -144,6 +150,7 @@ private struct SettingsPanel: View {
                             }
                         }.padding(.vertical, 6)
                     }
+                    .accessibilityIdentifier("settings.account")
                 }
                 Section {
                     NavigationLink(value: Panel.models) {
@@ -151,6 +158,7 @@ private struct SettingsPanel: View {
                             Text(app.model?.label ?? L10n.text("未配置", "未設定", "Not set")).lineLimit(1)
                         } label: { Label(L10n.text("模型配置", "模型設定", "Models"), systemImage: "cpu") }
                     }
+                    .accessibilityIdentifier("settings.models")
                     NavigationLink(value: Panel.usage) {
                         Label(L10n.text("Token 用量与上下文", "Token 用量與上下文", "Token Usage"), systemImage: "chart.bar")
                     }
@@ -169,8 +177,21 @@ private struct SettingsPanel: View {
                     NavigationLink(value: Panel.plans) {
                         LabeledContent {
                             Text("\(app.workspace.plans.filter(\.enabled).count)").foregroundStyle(.secondary)
-                        } label: { Label(L10n.text("定时计划", "定時計畫", "Scheduled Plans"), systemImage: "clock") }
+                        } label: { Label(Panel.plans.title, systemImage: "clock") }
                     }
+                }
+                Section(L10n.text("连接与设备", "連線與裝置", "Connections and devices")) {
+                    NavigationLink(value: Panel.channels) {
+                        LabeledContent {
+                            let count = app.channels?.connected ?? 0
+                            Text(count == 0 ? ChannelStatus.off.title : L10n.text("已连接 \(count) 个", "已連線 \(count) 個", "\(count) connected"))
+                        } label: { Label { Text(Panel.channels.title) } icon: { ChannelGlyph().frame(width: 22, height: 22) } }
+                    }.accessibilityIdentifier("settings.channels")
+                    NavigationLink(value: Panel.devices) {
+                        LabeledContent { Text(app.deviceLink.state) } label: { Label(Panel.devices.title, systemImage: "desktopcomputer") }
+                    }.accessibilityIdentifier("settings.devices")
+                    NavigationLink(value: Panel.web) { Label(Panel.web.title, systemImage: "globe") }
+                        .accessibilityIdentifier("settings.browser")
                 }
                 Section {
                     NavigationLink(value: Panel.persona) {
@@ -185,10 +206,10 @@ private struct SettingsPanel: View {
                     }
                 }
                 Section {
-                    NavigationLink(L10n.text("云端记录", "雲端記錄", "Cloud History"), value: Panel.history)
+                    NavigationLink(Panel.history.title, value: Panel.history)
                     NavigationLink(L10n.text("文件", "檔案", "Files"), value: Panel.files)
                     NavigationLink(L10n.text("项目", "專案", "Projects"), value: Panel.projects)
-                    NavigationLink(L10n.text("常用任务", "常用任務", "Saved Tasks"), value: Panel.saved)
+                    NavigationLink(Panel.saved.title, value: Panel.saved)
                     NavigationLink(L10n.text("已归档", "已封存", "Archived"), value: Panel.archived)
                 }
                 Section {
@@ -221,11 +242,11 @@ private struct SettingsPanel: View {
                 }
             }
         }
-        .searchable(text: $search, prompt: L10n.text("搜索设置", "搜尋設定", "Search settings"))
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.text("搜索设置", "搜尋設定", "Search settings"))
     }
 }
 
-private struct AccountPanel: View {
+struct AccountPanel: View {
     @Environment(AppStore.self) private var app
     @State private var logout = false
 
@@ -252,7 +273,7 @@ private struct AccountPanel: View {
                     NavigationLink(value: Panel.models) {
                         LabeledContent(L10n.text("可用模型", "可用模型", "Models"), value: "\(app.models.count)")
                     }
-                    NavigationLink(L10n.text("云端记录", "雲端記錄", "Cloud History"), value: Panel.history)
+                    NavigationLink(Panel.history.title, value: Panel.history)
                 }
                 if !app.models.isEmpty {
                     Section(L10n.text("企业模型", "企業模型", "Enterprise models")) {
@@ -291,7 +312,7 @@ private struct AccountPanel: View {
                         }.buttonStyle(.plain).accessibilityIdentifier("enterprise.signin")
                     }
                 } footer: {
-                    Text(L10n.text("在系统浏览器完成授权。新企业对话与附件原件自动同步，旧会话由你逐条选择。", "在系統瀏覽器完成授權。新企業對話與附件原件自動同步，舊會話由你逐條選擇。", "Authorize in the system browser. New enterprise chats and attachments sync automatically."))
+                    Text(L10n.text("在系统浏览器完成授权。新企业对话与附件原件自动同步，旧会话由你逐条选择。", "在系統瀏覽器完成授權。新企業對話與附件原件自動同步，舊會話由你逐條選擇。", "Authorize in the system browser. New enterprise chats and attachments sync automatically. You choose which older chats to upload.") + "\n" + L10n.workspaceSyncNotice)
                 }
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
                 Section {
@@ -347,6 +368,51 @@ private struct ModelsPanel: View {
         })
     }
 
+    @State private var profileName = ""
+    /// The key loaded from a saved profile and the server origin it may be sent to. The key is cleared
+    /// once the user points the editor at another origin.
+    @State private var loadedKey = ""
+    @State private var keyOrigin: String?
+    @State private var renaming: PersonalProviderProfile?
+    @State private var renameText = ""
+    @State private var testing = false
+    @State private var testResult: PersonalConnectionResult?
+    @State private var testTask: Task<Void, Never>?
+
+    /// What the editor currently shows. The key counts as re-entered once it differs from the loaded one.
+    private var draft: PersonalModelDraft {
+        let entered = apiKey.trimmed
+        return PersonalModelDraft(base: base, model: name, key: apiKey, vision: vision, effort: effort.wrappedValue,
+                                  profileName: profileName, keyWasReentered: !entered.isEmpty && entered != loadedKey.trimmed)
+    }
+
+    /// Fills the editor from a saved profile. Its key is bound to the profile's server origin.
+    private func load(_ profile: PersonalProviderProfile) {
+        base = profile.base.absoluteString
+        name = profile.model
+        apiKey = profile.key
+        loadedKey = profile.key
+        keyOrigin = CredentialOrigin.of(profile.base)
+        vision = profile.vision
+        profileName = profile.name
+        testResult = nil
+    }
+
+    /// Tests what is currently typed. Nothing is saved.
+    @MainActor
+    private func testConnection() {
+        testTask?.cancel()
+        testResult = nil
+        testing = true
+        let current = draft
+        testTask = Task {
+            let result = await app.testPersonalConnection(current)
+            guard !Task.isCancelled else { return }
+            if current == draft { testResult = result }
+            testing = false
+        }
+    }
+
     var body: some View {
         Form {
             if let session = app.session {
@@ -358,7 +424,7 @@ private struct ModelsPanel: View {
                                     Text(model.label).font(.body.weight(.medium)).foregroundStyle(Brand.ink)
                                     Text([model.vision ? L10n.text("图文", "圖文", "Vision") : L10n.text("文本", "文字", "Text"),
                                           model.streams ? L10n.text("流式", "串流", "Stream") : nil,
-                                          model.contextWindow.map { "\($0 / 1000)K 上下文" }].compactMap { $0 }.joined(separator: " · "))
+                                          model.contextWindow.map { L10n.text("\($0 / 1000)K 上下文", "\($0 / 1000)K 上下文", "\($0 / 1000)K context") }].compactMap { $0 }.joined(separator: " · "))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
@@ -366,7 +432,7 @@ private struct ModelsPanel: View {
                             }.padding(.vertical, 3).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityValue(app.model?.id == model.id ? "已选择" : "未选择")
+                        .accessibilityValue(app.model?.id == model.id ? L10n.text("已选择", "已選擇", "Selected") : L10n.text("未选择", "未選擇", "Not selected"))
                         .accessibilityAddTraits(app.model?.id == model.id ? .isSelected : [])
                     }
                     if app.modelBusy { HStack { ProgressView(); Text(L10n.text("正在获取模型…", "正在取得模型…", "Loading models…")).foregroundStyle(.secondary) } }
@@ -393,10 +459,7 @@ private struct ModelsPanel: View {
                             let active = app.personal?.base == profile.base && app.personal?.name == profile.model
                             Button {
                                 app.selectPersonalProfile(profile.id)
-                                base = profile.base.absoluteString
-                                name = profile.model
-                                apiKey = profile.key
-                                vision = profile.vision
+                                load(profile)
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -409,6 +472,13 @@ private struct ModelsPanel: View {
                             }
                             .buttonStyle(.plain)
                             .swipeActions {
+                                Button {
+                                    renameText = profile.name
+                                    renaming = profile
+                                } label: {
+                                    Label(L10n.text("重命名", "重新命名", "Rename"), systemImage: "pencil")
+                                }
+                                .tint(.blue)
                                 Button(L10n.text("删除", "刪除", "Delete"), role: .destructive) {
                                     app.deletePersonalProfile(profile.id)
                                 }
@@ -433,15 +503,21 @@ private struct ModelsPanel: View {
                             Label(L10n.text("服务商目录", "服務商目錄", "Provider catalog"), systemImage: "square.grid.2x2")
                         }
                     }
-                    TextField("服务地址，包含 /v1", text: $base).keyboardType(.URL)
+                    TextField(L10n.text("服务地址，包含 /v1", "服務位址，包含 /v1", "Server address, including /v1"), text: $base).keyboardType(.URL)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("personal.base")
-                    TextField("模型 ID", text: $name).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    TextField(L10n.text("模型 ID", "模型 ID", "Model ID"), text: $name).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .accessibilityIdentifier("personal.model")
-                    SecureField("API Key", text: $apiKey).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField(L10n.text("API Key", "API Key", "API Key"), text: $apiKey).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .accessibilityIdentifier("personal.key")
-                    Toggle("支持图片输入", isOn: $vision)
-                } header: { Text("个人模型") } footer: {
-                    Text("使用兼容 OpenAI Chat Completions 的接口。请填写可信服务地址，密钥只存在本机钥匙串。")
+                    TextField(L10n.text("配置名称（可选）", "設定名稱（選填）", "Profile name (optional)"), text: $profileName)
+                        .accessibilityIdentifier("personal.profileName")
+                    Toggle(L10n.text("支持图片输入", "支援圖片輸入", "Vision support"), isOn: $vision)
+                } header: {
+                    Text(L10n.text("个人模型", "個人模型", "Personal model"))
+                } footer: {
+                    Text(L10n.text("使用兼容 OpenAI Chat Completions 的接口。请填写可信服务地址，密钥只存在本机钥匙串。",
+                                   "使用相容 OpenAI Chat Completions 的介面。請填寫可信的服務位址，金鑰只存在本機鑰匙圈。",
+                                   "Uses an OpenAI Chat Completions compatible endpoint. Enter a trusted server address; the key is stored only in the device Keychain."))
                 }
                 Section {
                     PersonalEffortPicker(selection: effort)
@@ -449,20 +525,43 @@ private struct ModelsPanel: View {
                         .accessibilityIdentifier("personal.effort")
                         .disabled(preferenceKey == nil)
                 } footer: {
-                    Text(preferenceKey == nil ? "填写服务地址和模型 ID 后可选择推理强度。" : "默认跟随服务端，不发送推理强度参数。各模型支持的档位可能不同。")
+                    Text(preferenceKey == nil
+                         ? L10n.text("填写服务地址和模型 ID 后可选择推理强度。", "填寫服務位址與模型 ID 後可選擇推理強度。", "Enter the server address and model ID to choose a reasoning effort.")
+                         : L10n.text("默认跟随服务端，不发送推理强度参数。各模型支持的档位可能不同。",
+                                     "預設跟隨伺服器，不傳送推理強度參數。各模型支援的檔位可能不同。",
+                                     "By default the server decides and no effort is sent. Supported levels vary by model."))
                 }
                 Section {
-                    Button("保存并使用") {
+                    Button {
+                        testConnection()
+                    } label: {
+                        HStack {
+                            if testing { ProgressView().padding(.trailing, 6) }
+                            Text(L10n.text("测试连接", "測試連線", "Test connection"))
+                        }
+                    }
+                    .disabled(testing || base.trimmed.isEmpty || name.trimmed.isEmpty)
+                    .accessibilityIdentifier("personal.test")
+                    if let testResult {
+                        Text(testResult.message)
+                            .font(.footnote)
+                            .foregroundStyle(testResult.ok ? Color.green : Color.red)
+                            .accessibilityIdentifier("personal.testResult")
+                    }
+                    Button(L10n.text("保存并使用", "儲存並使用", "Save and use")) {
                         do {
-                            try app.configurePersonal(base: base, name: name, key: apiKey, vision: vision,
-                                                      effort: effort.wrappedValue)
+                            try app.configurePersonal(draft)
                             app.panel = nil
                         } catch { app.error = HiError.message(error) }
                     }
                     .disabled(base.trimmed.isEmpty || name.trimmed.isEmpty)
                     if app.personal != nil {
-                        Button("移除个人模型", role: .destructive) { remove = true }
+                        Button(L10n.text("移除个人模型", "移除個人模型", "Remove personal model"), role: .destructive) { remove = true }
                     }
+                } footer: {
+                    Text(L10n.text("测试会用当前填写的内容发送一条极短的消息，不会保存配置。更换主机后，不会把已保存的密钥发往新的主机。",
+                                   "測試會用目前填寫的內容傳送一則極短的訊息，不會儲存設定。更換主機後，不會把已儲存的金鑰傳送到新的主機。",
+                                   "The test sends one very short message with the values entered here and saves nothing. A saved key is never sent to a different host."))
                 }
             }
             Section {
@@ -476,18 +575,42 @@ private struct ModelsPanel: View {
                 base = config.base.absoluteString
                 name = config.name
                 apiKey = config.key
+                loadedKey = config.key
+                keyOrigin = CredentialOrigin.of(config.base)
                 vision = config.vision
+                profileName = app.personalProfiles.first { $0.base == config.base && $0.model == config.name }?.name ?? ""
             }
         }
-        .onChange(of: base) {
-            if let config = app.personal, base != config.base.absoluteString, apiKey == config.key { apiKey = "" }
+        .onChange(of: base) { _, address in
+            testResult = nil
+            // The loaded key belongs to the origin it was saved for. Never carry it to another host.
+            if !apiKey.trimmed.isEmpty, apiKey == loadedKey, CredentialOrigin.of(address) != keyOrigin {
+                apiKey = ""
+                loadedKey = ""
+            }
         }
-        .alert("移除个人模型和密钥？", isPresented: $remove) {
-            Button("取消", role: .cancel) {}
-            Button("移除", role: .destructive) {
+        .onChange(of: name) { _, _ in testResult = nil }
+        .onChange(of: apiKey) { _, _ in testResult = nil }
+        .onDisappear { testTask?.cancel() }
+        .alert(L10n.text("移除个人模型和密钥？", "移除個人模型與金鑰？", "Remove the personal model and its key?"), isPresented: $remove) {
+            Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
+            Button(L10n.text("移除", "移除", "Remove"), role: .destructive) {
                 app.removePersonal()
-                if app.personal == nil { edits.removeAll(); apiKey = ""; base = ""; name = ""; vision = false }
+                if app.personal == nil {
+                    edits.removeAll(); apiKey = ""; loadedKey = ""; base = ""; name = ""; vision = false
+                    profileName = ""; testResult = nil
+                }
             }
+        }
+        .alert(L10n.text("重命名个人配置", "重新命名個人設定", "Rename profile"),
+               isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }),
+               presenting: renaming) { profile in
+            TextField(L10n.text("名称", "名稱", "Name"), text: $renameText)
+            Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
+            Button(L10n.text("保存", "儲存", "Save")) { app.renamePersonalProfile(id: profile.id, to: renameText) }
+        } message: { _ in
+            Text(L10n.text("名称只用于在这台设备上区分已保存的配置。", "名稱只用於在這台裝置上區分已儲存的設定。",
+                           "The name only tells saved profiles apart on this device."))
         }
     }
 }

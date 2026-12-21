@@ -98,7 +98,7 @@ internal fun TaskCard(
     val waiting = phase == DeskTaskPhase.NeedsYou
     var expanded by rememberSaveable(stateKey) { mutableStateOf(false) }
     val showSteps = expanded && steps.isNotEmpty()
-    val shape = IYoungShapes.Card
+    val shape = FunctionShape
     GlassTaskCard(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
             .then(if (need != null) Modifier.border(1.dp, c.warnSolid, shape) else Modifier),

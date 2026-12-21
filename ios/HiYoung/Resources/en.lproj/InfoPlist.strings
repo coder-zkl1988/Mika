@@ -1,4 +1,7 @@
 "CFBundleDisplayName" = "WanDot";
 "CFBundleName" = "WanDot";
-"NSMicrophoneUsageDescription" = "WanDot uses the microphone to turn your speech into editable text.";
 "NSSpeechRecognitionUsageDescription" = "Transcribe speech you record and let you review it before sending.";
+"NSCameraUsageDescription" = "Scan device pairing codes or let websites use the camera with your permission.";
+"NSLocationWhenInUseUsageDescription" = "Websites can request your location with permission.";
+"NSMicrophoneUsageDescription" = "Use the microphone for dictation or when you allow a website to access it.";
+"NSLocalNetworkUsageDescription" = "Discover and connect to computers you approve on the local network.";

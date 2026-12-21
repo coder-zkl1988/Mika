@@ -101,6 +101,7 @@ private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: Harness
                         Modifier.fillMaxWidth(), enabled = ticket.isNotBlank())
                 } else if (!state.busy) {
                     Text(stringResource(R.string.harness_scope), style = IYoungType.Body, color = c.ink2)
+                    Text(stringResource(R.string.harness_workspace_scope), style = IYoungType.Body, color = c.ink2)
                     IYoungButton(stringResource(R.string.harness_login), { account.start(browser, failed) },
                         Modifier.fillMaxWidth().testTag("harness-login"))
                 }

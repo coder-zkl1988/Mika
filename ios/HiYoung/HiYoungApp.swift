@@ -9,7 +9,7 @@ struct IYoungApp: App {
     @AppStorage("themeAccent") private var themeAccentRaw = ThemeAccent.ink.rawValue
 
     var body: some Scene {
-        let language = AppLanguage(rawValue: appLanguageRaw) ?? .system
+        let language = AppLanguage(storedValue: appLanguageRaw)
         let accent = ThemeAccent(rawValue: themeAccentRaw) ?? .ink
         WindowGroup {
             RootContainer(language: language, accent: accent)

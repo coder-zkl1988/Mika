@@ -55,6 +55,7 @@ class DeskRegistry(
     private val miniApps: suspend (String) -> String? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
+    private val captureMemory: (() -> (suspend (String) -> String?))? = null,
 ) {
     constructor(app: IYoungApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
 
@@ -73,14 +74,16 @@ class DeskRegistry(
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
             carryResult = { source, child -> runBlocking { DeskResultFiles.carry(app, app.conversations, source, child) } },
             documentsOf = { id -> DeskResultFiles.documents(app, app.conversations, id) },
-            projectOf = app.workspaceResolver::projectIdOf,
+            projectOf = { app.workspaceResolver.projectIdOf(it) },
             closing = app.taskState.closing,
             appLabel = { ConfirmationNotifier.appLabel(app, it) },
         ),
         DeskNotifier(app.conversations) { DeskNotifier.post(app, it) },
-        AppDeskMemory(
-            { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },
-        )::recall,
+        memory = { null },
+        captureMemory = {
+            val memory = app.memory
+            AppDeskMemory({ memory.store().let { it.reloadIfNeeded(); it.items.value } })::recall
+        },
         miniApps = { said -> withContext(Dispatchers.IO) { MiniApps.get(app).deskIndex(said) } },
     )
 
@@ -112,7 +115,7 @@ class DeskRegistry(
 
     /** 每次调模型前给前台备的背景:这条会话的任务板、这句话的相关记忆和用户的小应用。 */
     fun background(conversationId: String): DeskBackground =
-        deskBackground({ desk(conversationId).active.value }, memory, miniApps)
+        deskBackground({ desk(conversationId).active.value }, captureMemory?.invoke() ?: memory, miniApps)
 
     /**
      * 运行 [runKey] 以 [end] 收尾时,是不是有一个前台此刻正跟着这次运行、会把这个结局说出来(页面开着在聊天里说,

@@ -1,6 +1,8 @@
 package com.wangzan101.mika
 
 import com.wangzan101.mika.enterprise.HarnessAccount
+import com.wangzan101.mika.enterprise.PhoneWorkspace
+import kotlinx.coroutines.cancel
 import com.wangzan101.mika.enterprise.HarnessApi
 import com.wangzan101.mika.enterprise.HarnessVault
 import com.wangzan101.mika.diag.IYoungLog
@@ -201,7 +203,7 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     }
 
     /** 人格:命名的自定义提示词层,存在 settings 目录;不加密,不含密钥。 */
-    val personas by lazy { com.wangzan101.mika.settings.PersonaStore(java.io.File(filesDir, "settings")) }
+    val personas get() = workspace.personas
     override val tabBudget get() = resources.tabBudget
 
     /** 任务结束后留在后台接着运行的那一页;关掉时在来源对话那一轮记下原因(对话页那一轮下面显示「后台网页已关闭」)。 */
@@ -219,7 +221,12 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     }
 
     /** 记忆、个人技能、开关与结果卡片提示。 */
-    override val memory: MemoryRuntime by lazy { MemoryRuntime(this) }
+    private val workspaces = mutableMapOf<String?, PhoneWorkspace>()
+    internal fun workspaceFor(owner: String?) = synchronized(workspaces) {
+        workspaces.getOrPut(owner) { PhoneWorkspace(this, owner) }
+    }
+    internal val workspace get() = workspaceFor(harness.state.value.identity?.owner)
+    override val memory: MemoryRuntime get() = workspace.memory
 
     /** 本机的 token 用量账本:经模型配置建出的每个模型的每次调用都记在这里。 */
     val usage: UsageLedger by lazy { UsageLedger(java.io.File(filesDir, "usage-v1.json")) }
@@ -227,6 +234,7 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     /** 模型配置与 Key;建出的模型都套上计量,记到 [usage]。 */
     internal val history by lazy { com.wangzan101.mika.enterprise.PhoneHistory(this, scope, harness, conversations) }
 
+    internal val deviceLink by lazy { com.wangzan101.mika.device.DeviceLink(this, harness) }
     internal val harness by lazy {
         HarnessAccount(
             scope, providers, HarnessVault(java.io.File(noBackupFilesDir, "iyoung"),
@@ -335,7 +343,7 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     }
 
     /** 项目定义:整个进程一份。 */
-    val projects: ProjectStore by lazy { ProjectStore(this) }
+    val projects: ProjectStore get() = workspace.projects
 
     /** 项目级环境变量(加密):项目工作区里跑的命令都带上。 */
     val projectEnv: ProjectEnvStore by lazy {
@@ -350,20 +358,19 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
         (WorkspaceKey.parse(wire) as? WorkspaceKey.Project)?.let { projectEnv.get(it.id) }.orEmpty()
 
     /** 对话编号到工作区的解析器(不依赖 [chat] 避免循环 lazy)。 */
-    val workspaceResolver: WorkspaceResolver by lazy { WorkspaceResolver(conversations, projects) }
+    val workspaceResolver: WorkspaceResolver get() = workspace.resolver
 
     /** 系统分享尚未发送的草稿和它的私有附件副本。 */
     val sharedDrafts: SharedDraftStore by lazy { SharedDraftStore(java.io.File(filesDir, "shared-drafts")) }
 
     /** 用户自己打开的终端(按工作区):只从界面进,不交给任何任务,也不写运行记录。 */
-    val terminals: com.wangzan101.mika.terminal.TerminalHub by lazy {
-        com.wangzan101.mika.terminal.TerminalHub(this, conversations, projects)
-    }
+    val terminals get() = workspace.terminals
 
     /** 删项目:停掉旗下对话的当前任务、删除项目内对话与项目定义,并清掉共享工作区 `p-<id>`。 */
-    val projectDeleter: ProjectDeleter by lazy {
+    val projectDeleter get() = workspace.projectDeleter
+    internal fun projectDeleterFor(projects: ProjectStore): ProjectDeleter {
         val app = this
-        ProjectDeleter(
+        return ProjectDeleter(
             projects, conversations, taskState.activeConversations,
             cancelTasks = { id -> taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
             schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
@@ -457,9 +464,7 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
 
     /** 首页推荐任务。文件还不存在时,由界面用当前语言的内置示例初始化一次。 */
-    val recommendedTasks: com.wangzan101.mika.settings.RecommendedTaskStore by lazy {
-        com.wangzan101.mika.settings.RecommendedTaskStore(java.io.File(filesDir, com.wangzan101.mika.settings.RecommendedTaskStore.FILE))
-    }
+    val recommendedTasks get() = workspace.tasks
 
     /** 各 Run 的队列与展示状态跟 App 进程走，Service 重建时继续使用同一份。 */
     val taskState: TaskCenterState by lazy {
@@ -502,12 +507,26 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
     val chatMedia by lazy { com.wangzan101.mika.media.ChatMedia(this) }
 
     /** 人工示范。onCreate 里建好；在那之前的无障碍事件不采集。 */
-    lateinit var teach: TeachRuntime
-        private set
-    val teachReady: Boolean get() = ::teach.isInitialized
+    private var teacher: Pair<PhoneWorkspace, TeachRuntime>? = null
+    val teachReady: Boolean get() = synchronized(workspaces) { teacher != null }
+    val teach: TeachRuntime get() = synchronized(workspaces) {
+        val selected = workspace
+        teacher?.takeIf { it.first === selected }?.let { return it.second }
+        teacher?.second?.detach()
+        TeachRuntime(this, taskState).also {
+            teacher = selected to it
+            it.recover()
+        }
+    }
 
     /** 对话页的状态跟进程走:界面关了再打开,正在跑的任务的步骤还在。装配见 [chatViewModel]。 */
-    val chat: ChatViewModel by lazy { chatViewModel(this) }
+    private var currentChat: Pair<PhoneWorkspace, ChatViewModel>? = null
+    val chat: ChatViewModel get() = synchronized(workspaces) {
+        val selected = workspace
+        currentChat?.takeIf { it.first === selected }?.let { return it.second }
+        currentChat?.second?.scope?.cancel()
+        chatViewModel(this, selected).also { currentChat = selected to it }
+    }
 
     /**
      * 系统内存紧张时释放本机识别模型(几百 MB),下次用到再加载。界面刚退到后台(UI_HIDDEN)不算紧张:
@@ -551,8 +570,7 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
         com.wangzan101.mika.core.agent.FailureTexts.localized = { com.wangzan101.mika.task.failureText(it) }
         com.wangzan101.mika.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {
-            teach = TeachRuntime(this, taskState)
-            teach.recover()
+            teach
         }
         registerActivityLifecycleCallbacks(foreground)
         val flags = t.step("feature flags") { FeatureFlags.get(this) }
@@ -583,6 +601,19 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
         }
         // 上次异常退出时留下的改动(App 被静音)在这里恢复
         scope.launch(Dispatchers.IO) {
+            launch {
+                harness.state.map { it.identity }.distinctUntilChanged().collect { identity ->
+                    val selected = workspaceFor(identity?.owner)
+                    if (teachReady) teach
+                    synchronized(workspaces) {
+                        currentChat?.takeIf { it.first !== selected }?.let {
+                            it.second.scope.cancel()
+                            currentChat = null
+                        }
+                        workspaces.values.filterNot { it === selected }.forEach { it.closeTerminals() }
+                    }
+                }
+            }
             harness.restore()
             harness.refreshModels()
         }
@@ -600,8 +631,14 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
         scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@IYoungApp) }
         // 先对一下设备时区,再排闹钟
         scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@IYoungApp); TriggerRuntime.rearm(this@IYoungApp) } }
-        // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
-        scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { IYoungLog.w("IYoungMcp", "cannot write USB script", it) } }
+        // Retire only the generated legacy connection files, never the phone-operation helper.
+        scope.launch(Dispatchers.IO) {
+            getExternalFilesDir(null)?.let { folder ->
+                listOf(com.wangzan101.mika.core.mcp.McpUsb.INFO_FILE, com.wangzan101.mika.core.mcp.McpUsb.SCRIPT).forEach { name ->
+                    runCatching { java.io.File(folder, name).delete() }
+                }
+            }
+        }
         // 运行环境没准备好(首次启动、iYoung 升级后)就在后台准备,不联网、对用户不可见
         t.step("runtime preparer") { RuntimePreparer.ensure(this) }
         // 导入的技能的文件跟打包的脚本一起同步进沙箱

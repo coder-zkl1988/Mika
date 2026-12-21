@@ -48,9 +48,9 @@ struct BackupPanel: View {
                     Label(L10n.text("备份为标准 ZIP 文件", "備份為標準 ZIP 檔案", "Backups are plain ZIP archives"), systemImage: "exclamationmark.triangle")
                         .font(.subheadline.weight(.semibold))
                     Text(L10n.text(
-                        "导出可包含本机对话、附件、记忆、技能、计划和项目。若勾选包含密钥，请妥善保管并在恢复后删除副本。",
-                        "匯出可包含本機對話、附件、記憶、技能、計畫與專案。若勾選包含金鑰，請妥善保管並在還原後刪除副本。",
-                        "Exports include local chats, attachments, memories, skills, plans, and projects. Keep files containing API keys private."
+                        "ZIP 仅用于恢复 iOS 本机资料，不包含企业工作区。与 Android 共享资料请登录同一账号并开启服务端同步。备份未加密，请妥善保管。",
+                        "ZIP 僅用於還原 iOS 本機資料，不包含企業工作區。與 Android 共用資料請登入同一帳號並啟用伺服器同步。備份未加密，請妥善保管。",
+                        "This unencrypted ZIP restores local iOS data only, not the enterprise workspace. To sync with Android, use the same account on a supported server. Keep the archive private."
                     ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -59,7 +59,7 @@ struct BackupPanel: View {
             }
 
             Section {
-                Toggle(L10n.text("同时导出个人模型密钥与 MCP Token", "同時匯出個人模型金鑰與 MCP Token", "Include personal API keys & MCP tokens"), isOn: $includeSecrets)
+                Toggle(L10n.text("导出个人模型密钥、MCP 令牌和请求头值", "匯出個人模型金鑰、MCP 權杖與請求標頭值", "Include personal API keys, MCP tokens and header values"), isOn: $includeSecrets)
                 Button {
                     do {
                         let (data, manifest) = try BackupService.exportArchive(app: app, includeSecrets: includeSecrets)
@@ -77,6 +77,11 @@ struct BackupPanel: View {
                     showImporter = true
                 } label: {
                     Label(L10n.text("从备份恢复", "從備份還原", "Restore from backup"), systemImage: "square.and.arrow.down")
+                }
+                .disabled(app.session != nil || app.restoringBackup)
+                if app.session != nil {
+                    Text(L10n.text("请先退出企业账号，再恢复本机备份。", "請先登出企業帳號，再還原本機備份。", "Sign out before restoring local data."))
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
             }
 
@@ -159,11 +164,11 @@ struct BackupPanel: View {
             NavigationStack {
                 List {
                     LabeledContent(L10n.text("本机对话", "本機對話", "Local chats"), value: "\(app.guest.threads.count)")
-                    LabeledContent(L10n.text("项目", "專案", "Projects"), value: "\(app.workspace.projects.count)")
-                    LabeledContent(L10n.text("记忆", "記憶", "Memories"), value: "\(app.workspace.memories.count)")
-                    LabeledContent(L10n.text("技能", "技能", "Skills"), value: "\(app.workspace.skills.count)")
-                    LabeledContent(L10n.text("定时计划", "定時計畫", "Plans"), value: "\(app.workspace.plans.count)")
-                    LabeledContent(L10n.text("MCP 服务器", "MCP 伺服器", "MCP servers"), value: "\(app.workspace.mcpServers.count)")
+                    LabeledContent(L10n.text("项目", "專案", "Projects"), value: "\(app.backupWorkspace.projects.count)")
+                    LabeledContent(L10n.text("记忆", "記憶", "Memories"), value: "\(app.backupWorkspace.memories.count)")
+                    LabeledContent(L10n.text("技能", "技能", "Skills"), value: "\(app.backupWorkspace.skills.count)")
+                    LabeledContent(L10n.text("定时计划", "定時計畫", "Plans"), value: "\(app.backupWorkspace.plans.count)")
+                    LabeledContent(L10n.text("MCP 服务器", "MCP 伺服器", "MCP servers"), value: "\(app.backupWorkspace.mcpServers.count)")
                 }
                 .navigationTitle(L10n.text("备份内容", "備份內容", "Backup Contents"))
                 .navigationBarTitleDisplayMode(.inline)
@@ -289,7 +294,7 @@ struct LanguageAppearancePanel: View {
     @State private var pickedSkin: PhotosPickerItem?
 
     private var currentLanguage: AppLanguage {
-        AppLanguage(rawValue: appLanguageRaw) ?? .system
+        AppLanguage(storedValue: appLanguageRaw)
     }
 
     var body: some View {
@@ -386,6 +391,8 @@ private struct LanguagePickerView: View {
 
     var body: some View {
         let _ = appLanguage
+        // A value saved by an older build may name a language that is no longer offered.
+        let current = AppLanguage(storedValue: selection)
         List(AppLanguage.allCases) { lang in
             Button {
                 selection = lang.rawValue
@@ -393,7 +400,7 @@ private struct LanguagePickerView: View {
                 HStack {
                     Text(lang.nativeName).foregroundStyle(Brand.ink)
                     Spacer()
-                    if selection == lang.rawValue {
+                    if current == lang {
                         Image(systemName: "checkmark").font(.body.weight(.semibold))
                     }
                 }

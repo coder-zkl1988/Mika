@@ -91,7 +91,7 @@ struct WelcomeView: View {
                     featureRow(
                         icon: "icloud",
                         title: L10n.text("SoYoung Harness 企业同步", "SoYoung Harness 企業同步", "SoYoung Harness cloud sync"),
-                        body: L10n.text("登录企业账号后，新对话与 200 MB 内附件原件在手机与电脑间自动同步。", "登入企業帳號後，新對話與 200 MB 內附件原件在手機與電腦間自動同步。", "Sign in to sync enterprise chats and original attachments up to 200 MB.")
+                        body: L10n.text("登录后同步企业对话和附件。服务器支持时，iOS 和 Android 还可共享记忆、人格、项目、常用任务和文本技能。", "登入後同步企業對話及附件。伺服器支援時，iOS 和 Android 還可共用記憶、人格、專案、常用任務和文字技能。", "Sign in to sync enterprise chats and attachments. Supported servers also share memories, persona, projects, saved tasks and text skills across iOS and Android.")
                     )
                     featureRow(
                         icon: "person.text.rectangle",

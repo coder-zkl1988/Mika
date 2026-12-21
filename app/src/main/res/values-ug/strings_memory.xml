@@ -20,7 +20,7 @@
     <string name="memory_pinned_prefix">"چوققىغا قادالغان · "</string>
     <string name="memory_was">ئەسلىدىكىسى: %1$s</string>
     <string name="memory_content">مەزمۇن</string>
-    <string name="memory_too_long">بىر ئەسلىمە 1 دىن 200 ھەرپكىچە يېزىلىشى كېرەك</string>
+    <string name="memory_too_long">بىر ئەسلىمە 1 دىن %1$d ھەرپكىچە يېزىلىشى كېرەك</string>
     <string name="memory_length">%1$d / %2$d ھەرپ</string>
     <string name="memory_full">ئەسلىمە توشتى، ئاۋۋال بىر قانچىسىنى ئۆچۈرۈڭ</string>
     <string name="memory_unavailable">ئەسلىمىنى ۋاقتىنچە ئوقۇغىلى بولمىدى، سەل تۇرۇپ قايتا سىناڭ</string>

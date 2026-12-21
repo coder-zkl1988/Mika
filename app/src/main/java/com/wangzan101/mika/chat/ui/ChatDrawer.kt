@@ -92,8 +92,6 @@ fun ChatDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     /** 让 AI 用 iYoung、消息渠道:和设置里进去的是同一页。 */
-    onConnectAi: () -> Unit = {},
-    onChannels: () -> Unit = {},
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
     onAbout: () -> Unit = {},
@@ -175,9 +173,6 @@ fun ChatDrawer(
         Spacer(Modifier.height(4.dp))
         // 用户自己的东西和常用功能;设置里只放配置
         val entries = listOf(
-            // 在手机外面找 iYoung:别的 AI 来用它、从聊天软件发任务;地球留给浏览器,这里用链接和对话气泡
-            DrawerEntry("connect", IYoungIcons.Link, stringResource(R.string.mcp_title), "drawer-connect-ai", onConnectAi),
-            DrawerEntry("channels", IYoungIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
             DrawerEntry("saved", IYoungIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
             DrawerEntry("plans", IYoungIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
             // 文件夹留给项目,文件库用文档图标

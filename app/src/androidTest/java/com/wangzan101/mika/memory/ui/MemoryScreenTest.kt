@@ -87,16 +87,16 @@ class MemoryScreenTest {
     @Test fun invalidSaveKeepsDialogOpenWithText() {
         show()
         compose.onNodeWithText("手写一条").performClick()
-        compose.onNodeWithTag("memory-content").performTextInput("字".repeat(205))
+        compose.onNodeWithTag("memory-content").performTextInput("字".repeat(505))
         // 还没点保存,超长就已经在输入框下面报字数
-        compose.onNodeWithTag("memory-length").assertTextContains("205 / 200", substring = true)
+        compose.onNodeWithTag("memory-length").assertTextContains("505 / 500", substring = true)
         compose.onNodeWithTag("memory-save").performClick()
         compose.waitForIdle()
         // 页面上不另弹提示:原因只在框里出现一次
         compose.onNodeWithTag("memory-problem").assertExists()
-        compose.onNodeWithTag("memory-content").assertTextContains("字".repeat(205))
+        compose.onNodeWithTag("memory-content").assertTextContains("字".repeat(505))
         assertTrue(store.items.value.isEmpty())
-        // 删到 200 字以内再存:存进去、框关掉
+        // 删到 500 字以内再存:存进去、框关掉
         compose.onNodeWithTag("memory-content").performTextClearance()
         compose.onNodeWithTag("memory-content").performTextInput("用户住在张江")
         compose.onNodeWithTag("memory-save").performClick()
@@ -115,7 +115,7 @@ class MemoryScreenTest {
         compose.onNodeWithTag("memory-content").performTextInput("   ")
         compose.onNodeWithTag("memory-save").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("memory-problem").assertTextContains("一条记忆要写 1 到 200 个字")
+        compose.onNodeWithTag("memory-problem").assertTextContains("一条记忆要写 1 到 500 个字")
         compose.onNodeWithTag("memory-content").assertTextContains("   ")
         assertEquals("用户住在张江", store.items.value.single().content)
         // 用户自己写的就是他要记的:带密码字样也照存,框关掉

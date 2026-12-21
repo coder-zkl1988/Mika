@@ -10,21 +10,18 @@ enum AppBuildInfo {
         Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "66"
     }
 
-    static var commitHash: String {
-        if let raw = Bundle.main.infoDictionary?["WandotGitCommit"] as? String {
-            let trimmed = raw.trimmed
-            if !trimmed.isEmpty { return trimmed }
-        }
-        return "f9bb515"
-    }
+    static let commitHash: String = {
+        guard let url = Bundle.main.url(forResource: "BuildRevision", withExtension: "txt"),
+              let value = try? String(contentsOf: url, encoding: .utf8).trimmed,
+              !value.isEmpty else { return "dev" }
+        return value
+    }()
 
-    static var isBeta: Bool {
-        if let flag = Bundle.main.infoDictionary?["WandotBeta"] as? Bool { return flag }
-        if let text = Bundle.main.infoDictionary?["WandotBeta"] as? String {
-            return text == "YES" || text.lowercased() == "true"
-        }
-        return true
-    }
+    #if DEBUG
+    static let isBeta = true
+    #else
+    static let isBeta = false
+    #endif
 }
 
 enum Diagnostics {
@@ -45,7 +42,7 @@ enum Diagnostics {
         let accent = UserDefaults.standard.string(forKey: "themeAccent") ?? "ink"
         let now = ISO8601DateFormatter().string(from: Date())
 
-        var lines: [String] = [
+        let lines: [String] = [
             header,
             "generated: \(now)",
             "",

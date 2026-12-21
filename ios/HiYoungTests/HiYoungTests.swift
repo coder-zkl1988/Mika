@@ -94,7 +94,7 @@ final class HiYoungTests: XCTestCase {
         let info = Bundle.main.infoDictionary
         XCTAssertEqual(info?["CFBundleDisplayName"] as? String, "WanDot")
         XCTAssertEqual(info?["CFBundleName"] as? String, "WanDot")
-        XCTAssertEqual(Panel.about.title, "关于\(AppName.localized)")
+        XCTAssertEqual(Panel.about.title, L10n.text("关于\(AppName.localized)", "關於\(AppName.localized)", "About \(AppName.localized)"))
     }
 
     func testSidebarGeometry() {

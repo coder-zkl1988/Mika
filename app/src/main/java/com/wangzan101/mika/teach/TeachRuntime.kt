@@ -65,7 +65,8 @@ class TeachRuntime(
     private val app: Context,
     private val tasks: TaskCenterState,
 ) {
-    private val files = TeachFiles(app.filesDir)
+    private val workspace = (app.applicationContext as IYoungApp).workspace
+    private val files = TeachFiles(workspace.root)
     private val chip = TeachChip(onPause = { pause() }, onResume = { resume() }, onEnd = { end(); openReview() })
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = Any()
@@ -78,18 +79,26 @@ class TeachRuntime(
     private val _ui = MutableStateFlow(TeachUi())
     val ui: StateFlow<TeachUi> = _ui.asStateFlow()
 
-    init {
-        ScreenAccessibility.addEventListener { service, event ->
+    private val listener = ScreenAccessibility.EventListener { service, event ->
             if (wantsEvents()) {
                 val displayId = service.displayOf(event)
                 if (displayId != Display.INVALID_DISPLAY) TeachEvents.capture(event, displayId)?.let(::offer)
             }
-        }
+    }
+
+    init {
+        ScreenAccessibility.addEventListener(listener)
         scope.launch {
             ScreenAccessibility.instance.collect { connected ->
                 if (connected == null) interrupt()
             }
         }
+    }
+
+    internal fun detach() {
+        ScreenAccessibility.removeEventListener(listener)
+        scope.coroutineContext[Job]?.cancel()
+        interrupt()
     }
 
     fun recover() {
@@ -419,7 +428,7 @@ class TeachRuntime(
         return store.modelFor(ModelRole.Light) ?: store.modelFor(ModelRole.Main)
     }
 
-    private fun skills(): PersonalSkills = (app.applicationContext as IYoungApp).memory.skills()
+    private fun skills(): PersonalSkills = workspace.memory.skills()
 
     private fun interrupt() = loseWatch()
 

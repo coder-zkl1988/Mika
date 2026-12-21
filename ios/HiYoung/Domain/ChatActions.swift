@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 extension AppStore {
     func importFiles(_ urls: [URL], temporary: Bool = false) {
         guard !importing else { return }
-        guard urls.count + draft.files.count <= 64 else { error = "每条消息最多添加 64 份附件。"; return }
+        guard urls.count + draft.files.count <= 64 else { error = L10n.text("每条消息最多添加 64 份附件。", "每則訊息最多新增 64 份附件。", "Add up to 64 attachments per message."); return }
         let context = generation, id = currentID, storage = vault(currentID)
         importing = true
         importTask = Task { [weak self] in
@@ -46,18 +46,18 @@ extension AppStore {
     func replyToCard(_ answer: String, thread: String, lineID: String) {
         guard canReplyToCard(thread: thread, lineID: lineID) else { return }
         draft.text = answer
-        send()
+        send(learn: false)
     }
 
-    func send() {
-        guard canSend, generatingID == nil, !importing else { return }
+    func send(learn: Bool = true) {
+        guard canSend, generatingID == nil, !importing, !restoringBackup else { return }
         guard let model else { present(session == nil ? .account : .models); return }
         let rawQuestion = draft.text.trimmed
         let question = ChatQuote.compose(draft.quotes, words: rawQuestion)
         let files = draft.files
         let account = activeID == nil ? session != nil : inEnterprise(currentID)
         var item = current ?? Conversation(
-            title: rawQuestion.isEmpty ? (files.first?.name ?? "新对话") : String(rawQuestion.split(whereSeparator: \.isNewline).first?.prefix(56) ?? ""),
+            title: rawQuestion.isEmpty ? (files.first?.name ?? L10n.text("新对话", "新對話", "New chat")) : String(rawQuestion.split(whereSeparator: \.isNewline).first?.prefix(56) ?? ""),
             id: currentID, cloud: account
         )
         if current == nil, let activeProjectID {
@@ -72,7 +72,8 @@ extension AppStore {
             if item.id == freshID { freshID = Identifier.make() }
             drafts.removeValue(forKey: item.id)
             if item.pending { synchronize() }
-            requestAnswer(to: item, model: model)
+            let mayLearn = learn && (session == nil || item.hasCloudCopy) && workspace.autoRemember != false
+            requestAnswer(to: item, model: model, utterance: mayLearn ? rawQuestion : nil)
         } catch { self.error = HiError.message(error) }
     }
 
@@ -126,7 +127,7 @@ extension AppStore {
         streaming = ""
     }
 
-    private func requestAnswer(to question: Conversation, model: ModelChoice) {
+    private func requestAnswer(to question: Conversation, model: ModelChoice, utterance: String? = nil) {
         let source = vault(question.id)
         let context = generation, job = UUID()
         sendGeneration = job
@@ -193,11 +194,14 @@ extension AppStore {
                 latest.touch()
                 try self.store(latest, account: self.inEnterprise(latest.id))
                 if latest.pending { self.synchronize() }
+                if let utterance, let line = latest.lines.last {
+                    self.learnAfterReply(utterance, thread: latest.id, line: line.id, model: model, personalModel: custom)
+                }
             } catch {
                 guard self.generation == context, self.sendGeneration == job, !Task.isCancelled else { return }
                 self.replyProgress.record(.finish(.failed))
                 if case HiError.expired = error, self.session == nil {
-                    self.lastReplyError = "个人模型未授权，请检查 API Key。"
+                    self.lastReplyError = L10n.text("个人模型未授权，请检查 API Key。", "個人模型未授權，請檢查 API Key。", "The personal model rejected your credentials. Check the API key.")
                 } else if case HiError.server(let status) = error, [400, 422].contains(status), custom?.effort.parameter != nil {
                     self.lastReplyError = "模型可能不支持当前推理强度，请切回「默认」后重新生成。"
                 } else if case HiError.server(let status) = error {

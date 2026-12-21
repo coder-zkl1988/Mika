@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">Üskünilirim</string>
+    <string name="device_section">Ulinish we üsküniler</string>
+    <string name="device_share">Ekranni hembehirlesh</string>
+    <string name="device_sharing">Yerlik torda ekran hembehirli niwatidu</string>
+    <string name="device_stop">Hembehirleshni toxtitish</string>
+    <string name="device_intro">Kompyutérda üskünilirimni échip kodlarni sélishturung. Ekranni peqet yerlik torda hembéhirlige li bolidu.</string>
+    <string name="device_enable">Üsküne ulinishigha ruxset</string>
+    <string name="device_offline">Peqet yerlik tor. Bulut üchün kiring.</string>
+    <string name="device_available">Bulut ulinishi bar</string>
+    <string name="device_wait">Ulinishni kütüwatidu</string>
+    <string name="device_failed">Ulinalmidi. Torni tekshürüp qayta sinang.</string>
+    <string name="device_address">Kompyutér adrési</string>
+    <string name="device_pair">Jüplesh</string>
+    <string name="device_confirm">Kod mas keldi، ruxset</string>
+    <string name="device_approve_desktop">Kompyutérda testiq lang</string>
+    <string name="device_lan">Yerlik tor</string>
+    <string name="device_cloud">Bulut arqiliq</string>
+    <string name="device_message">Kompyutérgha uchur</string>
+    <string name="device_send">Ewetish</string>
+    <string name="device_draft">Söhbet deslepki nusxisida échish</string>
+    <string name="device_disconnect">Üzüsh</string>
+    <string name="device_scan">Jüplesh kodini skanirlash</string>
+    <string name="device_remote">Bulut arqiliq yiraqtin ziyaret</string>
+</resources>

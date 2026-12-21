@@ -48,8 +48,6 @@ import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.IYoungButton
-import com.wangzan101.mika.ui.components.IYoungCard
-import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.theme.IYoungSize
@@ -194,12 +192,12 @@ internal fun GeneratedAudioCards(audios: List<com.wangzan101.mika.core.agent.Gen
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         audios.forEach { a ->
             Row(
-                Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
+                Modifier.fillMaxWidth().functionSurface()
                     .clickable(role = Role.Button) { if (playing) vm.stopSpeaking() else vm.playAudio(a.path, owner) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(Modifier.size(36.dp).background(c.neutralSoft, FileTileShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).background(cardTint().copy(alpha=.09f), FileTileShape), contentAlignment = Alignment.Center) {
                     Icon(IYoungIcons.Sound, null, Modifier.size(20.dp), tint = c.ink)
                 }
                 Column(Modifier.weight(1f)) {
@@ -228,7 +226,7 @@ internal fun GeneratedVideoCards(videos: List<com.wangzan101.mika.core.agent.Gen
         videos.forEach { v ->
             val poster by produceState<android.graphics.Bitmap?>(null, v.path, owner) { value = vm.loadVideoPoster(v.path, owner) }
             Row(
-                Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
+                Modifier.fillMaxWidth().functionSurface()
                     .clickable(role = Role.Button) { vm.playVideo(v.path, owner) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -287,12 +285,12 @@ internal fun NeedCard(
     val inline = LocalNeedInline.current
     val container: @Composable (@Composable () -> Unit) -> Unit = { body ->
         if (inline) Box(Modifier.fillMaxWidth().background(c.warnSoft, IYoungShapes.Tile)) { body() }
-        else IYoungCard(Modifier.padding(top = 8.dp, bottom = 12.dp)) { body() }
+        else Box(Modifier.padding(top = 8.dp, bottom = 12.dp).functionSurface()) { body() }
     }
     container {
         Column(Modifier.padding(horizontal = if (inline) 12.dp else 16.dp, vertical = if (inline) 12.dp else 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(8.dp).background(c.warnSolid, CircleShape))
+                Icon(IYoungIcons.Info,null,Modifier.size(22.dp),tint=cardTint("warning"))
                 Text(title, style = NeedTitle, color = c.ink)
             }
             Text(body, Modifier.padding(top = 6.dp), style = CardBody, color = c.ink2)
@@ -328,17 +326,17 @@ internal fun TextLink(text: String, onClick: () -> Unit) {
 internal fun FileCards(files: List<SharedFile>) {
     val context = LocalContext.current
     val c = IYoungTheme.colors
-    Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (f in files) {
             Row(
-                Modifier.fillMaxWidth().cardSurface(c, IYoungShapes.Card).clip(IYoungShapes.Card)
+                Modifier.fillMaxWidth().clip(InsetShape).background(c.ink.copy(alpha=.05f))
                     .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button) { openShared(context, f) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(36.dp).background(c.neutralSoft, FileTileShape), contentAlignment = Alignment.Center) {
-                    Icon(IYoungIcons.Doc, null, Modifier.size(20.dp), tint = c.ink)
+                Box(Modifier.size(36.dp).background(cardTint().copy(alpha=.09f), FileTileShape), contentAlignment = Alignment.Center) {
+                    Icon(IYoungIcons.Doc, null, Modifier.size(20.dp), tint = cardTint())
                 }
                 Column(Modifier.weight(1f)) {
                     Text(f.name, style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

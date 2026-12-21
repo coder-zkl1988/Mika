@@ -14,4 +14,7 @@
     <string name="harness_download_help">Toca un archivo para verlo sin conexión tras la descarga. El botón de descarga guarda una copia aparte.</string>
     <string name="harness_offline">Se muestran los chats guardados. Se reintentará al conectar.</string>
     <string name="harness_deleting">Los chats y originales se eliminarán de la nube al terminar la sincronización.</string>
+    <string name="harness_workspace_disabled">Este servidor aún no admite la sincronización del espacio de trabajo. Los cambios solo se guardan en este dispositivo.</string>
+    <string name="harness_workspace_error">No se pudo sincronizar el espacio de trabajo. Los cambios siguen en este dispositivo. Actualiza para volver a intentarlo.</string>
+    <string name="harness_workspace_scope">Si el servidor lo permite, la misma cuenta de empresa sincroniza entre iOS y Android la personalidad, los recuerdos, los proyectos, las tareas guardadas, las habilidades de texto y los chats en la nube fijados, archivados o asignados a proyectos. Las claves y los planes programados se quedan en este dispositivo.</string>
 </resources>

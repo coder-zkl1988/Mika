@@ -13,44 +13,192 @@ enum SearchArchiveFilter: String, CaseIterable, Identifiable {
     var label: String {
         switch self {
         case .all: L10n.text("全部", "全部", "All")
-        case .active: L10n.text("未归档", "未封存", "Active")
-        case .archived: L10n.text("已归档", "已封存", "Archived")
+        case .active: L10n.text("未归档", "未歸檔", "Unarchived")
+        case .archived: L10n.text("已归档", "已歸檔", "Archived")
         }
     }
 }
 
-private struct DrawerAction: View {
+private struct DrawerLabel: View {
     let title: String
     let icon: String
     var expanded: Bool?
     var value: String?
     var nested = false
-    var action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: icon).font(.system(size: 16, weight: .medium))
-                    .frame(width: 32, height: 32)
-                    .foregroundStyle(expanded == true ? Brand.paper : Brand.ink.opacity(0.85))
-                    .background(expanded == true ? Brand.ink : (nested ? Brand.paper : Brand.fill),
-                                in: RoundedRectangle(cornerRadius: 10))
-                Text(title).font(.system(.subheadline, design: .default, weight: .medium))
-                    .lineLimit(2).multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                if let value {
-                    Text(value).font(.caption2).foregroundStyle(.secondary).lineLimit(1).frame(maxWidth: 78)
-                }
-                if let expanded {
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
-                        .rotationEffect(.degrees(expanded ? 180 : 0)).foregroundStyle(.secondary)
+        HStack(spacing: 10) {
+            Image(systemName: icon).font(.system(size: 16, weight: .medium))
+                .frame(width: 32, height: 32)
+                .foregroundStyle(expanded == true ? Brand.paper : Brand.ink.opacity(0.85))
+                .background(expanded == true ? Brand.ink : (nested ? Brand.paper : Brand.fill),
+                            in: RoundedRectangle(cornerRadius: 10))
+            Text(title).font(.system(.subheadline, design: .default, weight: .medium))
+                .lineLimit(2).multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if let value {
+                Text(value).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8).layoutPriority(-1)
+            }
+            if let expanded {
+                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+                    .rotationEffect(.degrees(expanded ? 180 : 0)).foregroundStyle(.secondary)
+            }
+        }
+        .frame(minHeight: 48)
+        .padding(.leading, 6).padding(.trailing, 12)
+        .contentShape(Rectangle())
+    }
+}
+
+// The divider is part of the saved order. History belongs to the signed-in account
+// and stays above these shortcuts, just as it does in Android's DrawerNavList.
+enum DrawerShortcut: String, CaseIterable {
+    case browser, saved, plans, files, more, teach, project
+
+    static func order(_ stored: String, hasProjects: Bool) -> [Self] {
+        let keys = stored.split(separator: ",").compactMap { Self(rawValue: String($0)) }
+        var result = [Self]()
+        let added = [Self.browser].filter { !keys.contains($0) }
+        for key in (keys.contains(.more) ? added + keys : []) + allCases {
+            if key == .project && hasProjects { continue }
+            if !result.contains(key) { result.append(key) }
+        }
+        return result
+    }
+
+    func moved(in order: [Self], to index: Int) -> [Self] {
+        guard self != .more, order.contains(self) else { return order }
+        var rest = order.filter { $0 != self }
+        rest.insert(self, at: max(0, min(rest.count, index)))
+        return rest
+    }
+
+    var icon: String {
+        switch self {
+        case .browser: "globe"
+        case .saved: "star"
+        case .plans: "clock"
+        case .more: "square.grid.2x2"
+        case .files: "doc.text"
+        case .teach: "hand.raised"
+        case .project: "folder.badge.plus"
+        }
+    }
+
+    var panel: Panel? {
+        switch self {
+        case .browser: .web
+        case .saved: .saved
+        case .plans: .plans
+        case .files: .files
+        case .teach: .teach
+        case .project, .more: nil
+        }
+    }
+}
+
+private struct DrawerShortcuts: View {
+    @Environment(AppStore.self) private var app
+    @Environment(\.appLanguage) private var language
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("drawer.more") private var more = false
+    @AppStorage("drawer.order") private var stored = ""
+    @ScaledMetric(relativeTo: .subheadline) private var scaledHeight: CGFloat = 48
+    @GestureState private var drag: (key: DrawerShortcut, dy: CGFloat)?
+    let createProject: () -> Void
+
+    private var height: CGFloat { max(48, scaledHeight) }
+    private var order: [DrawerShortcut] { DrawerShortcut.order(stored, hasProjects: !app.workspace.projects.isEmpty) }
+    private var expanded: Bool { more || drag != nil }
+
+    private func moved(_ key: DrawerShortcut, by dy: CGFloat) -> [DrawerShortcut] {
+        let start = order.firstIndex(of: key) ?? 0
+        return key.moved(in: order, to: start + Int((dy / height).rounded()))
+    }
+
+    private func save(_ keys: [DrawerShortcut]) {
+        stored = keys.map(\.rawValue).joined(separator: ",")
+    }
+
+    private func open(_ key: DrawerShortcut) {
+        if let panel = key.panel { app.present(panel) }
+        else if key == .project { createProject() }
+    }
+
+    private func reorder(_ key: DrawerShortcut) -> some Gesture {
+        LongPressGesture(minimumDuration: 0.4)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+            .updating($drag) { value, state, _ in
+                if case let .second(true, movement) = value {
+                    state = (key, movement?.translation.height ?? 0)
                 }
             }
-            .frame(minHeight: 48)
-            .padding(.leading, 6).padding(.trailing, 12)
-            .contentShape(Rectangle())
+            .onEnded { value in
+                if case let .second(true, movement?) = value {
+                    save(moved(key, by: movement.translation.height))
+                }
+            }
+    }
+
+    var body: some View {
+        let _ = language
+        let preview = drag.map { moved($0.key, by: $0.dy) } ?? order
+        let divider = preview.firstIndex(of: .more) ?? 0
+        let visible = expanded ? preview : Array(preview.prefix(divider + 1))
+        VStack(spacing: 0) {
+            ForEach(visible, id: \.self) { key in
+                let index = preview.firstIndex(of: key) ?? 0
+                let nested = index > divider
+                if key == .more {
+                    Button {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { more.toggle() }
+                    } label: {
+                        DrawerLabel(title: L10n.text("更多", "更多", "More"), icon: key.icon, expanded: expanded,
+                                    value: expanded ? L10n.text("长按拖动排序", "長按拖動排序", "Long-press to reorder") : nil)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("drawer.more")
+                    .accessibilityValue(expanded ? L10n.text("已展开", "已展開", "Expanded") : L10n.text("已收起", "已收合", "Collapsed"))
+                    .frame(height: height)
+                } else {
+                    let active = drag?.key == key
+                    let start = order.firstIndex(of: key) ?? index
+                    let title = key.panel?.title ?? L10n.text("新建项目", "新增專案", "New project")
+                    // A moving Button can still fire when released over its new frame.
+                    // Recognize an actual tap independently of the long press and drag.
+                    DrawerLabel(title: title, icon: key.icon, nested: nested)
+                        .frame(height: height)
+                        .background(active ? Brand.paper : .clear, in: RoundedRectangle(cornerRadius: 13))
+                        .shadow(color: .black.opacity(active ? 0.14 : 0), radius: 6, y: 2)
+                        .offset(y: active ? (drag?.dy ?? 0) + CGFloat(start - index) * height : 0)
+                        .zIndex(active ? 1 : 0)
+                        .onTapGesture { open(key) }
+                        .simultaneousGesture(reorder(key))
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(title)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { open(key) }
+                        .accessibilityIdentifier("drawer." + key.rawValue)
+                        .accessibilityActions {
+                            if index > 0 {
+                                Button(L10n.text("上移", "上移", "Move up")) { save(key.moved(in: order, to: index - 1)) }
+                            }
+                            if index + 1 < order.count {
+                                Button(L10n.text("下移", "下移", "Move down")) { save(key.moved(in: order, to: index + 1)) }
+                            }
+                            Button(nested ? L10n.text("放到侧边栏", "放到側邊欄", "Show in sidebar") : L10n.text("从侧边栏移走", "從側邊欄移走", "Remove from sidebar")) {
+                                save(key.moved(in: order, to: divider))
+                            }
+                        }
+                }
+            }
         }
-        .buttonStyle(.plain)
+        .background(alignment: .bottom) {
+            if expanded {
+                RoundedRectangle(cornerRadius: 16).fill(Brand.fill)
+                    .frame(height: CGFloat(preview.count - divider) * height)
+            }
+        }
     }
 }
 
@@ -60,7 +208,6 @@ struct ChatDrawer: View {
     @State private var search = ""
     @State private var searchFilter: SearchArchiveFilter = .all
     @FocusState private var searching: Bool
-    @AppStorage("drawer.more") private var more = false
     @State private var renaming: Conversation?
     @State private var title = ""
     @State private var deleting: Conversation?
@@ -72,24 +219,21 @@ struct ChatDrawer: View {
     @State private var newProjectName = ""
 
     private var filterMode: Bool { searching || !search.isEmpty }
-    private var matches: [Conversation] {
-        app.all.filter { thread in
-            if filterMode {
-                switch searchFilter {
-                case .all: break
-                case .active: if thread.archived { return false }
-                case .archived: if !thread.archived { return false }
-                }
-            } else if thread.archived {
-                return false
+    private func searchResults(in threads: [Conversation]) -> [Conversation] {
+        let query = search.trimmed
+        return threads.filter { thread in
+            switch searchFilter {
+            case .all: break
+            case .active: if thread.archived { return false }
+            case .archived: if !thread.archived { return false }
             }
-            guard !search.trimmed.isEmpty else { return true }
-            return thread.title.localizedCaseInsensitiveContains(search.trimmed) ||
-                thread.lines.contains { $0.body.text.localizedCaseInsensitiveContains(search.trimmed) }
+            return query.isEmpty || thread.title.localizedCaseInsensitiveContains(query) ||
+                thread.lines.contains { $0.body.text.localizedCaseInsensitiveContains(query) }
         }
     }
 
     var body: some View {
+        let _ = appLanguage
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 ViewThatFits(in: .horizontal) {
@@ -119,8 +263,10 @@ struct ChatDrawer: View {
             .padding(.leading, 22).padding(.trailing, 12).frame(height: 64)
             ScrollView {
                 LazyVStack(spacing: 0) {
+                    let threads = app.all
                     if !filterMode && !selecting { actions }
                     if filterMode {
+                        let matches = searchResults(in: threads)
                         Picker("", selection: $searchFilter) {
                             ForEach(SearchArchiveFilter.allCases) { f in
                                 Text(f.label).tag(f)
@@ -136,12 +282,23 @@ struct ChatDrawer: View {
                                 .font(.subheadline).foregroundStyle(.secondary).padding(.top, 42)
                         }
                     } else {
+                        let active = threads.filter { !$0.archived }
+                        let idle = active.filter { $0.id != app.generatingID }
+                        section(L10n.text("进行中", "進行中", "Running"), rows: active.filter { $0.id == app.generatingID })
                         if !app.workspace.projects.isEmpty {
-                            projectsSection
+                            projectsSection(threads: idle)
                         }
-                        let rows = matches.filter { $0.projectID == nil || app.projectName(for: $0.projectID) == nil }
+                        let rows = idle.filter { $0.projectID == nil || app.projectName(for: $0.projectID) == nil }
                         section(L10n.text("置顶", "置頂", "Pinned"), rows: rows.filter(\.pinned))
                         section(L10n.text("最近", "最近", "Recent"), rows: rows.filter { !$0.pinned })
+                        let archivedCount = threads.count - active.count
+                        if !selecting && archivedCount > 0 {
+                            Button { app.present(.archived) } label: {
+                                DrawerLabel(title: L10n.text("归档", "歸檔", "Archive"), icon: "archivebox", value: String(archivedCount))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("drawer.archive")
+                        }
                     }
                 }
                 .padding(.horizontal, 12).padding(.bottom, 10)
@@ -160,7 +317,7 @@ struct ChatDrawer: View {
             Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
             Button(L10n.text("保存", "儲存", "Save")) { if let renaming { app.rename(renaming, title: title) } }.disabled(title.trimmed.isEmpty)
         }
-        .alert(L10n.text("新建项目", "新增專案", "New Project"), isPresented: $creatingProject) {
+        .alert(L10n.text("新建项目", "新增專案", "New project"), isPresented: $creatingProject) {
             TextField(L10n.text("项目名称", "專案名稱", "Project name"), text: $newProjectName)
             Button(L10n.text("取消", "取消", "Cancel"), role: .cancel) {}
             Button(L10n.text("创建", "建立", "Create")) {
@@ -197,6 +354,7 @@ struct ChatDrawer: View {
         .onChange(of: app.showDrawer) {
             if !app.showDrawer {
                 search = ""
+                searchFilter = .all
                 searching = false
                 selecting = false
                 selectedIDs.removeAll()
@@ -206,47 +364,23 @@ struct ChatDrawer: View {
 
     private var actions: some View {
         VStack(spacing: 0) {
-            DrawerAction(title: app.session?.name ?? L10n.text("登录企业账号", "登入企業帳號", "Sign in with Enterprise"), icon: "person.crop.circle",
-                         value: app.session?.tenantName) { app.present(.account) }
-                .accessibilityIdentifier("drawer.account")
-            DrawerAction(title: L10n.text("模型配置", "模型設定", "Models"), icon: "cpu", value: app.model?.label) { app.present(.models) }
-                .accessibilityIdentifier("drawer.models")
-            DrawerAction(title: L10n.text("云端记录", "雲端記錄", "Cloud History"), icon: "icloud",
-                         value: app.enterprise.pendingCount > 0 ? L10n.text("\(app.enterprise.pendingCount) 待同步", "\(app.enterprise.pendingCount) 待同步", "\(app.enterprise.pendingCount) pending") : nil) {
-                app.present(.history)
-            }
-            DrawerAction(title: L10n.text("常用任务", "常用任務", "Saved Tasks"), icon: "star") { app.present(.saved) }
-            DrawerAction(title: L10n.text("定时计划", "定時計畫", "Scheduled Plans"), icon: "clock") { app.present(.plans) }
-            DrawerAction(title: L10n.text("文件", "檔案", "Files"), icon: "doc.text") { app.present(.files) }
-            VStack(spacing: 0) {
-                DrawerAction(title: L10n.text("更多", "更多", "More"), icon: "square.grid.2x2", expanded: more) {
-                    withAnimation(.easeInOut(duration: 0.22)) { more.toggle() }
+            if app.session != nil {
+                Button { app.present(.history) } label: {
+                    DrawerLabel(title: Panel.history.title, icon: "icloud",
+                                 value: app.enterprise.pendingCount > 0 ? L10n.text("\(app.enterprise.pendingCount) 待同步", "\(app.enterprise.pendingCount) 待同步", "\(app.enterprise.pendingCount) pending") : nil)
                 }
-                .accessibilityValue(more ? "已展开" : "已收起")
-                if more {
-                    DrawerAction(title: L10n.text("教它做事", "教它做事", "Teach"), icon: "hand.raised", nested: true) { app.present(.teach) }
-                    DrawerAction(title: L10n.text("技能", "技能", "Skills"), icon: "wrench.and.screwdriver", nested: true) { app.present(.skills) }
-                    DrawerAction(title: L10n.text("记忆", "記憶", "Memory"), icon: "book", nested: true) { app.present(.memory) }
-                    DrawerAction(title: L10n.text("人格", "人格", "Persona"), icon: "person", nested: true) { app.present(.persona) }
-                    DrawerAction(title: app.workspace.projects.isEmpty ? L10n.text("新建项目", "新增專案", "New project") : L10n.text("管理项目", "管理專案", "Projects"), icon: "folder.badge.plus", nested: true) {
-                        if app.workspace.projects.isEmpty {
-                            newProjectName = ""
-                            creatingProject = true
-                        } else {
-                            app.present(.projects)
-                        }
-                    }
-                    DrawerAction(title: L10n.text("已归档", "已封存", "Archived"), icon: "archivebox", nested: true) { app.present(.archived) }
-                    DrawerAction(title: L10n.text("用量与上下文", "用量與上下文", "Usage & Context"), icon: "chart.bar", nested: true) { app.present(.usage) }
-                    DrawerAction(title: L10n.text("关于\(AppName.displayName(for: appLanguage))", "關於\(AppName.displayName(for: appLanguage))", "About \(AppName.displayName(for: appLanguage))"), icon: "info.circle", nested: true) { app.present(.about) }
-                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("drawer.history")
             }
-            .background(more ? Brand.fill : .clear, in: RoundedRectangle(cornerRadius: 16))
+            DrawerShortcuts {
+                newProjectName = ""
+                creatingProject = true
+            }
         }
         .padding(.top, 4)
     }
 
-    private var projectsSection: some View {
+    private func projectsSection(threads: [Conversation]) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Text(L10n.text("项目", "專案", "Projects")).font(.footnote.weight(.medium)).foregroundStyle(.secondary)
@@ -262,7 +396,7 @@ struct ChatDrawer: View {
             .padding(.horizontal, 12).padding(.top, 18).padding(.bottom, 6)
 
             ForEach(app.workspace.projects) { project in
-                let projectThreads = matches.filter { $0.projectID == project.id }
+                let projectThreads = threads.filter { $0.projectID == project.id }
                 let expanded = expandedProjects.contains(project.id)
                 HStack(spacing: 8) {
                     Button {
@@ -288,6 +422,10 @@ struct ChatDrawer: View {
                     .accessibilityLabel(L10n.text("在项目中新建对话", "在專案中新增對話", "New chat in project"))
                 }
                 if expanded {
+                    if projectThreads.isEmpty {
+                        Text(L10n.text("暂无对话", "暫無對話", "No chats yet")).font(.subheadline).foregroundStyle(.secondary)
+                            .padding(.leading, 24).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
                     ForEach(projectThreads) { item in
                         conversationRow(item, indented: true)
                     }
@@ -343,7 +481,7 @@ struct ChatDrawer: View {
             Button(item.pinned ? L10n.text("取消置顶", "取消置頂", "Unpin") : L10n.text("置顶", "置頂", "Pin"), systemImage: "pin") {
                 app.update(item) { $0.pinned.toggle() }
             }
-            Button(item.archived ? L10n.text("取消归档", "取消封存", "Unarchive") : L10n.text("归档", "封存", "Archive"), systemImage: "archivebox") {
+            Button(item.archived ? L10n.text("取消归档", "取消歸檔", "Unarchive") : L10n.text("归档", "歸檔", "Archive"), systemImage: "archivebox") {
                 app.update(item) { $0.archived.toggle() }
             }
             Button(L10n.text("重命名", "重新命名", "Rename"), systemImage: "pencil") { title = item.title; renaming = item }
@@ -382,7 +520,7 @@ struct ChatDrawer: View {
             }
             .disabled(selectedIDs.isEmpty)
 
-            Button(L10n.text("归档", "封存", "Archive")) {
+            Button(L10n.text("归档", "歸檔", "Archive")) {
                 app.batchArchive(selectedIDs, archived: true)
                 selecting = false; selectedIDs.removeAll()
             }
@@ -425,18 +563,18 @@ struct ChatDrawer: View {
                     .submitLabel(.search).autocorrectionDisabled().accessibilityIdentifier("historySearch")
                 if !search.isEmpty {
                     Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                        .accessibilityLabel(L10n.text("清空", "清除", "Clear"))
+                        .accessibilityLabel(L10n.text("清空搜索", "清除搜尋", "Clear search"))
                 }
             }
             .padding(.horizontal, 14).frame(minHeight: 48)
             .background { ChatGlass() }
             if filterMode {
-                Button(L10n.text("取消", "取消", "Cancel")) { search = ""; searching = false }.padding(.horizontal, 4)
+                Button(L10n.text("取消", "取消", "Cancel")) { search = ""; searchFilter = .all; searching = false }.padding(.horizontal, 4)
             } else {
                 SymbolButton(symbol: "gearshape", label: L10n.text("设置", "設定", "Settings")) { app.present(.settings) }
                     .frame(width: 48, height: 48).background { ChatGlass() }
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
+        .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 12)
     }
 }

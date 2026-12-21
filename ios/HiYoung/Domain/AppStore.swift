@@ -2,26 +2,30 @@ import Foundation
 import Observation
 
 enum Panel: String, Identifiable, Hashable {
+    case devices, channels, web
     case account, models, history, files, saved, settings, about, usage, archived
     case persona, memory, skills, teach, plans, mcp, backup, language, advanced, projects, welcome
 
     var id: Self { self }
     var title: String {
         switch self {
+        case .devices: L10n.text("我的设备", "我的裝置", "My devices")
+        case .channels: L10n.text("消息渠道", "訊息管道", "Messaging channels")
+        case .web: L10n.text("浏览器", "瀏覽器", "Browser")
         case .account: L10n.text("企业账号", "企業帳號", "Enterprise Account")
         case .models: L10n.text("模型配置", "模型設定", "Models")
-        case .history: L10n.text("云端记录", "雲端記錄", "Cloud History")
+        case .history: L10n.text("同步的对话", "同步的對話", "Synced chats")
         case .files: L10n.text("文件", "檔案", "Files")
-        case .saved: L10n.text("常用任务", "常用任務", "Saved Tasks")
+        case .saved: L10n.text("常用任务", "常用任務", "Saved tasks")
         case .settings: L10n.text("设置", "設定", "Settings")
-        case .about: "关于\(AppName.localized)"
+        case .about: L10n.text("关于\(AppName.localized)", "關於\(AppName.localized)", "About \(AppName.localized)")
         case .usage: L10n.text("用量与上下文", "用量與上下文", "Usage & Context")
         case .archived: L10n.text("已归档", "已封存", "Archived")
         case .persona: L10n.text("人格", "人格", "Persona")
         case .memory: L10n.text("记忆", "記憶", "Memory")
         case .skills: L10n.text("技能", "技能", "Skills")
-        case .teach: L10n.text("教它做事", "教它做事", "Teach")
-        case .plans: L10n.text("定时计划", "定時計畫", "Scheduled Plans")
+        case .teach: L10n.text("教" + AppName.localized, "教" + AppName.localized, "Teach " + AppName.localized)
+        case .plans: L10n.text("定时任务", "定時任務", "Scheduled tasks")
         case .mcp: L10n.text("MCP 服务器", "MCP 伺服器", "MCP Servers")
         case .backup: L10n.text("备份与数据", "備份與資料", "Backup & Data")
         case .language: L10n.text("语言与外观", "語言與外觀", "Language & Appearance")
@@ -57,12 +61,26 @@ final class AppStore {
     var guest = Library()
     var enterprise = Library()
     var workspace = WorkspaceSnapshot()
+    var localWorkspace = WorkspaceSnapshot()
+    var restoringBackup = false
+    var backupWorkspace: WorkspaceSnapshot { session == nil ? workspace : localWorkspace }
+    var workspaceSyncError: String?
+    var planReminderError: String?
+    var memoryUndo: MemoryUndo?
+    var memoryError: String?
+    @ObservationIgnored var memoryEpoch = UUID()
+    @ObservationIgnored var memoryTask: Task<Void, Never>?
+    @ObservationIgnored var workspaceRefresh: Task<Void, Never>?
     let enterpriseOrigin: URL
     var session: EnterpriseSession?
     var personal: PersonalModel?
     var personalProfiles = [PersonalProviderProfile]()
     var models = [ModelChoice]()
     var browser: AuthorizationRequest?
+    @ObservationIgnored var storedBrowser: WebBrowser?
+    @ObservationIgnored var communicationActive = false
+    let deviceLink = DeviceLink()
+    var channels: MessageChannels?
     var panel: Panel?
     var error: String?
     var syncError: String?
@@ -94,7 +112,9 @@ final class AppStore {
     var selectionToUpload: Conversation?
     var mcpHealth = [String: MCPHealth]()
     var mcpTokens = [String: String]()
-    var mcpTesting = Set<String>()
+    /// Custom MCP header values per server ID. Secrets from the Keychain; `MCPServerConfig.headers` holds names only.
+    var mcpHeaderValues = [String: [String: String]]()
+    var mcpTesting = [String: UUID]()
 
     @ObservationIgnored var login: BrowserLogin?
     @ObservationIgnored var loginTask: Task<Void, Never>?
@@ -129,6 +149,7 @@ final class AppStore {
             try? keychain.remove("personal_profiles")
             try? keychain.remove("enterprise")
             try? keychain.remove("mcp_tokens")
+            try? keychain.remove("mcp_headers")
             UserDefaults.standard.removeObject(forKey: "onboardingDone")
         }
         #endif
@@ -136,16 +157,17 @@ final class AppStore {
         do { guest = try guestVault.load() }
         catch {
             libraryWritable = false
-            self.error = "本机记录暂时无法读取。为保护原始数据，已暂停写入，请解锁后重试。"
+            self.error = L10n.text("本机记录暂时无法读取。为保护原始数据，已暂停写入，请解锁后重试。", "本機記錄暫時無法讀取。為保護原始資料，已暫停寫入，請解鎖後重試。", "Local history cannot be read right now. Writing is paused to protect your data. Unlock the device and try again.")
             return
         }
         loadWorkspace()
         applyProxySetting()
         PlanScheduler.shared.installDelegate()
         PlanScheduler.shared.onReview = { [weak self] thread in self?.open(thread) }
-        PlanScheduler.shared.onTriggerPlan = { [weak self] planID in
-            self?.triggerScheduledPlan(planID)
+        PlanScheduler.shared.onTriggerPlan = { [weak self] planID, owner in
+            self?.triggerScheduledPlan(planID, owner: owner)
         }
+        defer { if session == nil { refreshPlanReminders() } }
         do {
             personal = try keychain.read(PersonalModel.self, key: "personal")
             personalProfiles = try keychain.read([PersonalProviderProfile].self, key: "personal_profiles") ?? []
@@ -164,6 +186,7 @@ final class AppStore {
                 try? keychain.write(personalProfiles, key: "personal_profiles")
             }
             mcpTokens = try keychain.read([String: String].self, key: "mcp_tokens") ?? [:]
+            try loadMCPHeaderValues()
             if let saved = try keychain.read(EnterpriseSession.self, key: "enterprise"), saved.origin == enterpriseOrigin {
                 if saved.refreshExpires > Date() {
                     try activate(saved)
@@ -186,7 +209,21 @@ final class AppStore {
     }
 
     func saveWorkspace() throws {
-        guard libraryWritable else { throw HiError.detail("暂时无法保存本机记录。") }
+        guard libraryWritable else { throw HiError.detail(L10n.text("暂时无法保存本机记录。", "暫時無法儲存本機記錄。", "Local history cannot be saved right now.")) }
+        var device = workspace
+        if session != nil {
+            let snapshot = workspace.accountCopy
+            if snapshot != enterprise.accountWorkspace {
+                var next = enterprise
+                next.accountWorkspace = snapshot
+                try commit(next, account: true)
+                scheduleWorkspaceSync()
+            }
+            guard workspace.mcpServers != localWorkspace.mcpServers || workspace.proxyAddress != localWorkspace.proxyAddress else { return }
+            device = localWorkspace
+            device.mcpServers = workspace.mcpServers
+            device.proxyAddress = workspace.proxyAddress
+        }
         var folder = directory
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
                                                 attributes: [.protectionKey: FileProtectionType.complete])
@@ -195,7 +232,8 @@ final class AppStore {
         try folder.setResourceValues(values)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        try encoder.encode(workspace).write(to: workspaceFileURL, options: [.atomic, .completeFileProtection])
+        try encoder.encode(device).write(to: workspaceFileURL, options: [.atomic, .completeFileProtection])
+        localWorkspace = device
     }
 
     func applyProxySetting() {
@@ -233,7 +271,7 @@ final class AppStore {
     }
 
     func commit(_ value: Library, account: Bool) throws {
-        guard libraryWritable else { throw HiError.detail("暂时无法保存本机记录。") }
+        guard libraryWritable else { throw HiError.detail(L10n.text("暂时无法保存本机记录。", "暫時無法儲存本機記錄。", "Local history cannot be saved right now.")) }
         if account {
             guard let accountVault, session != nil else { throw HiError.expired }
             try accountVault.save(value)
@@ -279,6 +317,7 @@ final class AppStore {
         do {
             try store(latest, account: inEnterprise(item.id))
             if latest.pending { synchronize() }
+            else if latest.hasCloudCopy { scheduleWorkspaceSync() }
         } catch { self.error = HiError.message(error) }
     }
 
@@ -322,16 +361,26 @@ final class AppStore {
 
     func configurePersonal(base: String, name: String, key: String, vision: Bool,
                            effort: PersonalEffort = .automatic) throws {
-        let endpoint = try Server.address(base, allowPath: true)
-        guard !name.trimmed.isEmpty, name.count <= 256,
-              key.trimmed.utf8.allSatisfy({ (33...126).contains($0) }) else {
-            throw HiError.detail("请填写有效的模型名称和 API Key。")
+        try configurePersonal(PersonalModelDraft(base: base, model: name, key: key, vision: vision, effort: effort))
+    }
+
+    /// Validates and saves the personal model. A key that is stored for another server origin is not
+    /// re-bound to this one unless `keyWasReentered` says the user typed it again for it.
+    func configurePersonal(_ draft: PersonalModelDraft) throws {
+        let endpoint = try Server.address(draft.base, allowPath: true)
+        let model = draft.model.trimmed
+        let key = draft.key.trimmed
+        guard !model.isEmpty, model.count <= 256, key.utf8.allSatisfy({ (33...126).contains($0) }) else {
+            throw HiError.detail(L10n.text("请填写有效的模型名称和 API Key。", "請填寫有效的模型名稱與 API Key。",
+                                          "Enter a valid model name and API key."))
         }
-        var config = PersonalModel(base: endpoint, name: name.trimmed, key: key.trimmed, vision: vision,
+        try checkPersonalCredential(base: endpoint, key: key, keyWasReentered: draft.keyWasReentered)
+        var config = PersonalModel(base: endpoint, name: model, key: key, vision: draft.vision,
                                    effortByModel: personal?.effortByModel)
-        config.effort = effort
+        config.effort = draft.effort
         try savePersonal(config)
-        upsertPersonalProfile(base: endpoint, model: name.trimmed, key: key.trimmed, vision: vision, effort: effort)
+        upsertPersonalProfile(base: endpoint, model: model, key: key, vision: draft.vision, effort: draft.effort,
+                              name: draft.profileName)
     }
 
     func setPersonalEffort(_ value: PersonalEffort) {
@@ -368,11 +417,13 @@ final class AppStore {
             personalProfiles[idx].key = key
             personalProfiles[idx].vision = vision
             personalProfiles[idx].effort = effort
-            if let name, !name.trimmed.isEmpty { personalProfiles[idx].name = name.trimmed }
+            if let name, !name.trimmed.isEmpty { personalProfiles[idx].name = PersonalProfileName.clean(name) }
             if let presetID { personalProfiles[idx].presetID = presetID }
         } else {
+            // Without a typed name the profile is listed under the server host.
+            let custom = name.map { PersonalProfileName.clean($0) } ?? ""
             personalProfiles.append(PersonalProviderProfile(
-                name: (name?.trimmed.isEmpty == false ? name!.trimmed : nil) ?? (base.host() ?? model),
+                name: custom.isEmpty ? (base.host() ?? model) : custom,
                 presetID: presetID,
                 base: base,
                 model: model,

@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">Meus dispositivos</string>
+    <string name="device_section">Conexões e dispositivos</string>
+    <string name="device_share">Compartilhar tela</string>
+    <string name="device_sharing">Compartilhando a tela na rede local</string>
+    <string name="device_stop">Parar de compartilhar</string>
+    <string name="device_intro">Abra Meus dispositivos no computador e compare os códigos. A tela só pode ser compartilhada pela rede local.</string>
+    <string name="device_enable">Permitir conexões</string>
+    <string name="device_offline">Somente rede local. Entre para usar a nuvem.</string>
+    <string name="device_available">Conexão pela nuvem disponível</string>
+    <string name="device_wait">Aguardando conexão</string>
+    <string name="device_failed">Falha na conexão. Verifique a rede e tente novamente.</string>
+    <string name="device_address">Endereço do computador</string>
+    <string name="device_pair">Parear</string>
+    <string name="device_confirm">Os códigos coincidem, permitir</string>
+    <string name="device_approve_desktop">Aprove no computador</string>
+    <string name="device_lan">Rede local</string>
+    <string name="device_cloud">Conexão pela nuvem</string>
+    <string name="device_message">Mensagem para o computador</string>
+    <string name="device_send">Enviar</string>
+    <string name="device_draft">Abrir como rascunho de conversa</string>
+    <string name="device_disconnect">Desconectar</string>
+    <string name="device_scan">Ler código de pareamento</string>
+    <string name="device_remote">Acesso remoto pela nuvem</string>
+</resources>

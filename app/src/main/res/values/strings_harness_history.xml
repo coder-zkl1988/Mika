@@ -14,4 +14,7 @@
     <string name="harness_download_help">Tap a file to open it offline after download. Use the download button to save a separate copy.</string>
     <string name="harness_offline">Offline. Showing saved chats. Sync will retry when you reconnect.</string>
     <string name="harness_deleting">Removal pending. Cloud files will be deleted when sync completes.</string>
+    <string name="harness_workspace_disabled">This server does not support workspace sync yet. Changes stay on this device.</string>
+    <string name="harness_workspace_error">Workspace sync failed. Your changes are still on this device. Refresh to retry.</string>
+    <string name="harness_workspace_scope">On supported servers, the same work account syncs your persona, memories, projects, saved tasks, text skills and cloud chat pins, archives and project assignments across iOS and Android. Keys and scheduled plans stay on this device.</string>
 </resources>

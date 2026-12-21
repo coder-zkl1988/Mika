@@ -48,7 +48,10 @@ import com.wangzan101.mika.settings.ui.models.pick
 @Composable
 fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     val c = IYoungTheme.colors
-    val active = remember { store.personas.value.firstOrNull { it.id == store.activeId.value } }
+    val people by store.personas.collectAsState()
+    val activeId by store.activeId.collectAsState()
+    val active = people.firstOrNull { it.id == activeId }
+    var edited by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val myStyle = stringResource(R.string.persona_my_style)
     val saveFailed = stringResource(R.string.persona_save_failed)
@@ -59,10 +62,18 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     var prompt by remember { mutableStateOf(active?.prompt.orEmpty()) }
     var nickname by remember { mutableStateOf(active?.nickname.orEmpty()) }
 
+    androidx.compose.runtime.LaunchedEffect(active) {
+        if (!edited) {
+            style = active?.style ?: PersonaStyle.DEFAULT
+            prompt = active?.prompt.orEmpty()
+            nickname = active?.nickname.orEmpty()
+        }
+    }
     val tooLong = prompt.length > PersonaPrompt.MAX_PROMPT_CHARS
     val nicknameOk = PersonaPrompt.nicknameAccepted(nickname)
     // 存下页面上的值:指令太长或称呼不合规时,那一项先不存(照旧用存着的),页面上提示着
     fun persist() {
+        if (!edited) return
         val cur = store.personas.value.firstOrNull { it.id == store.activeId.value }
         val p = if (tooLong) cur?.prompt.orEmpty() else prompt.trim()
         val n = if (nicknameOk) nickname.trim() else cur?.nickname.orEmpty()
@@ -70,7 +81,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         if (cur == null && style == PersonaStyle.DEFAULT && p.isEmpty() && n.isEmpty()) return
         if (store.editActive(myStyle) { it.copy(style = style, prompt = p, nickname = n) }.isFailure) {
             Toast.makeText(context, saveFailed, Toast.LENGTH_SHORT).show()
-        }
+        } else edited = tooLong || !nicknameOk
     }
     val latestPersist by rememberUpdatedState(::persist)
     // 离开页面或退到后台时存称呼和指令
@@ -84,7 +95,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
             noteColor = if (nicknameOk) Color.Unspecified else c.bad,
         ) {
             InputRow(
-                stringResource(R.string.persona_nickname), nickname, { nickname = it.replace('\n', ' ') },
+                stringResource(R.string.persona_nickname), nickname, { edited = true; nickname = it.replace('\n', ' ') },
                 placeholder = androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.iyoung_name), first = true, modifier = Modifier.testTag("persona-nickname"),
             )
         }
@@ -94,7 +105,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
             PersonaStyle.Base.entries.forEachIndexed { i, base ->
                 RadioRow(
                     title = stringResource(baseLabel(base)), selected = style.base == base,
-                    onClick = { style = style.copy(base = base); persist() },
+                    onClick = { edited = true; style = style.copy(base = base); persist() },
                     note = stringResource(baseAbout(base)), first = i == 0,
                 )
             }
@@ -106,7 +117,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
                 ListRow(null, stringResource(o.title), first = i == 0)
                 SegmentedControl(
                     o.choices.map { stringResource(it) }, selected = o.selected,
-                    onSelect = { style = o.pick(style, it); persist() },
+                    onSelect = { edited = true; style = o.pick(style, it); persist() },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag("persona-opt-${o.tag}"),
                 )
             }
@@ -124,7 +135,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
             Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = 16.dp, vertical = 14.dp)) {
                 if (prompt.isEmpty()) Text(stringResource(R.string.persona_prompt_hint), style = IYoungType.Body, color = c.ink3)
                 BasicTextField(
-                    prompt, { prompt = it },
+                    prompt, { edited = true; prompt = it },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp).keepsKeyboard().testTag("persona-prompt"),
                     textStyle = IYoungType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
                     cursorBrush = SolidColor(c.accent),

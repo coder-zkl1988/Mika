@@ -25,7 +25,7 @@ All of WanDot's documentation lives here. If you're new, reading the "Getting st
 
 ## Using it from a computer
 
-Start with [Use WanDot from a computer](computer.en.md): pick CLI + Skill or MCP, and USB or Wi-Fi / VPN. Then follow the matching doc below.
+Use [My devices](device-link.md) to pair the desktop app with your phone. The legacy gateway, inbound MCP and ADB forwarding instructions below apply only to earlier releases.
 
 | Doc | What it covers |
 | --- | --- |

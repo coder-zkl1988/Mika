@@ -3,7 +3,7 @@ import PhotosUI
 import QuickLook
 import Network
 
-private struct ImportedPhoto: Transferable {
+struct ImportedPhoto: Transferable {
     let url: URL
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(importedContentType: .image) { input in
@@ -31,6 +31,7 @@ struct MainView: View {
     @State private var photo: PhotosPickerItem?
     @State private var drag: CGFloat = 0
     @State private var monitoring = NWPathMonitor()
+    @State private var dialogue = TaskDialogue()
     @State private var showWelcome = false
     @State private var showingBookmarks = false
     @State private var skinImage: UIImage?
@@ -118,7 +119,7 @@ struct MainView: View {
         .fileImporter(isPresented: $app.showImporter, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
             switch result {
             case .success(let urls): app.importFiles(urls)
-            case .failure: app.error = "无法读取所选文件。"
+            case .failure: app.error = L10n.text("无法读取所选文件。", "無法讀取所選檔案。", "Could not read selected file.")
             }
         }
         .photosPicker(isPresented: $app.showPhotos, selection: $photo, matching: .images, preferredItemEncoding: .current)
@@ -142,11 +143,17 @@ struct MainView: View {
         .onChange(of: app.panel) { if app.panel != nil { focus = false; voice.stop() } }
         .onChange(of: app.currentID) { voice.stop() }
         .onChange(of: phase) {
-            if phase == .active { app.foreground() }
-            else if phase == .background { voice.stop(); focus = false }
+            if phase == .active { app.foreground(); app.resumeChannels() }
+            else if phase == .background {
+                voice.stop(); focus = false
+                app.communicationActive = false
+                app.deviceLink.stopSharing()
+                app.channels?.background()
+            }
         }
         .onAppear { [app] in
             app.start()
+            if phase != .background { app.resumeChannels() }
             skinImage = SkinStorage.loadImage()
             if !onboardingDone && app.session == nil && app.personal == nil {
                 showWelcome = true
@@ -199,6 +206,12 @@ struct MainView: View {
         VStack(spacing: 0) {
             if let item = app.current {
                 let transcript = Transcript(item: item) { focus = false }.id(item.id)
+                    .environment(\.openURL, OpenURLAction { url in
+                        guard WebEngine.safe(url) else { return .systemAction }
+                        app.webBrowser.newTab(url)
+                        app.present(.web)
+                        return .handled
+                    })
                 if #available(iOS 26.0, *) {
                     transcript
                         .safeAreaBar(edge: .top, spacing: 0) { header }
@@ -209,10 +222,14 @@ struct MainView: View {
                 }
             } else {
                 header
-                HomeView(choose: select, showSuggestions: !focus && app.draft.text.isEmpty)
+                HomeView(choose: select, showSuggestions: !dialogue.visible && !focus && app.draft.text.isEmpty, showingCard: dialogue.visible)
                     .contentShape(Rectangle()).onTapGesture { focus = false }
             }
-            Composer(focus: $focus)
+            Composer(dialogue: dialogue, focus: $focus)
+                .onChange(of: app.currentID + app.generation.uuidString) { _, _ in
+                    dialogue.close()
+                    dialogue = TaskDialogue()
+                }
         }
         .allowsHitTesting(!app.showDrawer).accessibilityHidden(app.showDrawer)
     }
@@ -248,7 +265,7 @@ struct MainView: View {
                 Menu {
                     Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
                     Button(L10n.text("企业账号", "企業帳號", "Enterprise account"), systemImage: "person.crop.circle") { app.present(.account) }
-                    Button(L10n.text("云端记录", "雲端記錄", "Cloud history"), systemImage: "icloud") { app.present(.history) }
+                    Button(Panel.history.title, systemImage: "icloud") { app.present(.history) }
                     Button(L10n.text("对话用量", "對話用量", "Usage"), systemImage: "chart.bar") { app.present(.usage) }
                     if let item = app.current {
                         Button(L10n.text("本对话收藏", "本對話收藏", "Saved replies"), systemImage: "bookmark") { showingBookmarks = true }

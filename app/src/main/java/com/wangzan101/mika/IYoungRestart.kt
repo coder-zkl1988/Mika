@@ -10,7 +10,6 @@ import android.os.Looper
 import android.os.Process
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
 import com.wangzan101.mika.cap.sandbox.RuntimePreparer
-import com.wangzan101.mika.mcp.McpService
 import com.wangzan101.mika.miniapp.NoticeFeedListener
 import com.wangzan101.mika.sandbox.SandboxService
 import com.wangzan101.mika.settings.ChatGptSignInService
@@ -47,10 +46,9 @@ object IYoungRestart {
         runCatching { app.channels.stopAll { app.stopService(Intent(app, it)) } }
         runCatching { if (FeatureFlags.get(app).proactive()) app.proactive.pause() }
         runCatching { NoticeFeedListener.release(app) }
-        runCatching { app.mcp.stopServer() }
+        runCatching { app.deviceLink.disable() }
         runCatching { app.chatGptSignIn.cancel() }
         runCatching { app.stopService(Intent(app, TaskService::class.java)) }
-        runCatching { app.stopService(Intent(app, McpService::class.java)) }
         runCatching { app.stopService(Intent(app, SandboxService::class.java)) }
         runCatching { app.stopService(Intent(app, ChatGptSignInService::class.java)) }
     }

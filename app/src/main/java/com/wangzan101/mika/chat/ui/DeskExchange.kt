@@ -47,7 +47,6 @@ internal fun LazyListScope.deskExchange(
     gapAbove: androidx.compose.ui.unit.Dp, vm: ChatViewModel,
     cards: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
     via: String? = null, interaction: CardInteraction = CardInteraction(),
-    actions: (@Composable () -> Unit)? = null,
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
@@ -57,10 +56,7 @@ internal fun LazyListScope.deskExchange(
     }
     item("r$index") {
         JumpHighlight(highlightKey == "r$index", reduceMotion) {
-            Column {
-                DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, interaction)
-                actions?.invoke()
-            }
+            DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, interaction)
         }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)

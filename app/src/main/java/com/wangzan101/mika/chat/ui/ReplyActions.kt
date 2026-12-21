@@ -99,6 +99,24 @@ internal fun ReplyActions(ex: Exchange, index: Int, thread: String?, latest: Boo
     }
     fun tag(name: String) = if (latest) name else "$name-$index"
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp).testTag("reply-actions-$index")) {
+        if (choices) {
+            FlowRow(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ReplyChip(R.string.reply_checklist, IYoungIcons.ListChecks, "reply-checklist") { panel = Panel.Checks }
+                ReplyChip(R.string.reply_remind, IYoungIcons.Calendar, "reply-reminder") { panel = Panel.Reminder }
+            }
+        }
+        if (reminder > System.currentTimeMillis()) {
+            Row(Modifier.testTag(tag("reply-review")), verticalAlignment = Alignment.CenterVertically) {
+                Text("$title · ${calendar.format(Date(reminder))}", Modifier.weight(1f), style = IYoungType.Caption, color = c.ink2)
+                Text(stringResource(R.string.undo), Modifier.clickable(role = Role.Button) {
+                    scope.launch {
+                        runCatching { withContext(Dispatchers.IO) { TriggerRuntime.remove(context, reviewId) } }.onSuccess {
+                            prefs.edit().remove("at-$id").apply(); reminder = 0
+                        }.onFailure { notify(R.string.op_failed) }
+                    }
+                }.padding(12.dp), color = c.ink, style = IYoungType.Value)
+            }
+        }
         Row(Modifier.fillMaxWidth().alpha(if (latest || saved || reading.links.isNotEmpty() || evidence != null) 1f else .8f), verticalAlignment = Alignment.CenterVertically) {
             if (reading.links.isNotEmpty() || evidence != null) {
                 Row(Modifier.weight(1f).heightIn(min = 44.dp).clickable(role = Role.Button) { panel = Panel.Links }.testTag(tag("reply-sources")),
@@ -115,24 +133,6 @@ internal fun ReplyActions(ex: Exchange, index: Int, thread: String?, latest: Boo
             if (thread != null) ReplyAction(if (saved) IYoungIcons.Check else IYoungIcons.Bookmark,
                 if (saved) R.string.reply_unsave else R.string.reply_saved, tag("reply-bookmark"), ::toggle)
             ReplyAction(IYoungIcons.More, R.string.more, tag("reply-more")) { panel = Panel.More }
-        }
-        if (choices) {
-            FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                ReplyChip(R.string.reply_checklist, IYoungIcons.ListChecks, "reply-checklist") { panel = Panel.Checks }
-                ReplyChip(R.string.reply_remind, IYoungIcons.Calendar, "reply-reminder") { panel = Panel.Reminder }
-            }
-        }
-        if (reminder > System.currentTimeMillis()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$title · ${calendar.format(Date(reminder))}", Modifier.weight(1f), style = IYoungType.Caption, color = c.ink2)
-                Text(stringResource(R.string.undo), Modifier.clickable(role = Role.Button) {
-                    scope.launch {
-                        runCatching { withContext(Dispatchers.IO) { TriggerRuntime.remove(context, reviewId) } }.onSuccess {
-                            prefs.edit().remove("at-$id").apply(); reminder = 0
-                        }.onFailure { notify(R.string.op_failed) }
-                    }
-                }.padding(12.dp), color = c.ink, style = IYoungType.Value)
-            }
         }
     }
     when (panel) {

@@ -108,7 +108,6 @@ internal fun LazyListScope.exchange(
     /** 前台这一轮派出、要画卡片的几件事,和卡片上「查看过程」。 */
     deskCards: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(),
     reportedTask: String? = null,
-    latest: Boolean = false,
     onTaskDetail: (String) -> Unit = {},
     /** 没经前台直接开跑的这一轮,任务卡片上的名字(见 [directTitle])。 */
     taskTitle: String = "",
@@ -117,11 +116,9 @@ internal fun LazyListScope.exchange(
     interaction: CardInteraction = CardInteraction(),
 ) {
     // 前台的一轮:用户的话、前台回的话、派出的每件事一张卡片
-    val actions: @Composable () -> Unit = { ReplyActions(ex, index, conversationId, latest) }
     if (ex.deskReply != null) {
-        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, interaction,
-            if (reportedTask == null) actions else null)
-        if (reportedTask != null) taskDetailLink(deskCardKey(reportedTask), highlightKey, reduceMotion, actions) { onTaskDetail(reportedTask) }
+        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, interaction)
+        if (reportedTask != null) taskDetailLink(deskCardKey(reportedTask), highlightKey, reduceMotion) { onTaskDetail(reportedTask) }
         return
     }
     // 没经前台直接开跑的一轮:和前台的事同一种样子(气泡、任务卡片、回话)
@@ -129,10 +126,7 @@ internal fun LazyListScope.exchange(
     ex.draft?.takeIf(String::isNotBlank)?.let { draft -> item("d$index") { DraftText(draft, ex.waitingForModel) } }
     item("r$index") {
         JumpHighlight(highlightKey == "r$index", reduceMotion) {
-            Column {
-                TurnReply(ex.status, "r$index", conversationId = conversationId, interaction = interaction, hasFiles = ex.files.isNotEmpty())
-                if (ex.resultRun == null) actions()
-            }
+            TurnReply(ex.status, "r$index", conversationId = conversationId, interaction = interaction, hasFiles = ex.files.isNotEmpty())
         }
     }
     // 这一轮结束后留在后台运行的那一页:还开着是绿色一行(能关),关了是一句原因
@@ -146,7 +140,7 @@ internal fun LazyListScope.exchange(
     if (ex.files.isNotEmpty()) item("f$index") {
         JumpHighlight(highlightKey == "f$index", reduceMotion) { DeliveredFiles(ex.files, (ex.status as? ExchangeStatus.Done)?.answer) }
     }
-    ex.resultRun?.let { id -> taskDetailLink("s$index", highlightKey, reduceMotion, actions) { openRun(id) } }
+    ex.resultRun?.let { id -> taskDetailLink("s$index", highlightKey, reduceMotion) { openRun(id) } }
     learningNotes(index, ex, vm)
 }
 

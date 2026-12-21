@@ -271,8 +271,8 @@ class DeskChatOpsTest {
         assertEquals("订日料", view.title)
         assertEquals(DeskTaskPhase.Running, view.state)
         assertEquals(listOf("child-1"), h.store.turns("c").single().deskTasks)
-        // 对话里不夹卡片:最前面一行时间,下面是原话和前台的回话
-        assertEquals(listOf("t0", "u0", "r0"), chatItemKeys(h.vm.ui.value.exchanges, kept = null, phoneSetupRow = null, hasBlocked = false))
+        // 对话里不夹卡片:最前面一行时间,下面是原话、前台的回话和回复操作
+        assertEquals(listOf("t0", "u0", "r0", "actions0"), chatItemKeys(h.vm.ui.value.exchanges, kept = null, phoneSetupRow = null, hasBlocked = false))
     }
 
     @Test fun quotedIYoungTextIsNotTheUserWords() = runTest {

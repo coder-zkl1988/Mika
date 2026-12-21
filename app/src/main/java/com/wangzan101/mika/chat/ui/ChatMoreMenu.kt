@@ -67,7 +67,7 @@ internal fun ChatMoreMenu(
                 Icon(IYoungIcons.More, label, Modifier.size(IYoungSize.Icon), tint = c.ink)
             }
         }
-        // 圆角跟着顶栏那几块按钮走(TopBarShape,14dp),不再用卡片那档 16dp
+        // 菜单和顶栏按钮共用圆角。
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
             onBookmarks?.let { show -> MenuRow(R.string.reply_marks, IYoungIcons.Bookmark, "chat-bookmarks") { open = false; show() } }
             MenuRow(R.string.voicecall_records, IYoungIcons.Clock, "chat-menu-records") { open = false; onRecords() }
@@ -81,6 +81,15 @@ internal fun ChatMoreMenu(
 /** 顶栏三块玻璃的形状:圆角收一点,不做成胶囊。 */
 internal val TopBarShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
 internal val TopBarTarget = 44.dp
+
+/** 只将玻璃背景向内收 4dp。实际按钮仍有 44dp 高，图标外围的留白也能点。 */
+@Composable
+internal fun TopBarGroup(modifier: Modifier, backdrop: GlassBackdrop?, content: @Composable () -> Unit) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        GlassSurface(Modifier.matchParentSize().padding(4.dp), backdrop, androidx.compose.foundation.shape.RoundedCornerShape(12.dp)) {}
+        content()
+    }
+}
 
 /** 顶栏玻璃块里的一个图标:没有自己的底,按下只有水波。 */
 @Composable

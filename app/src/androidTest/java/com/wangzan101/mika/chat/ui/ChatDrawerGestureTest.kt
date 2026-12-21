@@ -101,10 +101,11 @@ class ChatDrawerGestureTest {
     private fun show(
         rtl: Boolean = false, scrollable: Boolean = false, realChat: Boolean = false,
         question: String = "侧拉交互验收", answer: String = "这是一条本地测试对话",
+        runId: String? = null,
         readHistory: (() -> List<ConversationSummary>)? = null,
     ) {
         compose.runOnUiThread { compose.activity.systemBarsFor(dark = false) }
-        store.append("sample", Turn(question, answer, "succeeded"))
+        store.append("sample", Turn(question, answer, "succeeded", runId = runId))
         val vm = ChatViewModel(
             scope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
             io = Dispatchers.Main.immediate,
@@ -403,6 +404,8 @@ class ChatDrawerGestureTest {
     @Test fun narrowChatKeepsAllFiveToolbarTargetsSeparate() {
         windowWidth.value = 240.dp
         show(realChat = true)
+        val bar = compose.onNodeWithTag("chat-top-bar").fetchSemanticsNode().boundsInRoot
+        assertEquals(with(compose.density) { 44.dp.toPx() }, bar.height, 1f)
         val controls = listOf("chat-menu", "chat-new", "chat-usage-title", "chat-call", "chat-more")
         val bounds = controls.map { tag ->
             val rect = compose.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
@@ -441,6 +444,11 @@ class ChatDrawerGestureTest {
         """.trimIndent())
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("reply-checklist").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("reply-sources").assertIsDisplayed()
+        val toolbar = compose.onNodeWithTag("reply-copy").fetchSemanticsNode().boundsInRoot
+        for (tag in listOf("reply-checklist", "reply-reminder")) {
+            val chip = compose.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertTrue("$tag must be above the reply toolbar", chip.bottom <= toolbar.top)
+        }
         capture("reading")
         compose.runOnUiThread { dark.value = true; compose.activity.systemBarsFor(dark = true) }
         capture("reading-dark")
@@ -471,6 +479,22 @@ class ChatDrawerGestureTest {
         assertEquals(1, store.turns("sample").size)
     }
 
+    @Test fun longReportEndsWithProcessThenSuggestionsThenIcons() {
+        val rows = (1..16).joinToString("\n") { "| 核对项目 $it | 查看第 $it 项的统计口径 |" }
+        show(realChat = true, runId = "report-1", question = "整理核对项目", answer =
+            "| 项目 | 内容 |\n| --- | --- |\n$rows\n\n请先核对报告期，再比较各项指标。")
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("reply-reminder").fetchSemanticsNodes().isNotEmpty() }
+        fun bounds(tag: String) = compose.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val details = bounds("s0")
+        val toolbar = bounds("reply-copy")
+        for (tag in listOf("reply-checklist", "reply-reminder")) {
+            val chip = bounds(tag)
+            assertTrue(details.bottom <= chip.top && chip.bottom <= toolbar.top)
+        }
+        assertTrue(toolbar.bottom <= bounds("composer-field").top)
+        capture("report-order")
+    }
+
     @Test fun wideTableOpensInFullAndQuotesHiddenColumns() {
         show(realChat = true, answer = "| 指标 | 去年 | 今年 |\n| --- | ---: | ---: |\n| 利润 | 3% | 5% |")
         compose.onNodeWithTag("reply-checklist").assertDoesNotExist()
@@ -498,6 +522,9 @@ class ChatDrawerGestureTest {
             assertTrue(runtime.list(context).none { it.id == id })
             compose.onNodeWithTag("reply-confirm").performClick()
             compose.waitUntil(8_000) { runtime.list(context).any { it.id == id && it.reminderText != null } }
+            val review = compose.onNodeWithTag("reply-review").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            val toolbar = compose.onNodeWithTag("reply-copy").fetchSemanticsNode().boundsInRoot
+            assertTrue("Saved review and undo must precede the toolbar", review.bottom <= toolbar.top)
             compose.onNodeWithText(context.getString(com.wangzan101.mika.R.string.undo)).performClick()
             compose.waitUntil(8_000) { runtime.list(context).none { it.id == id } }
             assertEquals(1, store.turns("sample").size)

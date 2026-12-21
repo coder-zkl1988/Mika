@@ -35,6 +35,22 @@ struct ReplyActions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if latest && allowSuggestions && hasChecks {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 9) { suggestions }
+                    VStack(alignment: .leading, spacing: 6) { suggestions }
+                }
+            }
+            if let review, review > Date() {
+                HStack {
+                    Label(review.formatted(date: .abbreviated, time: .shortened), systemImage: "bell.badge")
+                    Button(L10n.text("撤销提醒", "撤銷提醒", "Undo reminder")) {
+                        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminderKey])
+                        UserDefaults.standard.removeObject(forKey: reminderKey)
+                        self.review = nil
+                    }
+                }.font(.footnote)
+            }
             HStack(spacing: 1) {
                 if !reading.sources.isEmpty {
                     Button { sheet = .links } label: {
@@ -76,22 +92,6 @@ struct ReplyActions: View {
             }
             .buttonStyle(.plain).foregroundStyle(.secondary).font(.subheadline)
             .opacity(latest || saved || !reading.sources.isEmpty ? 1 : 0.8)
-            if latest && allowSuggestions && hasChecks {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 9) { suggestions }
-                    VStack(alignment: .leading, spacing: 6) { suggestions }
-                }
-            }
-            if let review, review > Date() {
-                HStack {
-                    Label(review.formatted(date: .abbreviated, time: .shortened), systemImage: "bell.badge")
-                    Button(L10n.text("撤销提醒", "撤銷提醒", "Undo reminder")) {
-                        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [reminderKey])
-                        UserDefaults.standard.removeObject(forKey: reminderKey)
-                        self.review = nil
-                    }
-                }.font(.footnote)
-            }
         }
         .task(id: text) {
             saved = ReplyKey.bookmarked(thread, lineID)

@@ -35,7 +35,7 @@ class DeskCardsTest {
         val turns = listOf(ask("点咖啡", "a"), ask("查车票", "b", "c"))
         val desk = DeskCards.of(turns, listOf(view("a"), view("b"), view("c", DeskTaskPhase.NeedsYou)))
         assertEquals(
-            listOf("u0", "r0", "dt-a", "u1", "r1", "dt-b", "dt-c"),
+            listOf("u0", "r0", "dt-a", "actions0", "u1", "r1", "dt-b", "dt-c", "actions1"),
             chatItemKeys(turns, kept = null, phoneSetupRow = null, hasBlocked = false, desk = desk),
         )
         assertEquals(setOf("a", "b", "c"), desk.carded)
@@ -57,7 +57,7 @@ class DeskCardsTest {
         val noBody = DeskCards.of(listOf(turns.first(), report.copy(deskReply = "")), listOf(view("a", DeskTaskPhase.Done)))
         assertEquals("a", noBody.at(0).single().taskId)
         assertEquals(
-            listOf("u0", "r0", "r1", "dt-d", "dt-a", "u2", "r2"),
+            listOf("u0", "r0", "actions0", "r1", "dt-d", "dt-a", "actions1", "u2", "r2", "actions2"),
             chatItemKeys(turns, kept = null, phoneSetupRow = null, hasBlocked = false, desk = desk),
         )
     }

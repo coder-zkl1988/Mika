@@ -172,7 +172,7 @@ internal fun TaskCard(
 }
 
 /** 正文和交付物已经给出结果时，只在后面保留查看过程的入口。 */
-internal fun LazyListScope.taskDetailLink(key: String, highlightKey: String?, reduceMotion: Boolean, actions: @Composable () -> Unit, onDetail: () -> Unit) {
+internal fun LazyListScope.taskDetailLink(key: String, highlightKey: String?, reduceMotion: Boolean, onDetail: () -> Unit) {
     item(key) {
         JumpHighlight(highlightKey == key, reduceMotion) {
             Text(
@@ -182,7 +182,6 @@ internal fun LazyListScope.taskDetailLink(key: String, highlightKey: String?, re
                 style = TrayText, color = IYoungTheme.colors.ink3,
             )
         }
-        actions()
     }
 }
 

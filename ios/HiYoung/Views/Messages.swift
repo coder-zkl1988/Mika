@@ -99,6 +99,11 @@ struct Transcript: View {
                                 editedText = ChatQuote.parse(line.body.text).words
                             }
                         )
+                        .onGeometryChange(for: CGFloat.self) { geometry in
+                            isLast && line.body.role == .assistant ? geometry.size.height : 0
+                        } action: { height in
+                            if height > 0 && follow { proxy.scrollTo("end", anchor: .bottom) }
+                        }
                     }
                     if app.generatingID == item.id {
                         VStack(alignment: .leading, spacing: 9) {

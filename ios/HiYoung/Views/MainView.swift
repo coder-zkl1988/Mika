@@ -222,6 +222,11 @@ struct MainView: View {
         if item == .file { app.showImporter = true } else { focus = true }
     }
 
+    // Inset only the glass. The controls keep their full 44-point touch targets.
+    private var headerGlass: some View {
+        ChatGlass(cornerRadius: 12).padding(4).allowsHitTesting(false)
+    }
+
     private var header: some View {
         HStack(spacing: 0) {
             HStack(spacing: 0) {
@@ -230,13 +235,13 @@ struct MainView: View {
                 SymbolButton(symbol: "square.and.pencil", label: L10n.text("新对话", "新對話", "New chat")) { app.newChat() }
                     .accessibilityIdentifier("chat.new")
             }
-            .background { ChatGlass() }
+            .background { headerGlass }
             Spacer(minLength: 8)
             Button { app.present(.usage) } label: {
-                BrandTitle().padding(.horizontal, 14).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                BrandTitle().padding(.horizontal, 12).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityHint(L10n.text("查看对话用量", "查看對話用量", "View usage"))
-            .background { ChatGlass() }
+            .background { headerGlass }
             Spacer(minLength: 8)
             HStack(spacing: 0) {
                 SymbolButton(symbol: voice.listening ? "stop.circle" : "waveform", label: L10n.text("语音输入", "語音輸入", "Voice input")) { voice.toggle(app: app) }
@@ -273,9 +278,9 @@ struct MainView: View {
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }.accessibilityLabel(L10n.text("更多", "更多", "More"))
             }
-            .background { ChatGlass() }
+            .background { headerGlass }
         }
-        .padding(.horizontal, 10).padding(.vertical, 6)
+        .padding(.horizontal, 4)
     }
 }
 

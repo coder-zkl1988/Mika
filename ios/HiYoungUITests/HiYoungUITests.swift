@@ -90,6 +90,10 @@ final class HiYoungUITests: XCTestCase {
         let app = launch()
         let drawer = app.buttons["drawer.open"]
         XCTAssertTrue(drawer.waitForExistence(timeout: 15))
+        let title = app.buttons["新氧豌豆"]
+        XCTAssertEqual(title.frame.midX, app.frame.midX, accuracy: 1)
+        XCTAssertEqual(title.frame.height, 44, accuracy: 1)
+        XCTAssertEqual(drawer.frame.minX, app.frame.minX + 4, accuracy: 1)
         capture("Home", in: app)
         drawer.tap()
         XCTAssertTrue(app.buttons["drawer.models"].waitForExistence(timeout: 4))
@@ -312,6 +316,12 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(nextRow.frame.minY, first.frame.maxY - 1)
         XCTAssertEqual(nextRow.frame.minX, first.frame.minX, accuracy: 1)
         XCTAssertTrue(app.buttons["reply.checklist"].waitForExistence(timeout: 4))
+        let toolbarTop = app.buttons["reply.bookmark"].frame.minY
+        for id in ["reply.checklist", "reply.reminder"] {
+            let action = app.buttons[id]
+            XCTAssertTrue(action.exists)
+            XCTAssertLessThanOrEqual(action.frame.maxY, toolbarTop)
+        }
         capture("MarkdownTable", in: app)
         app.buttons["reply.sources"].tap()
         XCTAssertTrue(app.navigationBars["查看依据"].waitForExistence(timeout: 4))

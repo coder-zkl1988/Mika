@@ -36,11 +36,11 @@ class ChatRowsTest {
         val working = Exchange("问", emptyList(), ExchangeStatus.Working, live = true, draft = "正在回答")
         // 原话、任务卡片、正在长出来的回答、回答
         assertEquals(4, count(listOf(working)))
-        // 办完:原话、回答、查看过程入口
+        // 办完:原话、回答、查看过程入口、回复操作
         val done = working.copy(status = ExchangeStatus.Done("回答", null), draft = null, runId = "run")
-        assertEquals(3, count(listOf(done)))
-        assertEquals(4, count(listOf(done), phoneSetupRow = -1))
-        assertEquals(5, count(listOf(done), phoneSetupRow = -1, hasBlocked = true))
+        assertEquals(4, count(listOf(done)))
+        assertEquals(5, count(listOf(done), phoneSetupRow = -1))
+        assertEquals(6, count(listOf(done), phoneSetupRow = -1, hasBlocked = true))
     }
 
     @Test
@@ -50,12 +50,12 @@ class ChatRowsTest {
         val both = listOf(first, second)
         // 挂在触发它的那一轮后面:第一轮后面多一行,末尾没有
         assertEquals(
-            listOf("u0", "s0", "r0", "ps0", "u1", "r1", "s1"),
+            listOf("u0", "s0", "r0", "ps0", "u1", "r1", "s1", "actions1"),
             chatItemKeys(both, kept = null, phoneSetupRow = phoneSetupRow(PhoneSetupPrompt.Need("c", "run-1"), "c", both), hasBlocked = false),
         )
         // 配不上具体轮次(编号还没同步进来):照旧挂在最后
         assertEquals(
-            listOf("u0", "s0", "r0", "u1", "r1", "s1", "phone-setup"),
+            listOf("u0", "s0", "r0", "u1", "r1", "s1", "actions1", "phone-setup"),
             chatItemKeys(both, kept = null, phoneSetupRow = phoneSetupRow(PhoneSetupPrompt.Need("c", "run-9"), "c", both), hasBlocked = false),
         )
     }
@@ -88,7 +88,7 @@ class ChatRowsTest {
             files = listOf(SharedFile("a.txt", 1L, "a.txt", "content://a")),
         )
         assertEquals(
-            listOf("u0", "m0-s1", "r0", "f0", "s0"),
+            listOf("u0", "m0-s1", "r0", "f0", "s0", "actions0"),
             chatItemKeys(listOf(done), kept = null, phoneSetupRow = null, hasBlocked = false),
         )
     }

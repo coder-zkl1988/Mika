@@ -18,6 +18,9 @@ internal fun phoneSetupRow(need: PhoneSetupPrompt.Need?, conversationId: String?
     return if (match >= 0) match else -1
 }
 
+/** 只有已完成且带回复内容的轮次才有操作行。 */
+internal fun Exchange.replyActionsKey(index: Int): String? = replyText()?.let { "actions$index" }
+
 /**
  * 当前 UI 状态会生成的行 key,按 LazyColumn 里的顺序。自动滚到末尾和“跳到某一轮的消息”都用这一份,
  * 不再各自数一遍。条件和 ChatScreen.exchange 及其附属行一一对应;末尾状态行即使暂时没有可见内容也占一个 LazyList item。
@@ -46,23 +49,24 @@ internal fun chatItemKeys(
             if (ex.miniapps.isNotEmpty()) add("ma$index")
             if (ex.files.isNotEmpty()) add("f$index")
             desk.resultAt(index)?.let { add(deskCardKey(it)) }
-            return@forEachIndexed
+        } else {
+            // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡、插话小字、任务卡片
+            if (ex.goal.isNotEmpty()) add("u$index")
+            ex.steers.filterNot { it.state == SteerState.Withdrawn }.forEach { note -> add("m$index-${note.id}") }
+            if (directCardShown(ex) && ex.resultRun == null) add("s$index")
+            if (!ex.draft.isNullOrBlank()) add("d$index")
+            add("r$index")
+            if (KeptRow.of(ex, kept) != null) add("k$index")
+            if (ex.audios.isNotEmpty()) add("au$index")
+            if (ex.photos.isNotEmpty()) add("p$index")
+            if (ex.videos.isNotEmpty()) add("vi$index")
+            if (ex.miniapps.isNotEmpty()) add("ma$index")
+            if (ex.files.isNotEmpty()) add("f$index")
+            if (ex.resultRun != null) add("s$index")
+            if (ex.runId != null && (ex.memoryNotes.isNotEmpty() || ex.skillNotes.isNotEmpty())) add("m$index")
         }
-        // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡、插话小字、任务卡片
-        if (ex.goal.isNotEmpty()) add("u$index")
-        ex.steers.filterNot { it.state == SteerState.Withdrawn }.forEach { note -> add("m$index-${note.id}") }
-        if (directCardShown(ex) && ex.resultRun == null) add("s$index")
-        if (!ex.draft.isNullOrBlank()) add("d$index")
-        add("r$index")
-        if (KeptRow.of(ex, kept) != null) add("k$index")
-        if (ex.audios.isNotEmpty()) add("au$index")
-        if (ex.photos.isNotEmpty()) add("p$index")
-        if (ex.videos.isNotEmpty()) add("vi$index")
-        if (ex.miniapps.isNotEmpty()) add("ma$index")
-        if (ex.files.isNotEmpty()) add("f$index")
-        if (ex.resultRun != null) add("s$index")
-        if (ex.runId != null && (ex.memoryNotes.isNotEmpty() || ex.skillNotes.isNotEmpty())) add("m$index")
         if (phoneSetupRow == index) add("ps$index")
+        ex.replyActionsKey(index)?.let { add(it) }
     }
     calls.tail.forEach { add(it.key) }
     needs.forEach { add(needCardKey(it)) }

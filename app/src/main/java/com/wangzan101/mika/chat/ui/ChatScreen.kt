@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -375,16 +376,22 @@ fun ChatScreen(
         listState.scrollToItem(end, offset)
     }
 
-    // A completed surface may replace a short streaming placeholder without changing the row count.
-    // Wait for the composer inset so the bottom action is above the floating input bar.
-    val completedReply = (last?.status as? ExchangeStatus.Done)?.answer
-    val lastCard = remember(completedReply) {
-        completedReply?.takeIf { MobileCards.read(it).cards.isNotEmpty() }
-    }
-    LaunchedEffect(lastCard, composerHeight, ui.conversationId) {
-        if (lastCard == null || jump != null || !followingTail || composerHeight <= 0 || rowCount == 0) return@LaunchedEffect
-        androidx.compose.runtime.withFrameNanos { }
-        if (!listState.isScrollInProgress && followingTail) listState.scrollToItem(rowCount - 1)
+    // 清单和提醒在正文解析后才出现。只在末行布局变化时补齐被输入栏挡住的部分，不跟随用户滚动。
+    val lastActions = last?.replyActionsKey(ui.exchanges.lastIndex)
+    LaunchedEffect(lastActions, ui.conversationId, jump, composerHeight) {
+        if (lastActions == null || jump != null || composerHeight <= 0) return@LaunchedEffect
+        snapshotFlow {
+            val layout = listState.layoutInfo
+            layout.visibleItemsInfo.lastOrNull()?.takeIf {
+                it.key == lastActions && it.index == layout.totalItemsCount - 1
+            }?.size
+        }.collect { height ->
+            if (height == null || !followingTail || listState.isScrollInProgress) return@collect
+            val layout = listState.layoutInfo
+            val row = layout.visibleItemsInfo.lastOrNull { it.key == lastActions } ?: return@collect
+            val overflow = row.offset + row.size - (layout.viewportEndOffset - layout.afterContentPadding)
+            if (overflow > 0) listState.scrollBy(overflow.toFloat())
+        }
     }
 
     // 输入栏变高(多半是输入法弹起,也可能是附件、多行输入):原本跟着最新消息时,对话流一起往上顶同样的距离,
@@ -473,7 +480,6 @@ fun ChatScreen(
                         highlightKey = highlightKey,
                         gapAbove = turnGapAbove(ui.exchanges, i),
                         deskCards = desk.at(i),
-                        latest = i == ui.exchanges.lastIndex,
                         reportedTask = desk.resultAt(i),
                         onTaskDetail = openDeskTask,
                         taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
@@ -489,6 +495,10 @@ fun ChatScreen(
                     )
                     // 「去设置」挂在发现手机没就绪的那一轮后面;配不上具体轮次时(下面)照旧挂在最后
                     if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }
+                    // 所有回复共用同一个收尾位置，附件、操作卡和查看过程都在它之前。
+                    ex.replyActionsKey(i)?.let { key ->
+                        item(key) { ReplyActions(ex, i, ui.conversationId, latest = i == ui.exchanges.lastIndex) }
+                    }
                 }
                 callMarkRows(calls.tail, highlightKey, reduceMotion)
                 deskNeedRows(ui.deskTasks.filter { it.taskId !in desk.carded }, highlightKey, reduceMotion, vm::answerDeskTask, vm::cancelDeskTask, vm)
@@ -513,13 +523,13 @@ fun ChatScreen(
         } }
         Column(Modifier.behindMenu(menuOpen) { lift.value }.pageBackground(c.bg, topFade).onSizeChanged { topHeight = it.height }) {
             Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                BoxWithConstraints(Modifier.fillMaxWidth().testTag("chat-top-bar")) {
                     // 两边各留两个按钮的位置。窄屏先缩间距和标题，少一个按钮时标题仍居中。
-                    val gap = ((maxWidth - TopBarTarget * 5) / 4).coerceIn(0.dp, 10.dp)
+                    val gap = ((maxWidth - TopBarTarget * 5) / 4).coerceIn(0.dp, 4.dp)
                     val side = minOf(TopBarTarget * 2, (maxWidth - TopBarTarget).coerceAtLeast(0.dp) / 2)
                     val group = Modifier.padding(horizontal = gap).widthIn(max = side)
-                    val titleInset = if (maxWidth < 300.dp) 4.dp else 14.dp
-                    GlassSurface(group.align(Alignment.CenterStart), backdrop, TopBarShape) {
+                    val titleInset = if (maxWidth < 300.dp) 7.dp else 12.dp
+                    TopBarGroup(group.align(Alignment.CenterStart), backdrop) {
                         Row {
                             if (!adaptive.hasNavigation || screenDocked) {
                                 TopBarIcon(IYoungIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
@@ -527,16 +537,16 @@ fun ChatScreen(
                             TopBarIcon(IYoungIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
                         }
                     }
-                    GlassSurface(
-                        Modifier.align(Alignment.Center).padding(horizontal = side + gap * 2), backdrop, TopBarShape,
+                    TopBarGroup(
+                        Modifier.align(Alignment.Center).padding(horizontal = side + gap * 2), backdrop,
                     ) {
                         Box(
-                            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
+                            Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
                                 .testTag("chat-usage-title").height(TopBarTarget).widthIn(min = TopBarTarget).padding(horizontal = titleInset),
                             contentAlignment = Alignment.Center,
                         ) { IYoungTitle() }
                     }
-                    GlassSurface(group.align(Alignment.CenterEnd), backdrop, TopBarShape) {
+                    TopBarGroup(group.align(Alignment.CenterEnd), backdrop) {
                         Row {
                             if (onVoiceCall != null) {
                                 TopBarIcon(IYoungIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
@@ -765,16 +775,16 @@ fun ChatScreen(
             onReopen = { if (deskPip != null) deskPipClosed = deskPipClosed - deskPip.taskId else vm.reopenPip() },
             onToggleSound = { if (deskPip != null) vm.togglePipSoundIn(deskPip.taskId) else vm.togglePipSound() },
             // 要你处理时点小窗:收起,滚到要你处理的那张卡片。iYoung 在办的事滚到它的问题卡(没有就打开它的过程记录);
-            // 自己的任务的卡片在最后一问一答里,它后面只可能还有文件卡片和去设置那一行
+            // 按行键找任务卡，后面的附件、设置提示和回复操作行不参与定位。
             onAttention = {
                 if (deskPip != null) {
                     deskPipExpanded = null
                     if (!jumpToTask(deskPip.taskId)) openDeskTask(deskPip.taskId)
                 } else {
                     vm.attendPip()
-                    val count = listState.layoutInfo.totalItemsCount
-                    val after = (if (last?.files?.isNotEmpty() == true) 1 else 0) + (if (setupRow == ui.exchanges.lastIndex || setupRow == -1) 1 else 0)
-                    val card = count - 1 - after
+                    val keys = chatItemKeys(ui.exchanges, kept, setupRow, ui.blocked != null, calls, needs, desk)
+                    val turn = ui.exchanges.lastIndex
+                    val card = keys.indexOf("s$turn").takeIf { it >= 0 } ?: keys.indexOf("r$turn")
                     if (card >= 0) scope.launch { if (reduceMotion) listState.scrollToItem(card) else listState.animateScrollToItem(card) }
                 }
             },

@@ -95,28 +95,36 @@ class DeviceAccessSettingsTest {
         assertNull(settings().credential())
     }
 
-    /** 「锁屏时在虚拟屏上办」默认开、随重启存活,与「亮屏和解锁」互不带动。 */
-    @Test fun virtualDisplayWhileLockedPersistsIndependently() {
+    @Test fun virtualDisplayRequiresOptInAndPersistsIndependently() {
         val s = settings()
-        assertTrue(s.config.value.virtualDisplayWhileLocked)
-        s.setVirtualDisplayWhileLocked(false)
+        assertTrue(s.enabled)
         assertFalse(s.config.value.virtualDisplayWhileLocked)
-        assertFalse(settings().config.value.virtualDisplayWhileLocked)
+        s.setVirtualDisplayWhileLocked(true)
         s.setEnabled(false)
-        assertFalse(s.config.value.virtualDisplayWhileLocked)
-        assertFalse(s.enabled)
+        val fresh = settings()
+        assertTrue(fresh.config.value.virtualDisplayWhileLocked)
+        assertFalse(fresh.enabled)
+        fresh.setVirtualDisplayWhileLocked(false)
+        assertFalse(settings().config.value.virtualDisplayWhileLocked)
+        assertFalse(settings().enabled)
     }
 
-    /** 0.1.66 留下的「默认关 false」旧文件,升级后按默认开处理;迁过之后用户主动关才保存成关。 */
-    @Test fun virtualDisplayWhileLockedMigratesOldDefaultOffToOn() {
-        fun oldWithFalse(): DeviceAccessSettings {
-            val o = """{"unlock":true,"virtual_display_while_locked":false,"blocked":false,"local_blocked":false,"revision":""}"""
-            tmp.root.resolve("device-access.bin").writeBytes(AesGcmKeyCipher { key }.encrypt(o.toByteArray()))
-            return settings()
+    @Test fun legacyDefaultsDoNotGrantVirtualDisplayAccessOnUpgrade() {
+        for (raw in listOf("", ",\"virtual_display_while_locked\":false", ",\"virtual_display_while_locked\":true")) {
+            for (migrated in listOf("", ",\"vdl_migrated\":true")) {
+                val old = """{"unlock":false,"kind":"Pin","credential":"123456","revision":"r1","blocked":true$raw$migrated}"""
+                tmp.root.resolve("device-access.bin").writeBytes(AesGcmKeyCipher { key }.encrypt(old.toByteArray()))
+                val s = settings()
+                assertFalse(s.enabled)
+                assertTrue(s.attemptBlocked)
+                assertFalse(s.config.value.virtualDisplayWhileLocked)
+                s.setEnabled(true)
+                assertFalse(settings().config.value.virtualDisplayWhileLocked)
+                s.setVirtualDisplayWhileLocked(true)
+                assertTrue(settings().config.value.virtualDisplayWhileLocked)
+                assertTrue(settings().attemptBlocked)
+                settings().credential()!!.use { assertEquals("r1", it.revision) }
+            }
         }
-        assertTrue(oldWithFalse().config.value.virtualDisplayWhileLocked)
-        val s = oldWithFalse()
-        s.setVirtualDisplayWhileLocked(false)
-        assertFalse(settings().config.value.virtualDisplayWhileLocked)
     }
 }

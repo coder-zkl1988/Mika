@@ -116,7 +116,40 @@ class Fixture(BaseHTTPRequestHandler):
         if path == "/logout":
             refresh.discard(body.get("refresh_token"))
             return self.reply(b"", status=204)
+        if path == "/mcp":
+            method = body["method"]
+            if method == "notifications/initialized":
+                return self.reply(b"", status=202)
+            if method == "initialize":
+                result = {"protocolVersion":"2025-03-26", "capabilities":{"tools":{}},
+                          "serverInfo":{"name":"Fixture", "version":"1"}}
+            elif method == "tools/list":
+                result = {"tools":[{"name":name, "inputSchema":{"type":"object"}}
+                                   for name in ("lookup", "missing")]}
+            else:
+                assert method == "tools/call" and body["params"]["arguments"] == {"key":"local-probe"}
+                failed = body["params"]["name"] == "missing"
+                result = {"isError":failed, "content":[{"type":"text", "text":"not found" if failed else "local result"}]}
+            return self.reply({"jsonrpc":"2.0", "id":body["id"], "result":result})
         if path == "/v1/chat/completions":
+            if body["model"] == "stop-probe":
+                # Hold the stream open after its first chunk so cancellation is observable.
+                try:
+                    return self.stream(False, pause_after_first=1)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+            if body["model"] == "tool-probe":
+                messages = body["messages"]
+                if messages[-1]["role"] == "user":
+                    content = messages[-1]["content"]
+                    assert ">    批注：how much?" in content and "local excerpt" in content
+                    assert content.count("[附件：") == 1
+                    calls = [{"id":f"probe-{i}", "type":"function",
+                              "function":{"name":tool["function"]["name"], "arguments":'{"key":"local-probe"}'}}
+                             for i, tool in enumerate(body["tools"])]
+                    return self.reply({"choices":[{"message":{"role":"assistant", "tool_calls":calls},
+                                                    "finish_reason":"tool_calls"}]})
+                assert [m["content"] for m in messages if m["role"] == "tool"] == ["local result", "not found"]
             if body["model"] == "effort-probe":
                 assert "reasoning" not in body
                 if body["messages"][-1]["content"] == "retry":
@@ -173,7 +206,7 @@ class Fixture(BaseHTTPRequestHandler):
             return self.reply({"status":"saved", "item":items[thread]})
         self.reply({},status=404)
 
-    def stream(self, responses, payload=None):
+    def stream(self, responses, payload=None, pause_after_first=0.1):
         self.send_response(200)
         self.send_header("Content-Type","text/event-stream")
         self.end_headers()
@@ -186,10 +219,10 @@ class Fixture(BaseHTTPRequestHandler):
         else:
             events = [{"choices":[{"delta":{"content":c}}]} for c in chunks]
             events.append({"choices":[{"finish_reason":"stop","delta":{}}],"usage":{"prompt_tokens":12,"completion_tokens":9}})
-        for row in events:
+        for index, row in enumerate(events):
             self.wfile.write(("data: "+json.dumps(row,ensure_ascii=False)+"\n\n").encode())
             self.wfile.flush()
-            time.sleep(0.1)
+            time.sleep(pause_after_first if index == 0 else 0.1)
         if not responses: self.wfile.write(b"data: [DONE]\n\n")
 
 

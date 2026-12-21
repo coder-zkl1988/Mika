@@ -173,13 +173,12 @@ struct ChatService: Sendable {
 
     func payload(_ thread: Conversation, target: ChatTarget, vault: Vault) throws -> Data {
         let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
-        return try buildPayload(thread, target: target, vault: vault, extraMessages: [], namedTools: namedTools, allowTools: true)
+        let messages = try prepareMessages(thread, target: target, vault: vault)
+        return try buildPayload(messages, target: target, namedTools: namedTools)
     }
 
-    private func buildPayload(_ thread: Conversation, target: ChatTarget, vault: Vault,
-                              extraMessages: [Object], namedTools: [(name: String, bound: MCPBoundTool)], allowTools: Bool) throws -> Data {
+    private func prepareMessages(_ thread: Conversation, target: ChatTarget, vault: Vault) throws -> [Object] {
         let model = target.model
-        var body: Object = ["model": model.id, "stream": model.streams]
         let basePrompt: String
         if let nick = target.assistantNickname?.trimmed, !nick.isEmpty {
             basePrompt = "You are \(nick) (WanDot / 豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
@@ -203,10 +202,16 @@ struct ChatService: Sendable {
             if model.responses { message["type"] = "message" }
             messages.append(message)
         }
-        messages.append(contentsOf: extraMessages)
+        return messages
+    }
+
+    private func buildPayload(_ messages: [Object], target: ChatTarget,
+                              namedTools: [(name: String, bound: MCPBoundTool)]) throws -> Data {
+        let model = target.model
+        var body: Object = ["model": model.id, "stream": model.streams]
         body[model.responses ? "input" : "messages"] = messages
         if model.responses { body["store"] = false }
-        if !model.responses && allowTools && !namedTools.isEmpty {
+        if !model.responses && !namedTools.isEmpty {
             body["tools"] = namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
         }
         if let effort = target.effort, model.efforts.contains(effort) {
@@ -219,9 +224,15 @@ struct ChatService: Sendable {
     }
 
     func reply(to thread: Conversation, target: ChatTarget, vault: Vault,
+               onProgress: @MainActor @Sendable (ReplyProgress.Event) -> Void = { _ in },
                onText: @MainActor @Sendable (String) -> Void) async throws -> ChatOutput {
         let path = target.model.responses ? "responses" : "chat/completions"
-        var extraMessages: [Object] = []
+        try Task.checkCancellation()
+        let hasAttachments = thread.lines.last?.body.files.isEmpty == false
+        if hasAttachments { await onProgress(.start(.attachments)) }
+        // Read the current turn's files once, even if the model requests several tools.
+        var messages = try prepareMessages(thread, target: target, vault: vault)
+        if hasAttachments { await onProgress(.finish(.done)) }
         var totalInput = 0
         var totalOutput = 0
         var hasUsage = false
@@ -230,20 +241,24 @@ struct ChatService: Sendable {
         let toolLookup = Dictionary(uniqueKeysWithValues: namedTools.map { ($0.name, $0.bound) })
 
         for round in 0..<6 {
-            let data = try buildPayload(thread, target: target, vault: vault, extraMessages: extraMessages,
-                                        namedTools: namedTools, allowTools: round < 5)
+            try Task.checkCancellation()
+            await onProgress(.start(.model))
+            let data = try buildPayload(messages, target: target, namedTools: round < 5 ? namedTools : [])
+            try Task.checkCancellation()
             let parser = try await executeRequest(url: target.base.appending(path: path), token: target.token,
                                                   data: data, target: target, onText: onText)
+            try Task.checkCancellation()
             if let u = parser.usage {
                 hasUsage = true
                 totalInput += u.input
                 totalOutput += u.output
             }
             let calls = parser.orderedToolCalls
-            if calls.isEmpty || target.model.responses || round == 5 {
-                let text = parser.text
-                guard !text.trimmed.isEmpty else { throw HiError.noReply }
-                return ChatOutput(text: text, usage: hasUsage ? TokenUsage(input: totalInput, output: totalOutput) : nil)
+            let final = calls.isEmpty || target.model.responses || round == 5
+            if final && parser.text.trimmed.isEmpty { throw HiError.noReply }
+            await onProgress(.finish(.done))
+            if final {
+                return ChatOutput(text: parser.text, usage: hasUsage ? TokenUsage(input: totalInput, output: totalOutput) : nil)
             }
             let rawCalls: [Object] = calls.enumerated().map { idx, call in
                 let callID = call.id.isEmpty ? "call_\(round)_\(idx)" : call.id
@@ -255,27 +270,35 @@ struct ChatService: Sendable {
             }
             var assistantMsg: Object = ["role": "assistant", "tool_calls": rawCalls]
             assistantMsg["content"] = parser.text.isEmpty ? NSNull() : parser.text
-            extraMessages.append(assistantMsg)
+            messages.append(assistantMsg)
 
             for (idx, call) in calls.enumerated() {
                 try Task.checkCancellation()
                 let callID = call.id.isEmpty ? "call_\(round)_\(idx)" : call.id
-                let resultText: String
-                if let bound = toolLookup[call.name] {
-                    let argsData = Data(call.arguments.utf8)
-                    let args = (try? JSONSerialization.jsonObject(with: argsData) as? Object) ?? [:]
+                let bound = toolLookup[call.name]
+                await onProgress(.start(.tool(bound?.tool.name ?? "")))
+                try Task.checkCancellation()
+                let result: MCPClient.ToolResult
+                if let bound {
                     do {
-                        resultText = try await mcpClient.callTool(bound.server, token: bound.token, name: bound.tool.name, arguments: args)
+                        let json = call.arguments.isEmpty ? "{}" : call.arguments
+                        let args = try JSONSerialization.jsonObject(with: Data(json.utf8))
+                        guard let arguments = args as? Object else { throw HiError.invalidResponse }
+                        result = try await mcpClient.callTool(bound.server, token: bound.token, name: bound.tool.name, arguments: arguments)
+                    } catch is CancellationError {
+                        throw CancellationError()
                     } catch {
-                        resultText = "Tool error: \(HiError.message(error))"
+                        result = .init(text: "Tool error: \(HiError.message(error))", isError: true)
                     }
                 } else {
-                    resultText = "Tool not found: \(call.name)"
+                    result = .init(text: "Tool not found: \(call.name)", isError: true)
                 }
-                extraMessages.append([
+                try Task.checkCancellation()
+                await onProgress(.finish(result.isError ? .failed : .done))
+                messages.append([
                     "role": "tool",
                     "tool_call_id": callID,
-                    "content": resultText,
+                    "content": result.text,
                 ])
             }
         }

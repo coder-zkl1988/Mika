@@ -148,6 +148,18 @@ class HistoryReplicaTest {
         assertEquals(content("hello", listOf(file)) + VisibleMessage("assistant", "reply"), exported)
     }
 
+    @Test fun syncedQuotesKeepNotesButOnlyRealAttachmentsAreOpened() {
+        val quoted = "/workspace/inbox/quoted.txt"
+        val attached = "/workspace/inbox/report.txt"
+        val text = "> [Quoting your earlier reply]\n> 1. 预算\n>    批注：how much?\n> 2. 附件:$quoted(1 B)\n\n请核对"
+        val turn = Turn(userText = AttachmentLines.composeBytes(text, listOf(attached to 5L)), status = "ok")
+        val reads = mutableListOf<String>()
+        val messages = visibleMessages(listOf(turn to emptyList()), setOf(quoted, attached),
+            { reads.add(it); file }, { error("Unexpected export") })
+        assertEquals(listOf(attached), reads)
+        assertEquals(content(text, listOf(file)), messages)
+    }
+
     @Test fun maliciousNamesAndInvalidRolesAreRejectedBeforeOpeningFiles() {
         listOf("..", ".", "../other", "\\server", "bad\u0000", " ").forEach {
             assertTrue(runCatching { file.copy(name = it) }.isFailure)

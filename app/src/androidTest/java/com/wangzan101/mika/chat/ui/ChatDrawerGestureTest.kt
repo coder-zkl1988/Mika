@@ -23,13 +23,17 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.LayoutDirection
@@ -112,6 +116,7 @@ class ChatDrawerGestureTest {
                         ChatWithDrawer(
                             vm, Prerequisites.Check(emptyList()), reduceMotion = true,
                             conversations = readHistory ?: { store.list() }, conversationChanges = store.changes,
+                            search = if (realChat) store.search else null,
                             onSettings = {},
                         ) { open ->
                             Column(Modifier.fillMaxSize().onGloballyPositioned {
@@ -121,7 +126,7 @@ class ChatDrawerGestureTest {
                                 if (realChat) {
                                     ChatScreen(
                                         vm, Prerequisites.Check(emptyList()), MutableStateFlow(null), MutableStateFlow(false),
-                                        reduceMotion = true, onOpenDrawer = open, openSettings = {},
+                                        reduceMotion = true, onOpenDrawer = open, openSettings = {}, onVoiceCall = {},
                                     )
                                 } else {
                                     Button(open, Modifier.testTag("open-drawer")) { Text("菜单") }
@@ -393,6 +398,23 @@ class ChatDrawerGestureTest {
         }
     }
 
+    @Test fun narrowChatKeepsAllFiveToolbarTargetsSeparate() {
+        windowWidth.value = 240.dp
+        show(realChat = true)
+        val controls = listOf("chat-menu", "chat-new", "chat-usage-title", "chat-call", "chat-more")
+        val bounds = controls.map { tag ->
+            val rect = compose.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            val min = with(compose.density) { 44.dp.toPx() } - 1f
+            assertTrue("$tag touch bounds: $rect", rect.width >= min && rect.height >= min)
+            rect
+        }
+        assertTrue(bounds.zipWithNext().all { (a, b) -> a.right <= b.left + 1f })
+        val host = compose.onNodeWithTag("drawer-host").fetchSemanticsNode().boundsInRoot
+        assertEquals(host.center.x, bounds[2].center.x, 1f)
+        compose.onNodeWithTag("chat-more").performTouchInput { click(center) }
+        compose.onNodeWithTag("chat-menu-tasks").assertIsDisplayed()
+    }
+
     @Test fun realChatRemainsUsableAfterOpeningAndClosingTheDrawer() {
         show(realChat = true)
         fun capture(name: String) {
@@ -405,6 +427,8 @@ class ChatDrawerGestureTest {
         capture("01-chat")
         compose.onNodeWithContentDescription("菜单").performClick()
         compose.onNodeWithTag("drawer").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-search").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-settings").assertIsDisplayed()
         capture("02-sidebar")
         back()
         compose.onNodeWithTag("composer-field").assertIsDisplayed()
@@ -414,6 +438,13 @@ class ChatDrawerGestureTest {
         compose.onNodeWithTag("drawer").assertIsDisplayed()
         capture("04-dark-sidebar")
         back()
-        compose.onNodeWithTag("composer-field").assertIsDisplayed()
+        val field = compose.onNodeWithTag("composer-field").assertIsDisplayed()
+        capture("05-dark-chat")
+        field.performTouchInput { click(center) }
+        field.assertIsFocused().performTextInput("请整理这次讨论的要点")
+        compose.onNodeWithContentDescription("发送").assertIsDisplayed().assertIsEnabled()
+        compose.runOnUiThread { dark.value = false; compose.activity.systemBarsFor(dark = false) }
+        field.assertIsFocused().assertIsDisplayed().assertTextEquals("请整理这次讨论的要点")
+        compose.onNodeWithContentDescription("发送").assertIsDisplayed().assertIsEnabled()
     }
 }

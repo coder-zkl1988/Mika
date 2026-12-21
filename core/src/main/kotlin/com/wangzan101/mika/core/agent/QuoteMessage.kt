@@ -45,7 +45,10 @@ object QuoteMessage {
     /** 引的内容:去掉首尾空白,超过 [max] 截断加「…」。 */
     fun clip(text: String, max: Int = MAX_CHARS): String {
         val t = text.trim()
-        return if (t.length <= max) t else t.takeWhole(max).trimEnd() + "…"
+        if (t.length <= max) return t
+        // takeWhole 为分块遍历保留至少一个单元；引文只剩一格时改为仅显示省略号。
+        if (max == 1 && t.first().isHighSurrogate()) return "…"
+        return t.takeWhole(max).trimEnd() + "…"
     }
 
     /**
@@ -74,7 +77,8 @@ object QuoteMessage {
             val t = item.text.trim()
             if (t.isEmpty()) continue
             if (remaining <= 0) break
-            kept += AnnotatedQuote(clip(item.text, remaining), item.note.trim())
+            // 粘贴的换行不能让批注变成正文或附件记录。
+            kept += AnnotatedQuote(clip(item.text, remaining), item.note.trim().lines().joinToString(" "))
             remaining -= t.length
         }
         if (kept.isEmpty()) return words

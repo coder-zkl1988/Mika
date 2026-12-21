@@ -29,8 +29,8 @@ internal fun visibleMessages(
     }
     for ((turn, output) in records) {
         if (NoticeTurn.isNotice(turn) || turn.via != null || turn.remoteTaskId != null || turn.callId != null) continue
-        val spoken = QuoteMessage.words(AttachedPage.words(PageValues.plain(turn.userText)))
-        val parsed = AttachmentLines.parse(spoken)
+        // Keep the quote block intact. Its “> ” lines are prose, not attachment records.
+        val parsed = AttachmentLines.parse(AttachedPage.words(PageValues.plain(turn.userText)))
         val sent = parsed.files.map { it.first }.filter { it in approvedPaths && inboxItem(it) }.map(workspace)
         message("user", parsed.words, sent)
         for ((i, steer) in turn.steers.withIndex()) {
@@ -218,7 +218,10 @@ internal class PhoneHistory(
         })
         if (messages.isEmpty()) return
         val title = conversations.title(local)?.takeIf { it.isNotBlank() }
-            ?: messages.firstNotNullOfOrNull { it.text.takeIf(String::isNotBlank) }?.lineSequence()?.firstOrNull()
+            ?: messages.firstNotNullOfOrNull {
+                val words = if (it.role == "user") QuoteMessage.words(it.text) else it.text
+                words.takeIf(String::isNotBlank)?.lineSequence()?.firstOrNull()
+            }
             ?: messages.first().files.firstOrNull()?.name
         disk.queue(local, title.orEmpty().trim().take(160).ifBlank { "WanDot" }, messages, thread, sources)
     }

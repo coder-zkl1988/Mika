@@ -53,6 +53,8 @@ extension AppStore {
         let newVault = Vault(root: directory, owner: next.owner)
         let shelf = try newVault.load()
         try keychain.write(next, key: "enterprise")
+        stopReply()
+        replyProgress = ReplyProgress()
         generation = UUID()
         session = next
         accountVault = newVault
@@ -163,6 +165,8 @@ extension AppStore {
         generation = UUID()
         cancelLogin()
         stopReply()
+        replyProgress = ReplyProgress()
+        lastReplyError = nil
         loadingTask?.cancel()
         syncTask?.cancel()
         refreshTask?.cancel()

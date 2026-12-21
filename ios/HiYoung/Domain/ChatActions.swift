@@ -36,7 +36,7 @@ extension AppStore {
     }
 
     func canReplyToCard(thread: String, lineID: String) -> Bool {
-        guard currentID == thread, generatingID == nil, !importing, draft.text.isEmpty, draft.files.isEmpty,
+        guard currentID == thread, generatingID == nil, !importing, draft.text.isEmpty, draft.files.isEmpty, draft.quotes.isEmpty,
               let last = current?.lines.last else { return false }
         return last.id == lineID && last.body.role == .assistant
     }
@@ -51,17 +51,11 @@ extension AppStore {
         guard canSend, generatingID == nil, !importing else { return }
         guard let model else { present(session == nil ? .account : .models); return }
         let rawQuestion = draft.text.trimmed
-        let question: String
-        if let quote = quotedText?.trimmed, !quote.isEmpty {
-            let quotedBlock = quote.split(separator: "\n", omittingEmptySubsequences: false).prefix(4).map { "> \($0)" }.joined(separator: "\n")
-            question = rawQuestion.isEmpty ? quotedBlock : "\(quotedBlock)\n\n\(rawQuestion)"
-        } else {
-            question = rawQuestion
-        }
+        let question = ChatQuote.compose(draft.quotes, words: rawQuestion)
         let files = draft.files
         let account = activeID == nil ? session != nil : inEnterprise(currentID)
         var item = current ?? Conversation(
-            title: question.isEmpty ? (files.first?.name ?? "新对话") : String(question.split(whereSeparator: \.isNewline).first?.prefix(56) ?? ""),
+            title: rawQuestion.isEmpty ? (files.first?.name ?? "新对话") : String(rawQuestion.split(whereSeparator: \.isNewline).first?.prefix(56) ?? ""),
             id: currentID, cloud: account
         )
         if current == nil, let activeProjectID {
@@ -73,7 +67,6 @@ extension AppStore {
         do {
             try store(item, account: account)
             activeID = item.id
-            quotedText = nil
             if item.id == freshID { freshID = Identifier.make() }
             drafts.removeValue(forKey: item.id)
             if item.pending { synchronize() }
@@ -93,8 +86,9 @@ extension AppStore {
               let index = thread.lines.firstIndex(where: { $0.id == lineID }),
               thread.lines[index].body.role == .user else { return }
         guard let model else { present(.models); return }
-        let files = thread.lines[index].body.files
-        thread.lines = Array(thread.lines.prefix(index)) + [ChatLine(id: lineID, body: VisibleMessage(.user, trimmed, files: files))]
+        let original = thread.lines[index].body
+        let text = ChatQuote.parse(original.text).replacingWords(trimmed)
+        thread.lines = Array(thread.lines.prefix(index)) + [ChatLine(id: lineID, body: VisibleMessage(.user, text, files: original.files))]
         thread.model = model.label
         thread.touch()
         do {
@@ -119,7 +113,10 @@ extension AppStore {
     }
 
     func stopReply() {
-        if generatingID != nil { lastReplyError = "已停止生成" }
+        if generatingID != nil {
+            replyProgress.record(.finish(.stopped))
+            lastReplyError = L10n.text("已停止生成", "已停止產生", "Stopped generating")
+        }
         sendGeneration = UUID()
         replyTask?.cancel()
         replyTask = nil
@@ -131,6 +128,7 @@ extension AppStore {
         let source = vault(question.id)
         let context = generation, job = UUID()
         sendGeneration = job
+        replyProgress = ReplyProgress(questionID: question.lines.last?.id)
         lastReplyError = nil
         streaming = ""
         generatingID = question.id
@@ -153,9 +151,15 @@ extension AppStore {
                 }
             }
             do {
-                let progress: @MainActor @Sendable (String) -> Void = { [weak self] text in
-                    guard self?.sendGeneration == job else { return }
-                    self?.streaming = text
+                try self.check(context)
+                let progress: @MainActor @Sendable (ReplyProgress.Event) -> Void = { [weak self] event in
+                    guard let self, self.generation == context, self.sendGeneration == job else { return }
+                    if case .start(.model) = event { self.streaming = "" }
+                    self.replyProgress.record(event)
+                }
+                let stream: @MainActor @Sendable (String) -> Void = { [weak self] text in
+                    guard let self, self.generation == context, self.sendGeneration == job else { return }
+                    self.streaming = text
                 }
                 let output: ChatOutput
                 if self.session != nil {
@@ -164,14 +168,14 @@ extension AppStore {
                             base: Server.api(session.origin), token: session.access, model: model, effort: effort,
                             systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
                         )
-                        return try await service.reply(to: question, target: target, vault: source, onText: progress)
+                        return try await service.reply(to: question, target: target, vault: source, onProgress: progress, onText: stream)
                     }
                 } else if let custom {
                     let target = ChatTarget(
                         base: custom.base, token: custom.key, model: model, effort: custom.effort.parameter,
                         systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
                     )
-                    output = try await service.reply(to: question, target: target, vault: source, onText: progress)
+                    output = try await service.reply(to: question, target: target, vault: source, onProgress: progress, onText: stream)
                 } else { throw HiError.missingModel }
                 try self.check(context)
                 guard self.sendGeneration == job, var latest = self.conversation(question.id),
@@ -188,7 +192,8 @@ extension AppStore {
                 try self.store(latest, account: self.inEnterprise(latest.id))
                 if latest.pending { self.synchronize() }
             } catch {
-                guard self.sendGeneration == job, !Task.isCancelled else { return }
+                guard self.generation == context, self.sendGeneration == job, !Task.isCancelled else { return }
+                self.replyProgress.record(.finish(.failed))
                 if case HiError.expired = error, self.session == nil {
                     self.lastReplyError = "个人模型未授权，请检查 API Key。"
                 } else if case HiError.server(let status) = error, [400, 422].contains(status), custom?.effort.parameter != nil {

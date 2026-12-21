@@ -73,7 +73,8 @@ class AdaptiveChatNavigationTest {
                     Column(Modifier.fillMaxSize()) {
                         BasicTextField(draft, { draft = it }, Modifier.testTag("draft"))
                         LazyColumn(Modifier.weight(1f).testTag("history"), state = list) {
-                            items(100) { Text("Message $it") }
+                            // 低密度下视口能放下 56 行以上，确保第 45 项能滚到顶部。
+                            items(200) { Text("Message $it") }
                         }
                     }
                 }
@@ -81,7 +82,10 @@ class AdaptiveChatNavigationTest {
         }
         compose.onNodeWithTag("draft").performTextReplacement("Keep this unsent draft")
         compose.onNodeWithTag("history").performScrollToIndex(45)
-        compose.runOnIdle { layout = book }
+        compose.runOnIdle {
+            assertEquals(45, list.firstVisibleItemIndex)
+            layout = book
+        }
         compose.onNodeWithTag("permanent-navigation").assertWidthIsEqualTo(420.dp)
         compose.onNodeWithTag("draft").assertTextEquals("Keep this unsent draft")
         compose.runOnIdle {

@@ -102,8 +102,13 @@ struct HistoryPanel: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(line.body.role == .user ? L10n.text("用户", "使用者", "User") : AppName.displayName())
                             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        Text(line.body.role == .assistant ? MobileSurface.read(line.body.text).plain : line.body.text)
-                            .font(.subheadline)
+                        if line.body.role == .user {
+                            let parsed = ChatQuote.parse(line.body.text)
+                            if !parsed.items.isEmpty { SentQuotes(quotes: parsed.items) }
+                            if !parsed.words.isEmpty { Text(verbatim: parsed.words).font(.subheadline) }
+                        } else {
+                            Text(MobileSurface.read(line.body.text).plain).font(.subheadline)
+                        }
                     }
                     .padding(.vertical, 2)
                 }

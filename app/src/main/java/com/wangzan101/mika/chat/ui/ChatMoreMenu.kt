@@ -78,6 +78,7 @@ internal fun ChatMoreMenu(
 
 /** 顶栏三块玻璃的形状:圆角收一点,不做成胶囊。 */
 internal val TopBarShape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+internal val TopBarTarget = 44.dp
 
 /** 顶栏玻璃块里的一个图标:没有自己的底,按下只有水波。 */
 @Composable
@@ -90,7 +91,7 @@ internal fun TopBarIcon(
 ) {
     val c = IYoungTheme.colors
     Box(
-        Modifier.size(width = 44.dp, height = IYoungSize.IconButton + 4.dp).clip(TopBarShape)
+        Modifier.size(TopBarTarget).clip(TopBarShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center,

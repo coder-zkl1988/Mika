@@ -127,7 +127,7 @@ fun IYoungMark(size: Dp, modifier: Modifier = Modifier) {
 fun IYoungTitle(modifier: Modifier = Modifier) {
     val name = stringResource(R.string.iyoung_name)
     Text(
-        name, modifier.clearAndSetSemantics { contentDescription = name },
+        name, modifier.fitWordmarkWidth().clearAndSetSemantics { contentDescription = name },
         style = IYoungType.Wordmark, color = IYoungTheme.colors.ink, maxLines = 1,
     )
 }

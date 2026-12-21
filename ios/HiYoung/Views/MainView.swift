@@ -181,10 +181,18 @@ struct MainView: View {
 
     private var chat: some View {
         VStack(spacing: 0) {
-            header
             if let item = app.current {
-                Transcript(item: item) { focus = false }.id(item.id)
+                let transcript = Transcript(item: item) { focus = false }.id(item.id)
+                if #available(iOS 26.0, *) {
+                    transcript
+                        .safeAreaBar(edge: .top, spacing: 0) { header }
+                        .scrollEdgeEffectStyle(.soft, for: .top)
+                } else {
+                    header
+                    transcript
+                }
             } else {
+                header
                 HomeView(choose: select, showSuggestions: !focus && app.draft.text.isEmpty)
                     .contentShape(Rectangle()).onTapGesture { focus = false }
             }
@@ -199,17 +207,22 @@ struct MainView: View {
     }
 
     private var header: some View {
-        ZStack {
-            Button { app.present(.usage) } label: {
-                BrandTitle().frame(height: 44).padding(.horizontal, 9).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).accessibilityHint(L10n.text("查看对话用量", "查看對話用量", "View usage"))
+        HStack(spacing: 0) {
             HStack(spacing: 0) {
                 SymbolButton(symbol: "line.3.horizontal", label: L10n.text("菜单", "選單", "Menu")) { app.showDrawer = true }
                     .accessibilityIdentifier("drawer.open")
                 SymbolButton(symbol: "square.and.pencil", label: L10n.text("新对话", "新對話", "New chat")) { app.newChat() }
                     .accessibilityIdentifier("chat.new")
-                Spacer()
+            }
+            .background { ChatGlass() }
+            Spacer(minLength: 8)
+            Button { app.present(.usage) } label: {
+                BrandTitle().padding(.horizontal, 14).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).accessibilityHint(L10n.text("查看对话用量", "查看對話用量", "View usage"))
+            .background { ChatGlass() }
+            Spacer(minLength: 8)
+            HStack(spacing: 0) {
                 SymbolButton(symbol: voice.listening ? "stop.circle" : "waveform", label: L10n.text("语音输入", "語音輸入", "Voice input")) { voice.toggle(app: app) }
                 Menu {
                     Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
@@ -243,8 +256,9 @@ struct MainView: View {
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }.accessibilityLabel(L10n.text("更多", "更多", "More"))
             }
+            .background { ChatGlass() }
         }
-        .frame(height: 52).padding(.horizontal, 10)
+        .padding(.horizontal, 10).padding(.vertical, 6)
     }
 }
 

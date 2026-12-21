@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.ui.theme.IYoungColors
 import com.wangzan101.mika.ui.theme.IYoungIcons
+import com.wangzan101.mika.ui.theme.IYoungRadius
 import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.theme.IYoungSize
 import com.wangzan101.mika.ui.theme.IYoungTheme
@@ -343,11 +344,58 @@ fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
         }
 
 private val GlassBlur = BlurEffect(30f, 30f, TileMode.Clamp)
+private val TaskLens = GlassLens(
+    radius = IYoungRadius.Card, blur = 8.dp, rim = 16.dp,
+    refraction = 0.85f, dispersion = 0.08f, saturation = 1.18f, brightness = 1.04f,
+)
 
-/**
- * 玻璃输入栏的外壳:半透明底 + 背景模糊 + 悬浮阴影,高至少 52。
- * [backdrop] 为 null(不支持模糊、或后面没有内容)时用不透明底。
- */
+private val DarkGlassEdge = Brush.linearGradient(
+    0f to Color.White.copy(alpha = 0.32f), 0.4f to Color.White.copy(alpha = 0.06f),
+    0.65f to Color.White.copy(alpha = 0.03f), 1f to Color.White.copy(alpha = 0.22f),
+)
+private val DarkGlassGlow = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent))
+private val LightGlassGlow = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.Transparent))
+
+/** 统一的高光和描边。侧栏底部是纯色，直接叠这层，无需对列表取样。 */
+internal fun Modifier.glassFinish(c: IYoungColors, shape: Shape): Modifier {
+    val tint = if (GlassBlurSupported) c.surface.copy(alpha = if (c.isDark) 0.68f else 0.58f) else c.surface
+    val base = background(tint).background(if (c.isDark) DarkGlassGlow else LightGlassGlow)
+    return if (c.isDark) base.border(1.dp, DarkGlassEdge, shape) else base.border(0.5.dp, c.edge, shape)
+}
+
+/** 只对背景做滤镜，不能把玻璃自己的内容录回取样层。纯色页面无需模糊或折射。 */
+@Composable
+private fun BoxScope.GlassBackground(shape: Shape, backdrop: GlassBackdrop? = null, lens: GlassLens? = null) {
+    val c = IYoungTheme.colors
+    val skin = LocalSkinBackdrop.current
+    if (GlassBlurSupported && (skin != null || backdrop != null)) {
+        var origin by remember { mutableStateOf(Offset.Zero) }
+        Box(
+            Modifier.matchParentSize()
+                .onGloballyPositioned { origin = it.positionInRoot() }
+                .graphicsLayer {
+                    renderEffect = if (lens != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && size.width > 0f && size.height > 0f) {
+                        // 底图已经过皮肤遮罩，保留少量颜色以看清边缘折射。
+                        lens.refractedEffect(size.width, size.height, density, c.surface, backdropWeight = 0.65f)
+                    } else GlassBlur
+                    clip = true
+                }
+                .drawBehind {
+                    drawRect(c.bg)
+                    skin?.draw(this, origin)
+                    if (backdrop != null) {
+                        val delta = backdrop.origin - origin
+                        translate(delta.x, delta.y) { drawLayer(backdrop.layer) }
+                    }
+                },
+        )
+    } else {
+        Box(Modifier.matchParentSize().background(c.bg))
+    }
+    Box(Modifier.matchParentSize().glassFinish(c, shape))
+}
+
+/** 输入栏默认只模糊页面底图，聊天文字不透到输入内容下。 */
 @Composable
 fun GlassBar(
     modifier: Modifier = Modifier,
@@ -355,26 +403,9 @@ fun GlassBar(
     shape: Shape = IYoungShapes.Composer,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val c = IYoungTheme.colors
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    Box(
-        modifier.floatShadow(c, shape).clip(shape)
-            .then(if (backdrop != null) Modifier.onGloballyPositioned { origin = it.positionInRoot() } else Modifier),
-    ) {
-        if (backdrop != null) {
-            Box(
-                Modifier.matchParentSize()
-                    .graphicsLayer { renderEffect = GlassBlur; clip = true }
-                    .drawBehind {
-                        val d = backdrop.origin - origin
-                        translate(d.x, d.y) { drawLayer(backdrop.layer) }
-                    },
-            )
-        }
+    GlassSurface(modifier, backdrop, shape) {
         Row(
-            Modifier.fillMaxWidth().background(if (backdrop != null) c.glass else c.surface)
-                .border(1.dp, c.glassEdge, shape)
-                .heightIn(min = IYoungSize.Composer).padding(8.dp),
+            Modifier.fillMaxWidth().heightIn(min = IYoungSize.Composer).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             content = content,
@@ -382,10 +413,7 @@ fun GlassBar(
     }
 }
 
-/**
- * 一小块悬浮磨砂玻璃:白 72% + 背景模糊 + 细描边 + 悬浮阴影,尺寸随内容(顶栏的菜单/标题/新建按钮用)。
- * [backdrop] 为 null(不支持模糊、或后面没有内容)时用不透明底。
- */
+/** 顶栏、悬浮按钮等从 [backdrop] 取滚动内容的颜色。 */
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
@@ -393,26 +421,19 @@ fun GlassSurface(
     shape: Shape = IYoungShapes.Pill,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val c = IYoungTheme.colors
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    Box(
-        modifier.floatShadow(c, shape).clip(shape)
-            .then(if (backdrop != null) Modifier.onGloballyPositioned { origin = it.positionInRoot() } else Modifier),
-    ) {
-        if (backdrop != null) {
-            Box(
-                Modifier.matchParentSize().graphicsLayer { renderEffect = GlassBlur; clip = true }
-                    .drawBehind {
-                        val d = backdrop.origin - origin
-                        translate(d.x, d.y) { drawLayer(backdrop.layer) }
-                    },
-            )
-        }
-        Box(
-            Modifier.background(if (backdrop != null) c.glass else c.surface)
-                .border(0.5.dp, c.glassEdge, shape),
-            content = content,
-        )
+    Box(modifier.floatShadow(IYoungTheme.colors, shape).clip(shape)) {
+        GlassBackground(shape, backdrop)
+        content()
+    }
+}
+
+/** 任务卡本身在滚动列表中，只折射页面底图。 */
+@Composable
+internal fun GlassTaskCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = IYoungShapes.Card
+    Box(modifier.floatShadow(IYoungTheme.colors, shape).clip(shape)) {
+        GlassBackground(shape, lens = TaskLens)
+        Column(Modifier.fillMaxWidth(), content = content)
     }
 }
 

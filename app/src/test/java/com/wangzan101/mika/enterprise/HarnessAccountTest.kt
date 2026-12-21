@@ -138,6 +138,30 @@ class HarnessAccountTest {
         assertTrue(runCatching { adapter.complete("", listOf(message), emptyList()) }.exceptionOrNull() is ModelError.SignInExpired)
     }
 
+    @Test fun refreshRechecksEnterpriseToolsAndImageInputBeforeSwitchingMain() = runBlocking {
+        connect()
+        val id = requireNotNull(account.state.value.identity)
+        assertEquals("soyoung:2", store.configFor(ModelRole.Main)?.model)
+        val noTools = model("2").replace("\"tools\":true", "\"tools\":false")
+        val textOnly = model("3", true).replace("\"capabilities\":", "\"input_modalities\":[\"text\"],\"capabilities\":")
+        respond(catalog(noTools, textOnly))
+        account.refreshModels()
+        next()
+        val fallback = requireNotNull(store.configFor(ModelRole.Main))
+        assertEquals("soyoung:3", fallback.model)
+        assertTrue(fallback.capabilities.toolCalls)
+        assertFalse(fallback.capabilities.vision)
+        account.chooseMain(id, "soyoung:2").join()
+        assertEquals(fallback.id, store.configFor(ModelRole.Main)?.id)
+        respond(catalog(model("2"), model("3", true)))
+        account.refreshModels()
+        next()
+        assertEquals(fallback.id, store.configFor(ModelRole.Main)?.id)
+        assertTrue(requireNotNull(store.configFor(ModelRole.Main)).capabilities.vision)
+        account.chooseMain(id, "soyoung:2").join()
+        assertEquals("soyoung:2", store.configFor(ModelRole.Main)?.model)
+    }
+
     @Test fun twoConcurrentRejectionsRefreshOnceAndTheOldSessionCannotAccessAnotherAccount() = runBlocking {
         connect()
         val id = account.state.value.identity!!

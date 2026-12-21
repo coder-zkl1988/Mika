@@ -76,16 +76,17 @@ struct Transcript: View {
                             isLastAssistant: isLast && line.body.role == .assistant && app.generatingID == nil,
                             onEditUserMessage: {
                                 editingLine = line
-                                editedText = line.body.text
+                                editedText = ChatQuote.parse(line.body.text).words
                             }
                         )
+                        if line.id == app.replyProgress.questionID && !app.replyProgress.steps.isEmpty {
+                            ReplyProgressView(steps: app.replyProgress.steps)
+                        }
                     }
                     if app.generatingID == item.id {
                         VStack(alignment: .leading, spacing: 9) {
                             AssistantHeader(responding: true)
-                            if app.streaming.isEmpty {
-                                Text(L10n.text("正在思考…", "正在思考…", "Thinking…")).font(.subheadline).foregroundStyle(.secondary)
-                            } else {
+                            if !app.streaming.isEmpty {
                                 let partial = MobileSurface.read(app.streaming, streaming: true)
                                 if !partial.prose.isEmpty {
                                     Text(partial.prose).textSelection(.enabled).lineSpacing(5)
@@ -96,7 +97,9 @@ struct Transcript: View {
                         }
                     } else if item.lines.last?.body.role == .user {
                         VStack(alignment: .leading, spacing: 8) {
-                            if let reason = app.lastReplyError { Text(reason).font(.footnote).foregroundStyle(.secondary) }
+                            if item.lines.last?.id == app.replyProgress.questionID, let reason = app.lastReplyError {
+                                Text(reason).font(.footnote).foregroundStyle(.secondary)
+                            }
                             Button { app.retry() } label: { Label(L10n.text("重新生成", "重新產生", "Regenerate"), systemImage: "arrow.clockwise") }
                                 .font(.subheadline.weight(.medium)).buttonStyle(.bordered)
                                 .disabled(app.generatingID != nil)
@@ -125,6 +128,9 @@ struct Transcript: View {
             .onChange(of: item.lines.last?.id, initial: true) {
                 if item.lines.last?.body.role == .user { follow = true }
                 if follow { proxy.scrollTo("end", anchor: .bottom) }
+            }
+            .onChange(of: app.replyProgress.steps.count) {
+                if follow && app.generatingID == item.id { proxy.scrollTo("end", anchor: .bottom) }
             }
             .onChange(of: app.streaming) { if follow { proxy.scrollTo("end", anchor: .bottom) } }
             .onChange(of: app.generatingID) { if follow { proxy.scrollTo("end", anchor: .bottom) } }
@@ -164,6 +170,19 @@ private struct MessageBubble: View {
     var onEditUserMessage: () -> Void = {}
     @Environment(AppStore.self) private var app
 
+    @State private var selectingText = false
+
+    private func quote(_ text: String) {
+        guard app.currentID == thread else { return }
+        app.draft.quote(text, from: bodyContent.role)
+    }
+
+    @ViewBuilder private func quoteActions(_ text: String) -> some View {
+        Button(L10n.text("引用回复", "引用回覆", "Quote"), systemImage: "quote.bubble") { quote(text) }
+        Button(L10n.text("选择文字", "選擇文字", "Select text"), systemImage: "text.cursor") { selectingText = true }
+            .accessibilityIdentifier("quote.select")
+    }
+
     private func assistantText(_ text: String) -> AttributedString {
         (try? AttributedString(markdown: text,
             options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
@@ -171,9 +190,13 @@ private struct MessageBubble: View {
 
     var body: some View {
         let isUser = bodyContent.role == .user
-        let surface = isUser ? MobileSurface(prose: bodyContent.text) : MobileSurface.read(bodyContent.text)
+        let parsed = isUser ? ChatQuote.parse(bodyContent.text) : nil
+        let surface = parsed.map { MobileSurface(prose: $0.words) } ?? MobileSurface.read(bodyContent.text)
         VStack(alignment: isUser ? .trailing : .leading, spacing: 9) {
             if !isUser { AssistantHeader() }
+            if let parsed, !parsed.items.isEmpty {
+                SentQuotes(quotes: parsed.items).padding(.leading, 40)
+            }
             ForEach(isUser ? bodyContent.files : []) { file in
                 FileRow(file: file, thread: thread).padding(10).frame(maxWidth: 298)
                     .background(Brand.paper).overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.hair))
@@ -182,33 +205,40 @@ private struct MessageBubble: View {
                 MobileCardView(card: MobileCard(id: "files", component: "Delivery", title: L10n.text("文件", "檔案", "Files"), summary: ""),
                                files: bodyContent.files, thread: thread)
             }
-            if !bodyContent.text.isEmpty {
+            if !surface.plain.isEmpty {
                 if isUser {
-                    Text(bodyContent.text).textSelection(.enabled).lineSpacing(3)
+                    Text(verbatim: surface.prose).lineSpacing(3)
                         .padding(.horizontal, 15).padding(.vertical, 11)
                         .background(Brand.fill, in: RoundedRectangle(cornerRadius: 20))
-                        .padding(.leading, 40)
                         .contextMenu {
                             Button(L10n.text("复制", "複製", "Copy"), systemImage: "doc.on.doc") {
-                                UIPasteboard.general.string = bodyContent.text
+                                UIPasteboard.general.string = surface.prose
                             }
                             if app.generatingID == nil {
                                 Button(L10n.text("编辑并重发", "編輯並重發", "Edit & resend"), systemImage: "pencil") {
                                     onEditUserMessage()
                                 }
                             }
-                            Button(L10n.text("引用回复", "引用回覆", "Quote"), systemImage: "quote.bubble") {
-                                app.quotedText = bodyContent.text
-                            }
+                            quoteActions(surface.prose)
                             Button(L10n.text("存为常用任务", "存為常用任務", "Save as task"), systemImage: "star") {
                                 let existing = (app.session == nil ? app.guest.tasks : app.enterprise.tasks) ?? []
-                                let title = String(bodyContent.text.trimmed.prefix(24))
-                                app.saveTasks(existing + [SavedTask(title: title, text: bodyContent.text)])
+                                let title = String(surface.prose.trimmed.prefix(24))
+                                app.saveTasks(existing + [SavedTask(title: title, text: surface.prose)])
                             }
                         }
+                        .padding(.leading, 40)
+                        .modifier(SwipeToQuote { quote(surface.prose) })
                 } else {
                     if !surface.prose.isEmpty {
-                        Text(assistantText(surface.prose)).lineSpacing(5).textSelection(.enabled).tint(.accentColor)
+                        Text(assistantText(surface.prose)).lineSpacing(5).tint(.accentColor)
+                            .contextMenu {
+                                Button(L10n.text("复制", "複製", "Copy"), systemImage: "doc.on.doc") {
+                                    UIPasteboard.general.string = surface.plain
+                                }
+                                quoteActions(surface.plain)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                            .modifier(SwipeToQuote { quote(surface.plain) })
                     }
                     ForEach(surface.cards) { card in
                         MobileCardView(card: card, files: bodyContent.files, thread: thread, next: next,
@@ -223,7 +253,7 @@ private struct MessageBubble: View {
                         ShareLink(item: surface.plain) {
                             Image(systemName: "square.and.arrow.up").frame(minWidth: 30, minHeight: 32)
                         }.accessibilityLabel(L10n.text("分享回复", "分享回覆", "Share reply"))
-                        Button { app.quotedText = surface.plain } label: {
+                        Button { quote(surface.plain) } label: {
                             Image(systemName: "quote.bubble").frame(minWidth: 30, minHeight: 32)
                         }.accessibilityLabel(L10n.text("引用回复", "引用回覆", "Quote reply"))
                         if isLastAssistant {
@@ -236,6 +266,9 @@ private struct MessageBubble: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: isUser ? .trailing : .leading)
+        .sheet(isPresented: $selectingText) {
+            QuoteSelectionSheet(text: surface.plain, quote: quote)
+        }
     }
 }
 
@@ -311,18 +344,8 @@ struct Composer: View {
                 .foregroundStyle(.secondary).padding(.horizontal, 6)
             }
             VStack(spacing: 8) {
-                if let quoted = app.quotedText, !quoted.trimmed.isEmpty {
-                    HStack(spacing: 8) {
-                        Rectangle().fill(Brand.ink.opacity(0.4)).frame(width: 3)
-                        Text(quoted.trimmed).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                        Spacer()
-                        Button { app.quotedText = nil } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                        }
-                        .accessibilityLabel(L10n.text("取消引用", "取消引用", "Clear quote"))
-                    }
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(Brand.fill, in: RoundedRectangle(cornerRadius: 10))
+                if !app.draft.quotes.isEmpty {
+                    QuoteDraftView(quotes: $app.draft.quotes).id(app.currentID)
                 }
                 if !app.draft.files.isEmpty || app.importing {
                     attachmentStrip
@@ -361,9 +384,8 @@ struct Composer: View {
                     .accessibilityLabel(busy ? L10n.text("停止生成", "停止產生", "Stop") : L10n.text("发送", "傳送", "Send")).accessibilityIdentifier("send")
                 }
             }
-            .padding(8).background(Brand.paper, in: RoundedRectangle(cornerRadius: 25))
-            .overlay(RoundedRectangle(cornerRadius: 25).strokeBorder(Brand.hair))
-            .shadow(color: .black.opacity(0.035), radius: 10, y: 3)
+            .padding(8)
+            .background { ChatGlass(cornerRadius: 25) }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
     }

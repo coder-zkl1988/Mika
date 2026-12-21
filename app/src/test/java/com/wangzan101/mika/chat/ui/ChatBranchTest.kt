@@ -1,6 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.core.agent.AttachedPage
+import com.wangzan101.mika.core.agent.QuoteMessage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -98,12 +99,17 @@ class ChatBranchTest {
         assertFalse(needsReattach("只是文字"))
     }
 
+    @Test fun editingImportedQuoteDoesNotKeepTheOldBodyOrDuplicateFiles() {
+        val block = "> [Quoting my earlier message]\n> 1. 预算\n>    批注：金额？"
+        val file = "附件:/workspace/inbox/a.pdf(2 KB)"
+        val raw = "$block\n\n旧正文\n$file  \n".replace("\n", "\r\n")
+        val parts = EditableMessageParts.parse(raw)
+        assertEquals("$block\n\n新正文\n$file", parts.compose("新正文", parts.quote))
+    }
+
     @Test fun editableMessagePartsRoundTripsMetadataWhenEditingWordsAndQuote() {
         val page = AttachedPage.Page("https://example.com/doc", "Docs", "selected")
-        val quote = com.wangzan101.mika.core.agent.QuoteMessage.Quote(
-            com.wangzan101.mika.core.agent.QuoteMessage.From.Mika,
-            "earlier answer",
-        )
+        val quote = QuoteMessage.Quotes(QuoteMessage.From.Mika, listOf(QuoteMessage.AnnotatedQuote("earlier answer")))
         val inner = com.wangzan101.mika.core.agent.AttachmentLines.compose(
             com.wangzan101.mika.core.screen.user.UserScreenMessage.compose("s1", "old question"),
             listOf("/workspace/inbox/a.pdf" to "2 KB"),

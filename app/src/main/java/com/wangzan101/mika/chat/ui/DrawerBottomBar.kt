@@ -3,7 +3,6 @@ package com.wangzan101.mika.chat.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -21,11 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.ui.components.floatShadow
+import com.wangzan101.mika.ui.components.glassFinish
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.IYoungType
 
@@ -58,9 +58,7 @@ internal fun DrawerBottomBar(
             val source = remember { MutableInteractionSource() }
             DrawerSearchField(
                 query, onQueryChange,
-                Modifier.weight(1f).then(
-                    if (searching) Modifier.clip(DrawerControlShape).background(c.fill).border(1.dp, c.edge, DrawerControlShape) else Modifier.drawerControl(source),
-                ),
+                Modifier.weight(1f).drawerControl(source),
                 onFocusChange = onFocusChange,
                 interactionSource = source,
             )
@@ -81,11 +79,10 @@ internal fun Modifier.drawerControl(interaction: InteractionSource): Modifier {
     val c = IYoungTheme.colors
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        if (pressed) 0.97f else 1f, spring(dampingRatio = 0.8f, stiffness = 650f), label = "drawer-control-press",
+        if (pressed && !IYoungTheme.reduceMotion) 0.97f else 1f, spring(dampingRatio = 0.8f, stiffness = 650f), label = "drawer-control-press",
     )
-    val tint = c.ink.copy(alpha = if (c.isDark) 0.095f else 0.05f).compositeOver(c.bg)
     return graphicsLayer {
         scaleX = scale
         scaleY = scale
-    }.clip(DrawerControlShape).background(tint)
+    }.floatShadow(c, DrawerControlShape).clip(DrawerControlShape).glassFinish(c, DrawerControlShape)
 }

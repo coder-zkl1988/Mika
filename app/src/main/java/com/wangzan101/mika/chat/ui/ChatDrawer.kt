@@ -145,7 +145,7 @@ fun ChatDrawer(
     }
     val selectedCount = selected.count { it in selectableIds }
     val allSelected = selectableIds.isNotEmpty() && selectedCount == selectableIds.size
-    // 点进搜索框就进入搜索:功能列表收起,底栏换成浅灰搜索框加「取消」;有字时列表换成结果(从搜索进多选时结果留着)
+    // 点进搜索框就进入搜索:功能列表收起,设置换成「取消」;有字时列表换成结果(从搜索进多选时结果留着)
     var searchFocused by remember { mutableStateOf(false) }
     val searchMode = canSearch && !selecting && !archivedView && (searchFocused || query.isNotBlank())
     val focusManager = LocalFocusManager.current

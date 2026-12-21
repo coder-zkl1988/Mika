@@ -39,7 +39,7 @@ import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.core.frontdesk.deskLine
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.ui.components.cardSurface
+import com.wangzan101.mika.ui.components.GlassTaskCard
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.theme.IYoungTheme
@@ -100,11 +100,9 @@ internal fun TaskCard(
     var expanded by rememberSaveable(stateKey) { mutableStateOf(true) }
     val now = rememberNow(startedAt != null)
     val shape = IYoungShapes.Card
-    Column(
+    GlassTaskCard(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
-            .cardSurface(c, shape)
-            .then(if (need != null) Modifier.border(1.dp, c.warnSolid, shape) else Modifier)
-            .clip(shape),
+            .then(if (need != null) Modifier.border(1.dp, c.warnSolid, shape) else Modifier),
     ) {
         Row(
             Modifier.fillMaxWidth()

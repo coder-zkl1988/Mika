@@ -31,7 +31,9 @@ import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ui.AttachFiles
 import com.wangzan101.mika.chat.ui.NavEntry
+import com.wangzan101.mika.chat.ui.SentQuote
 import com.wangzan101.mika.core.agent.AttachmentLines
+import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.ui.components.*
 import com.wangzan101.mika.ui.theme.*
 import java.text.DateFormat
@@ -195,7 +197,9 @@ private fun Transcript(sync: PhoneHistory, owner: HarnessIdentity, row: HistoryS
             val sent = line.role == "user"
             Column(Modifier.fillMaxWidth(), horizontalAlignment = if (sent) Alignment.End else Alignment.Start) {
                 val surface = remember(line) { if (!sent) MobileCards.read(line.text) else null }
-                val prose = surface?.prose ?: line.text
+                val parsed = remember(line) { if (sent) QuoteMessage.parseQuotes(line.text) else null }
+                parsed?.quotes?.let { SentQuote(it, 320.dp) }
+                val prose = surface?.prose ?: parsed?.words ?: line.text
                 if (prose.isNotBlank()) SelectionContainer {
                     Text(prose, if (sent) Modifier.background(c.userBubble, IYoungShapes.UserBubble).padding(12.dp) else Modifier,
                         style = IYoungType.Body, color = c.ink)

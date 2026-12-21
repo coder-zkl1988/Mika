@@ -429,12 +429,12 @@ struct ChatDrawer: View {
                 }
             }
             .padding(.horizontal, 14).frame(minHeight: 48)
-            .background(Brand.fill, in: RoundedRectangle(cornerRadius: 15))
+            .background { ChatGlass() }
             if filterMode {
                 Button(L10n.text("取消", "取消", "Cancel")) { search = ""; searching = false }.padding(.horizontal, 4)
             } else {
                 SymbolButton(symbol: "gearshape", label: L10n.text("设置", "設定", "Settings")) { app.present(.settings) }
-                    .frame(width: 48, height: 48).background(Brand.fill, in: RoundedRectangle(cornerRadius: 15))
+                    .frame(width: 48, height: 48).background { ChatGlass() }
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)

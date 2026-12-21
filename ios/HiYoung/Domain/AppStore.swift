@@ -35,6 +35,15 @@ enum Panel: String, Identifiable, Hashable {
 struct ChatDraft: Equatable {
     var text = ""
     var files = [Attachment]()
+    var quotes = [ChatQuote]()
+
+    mutating func quote(_ text: String, from role: VisibleMessage.Role) {
+        let excerpt = text.trimmed
+        guard !excerpt.isEmpty else { return }
+        // Both clients use one speaker header for the whole block.
+        if quotes.first?.from != role { quotes.removeAll() }
+        quotes.append(ChatQuote(from: role, text: excerpt))
+    }
 }
 
 @MainActor
@@ -66,11 +75,11 @@ final class AppStore {
     var lastSync: Date?
     var activeID: String?
     var activeProjectID: String?
-    var quotedText: String?
     var pendingTemplateTask: SavedTask?
     var freshID = Identifier.make()
     var drafts = [String: ChatDraft]()
     var lastReplyError: String?
+    var replyProgress = ReplyProgress()
     var generatingID: String?
     var streaming = ""
     var showImporter = false
@@ -243,7 +252,6 @@ final class AppStore {
     func newChat(projectID: String? = nil) {
         activeID = nil
         activeProjectID = projectID
-        quotedText = nil
         lastReplyError = nil
         showDrawer = false
         panel = nil
@@ -253,7 +261,6 @@ final class AppStore {
         guard let thread = conversation(id), !thread.removing else { return }
         activeID = id
         activeProjectID = thread.projectID
-        quotedText = nil
         lastReplyError = nil
         showDrawer = false
         panel = nil

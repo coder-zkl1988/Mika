@@ -306,6 +306,23 @@ class ChatViewModelTest {
         return vm
     }
 
+    @Test fun editingKeepsEachQuoteAndOnlyUpdatesTheSelectedNote() = runTest {
+        val block = "> [Quoting your earlier reply]\n> 1. 预算\n>    批注：how much?\n> 2. 附件:/workspace/inbox/quoted.txt(1 B)"
+        val original = "$block\n\n请核对"
+        val vm = editingVm(Turn(original, "reply", "succeeded"))
+        assertEquals("请核对", vm.ui.value.input)
+        assertEquals(listOf("how much?", ""), vm.ui.value.quote?.items?.map { it.note })
+        assertFalse(vm.hasPendingEditChanges())
+        vm.updateNote(1, "check this")
+        assertTrue(vm.hasPendingEditChanges())
+        vm.input("请拆分预算")
+        assertTrue(vm.saveEditOnly())
+        val saved = vm.ui.value.exchanges.single()
+        assertEquals("$block\n>    批注：check this\n\n请拆分预算", saved.goal)
+        assertEquals(listOf(original), saved.editHistory)
+        assertEquals("stashed draft", vm.ui.value.input)
+    }
+
     @Test fun sendingDirectlyWhileEditingPreservesTheEditAndDraft() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val vm = editingVm(Turn("original", "reply", "succeeded"), store = store)

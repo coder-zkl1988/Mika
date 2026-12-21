@@ -55,12 +55,76 @@ final class IntegrationTests: XCTestCase {
         app.send()
         await app.replyTask?.value
         XCTAssertTrue(app.lastReplyError?.contains("422") == true)
+        XCTAssertEqual(app.replyProgress.steps.map(\.status), [.failed])
         XCTAssertEqual(app.current?.lines.count, 3)
         app.setPersonalEffort(.automatic)
         app.retry()
         await app.replyTask?.value
         XCTAssertNil(app.lastReplyError)
         XCTAssertEqual(app.current?.lines.count, 4)
+    }
+
+    @MainActor
+    func testQuotedSendTracksToolsWithoutSavingToolData() async throws {
+        let origin = try Self.fixture()
+        let root = URL.temporaryDirectory.appending(path: Identifier.make())
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = AppStore(directory: root)
+        app.personal = PersonalModel(base: origin.appending(path: "v1"), name: "tool-probe", key: "", vision: false)
+        let server = MCPServerConfig(name: "Fixture", url: origin.appending(path: "mcp").absoluteString)
+        app.workspace.mcpServers = [server]
+        await app.testMCPServer(server.id)
+        XCTAssertEqual(app.boundMCPTools().count, 2)
+        let file = URL.temporaryDirectory.appending(path: Identifier.make() + ".txt")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data("local excerpt".utf8).write(to: file)
+        app.importFiles([file])
+        await app.importTask?.value
+        XCTAssertEqual(app.draft.files.count, 1)
+        app.draft.quote("预算", from: .assistant)
+        app.draft.quotes[0].note = "how much?"
+        app.draft.quote("附件:/workspace/inbox/quoted.txt(1 B)", from: .assistant)
+        app.draft.text = "请核对"
+        app.send()
+        await app.replyTask?.value
+        XCTAssertNil(app.lastReplyError)
+        XCTAssertEqual(app.current?.title, "请核对")
+        XCTAssertTrue(app.draft.quotes.isEmpty)
+        XCTAssertEqual(app.replyProgress.steps.map(\.kind), [.attachments, .model, .tool("lookup"), .tool("missing"), .model])
+        XCTAssertEqual(app.replyProgress.steps.map(\.status), [.done, .done, .done, .failed, .done])
+        let saved = try XCTUnwrap(app.guestVault.load().threads.first)
+        XCTAssertEqual(saved.messages.count, 2)
+        XCTAssertEqual(saved.files.count, 1)
+        XCTAssertEqual(saved.messages.first?.text, "> [Quoting your earlier reply]\n> 1. 预算\n>    批注：how much?\n> 2. 附件:/workspace/inbox/quoted.txt(1 B)\n\n请核对")
+        XCTAssertEqual(saved.messages.last?.text, "已收到你的消息，流式联调成功。")
+    }
+
+    @MainActor
+    func testStoppingStreamFreezesProgressAndRetryStartsFresh() async throws {
+        let root = URL.temporaryDirectory.appending(path: Identifier.make())
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = AppStore(directory: root)
+        app.personal = PersonalModel(base: try Self.fixture().appending(path: "v1"), name: "stop-probe", key: "", vision: false)
+        app.draft.text = "请核对"
+        app.send()
+        let old = try XCTUnwrap(app.replyTask)
+        for _ in 0..<200 where app.streaming.isEmpty && app.generatingID != nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertFalse(app.streaming.isEmpty)
+        XCTAssertEqual(app.replyProgress.steps.map(\.status), [.running])
+        app.stopReply()
+        XCTAssertEqual(app.replyProgress.steps.map(\.status), [.stopped])
+        XCTAssertTrue(app.streaming.isEmpty)
+        XCTAssertNil(app.generatingID)
+        XCTAssertEqual(app.current?.messages, [.init(.user, "请核对")])
+        app.personal = PersonalModel(base: try Self.fixture().appending(path: "v1"), name: "test-model", key: "", vision: false)
+        app.retry()
+        await old.value
+        await app.replyTask?.value
+        XCTAssertNil(app.lastReplyError)
+        XCTAssertEqual(app.replyProgress.steps.map(\.status), [.done])
+        XCTAssertEqual(app.current?.messages, [.init(.user, "请核对"), .init(.assistant, "已收到你的消息，流式联调成功。")])
     }
 
     func testCatalogRefreshAndBothStreamingProtocols() async throws {
@@ -94,7 +158,9 @@ final class IntegrationTests: XCTestCase {
         let bytes = Data("原创附件内容".utf8)
         try bytes.write(to:source)
         let file = try await phone.store(source, as: source.lastPathComponent, in: local.id)
-        local.lines = [ChatLine(body:.init(.user, "请保存", files:[file]))]
+        let quotes = [ChatQuote(from: .assistant, text: "预算", note: "how much?"),
+                      ChatQuote(from: .assistant, text: "附件:/workspace/inbox/quoted.txt(1 B)")]
+        local.lines = [ChatLine(body:.init(.user, ChatQuote.compose(quotes, words: "请核对"), files:[file]))]
         guard case .missing(let need) = try await api.send(local, session:session) else {
             return XCTFail("Expected missing file handshake")
         }
@@ -111,6 +177,12 @@ final class IntegrationTests: XCTestCase {
             if !page.more { break }
         }
         let replica = try XCTUnwrap(other.threads.first { $0.remoteID == saved.id })
+        XCTAssertEqual(replica.messages, local.messages)
+        XCTAssertEqual(replica.files, [file])
+        let parsed = ChatQuote.parse(try XCTUnwrap(replica.messages.first).text)
+        XCTAssertEqual(parsed.words, "请核对")
+        XCTAssertEqual(parsed.items.map(\.text), quotes.map(\.text))
+        XCTAssertEqual(parsed.items.map(\.note), ["how much?", ""])
         try await api.download(file, remote:saved.id, local:replica.id, vault:computer, session:session)
         let cached = try await computer.validFile(file, in:replica.id)
         XCTAssertEqual(try Data(contentsOf:cached),bytes)

@@ -11,10 +11,10 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,7 +48,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -73,11 +73,11 @@ import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.ScrollToBottomButton
 import com.wangzan101.mika.ui.components.glassSource
+import com.wangzan101.mika.ui.components.pageBackground
 import com.wangzan101.mika.ui.components.rememberGlassBackdrop
 import com.wangzan101.mika.ui.components.scrollListToBottom
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungMotion
-import com.wangzan101.mika.ui.theme.IYoungSize
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.voice.HoldToTalk
@@ -506,40 +506,47 @@ fun ChatScreen(
 
         // 状态栏和顶栏后面从页面底色淡出到透明:往上滚的内容不和时间、电量叠在一起
         val topFade = IYoungTheme.colors.bg.let { bg -> remember(bg) {
-            Brush.verticalGradient(0f to bg, 0.86f to bg, 1f to bg.copy(alpha = 0f))
+            Brush.verticalGradient(0f to bg, 0.4f to bg, 1f to bg.copy(alpha = 0f))
         } }
-        Column(Modifier.behindMenu(menuOpen) { lift.value }.background(topFade).onSizeChanged { topHeight = it.height }) {
-            // One flat toolbar, with the centre constrained by the two action groups.
+        Column(Modifier.behindMenu(menuOpen) { lift.value }.pageBackground(c.bg, topFade).onSizeChanged { topHeight = it.height }) {
             Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        if (!adaptive.hasNavigation || screenDocked) {
-                            TopBarIcon(IYoungIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
+                BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    // 两边各留两个按钮的位置。窄屏先缩间距和标题，少一个按钮时标题仍居中。
+                    val gap = ((maxWidth - TopBarTarget * 5) / 4).coerceIn(0.dp, 10.dp)
+                    val side = minOf(TopBarTarget * 2, (maxWidth - TopBarTarget).coerceAtLeast(0.dp) / 2)
+                    val group = Modifier.padding(horizontal = gap).widthIn(max = side)
+                    val titleInset = if (maxWidth < 300.dp) 4.dp else 14.dp
+                    GlassSurface(group.align(Alignment.CenterStart), backdrop, TopBarShape) {
+                        Row {
+                            if (!adaptive.hasNavigation || screenDocked) {
+                                TopBarIcon(IYoungIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
+                            }
+                            TopBarIcon(IYoungIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
                         }
-                        TopBarIcon(IYoungIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
                     }
-                    Box(
-                        Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
-                            .testTag("chat-usage-title").height(IYoungSize.IconButton + 4.dp).padding(horizontal = 10.dp),
-                        contentAlignment = Alignment.Center,
+                    GlassSurface(
+                        Modifier.align(Alignment.Center).padding(horizontal = side + gap * 2), backdrop, TopBarShape,
                     ) {
-                        IYoungTitle()
+                        Box(
+                            Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
+                                .testTag("chat-usage-title").height(TopBarTarget).widthIn(min = TopBarTarget).padding(horizontal = titleInset),
+                            contentAlignment = Alignment.Center,
+                        ) { IYoungTitle() }
                     }
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                        if (onVoiceCall != null) {
-                            TopBarIcon(IYoungIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
+                    GlassSurface(group.align(Alignment.CenterEnd), backdrop, TopBarShape) {
+                        Row {
+                            if (onVoiceCall != null) {
+                                TopBarIcon(IYoungIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
+                            }
+                            ChatMoreMenu(
+                                backdrop,
+                                onRecords = { showRecords = true },
+                                onTasks = { showTasks = true },
+                                onCallSettings = openCallSettings,
+                                onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
+                                bare = true,
+                            )
                         }
-                        ChatMoreMenu(
-                            backdrop,
-                            onRecords = { showRecords = true },
-                            onTasks = { showTasks = true },
-                            onCallSettings = openCallSettings,
-                            onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
-                            bare = true,
-                        )
                     }
                 }
                 if (currentProject != null) {

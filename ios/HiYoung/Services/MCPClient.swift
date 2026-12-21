@@ -145,7 +145,12 @@ struct MCPClient: Sendable {
                          tools: Self.decodeTools(from: toolsReply.result), checkedAt: Date())
     }
 
-    func callTool(_ config: MCPServerConfig, token: String?, name: String, arguments: [String: Any]) async throws -> String {
+    struct ToolResult: Sendable {
+        let text: String
+        let isError: Bool
+    }
+
+    func callTool(_ config: MCPServerConfig, token: String?, name: String, arguments: [String: Any]) async throws -> ToolResult {
         let url = try endpointURL(config)
         let initParams: [String: Any] = [
             "protocolVersion": "2025-03-26",
@@ -188,13 +193,14 @@ struct MCPClient: Sendable {
         }
     }
 
-    private static func formatToolResult(_ result: [String: Any]) -> String {
+    private static func formatToolResult(_ result: [String: Any]) -> ToolResult {
+        let isError = result["isError"] as? Bool == true
         if let content = result["content"] as? [[String: Any]] {
             let texts = content.compactMap { $0["text"] as? String }
-            if !texts.isEmpty { return String(texts.joined(separator: "\n").prefix(16_000)) }
+            if !texts.isEmpty { return ToolResult(text: String(texts.joined(separator: "\n").prefix(16_000)), isError: isError) }
         }
         let raw = (try? JSONSerialization.data(withJSONObject: result)) ?? Data("{}".utf8)
-        return String(String(decoding: raw, as: UTF8.self).prefix(16_000))
+        return ToolResult(text: String(String(decoding: raw, as: UTF8.self).prefix(16_000)), isError: isError)
     }
 
     private func withLegacySSESession<T: Sendable>(

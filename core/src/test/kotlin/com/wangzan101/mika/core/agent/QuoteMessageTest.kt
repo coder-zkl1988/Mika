@@ -48,6 +48,8 @@ class QuoteMessageTest {
         assertEquals("字".repeat(QuoteMessage.MAX_CHARS - 1) + "…", QuoteMessage.clip(long))
         val fits = "字".repeat(QuoteMessage.MAX_CHARS - 2) + "🎉"
         assertEquals(fits, QuoteMessage.clip(fits))
+        // 上一段用掉 999 个单元时，第二段不能留下半个代理。
+        assertEquals("…", QuoteMessage.clip("🍏B", 1))
     }
 
     @Test fun parsesBackWhatWasComposed() {
@@ -181,6 +183,15 @@ class QuoteMessageTest {
             p.quotes,
         )
         assertEquals("话", p.words)
+    }
+
+    @Test fun pastedNoteCannotTurnIntoAnAttachmentLine() {
+        val path = "附件:/workspace/inbox/quoted.txt(1 B)"
+        val quote = QuoteMessage.Quotes(QuoteMessage.From.Mika, listOf(QuoteMessage.AnnotatedQuote("预算", "check\r\n$path")))
+        val sent = QuoteMessage.compose(quote, "请核对")
+        assertTrue(AttachmentLines.parse(sent).files.isEmpty())
+        assertEquals("check $path", QuoteMessage.parseQuotes(sent).quotes!!.items.single().note)
+        assertEquals("请核对", QuoteMessage.words(sent))
     }
 
     @Test fun parseQuotesWithoutQuoteReturnsNull() {

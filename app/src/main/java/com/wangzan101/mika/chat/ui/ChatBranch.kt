@@ -66,7 +66,8 @@ internal fun needsReattach(raw: String): Boolean {
  */
 internal data class EditableMessageParts(
     val page: AttachedPage.Page?,
-    val quote: QuoteMessage.Quote?,
+    val quote: QuoteMessage.Quotes?,
+    private val originalQuoteBlock: String?,
     val files: List<Pair<String, String>>,
     val screens: List<String>,
     val words: String,
@@ -77,10 +78,15 @@ internal data class EditableMessageParts(
     fun canSave(newWords: String): Boolean = newWords.trim().isNotEmpty() || hasNonTextPayload
 
     /** 改好的话按原样拼回网页、引用、附件、屏幕;改的字和输入框发送一样去掉小应用页面值的标记(见 [PageValues])。 */
-    fun compose(newWords: String, newQuote: QuoteMessage.Quote?): String {
+    fun compose(newWords: String, newQuote: QuoteMessage.Quotes?): String {
         var body = screens.foldRight(PageValues.plain(newWords).trim()) { id, acc -> UserScreenMessage.compose(id, acc) }
         if (files.isNotEmpty()) body = com.wangzan101.mika.core.agent.AttachmentLines.compose(body, files)
-        body = QuoteMessage.compose(newQuote, body)
+        // 只改正文时保留原块，避免旧版编号列表被重排，或长引用被再次截断。
+        if (newQuote != null) {
+            body = if (newQuote == quote && originalQuoteBlock != null) {
+                if (body.isEmpty()) originalQuoteBlock else "$originalQuoteBlock\n\n$body"
+            } else QuoteMessage.compose(newQuote, body)
+        }
         if (page != null) body = AttachedPage.compose(page, body)
         return body
     }
@@ -93,12 +99,15 @@ internal data class EditableMessageParts(
 
         fun parse(raw: String): EditableMessageParts {
             val paged = AttachedPage.parse(raw)
-            val quoted = QuoteMessage.parse(paged.words)
+            val quoted = QuoteMessage.parseQuotes(paged.words)
             val attached = com.wangzan101.mika.core.agent.AttachmentLines.parse(quoted.words)
             val screened = UserScreenMessage.parse(attached.words)
             return EditableMessageParts(
                 page = paged.page,
-                quote = quoted.quote,
+                quote = quoted.quotes,
+                originalQuoteBlock = quoted.quotes?.let {
+                    paged.words.lineSequence().takeWhile { it.startsWith(">") }.joinToString("\n")
+                },
                 files = attached.files,
                 screens = screened.screens,
                 words = PageValues.plain(screened.words),

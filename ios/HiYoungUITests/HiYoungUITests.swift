@@ -28,8 +28,21 @@ final class HiYoungUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-onboardingDone", "YES"]
         app.launch()
-        XCTAssertTrue(app.buttons["WanDot"].waitForExistence(timeout: 15))
+        let title = app.buttons["WanDot"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        let controls = [app.buttons["drawer.open"], app.buttons["chat.new"], title,
+                        app.buttons["Voice input"].firstMatch, app.buttons["More"]]
+        for control in controls {
+            XCTAssertGreaterThanOrEqual(control.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(control.frame.height, 44)
+        }
+        for (left, right) in zip(controls, controls.dropFirst()) {
+            XCTAssertLessThanOrEqual(left.frame.maxX, right.frame.minX)
+        }
+        XCTAssertEqual(title.frame.midX, app.frame.midX, accuracy: 1)
         capture("EnglishHome", in: app)
+        title.tap()
+        XCTAssertTrue(app.navigationBars["Usage & Context"].waitForExistence(timeout: 4))
     }
 
     func testWelcomeOnboarding() {
@@ -81,6 +94,14 @@ final class HiYoungUITests: XCTestCase {
         drawer.tap()
         XCTAssertTrue(app.buttons["drawer.models"].waitForExistence(timeout: 4))
         capture("Menu", in: app)
+        let search = app.textFields["historySearch"]
+        let settings = app.buttons["设置"]
+        XCTAssertLessThanOrEqual(search.frame.maxX, settings.frame.minX)
+        search.tap()
+        search.typeText("query")
+        XCTAssertTrue(app.buttons["清空"].exists)
+        app.buttons["取消"].tap()
+        XCTAssertTrue(app.buttons["设置"].waitForExistence(timeout: 3))
         let logo = app.descendants(matching: .any)["SoYoung HARNESS"].firstMatch
         XCTAssertTrue(logo.waitForExistence(timeout: 3))
         let newChat = app.buttons["drawer.new"]
@@ -134,6 +155,48 @@ final class HiYoungUITests: XCTestCase {
         shortcut.tap()
         app.buttons["默认"].firstMatch.tap()
         XCTAssertEqual(shortcut.value as? String, "默认")
+    }
+
+    private func checkQuotes(in app: XCUIApplication, input: XCUIElement) {
+        let step = app.descendants(matching: .any)["reply.step"].firstMatch
+        XCTAssertTrue(step.waitForExistence(timeout: 4))
+        XCTAssertTrue(step.label.contains("模型请求已完成"))
+        let notes = app.textFields.matching(identifier: "quote.note")
+        let remove = app.buttons.matching(identifier: "quote.remove")
+        let reply = app.staticTexts["已收到你的消息，流式联调成功。"]
+        reply.swipeLeft()
+        XCTAssertTrue(notes.firstMatch.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["send"].isEnabled)
+        remove.firstMatch.tap()
+        XCTAssertFalse(notes.firstMatch.exists)
+
+        let message = app.staticTexts["WanDot budget"]
+        message.press(forDuration: 0.8)
+        app.buttons["选择文字"].firstMatch.tap()
+        let text = app.textViews["quote.selection.text"]
+        XCTAssertTrue(text.waitForExistence(timeout: 3))
+        let add = app.buttons["quote.selection.add"]
+        XCTAssertFalse(add.isEnabled)
+        text.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 26, dy: 18)).doubleTap()
+        XCTAssertTrue(add.isEnabled)
+        add.tap()
+        XCTAssertTrue(remove.firstMatch.waitForExistence(timeout: 3))
+        XCTAssertEqual(remove.firstMatch.value as? String, "WanDot")
+        message.swipeLeft()
+        XCTAssertEqual(notes.count, 2)
+        let first = notes.element(boundBy: 0)
+        first.tap()
+        first.typeText("how much?")
+        XCTAssertEqual(first.value as? String, "how much?")
+        input.tap()
+        input.typeText("Check both")
+        capture("QuoteDraft", in: app)
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["Check both"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["how much?"].exists)
+        XCTAssertFalse(notes.firstMatch.exists)
+        XCTAssertTrue(app.buttons["重新生成"].firstMatch.waitForExistence(timeout: 8))
+        capture("QuotedReply", in: app)
     }
 
     func testEnterpriseConversationAndDownload() throws {
@@ -197,11 +260,12 @@ final class HiYoungUITests: XCTestCase {
         let input = app.descendants(matching: .any)["composer"].firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 3))
         input.tap()
-        input.typeText("WanDot")
+        input.typeText("WanDot budget")
         app.buttons["send"].tap()
         XCTAssertTrue(app.staticTexts["已收到你的消息，流式联调成功。"].waitForExistence(timeout: 8))
         checkAssistantHeader(in: app)
         capture("Reply", in: app)
+        checkQuotes(in: app, input: input)
         app.buttons["chat.new"].tap()
         input.tap()
         input.typeText("cards")

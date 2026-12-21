@@ -152,19 +152,25 @@ struct ChatService: Sendable {
         for file in message.files {
             let label = "\n[附件：\(file.name)]"
             guard includeFiles, message.role == .user else { text += label; continue }
-            let url = try vault.file(file, in: localID)
-            guard vault.available(file, in: localID) else { throw HiError.missingFile }
-            if file.type.conforms(to: .image), target.model.vision {
-                guard images.count < 6 else { throw HiError.detail("每次最多向模型发送 6 张图片。") }
-                let uri = try jpeg(url)
-                if target.model.responses { images.append(["type": "input_image", "image_url": uri]) }
-                else { images.append(["type": "image_url", "image_url": ["url": uri]]) }
-            } else if let extract = try excerpt(url, file: file) {
-                text += label + "\n" + extract + "\n[附件结束]"
-            } else {
-                text += "\n[仅提供附件名，未向模型发送文件内容：\(file.name)]"
+            do {
+                let url = try vault.file(file, in: localID)
+                guard vault.available(file, in: localID) else { throw HiError.missingFile }
+                if file.type.conforms(to: .image), target.model.vision {
+                    guard images.count < 6 else { throw HiError.detail("每次最多向模型发送 6 张图片。") }
+                    let uri = try jpeg(url)
+                    if target.model.responses { images.append(["type": "input_image", "image_url": uri]) }
+                    else { images.append(["type": "image_url", "image_url": ["url": uri]]) }
+                } else if let extract = try excerpt(url, file: file) {
+                    text += label + "\n" + extract + "\n[附件结束]"
+                } else {
+                    text += "\n[仅提供附件名，未向模型发送文件内容：\(file.name)]"
+                }
+                guard text.utf8.count < 640_000 else { throw HiError.detail("附件中的文字过多，请分次发送。") }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                throw HiError.detail("「\(file.name)」\(HiError.message(error))")
             }
-            guard text.utf8.count < 640_000 else { throw HiError.detail("附件中的文字过多，请分次发送。") }
         }
         if images.isEmpty { return text }
         if !text.isEmpty { images.insert(["type": target.model.responses ? "input_text" : "text", "text": text], at: 0) }

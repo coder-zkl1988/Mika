@@ -1,7 +1,43 @@
 import SwiftUI
 
+/// One quiet waiting indicator. Brief operations never flash a status label.
+struct ReplyActivityView: View {
+    let progress: ReplyProgress
+    @State private var revealedStart: Date?
+
+    var body: some View {
+        let step = progress.steps.last
+        let activity = progress.activity
+        HStack(spacing: 7) {
+            ProgressView().controlSize(.mini).accessibilityHidden(true)
+            if let activity, revealedStart == step?.started {
+                Text(label(activity)).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(activity.map(label) ?? L10n.text("正在思考", "正在思考", "Thinking"))
+        .task(id: step?.started) {
+            guard let step, activity != nil else { return }
+            let delay = max(0, 1 - Date.now.timeIntervalSince(step.started))
+            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+            revealedStart = step.started
+        }
+    }
+
+    private func label(_ activity: ReplyProgress.Activity) -> String {
+        switch activity {
+        case .attachments: L10n.text("正在处理附件", "正在處理附件", "Processing attachments")
+        case .search: L10n.text("正在查找资料", "正在查找資料", "Looking up information")
+        case .reading: L10n.text("正在阅读文件", "正在閱讀檔案", "Reading files")
+        case .image: L10n.text("正在生成图片", "正在產生圖片", "Generating an image")
+        case .video: L10n.text("正在生成视频", "正在產生影片", "Generating a video")
+        case .processing: L10n.text("正在处理", "正在處理", "Working")
+        }
+    }
+}
+
 struct ReplyProgressView: View {
-    let steps: [ReplyProgress.Step]
+    let steps: ArraySlice<ReplyProgress.Step>
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {

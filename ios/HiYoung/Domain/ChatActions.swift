@@ -21,7 +21,9 @@ extension AppStore {
                     if !draft.files.contains(item) { draft.files.append(item) }
                     self.drafts[id] = draft
                 } catch {
-                    if !Task.isCancelled && self.generation == context { self.error = HiError.message(error) }
+                    if !Task.isCancelled && self.generation == context {
+                        self.error = "「\(url.lastPathComponent)」\(HiError.message(error))"
+                    }
                 }
             }
         }
@@ -197,7 +199,9 @@ extension AppStore {
                 if case HiError.expired = error, self.session == nil {
                     self.lastReplyError = "个人模型未授权，请检查 API Key。"
                 } else if case HiError.server(let status) = error, [400, 422].contains(status), custom?.effort.parameter != nil {
-                    self.lastReplyError = "服务拒绝了请求（HTTP \(status)）。如果模型不支持当前推理强度，请切回「默认」后重新生成。"
+                    self.lastReplyError = "模型可能不支持当前推理强度，请切回「默认」后重新生成。"
+                } else if case HiError.server(let status) = error {
+                    self.lastReplyError = status == 429 ? "请求过于频繁，请稍后重试。" : "服务暂时无法回复，请稍后重试。"
                 } else {
                     self.lastReplyError = HiError.message(error)
                 }

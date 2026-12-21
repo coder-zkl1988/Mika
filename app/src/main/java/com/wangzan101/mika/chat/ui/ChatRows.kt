@@ -2,6 +2,7 @@ package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.cap.phone.setup.PhoneSetupPrompt
 import com.wangzan101.mika.cap.web.KeptPage
+import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
@@ -44,12 +45,13 @@ internal fun chatItemKeys(
             if (ex.deskVideos.isNotEmpty()) add("vi$index")
             if (ex.miniapps.isNotEmpty()) add("ma$index")
             if (ex.files.isNotEmpty()) add("f$index")
+            desk.resultAt(index)?.let { add(deskCardKey(it)) }
             return@forEachIndexed
         }
         // 没经前台直接开跑的一轮(见 [directTurnHead]):气泡、插话小字、任务卡片
         if (ex.goal.isNotEmpty()) add("u$index")
         ex.steers.filterNot { it.state == SteerState.Withdrawn }.forEach { note -> add("m$index-${note.id}") }
-        if (directCardShown(ex)) add("s$index")
+        if (directCardShown(ex) && ex.resultRun == null) add("s$index")
         if (!ex.draft.isNullOrBlank()) add("d$index")
         add("r$index")
         if (KeptRow.of(ex, kept) != null) add("k$index")
@@ -58,6 +60,7 @@ internal fun chatItemKeys(
         if (ex.videos.isNotEmpty()) add("vi$index")
         if (ex.miniapps.isNotEmpty()) add("ma$index")
         if (ex.files.isNotEmpty()) add("f$index")
+        if (ex.resultRun != null) add("s$index")
         if (ex.runId != null && (ex.memoryNotes.isNotEmpty() || ex.skillNotes.isNotEmpty())) add("m$index")
         if (phoneSetupRow == index) add("ps$index")
     }
@@ -82,14 +85,17 @@ internal fun chatItemCount(
 ): Int = chatItemKeys(exchanges, kept, phoneSetupRow, hasBlocked, calls, needs, desk).size
 
 /**
- * 前台派出的每件事的卡片挂在哪一轮下面:挂在第一次派出它的那一轮([Exchange.deskCards]),前台名单上还有它([views])才画。
- * 同一件只挂一次(行 key 不能重复)。
+ * 任务卡跟随第一次派单。成功且已有结果正文时，原卡片变为该结果后的过程入口，沿用同一行 key。
  */
-internal class DeskCards private constructor(private val byTurn: Map<Int, List<DeskTaskView>>) {
+internal class DeskCards private constructor(
+    private val byTurn: Map<Int, List<DeskTaskView>>,
+    private val results: Map<Int, String> = emptyMap(),
+) {
     fun at(turn: Int): List<DeskTaskView> = byTurn[turn].orEmpty()
+    fun resultAt(turn: Int): String? = results[turn]
 
     /** 有卡片的那几件的编号。 */
-    val carded: Set<String> = byTurn.values.flatten().mapTo(HashSet()) { it.taskId }
+    val carded: Set<String> = byTurn.values.flatten().mapTo(HashSet(results.values)) { it.taskId }
 
     companion object {
         val None = DeskCards(emptyMap())
@@ -97,14 +103,29 @@ internal class DeskCards private constructor(private val byTurn: Map<Int, List<D
         fun of(exchanges: List<Exchange>, views: List<DeskTaskView>): DeskCards {
             if (views.isEmpty()) return None
             val byId = views.associateBy { it.taskId }
+            val reported = mutableMapOf<String, Int>()
+            exchanges.forEachIndexed { i, ex ->
+                val id = ex.deskRef ?: return@forEachIndexed
+                if (byId[id]?.state == DeskTaskPhase.Done && ex.status is ExchangeStatus.Done && !ex.deskReply.isNullOrBlank()) {
+                    reported[id] = i
+                }
+            }
+            val results = mutableMapOf<Int, String>()
             val seen = HashSet<String>()
             val byTurn = HashMap<Int, List<DeskTaskView>>()
             exchanges.forEachIndexed { i, ex ->
                 if (ex.deskReply == null) return@forEachIndexed
-                val cards = ex.deskCards.mapNotNull { id -> byId[id]?.takeIf { seen.add(id) } }
+                val cards = ex.deskCards.mapNotNull { id ->
+                    if (!seen.add(id)) return@mapNotNull null
+                    val result = reported[id]
+                    if (result == null || result <= i) byId[id] else {
+                        results[result] = id
+                        null
+                    }
+                }
                 if (cards.isNotEmpty()) byTurn[i] = cards
             }
-            return DeskCards(byTurn)
+            return DeskCards(byTurn, results)
         }
     }
 }

@@ -131,6 +131,8 @@ data class Exchange(
     val notes: Map<Int, String> = emptyMap(),
     /** 此刻在做什么:模型这一步的话,或不经模型连做几步时的进度;没有时为空。 */
     val line: String = "",
+    /** 用于聊天卡片的简短进度，不能从执行记录反推。 */
+    val chatProgress: String? = null,
     /** 在等手机座位时占着手机的那个对话([line] 写的是等它);点那一行打开它。不在等座位或不知道是谁时为 null。 */
     val seatHolder: String? = null,
     /** 任务进行中用户在这里插的话和它们的去向。 */
@@ -174,9 +176,9 @@ val Exchange.deskCards: List<String> get() = if (goal.isEmpty()) deskTasks.drop(
 /** 前台汇报那一行汇报的是哪件;不是汇报为 null。 */
 val Exchange.deskRef: String? get() = if (goal.isEmpty()) deskTasks.firstOrNull() else null
 
-/** 前台这一行画不画字:还在想(三个点)、说了话、或没回成都画;办好了却一句没说(只派了单)不画空气泡。 */
+/** 无正文时仍保留任务变更回执。纯派单、没有任何反馈时不画空气泡。 */
 internal fun deskReplyShown(ex: Exchange): Boolean =
-    ex.deskReply != null && (ex.status == ExchangeStatus.Working || ex.deskReply.isNotBlank() || ex.status is ExchangeStatus.Failed)
+    ex.deskReply != null && (ex.status == ExchangeStatus.Working || ex.deskReply.isNotBlank() || ex.deskTool != null || ex.status is ExchangeStatus.Failed)
 
 /** 插话下面那行小字;还没有去向时不写。[paused] 时任务正等着用户处理,说明这句要等继续后才生效。 */
 fun steerLabel(state: SteerState, paused: Boolean = false): String? = when (state) {

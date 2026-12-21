@@ -120,6 +120,7 @@ class AppDeskTaskPortTest {
         val steps = listOf("打开 App · 聊天", "看了聊天的日程", "看了example.org的天气", "已调用 日历 MCP")
         assertEquals(steps, card().actions.map { it.text })
         assertEquals(steps.last(), card().line)
+        assertNull(card().chatProgress)
         val board = background.render("到哪了？")!!
         assertTrue(board, board.endsWith(steps.joinToString(" → ")))
         assertFalse(board, "phone_" in board || "mcp_private" in board || "别的任务" in board || "草稿" in board)
@@ -143,6 +144,13 @@ class AppDeskTaskPortTest {
         val port = Rig(this).port
         val running = TaskState.Running(1, "mcp_private__read", tool = "mcp_private__read")
         assertNull(port.runningLine(running))
+        assertNull(port.chatProgress(running))
+        assertEquals(tr(R.string.chat_working), port.chatProgress(running.copy(mcpConnector = "日历")))
+        assertEquals("查明天的日程", port.chatProgress(running.copy(mcpConnector = "日历", narration = "查明天的日程")))
+        assertNull(port.chatProgress(running.copy(progress = RunProgress.Batch(3))))
+        assertNull(port.chatProgress(running.copy(progress = RunProgress.Replay(2, 5))))
+        val waiting = RunProgress.WaitingForApp("日历")
+        assertEquals(StatusCopy.progress(waiting), port.chatProgress(running.copy(progress = waiting)))
         assertEquals(StatusCopy.callingMcp("日历"), port.runningLine(running.copy(mcpConnector = "日历", narration = "查看")))
         for (progress in listOf(RunProgress.Batch(3), RunProgress.Replay(2, 5), RunProgress.WaitingForApp("日历"))) {
             assertEquals(StatusCopy.progress(progress), port.runningLine(running.copy(progress = progress)))

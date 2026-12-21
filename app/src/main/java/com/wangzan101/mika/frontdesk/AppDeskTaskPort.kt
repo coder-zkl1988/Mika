@@ -212,6 +212,8 @@ class AppDeskTaskPort(
         }
     }
 
+    override fun chatProgress(state: TaskState.Running): String? = StatusCopy.chatProgress(state)
+
     override fun runningLine(state: TaskState.Running): String? {
         deskLine(state.mcpConnector)?.let { return StatusCopy.callingMcp(it) }
         val progress = state.progress

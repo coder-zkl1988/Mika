@@ -39,6 +39,9 @@ interface DeskTaskPort {
     fun runningLine(state: TaskState.Running): String? =
         deskLine(state.narration) ?: deskLine(state.reason)
 
+    /** 聊天卡片收起时只展示面向用户的进度。详细动作仍由 runningLine 和 actions 记录。 */
+    fun chatProgress(state: TaskState.Running): String? = deskLine(state.narration)
+
     /** 在等用户同意什么。app 有时是能力编号,只有宿主知道它的显示名。 */
     fun confirmationPrompt(request: ConfirmationRequest): String = with(request) {
         listOfNotNull(action.name.takeUnless { action == IrrevAction.other }, target.takeUnless { it in content }, content, amount)

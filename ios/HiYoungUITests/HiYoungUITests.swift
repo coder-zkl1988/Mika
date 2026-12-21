@@ -155,12 +155,36 @@ final class HiYoungUITests: XCTestCase {
         shortcut.tap()
         app.buttons["默认"].firstMatch.tap()
         XCTAssertEqual(shortcut.value as? String, "默认")
+        let input = app.descendants(matching: .any)["composer"].firstMatch
+        input.tap()
+        input.typeText("steps-probe")
+        app.buttons["send"].tap()
+        let answer = app.staticTexts["已收到你的消息，流式联调成功。"].firstMatch
+        XCTAssertTrue(answer.waitForExistence(timeout: 8))
+        let details = app.buttons["reply.details"]
+        XCTAssertTrue(details.waitForExistence(timeout: 3))
+        let copy = app.buttons["复制回复"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 3))
+        XCTAssertLessThanOrEqual(answer.frame.maxY, details.frame.minY)
+        XCTAssertLessThanOrEqual(details.frame.maxY, copy.frame.minY)
+        XCTAssertEqual(answer.frame.minX, details.frame.minX, accuracy: 1)
+        let steps = app.descendants(matching: .any).matching(identifier: "reply.step")
+        XCTAssertEqual(steps.count, 0)
+        capture("CollapsedSteps", in: app)
+        details.tap()
+        XCTAssertTrue(steps.firstMatch.waitForExistence(timeout: 4))
+        XCTAssertEqual(steps.count, 4)
+        capture("ExpandedSteps", in: app)
+        app.buttons["完成"].firstMatch.tap()
+        XCTAssertTrue(details.waitForExistence(timeout: 3))
     }
 
     private func checkQuotes(in app: XCUIApplication, input: XCUIElement) {
         let step = app.descendants(matching: .any)["reply.step"].firstMatch
-        XCTAssertTrue(step.waitForExistence(timeout: 4))
-        XCTAssertTrue(step.label.contains("模型请求已完成"))
+        XCTAssertTrue(app.buttons["重新生成"].firstMatch.waitForExistence(timeout: 4))
+        XCTAssertFalse(step.exists)
+        XCTAssertFalse(app.buttons["reply.details"].exists)
+        XCTAssertFalse(app.staticTexts["模型请求已完成"].exists)
         let notes = app.textFields.matching(identifier: "quote.note")
         let remove = app.buttons.matching(identifier: "quote.remove")
         let reply = app.staticTexts["已收到你的消息，流式联调成功。"]

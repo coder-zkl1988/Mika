@@ -209,7 +209,8 @@ class FrontDeskTest {
         desk.attach(surface)
         desk.track("t1", "订会议室")
         runCurrent()
-        assertEquals(DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, "打开日历", null, startedAt = 0L, steps = listOf(DeskStep("打开日历", 0L))), desk.active.value.single())
+        assertEquals(DeskTaskView("t1", "订会议室", DeskTaskPhase.Running, "打开日历", null, startedAt = 0L,
+            steps = listOf(DeskStep("打开日历", 0L)), chatProgress = "打开日历"), desk.active.value.single())
 
         state.value = TaskState.Succeeded("订好了")
         runCurrent()

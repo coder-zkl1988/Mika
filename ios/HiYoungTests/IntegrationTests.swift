@@ -34,6 +34,50 @@ final class IntegrationTests: XCTestCase {
         return try await api.exchange(origin: origin, auth: auth, ticket: ticket, verifier: verifier)
     }
 
+    func testProgressSeparatesActionableWorkFromTransportRetries() {
+        var p = ReplyProgress()
+        p.record(.start(.attachments))
+        XCTAssertEqual(p.activity, .attachments)
+        p.record(.finish(.done))
+        p.record(.start(.model))
+        XCTAssertNil(p.activity)
+        XCTAssertFalse(p.hasDetails)
+        p.record(.start(.attachments)) // credential refresh replays the request
+        XCTAssertEqual(p.steps.map(\.status), [.done, .failed, .running])
+        XCTAssertEqual(p.currentSteps.count, 1)
+        XCTAssertFalse(p.hasDetails)
+        p.record(.finish(.done))
+        p.record(.start(.tool("web_search")))
+        XCTAssertTrue(p.hasDetails)
+        XCTAssertEqual(p.activity, .search)
+        p.record(.finish(.done))
+        p.record(.start(.tool("unknown_private_id")))
+        XCTAssertEqual(p.activity, .processing)
+        p.record(.finish(.stopped))
+        XCTAssertNil(p.activity)
+    }
+
+    @MainActor
+    func testUnavailableAttachmentIdentifiesTheFileBeforeRequestingModel() async throws {
+        let root = URL.temporaryDirectory.appending(path: Identifier.make())
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = AppStore(directory: root)
+        app.personal = PersonalModel(base: try Self.fixture().appending(path: "v1"), name: "test-model", key: "", vision: false)
+        let url = URL.temporaryDirectory.appending(path: Identifier.make() + ".txt")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data("sample".utf8).write(to: url)
+        app.importFiles([url])
+        await app.importTask?.value
+        let file = try XCTUnwrap(app.draft.files.first)
+        app.guestVault.remove(file, in: app.currentID)
+        app.draft.text = "请核对"
+        app.send()
+        await app.replyTask?.value
+        XCTAssertTrue(app.lastReplyError?.contains(file.name) == true)
+        XCTAssertEqual(app.replyProgress.steps.map(\.status), [.failed])
+        XCTAssertFalse(app.replyProgress.hasDetails)
+    }
+
     @MainActor
     func testPersonalEffortSendAndRetryWithServerDefault() async throws {
         let root = URL.temporaryDirectory.appending(path: Identifier.make())
@@ -54,7 +98,8 @@ final class IntegrationTests: XCTestCase {
         app.draft.text = "retry"
         app.send()
         await app.replyTask?.value
-        XCTAssertTrue(app.lastReplyError?.contains("422") == true)
+        XCTAssertTrue(app.lastReplyError?.contains("默认") == true)
+        XCTAssertFalse(app.lastReplyError?.contains("HTTP") == true)
         XCTAssertEqual(app.replyProgress.steps.map(\.status), [.failed])
         XCTAssertEqual(app.current?.lines.count, 3)
         app.setPersonalEffort(.automatic)
@@ -92,6 +137,8 @@ final class IntegrationTests: XCTestCase {
         XCTAssertTrue(app.draft.quotes.isEmpty)
         XCTAssertEqual(app.replyProgress.steps.map(\.kind), [.attachments, .model, .tool("lookup"), .tool("missing"), .model])
         XCTAssertEqual(app.replyProgress.steps.map(\.status), [.done, .done, .done, .failed, .done])
+        XCTAssertTrue(app.replyProgress.hasDetails)
+        XCTAssertNil(app.replyProgress.activity)
         let saved = try XCTUnwrap(app.guestVault.load().threads.first)
         XCTAssertEqual(saved.messages.count, 2)
         XCTAssertEqual(saved.files.count, 1)
@@ -115,6 +162,8 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(app.replyProgress.steps.map(\.status), [.running])
         app.stopReply()
         XCTAssertEqual(app.replyProgress.steps.map(\.status), [.stopped])
+        XCTAssertEqual(app.lastReplyError, L10n.text("已停止生成", "已停止產生", "Stopped generating"))
+        XCTAssertFalse(app.replyProgress.hasDetails)
         XCTAssertTrue(app.streaming.isEmpty)
         XCTAssertNil(app.generatingID)
         XCTAssertEqual(app.current?.messages, [.init(.user, "请核对")])

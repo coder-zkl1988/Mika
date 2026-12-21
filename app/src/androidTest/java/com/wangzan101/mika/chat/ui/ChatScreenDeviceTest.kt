@@ -225,8 +225,12 @@ class ChatScreenDeviceTest {
         model.feed("phone_observe", """{"reason":"看看设置首页有什么"}""")
         assertEquals(3, model.awaitCall().number)
         assertNotNull(pollUntil(5_000) { DeviceTaskState.frames.value })
-        // 在跑时是一张任务卡片(和前台派出的事同一种):此刻这一步写在第二行,展开列出做过的事,读取写看了哪里
+        // 读取记录只在用户主动展开以后出现。
+        compose.waitUntil(5_000) { vm.ui.value.exchanges.last().activities.any { it.kind == "observe" } }
+        compose.onNodeWithText("看了设置").assertDoesNotExist()
+        compose.onNodeWithTag("s0-toggle").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("看了设置").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("s0-toggle").performClick()
         compose.onNodeWithTag("s0").assertExists()
         // 能按住说话的机器上输入栏显示语音版灰字,否则是打字版;两种都表示「此刻可以补充」
         compose.onNode(hasText(ChatCopy.placeholder(ComposerMode.Busy, hasHistory = true)) or

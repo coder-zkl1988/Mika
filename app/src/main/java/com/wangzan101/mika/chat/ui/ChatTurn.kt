@@ -107,6 +107,7 @@ internal fun LazyListScope.exchange(
     gapAbove: androidx.compose.ui.unit.Dp = 0.dp,
     /** 前台这一轮派出、要画卡片的几件事,和卡片上「查看过程」。 */
     deskCards: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(),
+    reportedTask: String? = null,
     onTaskDetail: (String) -> Unit = {},
     /** 没经前台直接开跑的这一轮,任务卡片上的名字(见 [directTitle])。 */
     taskTitle: String = "",
@@ -117,6 +118,7 @@ internal fun LazyListScope.exchange(
     // 前台的一轮:用户的话、前台回的话、派出的每件事一张卡片
     if (ex.deskReply != null) {
         deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, interaction)
+        if (reportedTask != null) taskDetailLink(deskCardKey(reportedTask), highlightKey, reduceMotion) { onTaskDetail(reportedTask) }
         return
     }
     // 没经前台直接开跑的一轮:和前台的事同一种样子(气泡、任务卡片、回话)
@@ -138,6 +140,7 @@ internal fun LazyListScope.exchange(
     if (ex.files.isNotEmpty()) item("f$index") {
         JumpHighlight(highlightKey == "f$index", reduceMotion) { DeliveredFiles(ex.files, (ex.status as? ExchangeStatus.Done)?.answer) }
     }
+    ex.resultRun?.let { id -> taskDetailLink("s$index", highlightKey, reduceMotion) { openRun(id) } }
     learningNotes(index, ex, vm)
 }
 

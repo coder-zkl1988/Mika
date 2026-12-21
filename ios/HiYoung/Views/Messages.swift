@@ -53,6 +53,22 @@ private struct AssistantHeader: View {
     }
 }
 
+private struct ReplyProgressLink: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(L10n.text("查看执行过程", "查看執行過程", "View steps"))
+                Image(systemName: "chevron.forward").imageScale(.small)
+            }
+            .font(.footnote).foregroundStyle(.secondary)
+            .frame(minHeight: 32).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityIdentifier("reply.details")
+    }
+}
+
 struct Transcript: View {
     @Environment(AppStore.self) private var app
     @Environment(\.appLanguage) private var appLanguage
@@ -61,6 +77,7 @@ struct Transcript: View {
     @State private var follow = true
     @State private var editingLine: ChatLine?
     @State private var editedText = ""
+    @State private var showingSteps = false
 
     var body: some View {
         let _ = appLanguage
@@ -70,30 +87,33 @@ struct Transcript: View {
                     ForEach(Array(item.lines.enumerated()), id: \.element.id) { index, line in
                         let next = index + 1 < item.lines.count ? item.lines[index + 1].body : nil
                         let isLast = index == item.lines.count - 1
+                        let hasDetails = isLast && line.body.role == .assistant && index > 0 &&
+                            item.lines[index - 1].id == app.replyProgress.questionID && app.replyProgress.hasDetails
                         MessageBubble(
                             bodyContent: line.body, thread: item.id, lineID: line.id,
                             next: next?.role == .user ? next?.text : nil,
                             isLastAssistant: isLast && line.body.role == .assistant && app.generatingID == nil,
+                            onShowSteps: hasDetails ? { showingSteps = true } : nil,
                             onEditUserMessage: {
                                 editingLine = line
                                 editedText = ChatQuote.parse(line.body.text).words
                             }
                         )
-                        if line.id == app.replyProgress.questionID && !app.replyProgress.steps.isEmpty {
-                            ReplyProgressView(steps: app.replyProgress.steps)
-                        }
                     }
                     if app.generatingID == item.id {
                         VStack(alignment: .leading, spacing: 9) {
-                            AssistantHeader(responding: true)
-                            if !app.streaming.isEmpty {
-                                let partial = MobileSurface.read(app.streaming, streaming: true)
-                                if !partial.prose.isEmpty {
-                                    Text(partial.prose).textSelection(.enabled).lineSpacing(5)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                } else if partial.cards.isEmpty { ProgressView() }
-                                ForEach(partial.cards) { card in MobileCardView(card: card) }
+                            let partial = MobileSurface.read(app.streaming, streaming: true)
+                            let waiting = partial.prose.trimmed.isEmpty && partial.cards.isEmpty
+                            HStack(spacing: 8) {
+                                AssistantHeader(responding: waiting)
+                                if waiting { ReplyActivityView(progress: app.replyProgress) }
                             }
+                            if !partial.prose.isEmpty {
+                                Text(partial.prose).textSelection(.enabled).lineSpacing(5)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            ForEach(partial.cards) { card in MobileCardView(card: card) }
+                            if app.replyProgress.hasDetails { ReplyProgressLink { showingSteps = true } }
                         }
                     } else if item.lines.last?.body.role == .user {
                         VStack(alignment: .leading, spacing: 8) {
@@ -129,11 +149,25 @@ struct Transcript: View {
                 if item.lines.last?.body.role == .user { follow = true }
                 if follow { proxy.scrollTo("end", anchor: .bottom) }
             }
-            .onChange(of: app.replyProgress.steps.count) {
+            .onChange(of: app.replyProgress.hasDetails) {
                 if follow && app.generatingID == item.id { proxy.scrollTo("end", anchor: .bottom) }
             }
             .onChange(of: app.streaming) { if follow { proxy.scrollTo("end", anchor: .bottom) } }
             .onChange(of: app.generatingID) { if follow { proxy.scrollTo("end", anchor: .bottom) } }
+        }
+        .sheet(isPresented: $showingSteps) {
+            NavigationStack {
+                ScrollView {
+                    ReplyProgressView(steps: app.replyProgress.currentSteps).padding()
+                }
+                .navigationTitle(L10n.text("执行过程", "執行過程", "Steps"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L10n.text("完成", "完成", "Done")) { showingSteps = false }
+                    }
+                }
+            }
         }
         .sheet(item: $editingLine) { line in
             NavigationStack {
@@ -167,6 +201,7 @@ private struct MessageBubble: View {
     let lineID: String
     let next: String?
     var isLastAssistant: Bool = false
+    let onShowSteps: (() -> Void)?
     var onEditUserMessage: () -> Void = {}
     @Environment(AppStore.self) private var app
 
@@ -246,6 +281,7 @@ private struct MessageBubble: View {
                                 app.replyToCard(answer, thread: thread, lineID: lineID)
                             } : nil)
                     }
+                    if let onShowSteps { ReplyProgressLink(action: onShowSteps) }
                     HStack(spacing: 14) {
                         Button { UIPasteboard.general.string = surface.plain } label: {
                             Image(systemName: "doc.on.doc").frame(minWidth: 30, minHeight: 32)

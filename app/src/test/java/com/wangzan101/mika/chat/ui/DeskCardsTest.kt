@@ -9,6 +9,8 @@ import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.StepState as TimelineState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -18,6 +20,16 @@ class DeskCardsTest {
 
     private fun view(id: String, state: DeskTaskPhase = DeskTaskPhase.Running) = DeskTaskView(id, "任务 $id", state, null, null)
     private fun ask(goal: String, vararg tasks: String) = Exchange(goal, emptyList(), ExchangeStatus.Done("", null), live = false, deskReply = "好的", deskTasks = tasks.toList())
+
+    @Test fun onlyRepeatedReceiptsDisappear() {
+        for (verb in listOf("已回复", "已取消", "已加到")) {
+            val receipt = "$verb「查日程」"
+            assertTrue(receiptInReply(receipt, "$verb 查日程。"))
+            assertFalse(receiptInReply(receipt, "查日程仍在进行。"))
+            assertFalse(receiptInReply(receipt, ""))
+            assertTrue(deskReplyShown(ask("取消任务").copy(deskReply = "", deskTool = receipt)))
+        }
+    }
 
     @Test fun eachTaskCardSitsUnderTheTurnThatSentIt() {
         val turns = listOf(ask("点咖啡", "a"), ask("查车票", "b", "c"))
@@ -29,13 +41,23 @@ class DeskCardsTest {
         assertEquals(setOf("a", "b", "c"), desk.carded)
     }
 
-    /** 汇报那一行的第一件是被汇报的那件,卡片还在它原来那一轮;同一件出现两次只挂一次;前台名单上没有的不画。 */
+    /** 汇报那一行的第一件是被汇报的那件,成功后过程入口移到结果后面;同一件出现两次只挂一次;前台名单上没有的不画。 */
     @Test fun reportsAndRepeatsDoNotDuplicateCards() {
         val report = Exchange("", emptyList(), ExchangeStatus.Done("", null), live = false, deskReply = "办好了", deskTasks = listOf("a", "d"))
         val turns = listOf(ask("点咖啡", "a"), report, ask("再点一杯", "a", "gone"))
         val desk = DeskCards.of(turns, listOf(view("a", DeskTaskPhase.Done), view("d")))
+        assertEquals("a", desk.resultAt(1))
+        assertTrue(desk.at(0).isEmpty())
+        assertEquals(setOf("a", "d"), desk.carded)
+        for (state in listOf(DeskTaskPhase.NeedsYou, DeskTaskPhase.Failed, DeskTaskPhase.Cancelled)) {
+            val other = DeskCards.of(turns, listOf(view("a", state)))
+            assertEquals("a", other.at(0).single().taskId)
+            assertEquals(null, other.resultAt(1))
+        }
+        val noBody = DeskCards.of(listOf(turns.first(), report.copy(deskReply = "")), listOf(view("a", DeskTaskPhase.Done)))
+        assertEquals("a", noBody.at(0).single().taskId)
         assertEquals(
-            listOf("u0", "r0", "dt-a", "r1", "dt-d", "u2", "r2"),
+            listOf("u0", "r0", "r1", "dt-d", "dt-a", "u2", "r2"),
             chatItemKeys(turns, kept = null, phoneSetupRow = null, hasBlocked = false, desk = desk),
         )
     }

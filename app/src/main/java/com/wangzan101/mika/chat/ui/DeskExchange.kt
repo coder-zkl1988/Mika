@@ -22,13 +22,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.MarkdownText
@@ -76,7 +76,7 @@ internal fun LazyListScope.deskExchange(
 }
 
 /**
- * 前台回的话:浅灰块,短的贴字宽、长的铺满;在想时块里三个点加「在想」,边说边长(末尾带光标);
+ * 前台回的话:等待时只显示三个点，开始显示正文或卡片后移除。
  * 说完后回话里引用的 `/workspace/...` 图和文件(画的图、做的表)排在块下面,和任务卡片的回答一样;
  * 汇报那一轮(没有用户的话)是后台任务的结果原文,文件在那个任务子会话的工作区里,按它去读。
  * 没说出话就收尾的那一轮(只派了单)整行不画。
@@ -91,7 +91,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(top = gapAbove, bottom = ReplyGap).testTag("desk-reply")) {
-        ex.deskTool?.let { tool ->
+        ex.deskTool?.takeUnless { receiptInReply(it, surface.plain) }?.let { tool ->
             Text(
                 tool, Modifier.padding(bottom = 4.dp).background(c.fill, IYoungShapes.Chip).padding(horizontal = 8.dp, vertical = 1.dp),
                 style = IYoungType.Micro, color = c.ink3, maxLines = 1,
@@ -100,7 +100,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
         when {
             text.isNotBlank() && working -> MarkdownText(text, AnswerText.copy(color = c.ink), Modifier.answerSurface(), streaming = true)
             text.isNotBlank() -> AnswerArea(key, surface.plain, Modifier.answerSurface()) { MarkdownText(text, AnswerText.copy(color = c.ink)) }
-            working -> Thinking(reduceMotion)
+            working && surface.cards.isEmpty() -> Thinking(reduceMotion)
         }
         MobileCardList(surface, interaction, ex.files.isNotEmpty())
         if (!working && remember(text) { outputRefsParsed(text).hasAttachments }) Box(Modifier.padding(top = 6.dp)) {
@@ -116,13 +116,18 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
     }
 }
 
-/** 还没开口:灰块里三个起伏的点加一句「在想」。 */
+/** 只折叠正文已说明的操作，避免仅因出现同名任务就漏掉取消等重要反馈。 */
+internal fun receiptInReply(receipt: String, reply: String): Boolean {
+    fun normalize(text: String) = text.filter(Char::isLetterOrDigit).lowercase()
+    val label = normalize(receipt)
+    return label.isNotEmpty() && label in normalize(reply)
+}
+
 @Composable
 private fun Thinking(reduceMotion: Boolean) {
-    val c = IYoungTheme.colors
-    Row(Modifier.answerSurface(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val label = stringResource(R.string.desk_thinking)
+    Row(Modifier.answerSurface().clearAndSetSemantics { contentDescription = label }) {
         ThinkingDots(reduceMotion)
-        Text(stringResource(R.string.desk_thinking), style = IYoungType.Caption, color = c.ink3, maxLines = 1)
     }
 }
 

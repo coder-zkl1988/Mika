@@ -472,6 +472,7 @@ fun ChatScreen(
                         highlightKey = highlightKey,
                         gapAbove = turnGapAbove(ui.exchanges, i),
                         deskCards = desk.at(i),
+                        reportedTask = desk.resultAt(i),
                         onTaskDetail = openDeskTask,
                         taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
                         via = viaShown(ui.exchanges, i),

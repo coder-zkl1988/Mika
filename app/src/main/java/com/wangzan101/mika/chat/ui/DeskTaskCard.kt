@@ -68,13 +68,12 @@ internal fun LazyListScope.deskTaskCards(
 
 @Composable
 private fun DeskTaskCard(view: DeskTaskView, key: String, reduceMotion: Boolean, vm: ChatViewModel, onDetail: (String) -> Unit) {
-    val style = deskPhaseStyle(view)
     val needsYou = view.state == DeskTaskPhase.NeedsYou && view.need != null
-    // 第二行只写此刻:要你处理写在等你做什么,排队写排第几,在做写最近做的那件事,还没做事写「正在准备」。
-    // 不退回原话(上面的气泡就是它)。等手机座位时点这一句跳到占着手机的那个对话
+    // 问题和确认按钮始终在卡片内可见，不在标题下重复一次问题。
     val line = when (view.state) {
-        DeskTaskPhase.NeedsYou -> view.line ?: style.label
-        DeskTaskPhase.Queued -> style.label
+        DeskTaskPhase.NeedsYou -> if (needsYou) null else view.line ?: deskPhaseStyle(view).label
+        DeskTaskPhase.Queued -> deskPhaseStyle(view).label
+        DeskTaskPhase.Running -> view.chatProgress
         else -> view.line
     }
     TaskCard(
@@ -85,8 +84,8 @@ private fun DeskTaskCard(view: DeskTaskView, key: String, reduceMotion: Boolean,
 }
 
 /**
- * 一件在办的任务的卡片(前台派出的、没经前台直接开跑的都是它):在做、排队时是状态点、名字、此刻这一句和用时,
- * 有步骤时点卡头展开最近几步。[line] 为 null 时写最近做的那一步,还没做事写「正在准备」;[onLine] 给了时这一句点得动。
+ * 在做、排队时只显示状态点、名字和当前进展。点卡头才显示用时和最近的操作。
+ * [line] 为 null 时不回填内部动作。[onLine] 给了时这一句点得动。
  * 只有要你处理时带颜色:橙点、橙描边、橙字,[need] 是卡里内嵌的问题和按钮。底下「停止」「查看过程」;[onDetail] 为 null 时不给「查看过程」。
  */
 @Composable
@@ -97,15 +96,15 @@ internal fun TaskCard(
 ) {
     val c = IYoungTheme.colors
     val waiting = phase == DeskTaskPhase.NeedsYou
-    var expanded by rememberSaveable(stateKey) { mutableStateOf(true) }
-    val now = rememberNow(startedAt != null)
+    var expanded by rememberSaveable(stateKey) { mutableStateOf(false) }
+    val showSteps = expanded && steps.isNotEmpty()
     val shape = IYoungShapes.Card
     GlassTaskCard(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
             .then(if (need != null) Modifier.border(1.dp, c.warnSolid, shape) else Modifier),
     ) {
         Row(
-            Modifier.fillMaxWidth()
+            Modifier.fillMaxWidth().testTag("$key-toggle")
                 .clickable(
                     enabled = steps.isNotEmpty(),
                     role = Role.Button,
@@ -121,15 +120,18 @@ internal fun TaskCard(
                     title, style = IYoungType.BodyStrong.copy(fontSize = 15.sp, lineHeight = 20.sp),
                     color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    line ?: steps.lastOrNull()?.text ?: stringResource(R.string.desk_card_preparing),
+                val repeated = line == title || (showSteps && line == steps.last().text)
+                if (!line.isNullOrBlank() && (!repeated || onLine != null)) Text(
+                    line,
                     Modifier.padding(top = 1.dp).then(onLine?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
                     // 此刻这一步是任务写的原话(App 名、标题都在),最多折两行
                     style = TrayText, color = if (waiting) c.warn else c.ink2,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
-            startedAt?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }
+            if (showSteps && startedAt != null) {
+                Text(ChatCopy.clock((rememberNow() - startedAt).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1)
+            }
             // 有步骤才有东西可展开
             if (steps.isNotEmpty()) Icon(IYoungIcons.Chevron, null, Modifier.size(16.dp).rotate(if (expanded) 90f else -90f), tint = c.ink3)
         }
@@ -138,7 +140,7 @@ internal fun TaskCard(
                 CompositionLocalProvider(LocalNeedInline provides true) { need() }
             }
         }
-        if (expanded && steps.isNotEmpty()) {
+        if (showSteps) {
             val earlier = (steps.size - CARD_STEPS_SHOWN).coerceAtLeast(0)
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 6.dp)) {
                 if (earlier > 0) {
@@ -169,7 +171,21 @@ internal fun TaskCard(
     }
 }
 
-/** 办完的一件收成灰色一行:✓/✕ 名字 · 结局,右边「查看过程」;步数、用时在过程页里看,长名字也不会把结局挤掉。 */
+/** 正文和交付物已经给出结果时，只在后面保留查看过程的入口。 */
+internal fun LazyListScope.taskDetailLink(key: String, highlightKey: String?, reduceMotion: Boolean, onDetail: () -> Unit) {
+    item(key) {
+        JumpHighlight(highlightKey == key, reduceMotion) {
+            Text(
+                stringResource(R.string.desk_card_detail),
+                Modifier.testTag(key).clip(IYoungShapes.Chip).clickable(role = Role.Button, onClick = onDetail)
+                    .padding(horizontal = 2.dp, vertical = 8.dp),
+                style = TrayText, color = IYoungTheme.colors.ink3,
+            )
+        }
+    }
+}
+
+/** 尚无结果正文、失败或取消时，保留任务名和结局。 */
 @Composable
 internal fun TaskDoneRow(title: String, phase: DeskTaskPhase, key: String, onDetail: (() -> Unit)?) {
     val c = IYoungTheme.colors

@@ -99,14 +99,34 @@ class ChatCardsTest {
             }
         }
         fun tap(text: String) = compose.onNodeWithText(text).performTouchInput { click(center) }
+        compose.onNodeWithText("读取文件").assertDoesNotExist()
+        compose.onNodeWithText("正在核对").assertExists()
+        tap("整理附件")
         compose.onNodeWithText("读取文件").assertExists()
         tap("整理附件")
         compose.onNodeWithText("读取文件").assertDoesNotExist()
-        tap("整理附件")
-        compose.onNodeWithText("读取文件").assertExists()
         tap(context.getString(com.wangzan101.mika.R.string.desk_card_detail))
         tap(context.getString(com.wangzan101.mika.R.string.desk_tray_stop))
         compose.runOnIdle { assertEquals(listOf("details", "stop"), calls) }
+    }
+
+    @Test fun collapsedTaskKeepsConfirmationVisibleAndTechnicalStepsPrivate() {
+        val trace = "已调用 日历 MCP"
+        val steps = List(6) { DeskStep("看了日历的第 $it 页", it * 1000L) } + DeskStep(trace, 6000L)
+        compose.setContent {
+            IYoungTheme(dark = false, reduceMotion = true) {
+                TaskCard("task", "calendar", "整理日程", DeskTaskPhase.NeedsYou, null, null,
+                    startedAt = 0L, steps = steps, reduceMotion = true, onStop = {}, onDetail = {},
+                    need = { androidx.compose.material3.Text("确认发送邀请？") })
+            }
+        }
+        compose.onNodeWithText("确认发送邀请？").assertExists()
+        compose.onNodeWithText(trace).assertDoesNotExist()
+        compose.onNodeWithText("看了日历的第 5 页").assertDoesNotExist()
+        compose.onNodeWithTag("task-toggle").performTouchInput { click(center) }
+        compose.onNodeWithText(trace).assertExists()
+        compose.onNodeWithText("看了日历的第 5 页").assertExists()
+        compose.onNodeWithText("确认发送邀请？").assertExists()
     }
 
     @Test fun longCardButtonsShareHeightAndRemainClickable() {

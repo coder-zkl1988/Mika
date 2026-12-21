@@ -49,6 +49,8 @@ data class DeskTaskView(
     val jumpTo: String? = null,
     /** 卡片只列实际做过的事;任务板的 [steps] 还包含任务自己报的进度和提问。 */
     val actions: List<DeskStep> = emptyList(),
+    /** 与任务板的 line 分开，避免把工具回执当作聊天摘要。 */
+    val chatProgress: String? = null,
 )
 
 /**
@@ -163,6 +165,11 @@ class FrontDesk(
     ) {
         val now = clock()
         val current = lineOf(state)
+        val summary = when (state) {
+            is TaskState.Running -> tasks.chatProgress(state)
+            is TaskState.Held -> current.takeIf { state.reason.waitingSeat }
+            else -> null
+        }
         val need = needOf(state)
         views.update { list ->
             val phase = phaseOf(taskId, state)
@@ -171,6 +178,10 @@ class FrontDesk(
             // 两个流先后不定:执行结果比同一轮的工具名具体,但不能盖过下一轮正在做的事。
             val added = actions.drop(old?.actions?.size ?: 0)
             val last = actions.lastOrNull()
+            // 等待下一轮回复时沿用上一句可见进展，不能回填动作日志或等待用户的旧问题。
+            val chatProgress = summary ?: old?.chatProgress?.takeIf {
+                state is TaskState.Running && previous is TaskState.Running && current == null && added.isEmpty()
+            }
             val line = when {
                 state !is TaskState.Running -> current
                 state.mcpConnector != null || state.progress is RunProgress.WaitingForApp -> current
@@ -192,14 +203,15 @@ class FrontDesk(
             }
             val steps = if (moving && line != null && recorded.lastOrNull()?.text != line) recorded + DeskStep(line, now) else recorded
             val startedAt = old?.startedAt ?: now.takeIf { phase != DeskTaskPhase.Queued }
-            val changed = old == null || old.state != phase || old.line != line || old.need != need || added.isNotEmpty()
+            val changed = old == null || old.state != phase || old.line != line || old.chatProgress != chatProgress ||
+                old.need != need || added.isNotEmpty()
             val view = DeskTaskView(
                 taskId, title, phase, line, null,
                 goal = old?.goal ?: ledger.get(taskId)?.words?.ifBlank { null },
                 startedAt = startedAt, steps = steps, need = need,
                 updatedAt = if (changed) now else old!!.updatedAt,
                 jumpTo = (state as? TaskState.Held)?.reason?.takeIf { it.waitingSeat }?.ref,
-                actions = actions,
+                actions = actions, chatProgress = chatProgress,
             )
             val replaced = if (old != null) list.map { if (it.taskId == taskId) view else it } else list + view
             // 一件任务开始会让后面排队的往前挪,排队位置每次都整体重取。

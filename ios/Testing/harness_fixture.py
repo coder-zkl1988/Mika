@@ -132,6 +132,12 @@ class Fixture(BaseHTTPRequestHandler):
                 result = {"isError":failed, "content":[{"type":"text", "text":"not found" if failed else "local result"}]}
             return self.reply({"jsonrpc":"2.0", "id":body["id"], "result":result})
         if path == "/v1/chat/completions":
+            # An unconfigured tool may fail while the assistant still produces a useful answer.
+            if body["model"] == "test-model" and body["messages"][-1]["content"] == "steps-probe":
+                calls = [{"id": f"step-{i}", "type": "function",
+                          "function": {"name": f"unconfigured_{i}", "arguments": "{}"}} for i in range(2)]
+                return self.reply({"choices": [{"message": {"role": "assistant", "tool_calls": calls},
+                                                "finish_reason": "tool_calls"}]})
             if body["model"] == "stop-probe":
                 # Hold the stream open after its first chunk so cancellation is observable.
                 try:

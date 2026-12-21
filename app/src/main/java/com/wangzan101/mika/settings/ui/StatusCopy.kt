@@ -6,6 +6,8 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
 import com.wangzan101.mika.core.agent.GoalChecklist
 import com.wangzan101.mika.core.agent.RunProgress
+import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.core.frontdesk.deskLine
 import com.wangzan101.mika.settings.AccessibilityState
 import com.wangzan101.mika.settings.Problem
 import com.wangzan101.mika.core.device.shell.BuiltinShellFailure
@@ -39,6 +41,26 @@ data class Explanation(
 )
 
 object StatusCopy {
+    /** 对话只显示当前目标或操作。工具回执、回放步数和批量执行细节留在过程记录里。 */
+    fun chatProgress(state: TaskState.Running): String? {
+        when (val p = state.progress) {
+            is RunProgress.WaitingForApp -> return progress(p)
+            is RunProgress.Task -> if (p.name.isNotBlank()) deskLine(p.display)?.let { return it }
+            else -> Unit
+        }
+        deskLine(state.narration)?.takeUnless { text ->
+            text.contains("MCP", ignoreCase = true) || text == state.mcpConnector ||
+                state.tool?.let { it.isNotBlank() && text.contains(it) } == true
+        }?.let { return it }
+        return when (state.tool) {
+            "web_search", "search_files" -> tr(R.string.drawer_searching)
+            "read_file" -> tr(R.string.tool_read_file)
+            "image_generate" -> tr(R.string.tool_image_generate)
+            "video_generate" -> tr(R.string.task_video_running)
+            else -> if (state.mcpConnector != null) tr(R.string.chat_working) else null
+        }
+    }
+
     /** 正在经某个 MCP 连接器调用(任务卡片、胶囊的「在做什么」)。 */
     fun callingMcp(connector: String): String = tr(R.string.progress_calling_mcp, connector)
 

@@ -55,7 +55,7 @@ internal fun LazyListScope.directTurnHead(
             JumpHighlight(highlightKey == "m$index-${n.id}", reduceMotion) { SteerSupplement(n.text) }
         }
     }
-    if (directCardShown(ex)) item("s$index") {
+    if (directCardShown(ex) && ex.resultRun == null) item("s$index") {
         val detail = ex.recordedRun?.let { id -> { openRun(id) } }
         val phase = directPhase(ex.status)
         if (ex.status.isActive()) DirectTaskCard(ex, "s$index", conversationId, title, phase, vm, stage, reduceMotion, detail)
@@ -72,6 +72,9 @@ private const val NEED_TITLE_CHARS = 14
 
 /** 这一轮画不画卡片那一行:在办的都画;办完的只有真跑过、有运行记录可看的才收成一行(通知那一轮之类没有)。 */
 internal fun directCardShown(ex: Exchange): Boolean = ex.status.isActive() || ex.recordedRun != null
+
+internal val Exchange.resultRun: String?
+    get() = recordedRun?.takeIf { status is ExchangeStatus.Done && status.answer.isNotBlank() }
 
 /** 运行记录里记下的发起方(`RunOrigin` 小写名)对应气泡里那行来源小字;手机上发起的(胶囊、浏览器、在这页打字)不写。 */
 internal fun sourceLabel(origin: String?): Int? = when (origin) {
@@ -106,13 +109,9 @@ private fun DirectTaskCard(
     val line = when {
         ex.seatHolder != null && ex.line.isNotBlank() -> ex.line
         status is ExchangeStatus.Queued -> deskPhaseStyle(phase).label
-        status is ExchangeStatus.NeedsInput -> status.prompt.lineSequence().firstOrNull { it.isNotBlank() }?.trim()
-        status is ExchangeStatus.NeedsConfirmation -> status.title
-        status is ExchangeStatus.NeedsTakeover -> status.message.ifBlank { null }
-        status is ExchangeStatus.Paused -> status.why.ifBlank { null }
-        status == ExchangeStatus.WaitingUnlock -> stringResource(R.string.chat_wait_unlock)
+        status == ExchangeStatus.Working -> ex.chatProgress
         else -> null
-    } ?: if (phase == DeskTaskPhase.NeedsYou) deskPhaseStyle(phase).label else null
+    }
     TaskCard(
         key, "$conversationId/${ex.runId ?: key}", title, phase, line, ex.seatHolder?.let { to -> { vm.openConversation(to) } },
         ex.startedAt.takeIf { it > 0L && phase != DeskTaskPhase.Queued }, steps, reduceMotion,

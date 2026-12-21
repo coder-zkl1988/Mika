@@ -6,7 +6,7 @@
 
 With "Computer access" on, WanDot is an MCP server: an AI on your computer or on the web (an MCP client) can talk to WanDot the way you do, passing on your own words. WanDot does the work on the phone its own way (operating apps, using the built-in browser, working with files), and the AI sees the progress and the results and tells you as they are. WanDot on the phone decides how.
 
-All of this lives on the "Use from other AIs" page on the phone: the top row of the sidebar, also in Settings.
+On your phone, open "Use from other AIs" from the sidebar or Settings.
 
 There are two ways to connect. Each has its own switch and token, and both can be on at once:
 
@@ -55,7 +55,7 @@ adb shell cat /sdcard/Android/data/com.wangzan101.mika/files/mcp-usb.json
 
 Once it's on:
 
-- A "Computer access is on" notification stays in the shade, and it stays on while WanDot is in the background. While remote connection is off, the card at the top of Settings › Use from other AIs on the phone says "Only reachable nearby".
+- A "WanDot is running" notification stays in the shade, and it stays on while WanDot is in the background. While remote connection is off, the card at the top of Settings › Use from other AIs on the phone says "Only reachable nearby".
 - **After you unplug and replug the cable** (or adb on the computer restarts), run `adb forward tcp:8765 tcp:8765` again. The token stays the same.
 - Running the command in step 1 again while it's on keeps the token, so clients you already set up keep working.
 - **It turns off when the phone restarts.** Run the command in step 1 again; the token is new then, so update it in your client config.
@@ -66,7 +66,7 @@ To turn it off (any of these; the old token stops working at once and the connec
 adb shell sh /sdcard/Android/data/com.wangzan101.mika/files/connect-computer.sh off
 ```
 
-Or switch off "Connect through USB" in Settings › Use from other AIs › Other ways to connect on the phone, or tap "Turn off" on the notification (which also turns off the Wi-Fi mode if it's on).
+Or switch off "Connect through USB" in Settings › Use from other AIs › Other ways to connect on the phone. If "Connect through Wi-Fi" is also on, switch it off separately.
 
 What the script does can also be done with plain commands (after turning it on, the connection info file takes a second or two to appear):
 
@@ -81,7 +81,7 @@ adb shell am start-foreground-service -n com.wangzan101.mika/.mcp.McpService -a 
 ### Turning it on
 
 1. In WanDot, open Settings › Use from other AIs › Other ways to connect and turn on "Connect through Wi-Fi" under "Computer nearby". Network access is off by default.
-2. While it is on, a "Computer access is on" notification stays in the shade to show WanDot is listening in the background; its "Turn off" button switches it off right there.
+2. While it is on, a "WanDot is running" notification stays in the shade to show WanDot is listening in the background; to switch it off, turn off the switch from the previous step.
 3. Once it is on, the phone's addresses (such as `http://192.168.1.5:8765`) are listed under "Connect through Wi-Fi"; tap the one the computer can reach to copy it, then go back to the Use from other AIs page and copy "Header value" under "Enter the address and token" in "Connect a new AI" (or copy the whole "MCP config"). In your MCP client, add the address with `/mcp` appended and the header `Authorization: Bearer <token>`, for example
 
    ```json

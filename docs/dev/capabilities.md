@@ -5,10 +5,10 @@
 能力由 `CapabilityProvider` 按 `RunSpec` 装配(`core/assembly/RunAssembler.kt`、`TaskTools.kt`),每个 Run 开局装一次:
 
 - 按 `spec.capabilities` 选能力;无人在场的运行去掉追问、确认、接管、建定时、改画像这几个工具;只读运行只留只读工具(外加网页打开地址)。
-- 通用工具(`core/general/`)一直都在:`ask_user`、`hand_to_user`、`handle_obstacle`、`end_not_done`、`wait`、`view_past_screens` 等。
-  条件满足才提供的:`request_confirmation`(花钱前请用户同意;有确认关卡才有:询问模式、有人在场时)、记忆工具(访客模式和评测关掉记忆时没有)、知识与技能查阅(有知识目录才有,`LookupTools`)、`schedule_task`、`spawn_agent`、`history_read`(有运行记录、之前有记过运行的轮次才有)、`notices_read`(读这两天的通知原文,和存着的各天、各周、各月的归纳;主动能力开着、任务是机主自己的(手机上、渠道私聊、定时)才有)、`web_search`(用户在设置里配好网页搜索服务才有;没配时走浏览器)、`web_fetch`(不开浏览器直接取一页的文字;网页搜索选了 Ollama 时先经 Ollama 取,没取到再直接取;取不到正文时让模型改用浏览器)。
+- 通用工具(`core/general/`)一直都在:`ask_user`、`hand_to_user`、`handle_obstacle`、`end_not_done`、`wait`、`view_past_screens`、`web_fetch`(不开浏览器直接取一页的文字;网页搜索选了 Ollama 时先经 Ollama 取,没取到再直接取;取不到正文时让模型改用浏览器)等。
+  条件满足才提供的:`request_confirmation`(花钱前请用户同意;有确认关卡才有:询问模式、有人在场时)、记忆工具(访客模式和评测关掉记忆时没有)、知识与技能查阅(有知识目录才有,`LookupTools`)、`schedule_task`、`spawn_agent`、`history_read`(有运行记录、之前有记过运行的轮次才有)、`notices_read`(读这两天的通知原文,和存着的各天、各周、各月的归纳;主动能力开着、任务是机主自己的(手机上、渠道私聊、定时)才有)、`web_search`(用户在设置里配好网页搜索服务才有;没配时走浏览器)。
 
-除下面几节的 phone、web、sandbox 外,`core/cap/` 下还有:`audio/`(文字合成成音频、存进音乐库;没配声音模型不装)、`image/`(生成、改图、存相册;没配图片模型不装)、`video/`(见「视频」)、`transcribe/`(把工作区里的音频文件转成文字)、`phonedata/`(不经界面直接读写短信、通话记录、联系人、日历、媒体、剪贴板、系统设置等,权限由内置助手一次授好)、`devicefiles/`(列出手机上的文件、记目录用途)、`root/`(已 root 且用户打开时的 root 命令)、`wechat/`(把结果发到机主微信)、`mcp/`(MCP 客户端,接用户在「MCP 服务器」里加的服务)。
+除下面几节的 phone、web、sandbox 外,`core/cap/` 下还有:`audio/`(文字合成成音频、存进音乐库;没配声音模型不装)、`image/`(生成、改图、存相册;没配图片模型不装)、`video/`(见「视频」)、`transcribe/`(把工作区里的音频文件转成文字)、`phonedata/`(不经界面直接读写短信、通话记录、联系人、日历、媒体、剪贴板、系统设置等,权限由内置助手一次授好)、`devicefiles/`(列出手机上的文件、记目录用途)、`root/`(已 root 且用户打开时的 root 命令)、`channel/`(把结果发到机主绑定的消息渠道,微信、Telegram、Discord、Slack;工具 `channel_send_owner`)、`wechat/`、`telegram/`、`discord/`、`slack/`(各渠道的 API 客户端)、`mcp/`(MCP 客户端,接用户在「MCP 服务器」里加的服务)。
 AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
 
 ## phone:手机 App
@@ -84,11 +84,11 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   不分是谁关的,一律自动打开,只有在 WanDot 里关掉了「替我打开无障碍」才不管;每次卡住最多试两次,还不行就停下,留给界面上手动处理的提示。
   修好了只在设置页那一项下面说一句时间。
   任务接上手机时照常等无障碍服务 5 秒;正要修或正在修(`AccessibilityRepair.phase`)就接着等到修完(最长约半分钟),放弃了才报手机不可用。
-  只在安卓 13 及以上启用。
+  只在安卓 12 及以上启用。
   助手起来后就不再需要无线调试,但重新启动它(重启手机、WanDot 更新、助手没了)要靠无线调试,而安卓原版在 Wi-Fi 断开时、重启后都会把它关掉。
   「自动打开无线调试」:看门狗要起助手、无线调试却关着,且连着 Wi-Fi 时,由 `WirelessDebuggingAutoOn`(`core/device/shell/WirelessDebuggingAutoOn.kt`)把 `adb_wifi_enabled` 写成 1 再照常连接;Wi-Fi 连上时(网络回调)助手不在也会这样做。
   只开不关,不碰 USB 调试和开发者选项。
-  只由 App 自己写(要有修改系统设置的授权,和「重启后自动恢复」共用,两项都关掉才收回;要起助手时没有别的连接可用),没授权或用户关掉这一项就不写,界面照旧给手动打开的办法。
+  只由 App 自己写(要有修改系统设置的授权,和「重启后自动恢复」共用,两项都关掉才收回;要起助手时没有别的连接可用),没授权、用户关掉这一项、或这台手机没有无线调试(见 `WirelessDebuggingAvailability`)就不写,界面照旧给手动打开的办法。
   原版在不允许的 Wi-Fi 上会马上把开关拨回 0 并弹框问用户:写完 3 秒内读到拨回就停下,状态报「这个 Wi-Fi 还没允许无线调试」(`BuiltinShellFailure.WifiNotAllowed`),请用户亲手打开一次并勾选「始终允许」,直到换了 Wi-Fi、用户亲手打开、点了重试或助手起来了才再写,不会反复弹框;写入被拒、或连着写了 3 次助手都没起来也停下;两次写之间按 10 秒起翻倍的间隔拉开。
 - **Root 启动与 Root 命令**:手机本来就有 `su` 时,设置 › 高级才显示独立 Root 页(`app/settings/ui/RootSection.kt`),能力检测只看通用 `su` 路径,不执行授权请求、不识别具体 root 实现。
   助手启动没有可见开关:用户首次亲手点授权后,`RootControl` 才请求 `su 2000`,并持久化明确的 shell UID 授权结果;`RootStart.of` 在没有历史答复时始终为 Off,所以打开 App、看门狗重启或能力刷新都不会突然弹授权。
@@ -110,10 +110,10 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   助手起来后,若本机端口开着,WanDot 趁用户在手机旁让这个端口认下自己的钥匙(`BuiltinShellEngine.askLocalPort`,系统弹「允许 USB 调试」);认下后重新启动方式是 `HelperRestart.LocalPort`:到下次重启前,助手停了、WanDot 更新了,WanDot 都经 `127.0.0.1:5555` 自己再起助手,不用电脑和配对;端口不再认 WanDot 的钥匙时清掉这个记录。
   手机重启后端口关了,这样起的助手也没了;没配对过时 WanDot 自己起不来,新进程先等一会儿(还活着的助手会自己来交接),等不到就报 `BuiltinShellFailure.UsbHelperStopped`(「手机助手已停止」:再在电脑上跑一次命令,或配对无线调试让它自动恢复),开机自动恢复也不去动无线调试;解除配对把这个记录一并清掉。
   系统里没有无线调试时,开发者选项和 USB 调试做完,引导页整屏就是「用电脑启动一次」(命令、复制、等电脑运行)。有无线调试的手机平时不给这条路,只在需要时(`SetupView.usbFallback`,由 `PhoneSetupFlow` 算)在手动清单的当前这一步里放一张卡片「这台手机打不开无线调试?改用电脑启动」,是一句说明、命令和复制按钮。
-  需要的情况:系统里没有 `adb_wifi_enabled` 这项设置(`SetupInputs.wirelessMissing`;原版安卓 11 起开机时总会把它写成 0 或 1,开着关着都读得到,读不到说明系统没带无线调试,读出错不下结论);用户在无线调试一步点了「找不到无线调试?」(这一步平时唯一的一行提示);配对窗口一直找不到、连不上、电脑起的助手停了,或用户说开了无线调试、助手却读到关着;停在无线调试一步、配对一步(还没找到配对窗口)或自动连接(`PhoneSetupFlow.stallPoint`)45 秒没有进展(`SetupInputs.stalledMs`,换了地方从头算)。
+  需要的情况:系统里没有无线调试(`SetupInputs.wirelessMissing`;原版安卓 11 起开机时总会把 `adb_wifi_enabled` 写成 0 或 1,开着关着都读得到,读不到说明系统没带无线调试,读出错不下结论;华为 EMUI/HarmonyOS 保留这个键却把入口和网络确认框一起删掉,关着时也按没有算,见 `WirelessDebuggingAvailability`);用户在无线调试一步点了「找不到无线调试?」(这一步平时唯一的一行提示);配对窗口一直找不到、连不上、电脑起的助手停了,或用户说开了无线调试、助手却读到关着;停在无线调试一步、配对一步(还没找到配对窗口)或自动连接(`PhoneSetupFlow.stallPoint`)45 秒没有进展(`SetupInputs.stalledMs`,换了地方从头算)。
   前两项要走到无线调试一步才给(电脑启动也要先做完开发者选项和 USB 调试)。
   卡片出现过就留着(记进 `SetupInputs.usbAsked`),到成功为止。
-  不拿「写了 1 又被拨回 0」当信号:原版在没被允许的 Wi-Fi 上也会这样(会弹框问用户),正常手机上会误报;无线调试页面也没有单独的公开跳转入口能拿来判断。
+  不拿「写了 1 又被拨回 0」当信号:原版在没被允许的 Wi-Fi 上也会这样(会弹框问用户),正常手机上会误报;华为这类把入口裁掉的机型按厂商判断(`DeveloperSettings.wirelessDebuggingMissing`),不看写入结果;无线调试页面也没有单独的公开跳转入口能拿来判断。
 - **WanDot 被杀后由助手拉起来**:系统或清理工具结束 WanDot 的进程(强行停止时系统还会把 WanDot 的无障碍服务从 `enabled_accessibility_services` 里拿掉),悬浮胶囊跟着没了。
   内置助手不跟着死:它从交接时拿到的 WanDot 令牌的死亡通知得知(`HelperProcess.onAppDied`),先等 `HelperRestorePolicy.GRACE_MS`(8 秒),这段时间里 WanDot 自己回来(uid 重要性监听报它起来、重新交接)就不动手;没回来,就按 WanDot 最后交来的心愿(`RestoreWish`,经 `IMikaShell.setRestoreWish`)决定:胶囊设成一直显示、或者死时有任务在跑才拉,否则(比如用户亲手强行停止、胶囊只在任务时显示)让它停着。
   拉的时候先把 WanDot 的无障碍服务追加回列表、打开 `accessibility_enabled`(`RestoreCommands.accessibility`,别的服务一个不动;只在用户没在 WanDot 里关掉「替我打开无障碍」、并且 WanDot 活着时列表里确实有它时才写,用户趁 WanDot 活着在系统设置里关掉的不替他打开——列表里没了要过 3 秒才算数,免得强行停止那一下把心愿改掉),再照常重新交接:拿 WanDot 交接用的 provider 时系统把它的进程起来(shell 能拿任意 App 的 provider,`content` 命令用的就是这条路;provider 不受后台启动服务的限制,也不显示界面),`IYoungApp.onCreate` 照常跑,胶囊、看门狗、无障碍自动打开都跟着起来。
@@ -123,7 +123,7 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   配过对时 WanDot 一启动看门狗就起助手(`BuiltinShellEngine.start`:没人来交接就在 3 秒后经已配对的连接起一个,不必等任务要用),这样它才在场;没配对就不去连。
   有的系统会另外关掉后台的 App,设置 › 悬浮胶囊下面一句话请用户在系统设置里允许 WanDot 后台运行、自启动。
 - **读与操作**:无障碍服务(`app/a11y/MikaAccessibilityService.kt` → `app/cap/phone/a11y/ScreenAccessibility.kt`)按屏读控件树、在指定屏上做手势。
-  每次读屏先按控件树判它够不够用(`core/screen/uistate/TreeQuality.kt`):有名字的元素够多、控件大多有名字、App 窗口里没有一大块一个字也没有的区域,才算明显够用,不识别文字;拿不准时用随 APK 自带的文字识别(`app/cap/phone/a11y/PhoneOcr.kt`)读一次,树里没有的字补出三行以上就算缺了一块(partial);树缺了一块或读不到(unusable)时一定识别文字(看不到图的主模型、回答来源和核查、`phone_collect` 都靠它);防截屏页面不识别。
+  每次读屏先按控件树判它够不够用(`core/screen/uistate/TreeQuality.kt`):有名字的元素够多、控件大多有名字、App 窗口里没有一大块一个字也没有的区域,才算明显够用,不识别文字;拿不准时用随 APK 自带的文字识别(`app/cap/phone/a11y/PhoneOcr.kt`:ML Kit 的中文和拉丁文两套,界面语言是维吾尔语时再加一套认阿拉伯维文的 Tesseract `ArabicScriptOcr`)读一次,树里没有的字补出三行以上就算缺了一块(partial);树缺了一块或读不到(unusable)时一定识别文字(看不到图的主模型、回答来源和核查、`phone_collect` 都靠它);防截屏页面不识别。
   补上的字(`core/screen/uistate/VisibleText.kt`)先去掉认错的行(置信度低、全是符号、以中文为主的屏上零碎的西文数字串),每行带 0–999 的位置和点击中心;树不够用时读屏结果写上 `treeQuality` 和一句提示:按屏上文字的中心点,没有字的控件(图标、图片、输入框)用看图定位,要往框里打字就给输入它的点或在 element 里说是哪个框,看整屏描述只在看不懂是什么页面时用(它慢好几倍,不拿来找一个控件)。
   主模型能看图、读不清时(「先读元素,必要时看图」已转正)还附上画面。
   识别文字前先等画面停稳(自绘界面几乎不发无障碍事件,事件安静了画面可能还在过渡),认的过程中换了整页就按新的一页再认一次,局部在动(动图头像、光标)照用(`app/cap/phone/a11y/StillFrameRead.kt`);树在读的过程中变了也照样识别。
@@ -368,9 +368,9 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
 `video_generate`(用户在「模型 › 视频模型」里选了服务商和模型并打开才提供,每任务默认至多 1 个)提交异步任务、轮询、把结果边下边写进 `cache/video-gen/` 再写进 `/workspace/out/video/`,生成的视频随这一轮存进对话、画成卡片。进度(已提交、排队、生成中)按用户语言显示在任务卡片上。首帧图过大时先缩到长边 2048 的 JPEG 再发。
 
 视频生成是服务商声明出来的一项能力,不是每家都有。
-`core/model/VideoBackend.kt` 里一个 `VideoBackend` 声明一种协议:`serves(baseUrl)` 认哪些服务商地址(只认官方文档写明的地址,中转、自定义地址不认),`capabilities(model)` 给每个模型能做什么(时长范围、宽高比、清晰度、能否带首帧、带首帧时比例是否跟图走、能否要声音;认不出的模型给各模型都支持的那部分),`create(VideoEndpoint)` 建 `VideoModel` 适配器;`VideoBackends.all` 是登记表,现有两家:火山方舟 Seedance(声明在 `ArkSeedance.kt`、适配器在 `ArkSeedanceModel.kt`)和 OpenAI 的 `/videos`(Sora 2;声明和适配器都在 `OpenAiVideos.kt`,只认官方的 `api.openai.com`),每家的细节只在它自己的文件里。
+`core/model/VideoBackend.kt` 里一个 `VideoBackend` 声明一种协议:`serves(baseUrl)` 认哪些服务商地址(只认官方文档写明的地址,中转、自定义地址不认),`capabilities(model)` 给每个模型能做什么(时长范围、宽高比、清晰度、能否带首帧、带首帧时比例是否跟图走、能否要声音;认不出的模型给各模型都支持的那部分),`create(VideoEndpoint)` 建 `VideoModel` 适配器;`VideoBackends.all` 是登记表,现有七家:火山方舟 Seedance(声明在 `ArkSeedance.kt`、适配器在 `ArkSeedanceModel.kt`)、OpenAI 的 `/videos`(Sora 2;声明和适配器都在 `OpenAiVideos.kt`,只认官方的 `api.openai.com`),以及百炼万相、MiniMax 海螺、智谱、硅基流动、可灵五家(声明和适配器都在 `VendorVideos.kt`,提交、轮询、下载共用 `AsyncVideoModel`),每家的细节只在它自己的文件里。
 App 侧 `settings/VideoSelection.kt` 的 `VideoProviders` 按登记表筛服务商、核对存着的选择:设置页只列能生成视频的服务商,时长、宽高比、清晰度的选项来自所填模型的能力;存着的选择(`VideoChoice`:服务商、模型、协议 ID)在服务商被删、或地址改得不再说那种协议时为 `Stale`,不清掉(地址改回来还能用),设置页说明原因,`ProviderStore.videoModel` 不建模型,任务里也就没有这个工具,请求不会发到不说这种协议的地址。
-再接一家只要写一个适配器加一个声明、登记进 `VideoBackends.all`,工具、`AndroidVideoGenerationPort`、`TaskRun` 都不用改(服务商须先过「只接主流、可信的」审查)。服务商配了密钥池时,把 `VideoEndpoint` 的 `nextKey` / `keyLedger` 交给适配器,提交那一步走 `withKeyRotationOnFailure`(被上游拒绝就记账、换下一把,成功时把这把记回可用;两家都这么接),之后的查询、下载、取消固定用提交那把。
+再接一家只要写一个适配器加一个声明、登记进 `VideoBackends.all`,工具、`AndroidVideoGenerationPort`、`TaskRun` 都不用改(服务商须先过「只接主流、可信的」审查)。服务商配了密钥池时,把 `VideoEndpoint` 的 `nextKey` / `keyLedger` 交给适配器,提交那一步走 `withKeyRotationOnFailure`(被上游拒绝就记账、换下一把,成功时把这把记回可用;各家都这么接),之后的查询、下载、取消固定用提交那把。
 
 计费安全:提交请求不自动重发(关掉 OkHttp 的连接失败重试),请求发出后连接断了报 `VideoModelError.Unconfirmed`(不知道建没建成);轮询有总时限(默认 30 分钟),偶发的网络 / 5xx / 限流容忍几次,不因一次抖动丢下已在计费的任务;提交时带服务商允许的最短过期时间(方舟 `execution_expires_after` 为 1 小时),本地放弃的任务不会排很久之后才跑。
 提交之后因取消、本地超时或出错不再等时,尽力发一次取消(方舟 DELETE:只有排队中的能取消、不再计费;生成中的取消不了,会跑完并计费)。
@@ -432,7 +432,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 - HTTP 接口(CLI、电脑端)这次冻结,照旧经 `RemoteTaskService` 直开任务;MCP 不再走这条路。手机工具由 `PhoneTools`(`core/remote/PhoneTools.kt`,和工具描述 `RemoteTool`、参数错误 `RemoteToolError` 一起)汇总,只给 HTTP 接口用(MCP 上亮屏解锁、打电话、小应用都是跟 WanDot 说一句),按构造时是否传入对应能力才注册(HTTP 发现响应对应 `device_control`、`calls`、`miniapps`、`miniapp_import`):`DeviceTools`(`mika_device_state`、`mika_wake_device`、`mika_unlock_device`)、`CallTools`(`mika_call_state`、`mika_call_dial`、`mika_call_answer`、`mika_call_hangup`、`mika_call_takeover`)、`MiniAppTools`(`mika_miniapp_list`、`mika_miniapp_query`、`mika_miniapp_run`、`mika_miniapp_authoring`、`mika_miniapp_open`、`mika_miniapp_save`、`mika_miniapp_import`)。
 - `RemoteEndpoints`(`core/remote/RemoteEndpoints.kt`):完成传输认证后的共用协议路由,持有 `RemoteTaskService`,把 `/api/v1` 交给普通 API、`/mcp` 交给 MCP,并记录近期活动。它不认证连接,由调用者先完成对应入口的认证。
   MCP 经 `ProtocolEndpoint` 挂进来(实现是 core/mcp 的 `McpEndpoint`,装配时传给 `RemoteHost` / `RemoteEndpoints` / `RemoteAccess`),门口拒绝 `/mcp` 上的请求时也由它按 JSON-RPC 格式回错误。依赖只有一个方向:core/mcp 依赖 core/remote,core/remote 不引用 core/mcp(`PackageDependencyTest` 守着)。
-- `RemoteTaskLog`(`core/remote/RemoteTaskLog.kt`):经 HTTP 接口开的任务的记录(只在本机文件里,手机上不再单独列;别的 AI 来过的对话列在 让 AI 用 WanDot 主页的「和 WanDot 的对话」)。
+- `RemoteTaskLog`(`core/remote/RemoteTaskLog.kt`):经 HTTP 接口开的任务的记录(只在本机文件里,手机上不再单独列;别的 AI 来过的对话列在 让 AI 用豌豆 主页的「和 WanDot 的对话」)。
   `RemoteEndpoints` 把每次请求的任务入口包一层 `LoggedRemoteTasks`,开任务成功时记一条:时间、经哪条路(USB / 局域网与私有组网 / 远程网关)、来源地址、过 `Redactor` 后截短的目标和任务编号(同一任务重发只记一次),存在 `files/remote_task_log.json`,只留最近 100 条。
   只是记录,不拦请求。
 - `CompanionApi`(`core/remote/CompanionApi.kt`):只读 Web 控制台的三个端点——对话列表、对话轮次(分页、截断)、正在运行的任务;数据由 `RemoteCompanion` 从 App 的对话存储与任务中心现读,不另存状态,也不进入执行路径。网关侧的 `/app` 页面和登录会话在 `companions/relay/console.go`(说明见 `companions/relay/CONSOLE.md`),另见 [anywhere.md](anywhere.md)。
@@ -444,13 +444,13 @@ The MCP client passes each connected server's `instructions` to the model as bou
 
 **App 一侧**:
 
-- 自托管远程方式:`RelaySettings`(`settings/RelaySettings.kt`)整份加密原子保存配对及开关,独立 Keystore 密钥;状态流只含非秘密字段。`McpRuntime` 将这一路与原有监听独立管理,远程开着时沿用 `McpService` 前台服务。通知的关闭动作同时关闭远程访问。配对本身不启用访问,关闭后保留配对,解除配对先关闭再到网关撤销。`RelaySection.kt` 是「其他连接方式 › 自建网关」页(Tailscale 的步骤和「远程连接」页在 `mcp/ui/ConnectAiPages.kt`),使用现有组件和各语言资源,不显示保存的令牌。
+- 自托管远程方式:`RelaySettings`(`settings/RelaySettings.kt`)整份加密原子保存配对及开关,独立 Keystore 密钥;状态流只含非秘密字段。`McpRuntime` 将这一路与原有监听独立管理,远程开着时沿用 `McpService` 前台服务。常驻通知只写一句「豌豆正在运行」,不带端口、远程访问说明,也没有关闭动作;要关在设置页里关。配对本身不启用访问,关闭后保留配对,解除配对先关闭再到网关撤销。`RelaySection.kt` 是「其他连接方式 › 自建网关」页(Tailscale 的步骤和「远程连接」页在 `mcp/ui/ConnectAiPages.kt`),使用现有组件和各语言资源,不显示保存的令牌。
 
 - 局域网那种:开关、端口存在 `files/settings/mcp.json`,访问令牌(32 字节随机数)和服务商的 Key 一样经 `KeyCipher` 加密存在 `mcp-token.bin`(`settings/McpSettings.kt`),默认关。
 - USB 那种(`settings/McpUsbSettings.kt`):另一个开关、另一个令牌,存在 `files/settings/mcp-usb.json`(连同打开时的开机编号 `Settings.Global.BOOT_COUNT`)。打开时生成令牌,已开着再打开沿用;监听起来后把连接信息写到外部文件目录的 `mcp-usb.json`(安卓 11 起别的 App 读不到,shell 读得到;令牌本来就要明文交给电脑,所以私有目录里也存明文);没开起来就删掉。关掉时忘掉令牌(下次换新的)、删掉两个文件。不跨重启:开机编号变了就按关着算,顺手清掉上次的文件。
 - 任务归属(`RemoteOwnership`):按令牌位认,不按令牌值——网络令牌位(局域网、私有组网、远程网关共用的那个令牌)记 `network`,USB 记 `usb`。换令牌(局域网手动换、USB 每次开机换)只撤销旧令牌的访问,原来的任务、附件上传、结果文件和导出照样归这个令牌位。旧版按令牌摘要记的归属,由 `McpSettings` / `McpUsbSettings` 启动时把当前令牌的摘要交给 `RemoteTaskHub.migrateOwner` 迁过来。
-- `McpModes`(`app/mcp/McpModes.kt`):两个开关怎么合起来。端口只开一个:局域网开着绑所有网卡(回环在内,USB 照样能连),只有 USB 开着只绑回环,都关就不听;服务收到的动作 `USB_ON` / `USB_OFF` / `TURN_OFF`(通知上的「关闭」,两种都关)改哪个开关。
-- `McpRuntime`(`app/mcp/McpRuntime.kt`)整个进程一份:有一种开着就起 `McpService`(`app/mcp/McpService.kt`,specialUse 前台服务,常驻一条低优先级通知,上面能直接关掉),服务在才监听;服务每次收到启动都 `sync` 一遍:监听方式变了(局域网开了、关了)就换一个监听,USB 开着就写连接信息;都关了就停服务、关端口。App 启动时写一次 「connect-computer.sh」。
+- `McpModes`(`app/mcp/McpModes.kt`):两个开关怎么合起来。端口只开一个:局域网开着绑所有网卡(回环在内,USB 照样能连),只有 USB 开着只绑回环,都关就不听;服务收到的动作 `USB_ON` / `USB_OFF` / `TURN_OFF`(关闭所有连接方式,不再从通知触发)改哪个开关。
+- `McpRuntime`(`app/mcp/McpRuntime.kt`)整个进程一份:有一种开着就起 `McpService`(`app/mcp/McpService.kt`,specialUse 前台服务,常驻一条低优先级通知,只写「豌豆正在运行」),服务在才监听;服务每次收到启动都 `sync` 一遍:监听方式变了(局域网开了、关了)就换一个监听,USB 开着就写连接信息;都关了就停服务、关端口。App 启动时写一次 「connect-computer.sh」。
 - `McpService` 对外开放、要求调用方持有 `INTERACT_ACROSS_USERS_FULL`:shell 有,普通 App 拿不到、adb 也授不了(和助手交接的 provider 用的同一道门),所以 `adb shell am start-foreground-service -n <包名>/.mcp.McpService -a com.wangzan101.mika.mcp.USB_ON` 只有电脑经 USB 调试才发得出。
   用前台服务而不用广播:安卓 12 起后台 App 一般不能自己开前台服务,而 shell 发起的前台服务启动按系统 uid 一类放行;进前台被拒时服务退出,不崩。
   清单测试(`ManifestProvidersTest`)守着这道权限。
@@ -468,7 +468,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 - 安全上的几道保证:付款和确认永远不能从电脑放行——HTTP 的回答接口只把回答交给等着追问的任务,经 MCP 来的话由前台按 `answer_task` 交过去,同样放行不了确认;`request_confirmation` 在非手机发起的运行里直接拒绝(`declined_remote`),`ApprovalPolicy` 对非手机发起的付款一律 Deny。
   手机上照常弹出提问、接管的通知。
   运行记录的开始事件写明来源(`RunEvent.TaskStarted.origin` = `mcp`,手机上发起的不写),概要里也有。
-- 设置页「让 AI 用 WanDot」(`mcp/ui/McpScreen.kt` 读状态、接动作,各页在 `mcp/ui/ConnectAiPages.kt`):别的 AI 都经 MCP 连,路默认是远程连接(Tailscale),一层一页。
+- 设置页「让 AI 用豌豆」(`mcp/ui/McpScreen.kt` 读状态、接动作,各页在 `mcp/ui/ConnectAiPages.kt`):别的 AI 都经 MCP 连,路默认是远程连接(Tailscale),一层一页。
   主页顶上一行是远程连接(`ConnectAiUi.hero`):就绪时只有「远程连接 · 已就绪」一行(点进去是账号、地址、退出 Tailscale,地址只显示,复制在「接一个新的 AI」里);Tailscale 登录和开公网的步骤就在卡里;远程没开、只开了 USB / Wi-Fi 时写「只在身边能连」和一个「去打开」;本机监听起不来时「换个端口」;都没开时一个「登录 Tailscale」(远程用自建网关时去网关页),这时又没有 AI 就只有这张卡。页面不显示「电脑是否连上」,监听或开关打开不表示有人连着。
   下面依次是「接一个新的 AI」、「和 WanDot 的对话」(进 `ExternalConversationsScreen`)、「已接入的 AI」和「其他连接方式」。「已接入的 AI」把经授权码的(`RemoteOAuth`)和凭令牌的(`TokenClients`,存在 `token-clients.json`)放一个列表(`ConnectAiUi.ais`),最近用过的在前,名字后面的小标签是经远程 / Wi-Fi / USB,点一个进单个 AI 的页:接入方式、怎么接的、第一次接入、最近用过、它交来的对话(按它报的名字对对话的 via,命令行对 `mcp-` 对话),最下面红字移除,没有「全部撤销」。凭令牌的:每次复制连接说明、请求头的值、MCP 配置、命令行令牌,`McpRuntime.issueToken` 发一个新令牌(只存摘要,记着从哪复制的),`RemoteAccess` 的 `grants` 认它并在请求上带 `accessGrant`,`RemoteEndpoints` 每个请求记一笔(自己的令牌按令牌记,名字没报也记;以前共用的令牌、USB 的按名字记,名字还不知道的不记),移除就删掉那个令牌;复制了没人用的 7 天失效。以前共用的访问令牌照样认,移除用它的 AI 会换掉它、用它的一起断开,先弹窗说清;经 USB 的拔线就断,不给移除。设置行的数两种一起算。「接一个新的 AI」(顶上一段话列出能接的 AI,不按产品分块,同一个 AI 往往几种接法都行;下面三种接法三选一,按用得多少排,块与块之间写「或」,标题前是图标不是序号,读起来不是三步:填地址和令牌给服务器网址、请求头名称和值,分隔线下面是整段 MCP 配置;只填网址加授权码给网址和授权码;发一段话给连接说明(带令牌,远程就绪时写明就连这台的公网地址、不走数据线)。每样右边「复制」或「换一个」,不再有说明文字;网址要远程就绪,没开时那一块只有「去打开」,请求头和配置开了 Wi-Fi 时也可用本机地址)。整个区只有三种样子:进下一页的整行带 ›,做一件事的是行右边的灰胶囊,会断开连接的(移除、退出 Tailscale)是红字;说明只在卡片底下(「接一个新的 AI」没有说明)。「其他连接方式」(经 USB、经 Wi-Fi 两个开关和本机地址;「自建网关」一页,远程正用 Tailscale 时要先退出才能改用;「命令行和 Skill」一页给令牌和 `docs/cli.md`)。
   没有查看历史和唤醒解锁的开关:历史一直可读,亮屏和解锁只看 设置 › 手机操作 的「亮屏和解锁」。常驻通知由系统通知设置管。地址沿用页面内两秒刷新。
@@ -489,7 +489,7 @@ HTTP 认证之后由 `DeviceTools` 调 `core/device/DeviceAccess.kt`:主屏状�
 `DeviceAccessSettings` 用独立 Keystore 密钥加密原子写整个配置,仅缓存非秘密状态。
 输入前持久化失败占位,只有系统已解锁才清掉;失败/中断后必须本机重新保存凭据。例外:输入失败后助手报告按键被系统以缺权限拒绝(`KeyInjection.DENIED`,一个键都没进锁屏;有的系统关着开发者选项里的调试安全开关时会这样),凭据没被试过,撤掉这次的占位、返回 `key_inject_denied`,给用户的文案按厂商点名要开的开关(`ShellGrantHints`)。
 Android 适配只在主屏 SystemUI 的唯一、类型匹配密码框上输入,不处理 SIM PIN 或无法辨认的厂商页;输入框没声明输入类型时,同一窗口里 0–9 数字键齐全就按 PIN 页认,否则按密码页;输入框拿不到焦点时先请求聚焦、再点一下,都不行但它所在的 SystemUI 窗口是输入焦点窗口也算可以输入;凭据按键经 `ShellService.injectTo` 定向注入,只投给 SystemUI 拥有的焦点窗口(安卓 13 起的 `injectInputEvent(event, mode, targetUid)`),锁屏上方另有窗口或已解锁回到 App 时系统拒绝,按键不会落到别处,修饰键也只在发过按键后向 SystemUI 释放;安卓 13 以前不输入凭据(`unsupported_keyguard`)。
-`TaskGate` 的锁屏关只挡手机步骤:网页(私有虚拟屏)、沙箱步骤熄屏锁屏时照常开始和继续,不去解锁;手机步骤只在系统实际亮屏解锁后继续,自动解锁返回后仍锁屏则用对应来源的文案结束任务(已做过步骤的本机授权任务改为提醒用户手动解锁后继续)。
+`TaskGate` 的锁屏关只挡手机步骤:网页(私有虚拟屏)、沙箱步骤熄屏锁屏时照常开始和继续,不去解锁;开了「锁屏时在虚拟屏上办」(设置 › 手机操作 的「熄屏和锁屏时」一组,`DeviceAccessSettings` 的 virtualDisplayWhileLocked,默认开、所有来源共用)时这一关整个跳过:手机步骤不唤醒也不解锁,只在 WanDot 的隐藏虚拟屏上照常读写;开关关着时手机步骤只在系统实际亮屏解锁后继续,自动解锁返回后仍锁屏则用对应来源的文案结束任务(已做过步骤的本机授权任务改为提醒用户手动解锁后继续)。
 这次流程刚唤醒屏幕时 `dismiss` 在同一个有界等待(`waitMs`)里重试、每次前复核授权;解锁前等无障碍服务和接手机时共用 `AccessibilityRepair.awaitService`。
 设置 UI 是电脑连接页的分组卡片,使用已有行/输入/按钮组件及中英文资源,凭据不进可恢复 UI 状态、编辑时禁止截图。
 此功能不改变任务来源和付款策略。

@@ -5,6 +5,7 @@ import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.core.model.oauth.LoopbackCallback
 import com.wangzan101.mika.core.model.oauth.Pkce
 import com.wangzan101.mika.core.workspace.AtomicFiles
+import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.ui.models.SignInBrowser
@@ -252,7 +253,7 @@ internal class HarnessAccount(
         } catch (e: Exception) {
             val status = (e as? HarnessFailure)?.status?.takeIf { it in 300..599 }
             if (BuildConfig.DEBUG) runCatching {
-                android.util.Log.w("WanDotCatalog", "Model refresh: "+failure(e)+" HTTP="+status+" type="+e.javaClass.simpleName)
+                IYoungLog.w("WanDotCatalog", "Model refresh: ${failure(e)} HTTP=$status type=${e.javaClass.simpleName}")
             }
             mutableState.update { if (it.identity == id) it.copy(issue = failure(e), catalogHttpStatus = status) else it }
         } finally {

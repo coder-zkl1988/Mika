@@ -2,7 +2,7 @@
 
 从 [architecture.md](architecture.md) 第 16 节拆出,按代码现状写,带类名和文件路径。
 
-原生豆包流式语音识别 2.0 可在语音输入页单独配置，实时上传 PCM 并返回中间全文；凭据独立加密，不经方舟聊天模型路径。协议、生命周期与测试限制见 [doubao-asr.md](doubao-asr.md)。
+原生豆包流式语音识别 2.0 在语音目录里是火山引擎服务的识别模型，在「语音服务」页填这家服务的凭据接入（还没迁移到语音目录的老装法仍在语音输入页「边说边转的语音服务」一组里配置），实时上传 PCM 并返回中间全文；凭据独立加密，不经方舟聊天模型路径。协议、生命周期与测试限制见 [doubao-asr.md](doubao-asr.md)。
 
 「千问实时语音识别」也在同一组里配置（设置页三个分页：自建服务、百炼·北京、百炼·新加坡），共用 `LiveSpeech`（`voice/LiveAsr.kt`）：文字控制消息加二进制 PCM，按住时边传边出字，松开后等服务端的结束事件（`stopped` / `task-finished`）才交出最终文字，断开或超时算失败，不把中间结果当最终文字发给模型。自建服务只填地址，百炼的 API Key 按地域独立加密，可选填业务空间 ID；保存前试连一次，不送音频。见 [live-asr.md](live-asr.md)。
 
@@ -94,7 +94,7 @@
 
 - **识别库**:sherpa-onnx 2.0.3 静态链接 onnxruntime 的 AAR,放在 `app/libs/`(校验值见 `app/libs/README.md`),打包时排除 arm64-v8a 以外的 sherpa/onnxruntime 库。模型权重不进 APK,也不从网络下载可执行代码。
 - **清单**(`voice/ondevice/VoicePackCatalog.kt`):随 APK 发布的 `assets/voice-models/catalog.json` 是唯一的信任锚,App 不从网络读清单。
-  顶层是 `schema`(当前 1,对不上算打包错误)、`release`(WanDot 仓库 `voice-models-v1` 发布的下载前缀)和 `packs`。
+  顶层是 `schema`(当前 1,对不上算打包错误)、可选的 `release`(语音包发布地址前缀,当前清单未配置)和 `packs`。
   每个包:`id`、`version`、`backend`(推理后端,如 `sherpa-onnx`)、`family`(后端里的模型类型:`sense_voice`、`whisper`、`dolphin`)、`displayName`、`languages`(模型能识别的语言,ISO 639 语言部分)、`recommendedFor`(推荐给哪些界面语言,`AppLanguage` 的代码)、`files`(每个文件的 `name`、`role`、`size`、`sha256`;不在 `upstream + name` 的文件另带绝对地址 `url`,如许可证原文)、`license`(`name`、`file`、`attribution`)、`upstream`(HuggingFace 固定提交的 `resolve/<提交>/` 目录)。
   许可证文件也是 `files` 里的一项,一起校验、一起安装。
   解析时丢掉后端不在注册表里、`supports(family)` 为假、或包 id/文件名不是安全单段名字的包,其余照常。
@@ -106,7 +106,7 @@
   App 启动时清掉残留 staging 和清单里已没有的包,每个包只留一个能用的版本(当前版本,没有就留装着的旧版本),并给「文件装好、目录里却没登记」(在提交和写目录之间被杀)的包补登记。
   `BackupEngine` 不备份 `voice-models`。
 - **下载**(`download/VerifiedDownload.kt`、`VoicePackInstaller`):通用下载器一个任务按顺序下一组文件,每个文件各自按来源顺序试,先写 `.part`,下完整改名后再校验,失败就换下一个来源;任务按 key 区分,App 更新和各个语音包互不取消,同一个包同时只有一个任务。
-  来源顺序:开着镜像时「用户镜像前缀 + Release 地址」(用户排的顺序)→ 官方 Release 地址(附件名是 `<包id>--<文件名>`)→ 上游地址。
+  默认直接从上游下载。清单指定了发布地址时,来源顺序是:开着镜像时「用户镜像前缀 + Release 地址」(用户排的顺序)→ 官方 Release 地址(附件名是 `<包id>--<文件名>`)→ 上游地址。
   每个地址都过 `DownloadUrls.requireTrusted`:只认清单给出的地址本身,或 HTTPS 镜像前缀套在 Release 地址上;上游只认 HuggingFace 固定提交,和清单写明的、同样固定提交的 `raw.githubusercontent.com` 原始文件。
   下载走 `NetProxy`,不绑定 Wi-Fi;按流量计费的网络先弹窗写明大小;剩余空间少于包大小加 50 MB(`VoicePackStore.SPACE_MARGIN`)不开始。
   只在用户点「下载」时开始;进程被杀算失败,重试即可。
@@ -128,7 +128,7 @@
 - **「自动」的顺序**(`SpeechResolver` 的 `SpeechChoice.Auto` 分支、`VoiceInput` 开会话,挑包在 `OnDeviceAuto`):① 手机自带识别能用 → 用它(能边说边出字,不变);② 否则,装好的、推荐给这次识别语言的语音包;③ 否则,装好的任意一个(按清单顺序,模型不支持这种语言时自动检测);④ 否则维持原来的 `Why.SystemNoResponse` / `Why.NoSystemNoModel`,提示里多一个「下载离线语音包」入口。
   只有自带识别不能用时才会走离线模型。
   「自动」没有备援链:`backupsFor` 只在选了具体模型时才返回链。
-- **通话不用语音包**:`CascadeEngine.listenRef` 把 `OnDevice` 模型排除掉,应用内通话和 AI 接打电话的听写模型列表里也不显示语音包;只装了语音包的用户,通话得到 `StandardBlocker.NoListenModel`,和只用手机自带识别的用户一样。整段识别放在通话里延迟太高,以后实测够快再单独放开。
-- **界面**(`voice/ui/VoicePacksSection.kt`、`VoicePacksViewModel.kt`):「设置 › 模型 › 语音 › 语音输入 › 语音包」单独一页,每个包一行(名称、语言、大小或「已下载」),右边一个按钮(下载 / 取消带百分比 / 删除;有新版是更新加删除,损坏是重新下载),下载失败的原因写在那一行下面;最下面一行「通过镜像下载」。推荐给当前界面语言的排最前并标「推荐」。语音输入页(`voice/ui/SpeechInputPage.kt`)的「这台手机」一组只列装好的包,选着的包文件不在时也列出并标「需要下载」;最后一行「语音包」进这一页。不在首次启动时推销下载。
+- **通话里哪些识别能用**:手机自带识别听不到通话的声音;本机语音包只用一次出整句的(`OnDeviceCatalog.callCapable`:SenseVoice、Dolphin),Whisper 这类逐字生成的太慢,`CascadeEngine.listenRef` 和通话的听写模型列表(`callListenOptions`)都把它们滤掉,只有它们时通话得到 `StandardBlocker.NoListenModel`。本机包排在链头时,语音输入选的云端模型接在后面(`CascadeEngine.listenBackups`),本机加载失败、一句超时(`SttSelectionController.CALL_ON_DEVICE_BUDGET_MS`)或包被删了,这一句改走云端,电话不断。
+- **界面**(`voice/ui/VoicePacksSection.kt`、`VoicePacksViewModel.kt`):「设置 › 模型 › 语音 › 语音输入 › 语音包」单独一页,每个包一行(名称、语言、大小或「已下载」),右边一个按钮(下载 / 取消带百分比 / 删除;有新版是更新加删除,损坏是重新下载),下载失败的原因写在那一行下面;只有配置了发布地址才在最下面显示「通过镜像下载」。推荐给当前界面语言的排最前并标「推荐」。语音输入页(`voice/ui/SpeechInputPage.kt`)的「这台手机」一组只列装好的包,选着的包文件不在时也列出并标「需要下载」;最后一行「语音包」进这一页。不在首次启动时推销下载。
 
 `content-transcribe` 技能是 Agent 转写**音频文件**,和这里的语音输入是两件事,互不依赖。

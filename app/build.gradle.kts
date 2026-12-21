@@ -34,8 +34,8 @@ android {
         applicationId = "com.wangzan101.mika"
         minSdk = 29
         targetSdk = 35
-        versionCode = 66
-        versionName = "0.1.65"
+        versionCode = 69
+        versionName = "0.1.68"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "HIYOUNG_RELEASE_REPOSITORY", "\"$releaseRepository\"")
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")

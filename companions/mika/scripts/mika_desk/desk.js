@@ -155,7 +155,7 @@ const STRINGS = {
   keptList: ["保留上次读取的会话。", "Showing the last successful read."],
   taskGone: ["手机已找不到之前选中的任务。", "The phone no longer knows the previously selected task."],
   historyHint: ["手机保存的对话与近期远程任务", "Saved phone conversations and recent remote tasks"],
-  historyOff: ["在手机「连接电脑」的「允许电脑」里打开「查看历史记录」，即可查看手机上的对话和 Trace。", "On the phone, turn on View history under Allow computers in Connect a computer to read saved conversations and traces."],
+  historyOff: ["当前连接无法查看历史记录和 Trace。请在手机「设置 › 让 AI 用豌豆」中检查连接。", "Saved conversations and traces are unavailable on this connection. Check Settings › Use from other AIs on the phone."],
   phoneReadOnly: ["在手机上继续此对话", "Continue this conversation on the phone"],
   olderChats: ["加载更多对话", "Load more conversations"],
   archivedChat: ["已归档", "Archived"],

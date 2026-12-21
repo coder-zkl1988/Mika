@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 4251d0a8c2cb -->
+<!-- translated-from: README.md @ a0eadca6c19d -->
 
 <div align="center">
 
@@ -51,6 +51,7 @@ Eplerni meshghulat qilish, tor körüsh, kod ijra qilish, resim we sin hasil qil
 | **Leylime kapsul** | Bashqa ep ichide kapsulni bir chëkip «Mushu ëkranni sorash» ni tallap, köz aldingizdiki ëkranni uninggha ewetisiz: «Buninggha qandaq jawab qayturimen», «Bularning hemmisini saqliwal»; biwasite xet yëzip yaki sözlepmu dësingiz bolidu |
 | **Tok kunupkisini uzun bësish** | Köngüldiki reqemlik yardemchi qilip tengshigendin këyin, uzun bassingizla chiqidu, nöwettiki ëkranni aptomatik bille ëlip këlidu |
 | **Tëlëfon** | Sizning orningizda qobul qilidu we tëlëfon qilidu, üzülgendin këyin qisqiche mezmun we ishni dawamlashturidighan uchurni retlep bëridu |
+| **Bashqa AI mehsulatliri** (Doubao, Manus, Today, WorkBuddy qatarliqlar) | «Bashqa AI gha WanDot ni ishlitish imkanini bërish» ni ëchip ulang. Bu AI lar sizge oxshash WanDot bilen sözlishëleydu ([kompyutërdin WanDot ni ishlitish](../computer.md)) |
 
 ## Üch qedemde bashlash
 

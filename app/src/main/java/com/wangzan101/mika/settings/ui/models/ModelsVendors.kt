@@ -151,7 +151,7 @@ internal fun VendorProvidersSection(
             if (actions.openVoiceCatalog != null) RowChevron()
         }
         ui.providers.filterNot { it.isHarness }.forEach { p ->
-            val line = if (ui.signedOut(p)) ModelsCopy.CHATGPT_SIGNED_OUT else ModelsCopy.providerLine(p, ui.listing[p.id], ui.rolesOf(p))
+            val line = if (ui.signedOut(p)) ModelsCopy.CHATGPT_SIGNED_OUT else ModelsCopy.providerLine(p, ui)
             val warning = ModelsCopy.UNVERIFIED.takeIf {
                 ui.unverified(p).isNotEmpty() || (ui.untested(p) && ui.rolesOf(p).isNotEmpty())
             }

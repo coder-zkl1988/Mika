@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 4251d0a8c2cb -->
+<!-- translated-from: README.md @ a0eadca6c19d -->
 
 <div align="center">
 
@@ -53,6 +53,7 @@ Maneja apps, navega por la web, ejecuta código, crea imágenes y vídeos, conte
 | **Cápsula flotante** | En cualquier app, toca la cápsula y elige **Preguntar sobre esta pantalla** para enviarle lo que estás viendo: «¿qué le respondo?», «guarda estos sitios»; también puedes escribir o hablar |
 | **Mantener pulsado el botón de encendido** | Con WanDot como asistente digital predeterminado, mantenlo pulsado para llamarlo con la pantalla actual adjunta |
 | **Llamadas** | Contesta y hace llamadas por ti, y luego redacta un resumen y mensajes de seguimiento |
+| **Otras aplicaciones de IA** (Doubao, Manus, Today, WorkBuddy…) | Abre **Usar WanDot desde otras IA** y conecta la aplicación para que pueda hablar con WanDot igual que tú ([usar WanDot desde un ordenador](../computer.en.md)) |
 
 ## Empieza en tres pasos
 

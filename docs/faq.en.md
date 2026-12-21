@@ -68,4 +68,4 @@ Yes. The app UI comes in English, Simplified Chinese, Traditional Chinese and a 
 ## Privacy
 
 **Where does my data go?**
-Requests go to your chosen model provider. When you sign in to SoYoung Harness, the enterprise service synchronizes visible messages and originals for new enterprise chats and older chats you select. Other old chats stay local. See [data and privacy](disclaimer.en.md).
+Requests go to your chosen model provider. When you sign in to SoYoung Harness, the enterprise service synchronizes visible messages and original attachments for new enterprise chats and older chats you select. Other older chats stay on this phone. API keys are encrypted on the phone. Memories and run records are stored locally and are not part of chat sync. See [data and privacy](disclaimer.en.md).

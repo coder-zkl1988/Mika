@@ -261,16 +261,17 @@ internal fun NavEntry(
 @Composable
 internal fun UpdateButton(onClick: () -> Unit) {
     val c = IYoungTheme.colors
+    val label = stringResource(R.string.drawer_update)
     Row(
         Modifier.height(36.dp).clip(CircleShape).background(c.ink)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .padding(start = 11.dp, end = 14.dp)
             .testTag("drawer-update"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(IYoungIcons.Up, null, Modifier.size(16.dp), tint = c.surface)
-        Text(stringResource(R.string.drawer_update), style = IYoungType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
+        Text(label, style = IYoungType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
     }
 }
 

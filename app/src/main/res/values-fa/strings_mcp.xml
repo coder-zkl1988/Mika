@@ -8,13 +8,9 @@
     <string name="mcp_copy">کپی</string>
     <string name="mcp_copy_config">کپی پیکربندی MCP</string>
     <string name="mcp_copied">کپی شد</string>
-    <string name="mcp_notif_title">دسترسی رایانه روشن است</string>
-    <string name="mcp_notif_body">در حال دریافت درخواست روی پورت %1$d در Wi-Fi و شبکه‌های خصوصی</string>
-    <string name="mcp_turn_off">خاموش کردن</string>
+    <string name="mcp_notif_title">WanDot در حال اجراست</string>
     <string name="mcp_usb_title">اتصال از طریق USB</string>
     <string name="mcp_network_title">اتصال از طریق Wi-Fi</string>
-    <string name="mcp_notif_body_usb">اتصال از طریق USB روی پورت %1$d (فقط در این گوشی)</string>
-    <string name="mcp_notif_body_both">پورت %1$d: از طریق USB و در Wi-Fi و شبکه‌های خصوصی</string>
     <string name="mcp_cli_install_prompt">این رایانه را به WanDot روی تلفنم وصل کن. از نشانی MCP روی تلفن و در صورت نبود پشتیبانی از WanDot CLI استفاده کن. اتصال را با فهرست ابزارها یا connect بررسی کن. هنگام تنظیم پیام نفرست و توکن را نشان نده. سپس با mika_send درخواستم را عیناً بفرست و پاسخ را بدون تغییر نشان بده.</string>
     <string name="mcp_port_apply">اعمال</string>
     <string name="mcp_port_custom">پورت</string>

@@ -16,7 +16,7 @@
     <string name="device_local_title">Wake and unlock</string>
     <string name="device_local_sub">When the phone is locked, WanDot’s own tasks and tasks from chat apps and computers can keep going</string>
     <string name="device_virtual_display_title">Work on the virtual display while locked</string>
-    <string name="device_virtual_display_sub">Computer tasks keep using apps on WanDot’s hidden display, without waking or unlocking the phone</string>
+    <string name="device_virtual_display_sub">Tasks keep using apps on WanDot’s hidden display, without waking or unlocking the phone</string>
     <string name="device_local_credential_missing">No lock screen password saved yet. Tap to save it</string>
     <string name="device_local_unlock_failed">The task couldn’t wake or unlock the phone. Unlock it yourself, or check “Wake and unlock” and the saved screen-lock credential under Settings › Phone control.</string>
     <string name="device_unlock_keys_refused">The task reached the screen-lock PIN or password, but Android refused WanDot’s key presses, so nothing was typed. This doesn’t count as a wrong attempt; the next task will try again. %1$s</string>

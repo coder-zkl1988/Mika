@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 4251d0a8c2cb -->
+<!-- translated-from: README.md @ a0eadca6c19d -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -52,6 +52,7 @@ Nó điều khiển ứng dụng, duyệt web, chạy code, tạo ảnh và vide
 | **Viên nang nổi** | Trong bất kỳ ứng dụng nào, chạm vào viên nang và chọn **Hỏi về màn hình này** để gửi thứ bạn đang xem: "nên trả lời thế nào?", "lưu mấy địa điểm này"; bạn cũng có thể gõ hoặc nói |
 | **Nhấn giữ nút nguồn** | Khi WanDot là trợ lý kỹ thuật số mặc định, nhấn giữ để gọi nó kèm theo màn hình hiện tại |
 | **Cuộc gọi điện thoại** | Nghe và gọi điện thay bạn, rồi viết bản tóm tắt và tin nhắn tiếp nối |
+| **Các ứng dụng AI khác** (Doubao, Manus, Today, WorkBuddy…) | Mở **Cho AI dùng WanDot** và kết nối ứng dụng để AI đó có thể trò chuyện với WanDot như bạn ([dùng WanDot từ máy tính](../computer.en.md)) |
 
 ## Bắt đầu trong ba bước
 

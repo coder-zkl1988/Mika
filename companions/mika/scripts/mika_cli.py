@@ -686,7 +686,7 @@ def phone_tool_body(args):
 def phone_tool(client, info, args, body):
     method, path, capability, mutation = PHONE_TOOLS[(args.command, args.action)]
     if capability not in info.get("capabilities", []):
-        incompatible(info, capability, "Update iYoung on the phone, or allow this in Connect a computer on the phone.")
+        incompatible(info, capability, "Update WanDot on the phone, or check access in Settings › Use from other AIs.")
     if method == "GET":
         return client.request("GET", path)
     return client.request("POST", path, body, mutation=mutation)
@@ -1032,7 +1032,7 @@ def main(argv=None):
                 setattr(args, key, default)
         if hasattr(args, "mika_package"):
             if args.command in {"devices", "notification-doctor"}:
-                raise CliError("arguments", "Put the iYoung --package option on connect, doctor, screen, task or ui.")
+                raise CliError("arguments", "iYoung's --package selects the iYoung build over ADB; devices only lists phones and has no build to pick, and notification-doctor's --package names the app to inspect.")
             if args.url:
                 raise CliError("arguments", "The iYoung --package option cannot be used with --url.")
         if args.url and args.adb_server_port is not None:

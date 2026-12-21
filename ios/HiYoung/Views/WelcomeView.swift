@@ -64,8 +64,8 @@ struct WelcomeView: View {
                     .padding(.top, 28)
                 VStack(spacing: 8) {
                     Text(L10n.text(
-                        "你好，我是豌豆（WanDot）",
-                        "你好，我是豌豆（WanDot）",
+                        "你好，我是新氧豌豆（WanDot）",
+                        "你好，我是新氧豌豆（WanDot）",
                         "Hi, I’m WanDot"
                     ))
                     .font(.title.weight(.bold))

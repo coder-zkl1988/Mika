@@ -267,7 +267,7 @@ internal fun copyMessage(context: Context, text: String) {
     Toast.makeText(context, context.getString(R.string.chat_copied), Toast.LENGTH_SHORT).show()
 }
 
-/** 引用怎么念给读屏:「引用豌豆:……」「引用你的话:……」。 */
+/** 引用怎么念给读屏:「引用新氧豌豆:……」「引用你的话:……」。 */
 @Composable
 private fun quoteDescription(q: QuoteMessage.Quote): String =
     stringResource(if (q.from == QuoteMessage.From.Mika) R.string.chat_quoting_mika else R.string.chat_quoting_you, q.text)

@@ -159,7 +159,7 @@ enum L10n {
 
     static func appDisplayName(for language: AppLanguage = .current) -> String {
         switch language.resolved {
-        case .zhHans, .zhHant: "豌豆"
+        case .zhHans, .zhHant: "新氧豌豆"
         default: "WanDot"
         }
     }

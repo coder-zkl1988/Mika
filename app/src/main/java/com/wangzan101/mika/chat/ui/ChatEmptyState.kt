@@ -8,7 +8,6 @@ import com.wangzan101.mika.ui.components.WandouHomeMark
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungShapes
@@ -115,11 +114,11 @@ private fun HomeGreeting(hour: Int) {
     val measurer = rememberTextMeasurer()
     val color = IYoungTheme.colors.ink
     BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val style = EmptyGreeting.copy(fontSize = 23.sp, lineHeight = 32.sp, letterSpacing = (-.3).sp)
+        val style = EmptyGreeting
         val width = measurer.measure(text, style = style, softWrap = false).size.width.coerceAtLeast(1)
         val scale = (constraints.maxWidth.toFloat() / width).coerceIn(.74f, 1f)
         Text(text, Modifier.fillMaxWidth().testTag("empty-greeting"), color = color,
-            style = style.copy(fontSize = (23 * scale).sp, lineHeight = (32 * scale).sp), textAlign = TextAlign.Center)
+            style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale), textAlign = TextAlign.Center)
     }
 }
 

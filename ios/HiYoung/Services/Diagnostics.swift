@@ -28,7 +28,7 @@ enum AppBuildInfo {
 }
 
 enum Diagnostics {
-    static let header = "豌豆诊断信息 / WanDot diagnostics"
+    static let header = "新氧豌豆诊断信息 / WanDot diagnostics"
 
     @MainActor
     static func collect(app: AppStore) -> String {

@@ -99,7 +99,7 @@ class ModelSetupScreenTest {
     @Test fun welcomeStarts() {
         compose.setContent { IYoungTheme { WelcomeScreen { calls += "start" } } }
         compose.onNodeWithTag("empty-wandou").assertIsDisplayed()
-        compose.onNodeWithText("你好，我是豌豆（WanDot）").assertIsDisplayed()
+        compose.onNodeWithText("你好，我是新氧豌豆（WanDot）").assertIsDisplayed()
         compose.onNodeWithTag("welcome-start").performClick()
         assertEquals(listOf("start"), calls)
     }

@@ -4,7 +4,7 @@ const tx = navigator.language.toLowerCase().startsWith("zh")
   ? {
       running: "正在运行", conversations: "对话", logout: "断开", back: "‹ 返回",
       emptyRunning: "现在没有在跑的任务", emptyConversations: "还没有对话",
-      loadOlder: "加载更早", loginLead: "用「让 AI 用豌豆」里的访问令牌连接你的手机。",
+      loadOlder: "加载更早", loginLead: "用「让 AI 用新氧豌豆」里的访问令牌连接你的手机。",
       tokenLabel: "访问令牌", connect: "连接",
       loginNote: "令牌只保存在网关内存里，不会写进浏览器存储；关掉网关即失效。",
       loginFailed: "连不上手机：检查令牌，并确认手机上「允许远程访问」已打开。",

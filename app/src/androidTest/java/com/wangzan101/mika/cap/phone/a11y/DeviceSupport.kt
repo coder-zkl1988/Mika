@@ -43,7 +43,7 @@ object DeviceSupport {
         withTimeoutOrNull(timeoutMs) { c.shell.filterNotNull().first { it.asBinder().pingBinder() } }
     } ?: error(
         "WanDot's phone helper is not running (status=${phone.shellControl.status.value}): " +
-            "pair it once in 豌豆 (设置手机操作) with Wireless debugging on, keep Wireless debugging on, then rerun",
+            "pair it once in 新氧豌豆 (设置手机操作) with Wireless debugging on, keep Wireless debugging on, then rerun",
     )
 
     /** 服务掉线(前面的测试结束了本进程的绑定等)时先促使系统重绑,再等它连上。 */

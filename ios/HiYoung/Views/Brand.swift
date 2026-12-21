@@ -31,7 +31,7 @@ struct BrandTitle: View {
     @Environment(\.appLanguage) private var appLanguage
     var body: some View {
         Text(verbatim: AppName.displayName(for: appLanguage))
-            .font(.system(.title3, design: .rounded, weight: .bold))
+            .font(.system(.title3, design: .rounded, weight: .medium))
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .lineLimit(1).minimumScaleFactor(0.8)
             .foregroundStyle(Brand.ink)

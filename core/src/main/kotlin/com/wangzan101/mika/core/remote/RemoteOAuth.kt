@@ -327,7 +327,7 @@ class RemoteOAuth(
         return if (zh) Texts(
             abilities = listOf("把事情交给 WanDot 在手机上办，回答它的追问，拿回结果", "查看它自己交给 WanDot 的任务；看不到你在手机上的对话",
                 "付款和需要你确认的步骤仍只能在手机上处理"),
-            codeLabel = "授权码", codeHelp = "在手机上打开豌豆，进入「设置 › 让 AI 用豌豆 › 接一个新的 AI」。",
+            codeLabel = "授权码", codeHelp = "在手机上打开新氧豌豆，进入「设置 › 让 AI 用新氧豌豆 › 接一个新的 AI」。",
             wrongCode = "授权码不对。看一下手机上现在显示的那组数字。", locked = "错的次数太多，等一分钟再试。",
             allow = "允许", deny = "拒绝", lang = "zh",
             titleWith = { n -> if (n == null) "没法授权" else "允许「$n」使用你手机上的 WanDot？" },

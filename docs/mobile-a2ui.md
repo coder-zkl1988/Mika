@@ -1,4 +1,4 @@
-# 豌豆手机端对话卡片
+# 新氧豌豆手机端对话卡片
 
 Android 用 Jetpack Compose，iOS 用 SwiftUI。两端只解释 A2UI 1.0 的移动端组件目录 `urn:iyoung:cards:1`。模型可以使用普通 Markdown，也可以在一段简短说明之后输出一段 `a2ui` 围栏。需要精确输出的代码、配置和普通闲聊应继续使用原来的文本格式。
 

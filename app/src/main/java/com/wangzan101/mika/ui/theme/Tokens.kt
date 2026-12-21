@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.sp
 
 /** 字号与字重。只定大小、字重、行高,颜色由用的地方给。 */
 object IYoungType {
-    val Wordmark = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.55).sp)
+    val Wordmark = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
     val Badge = TextStyle(fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.6.sp)
     /** 大标题:空状态、欢迎页。 */
     val LargeTitle = TextStyle(fontSize = 28.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold)

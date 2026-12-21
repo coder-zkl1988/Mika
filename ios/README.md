@@ -1,4 +1,4 @@
-# 豌豆（WanDot）原生 iPhone 客户端
+# 新氧豌豆（WanDot）原生 iPhone 客户端
 
 使用 SwiftUI、Foundation 和 iOS 系统框架实现。支持 iOS 17 及以上版本。项目和测试使用 Xcode 16 的文件夹同步格式，不需要 CocoaPods、Node 或 Android SDK。当前工程在 Xcode 27.3 和 iOS 27.2 模拟器上验证。
 

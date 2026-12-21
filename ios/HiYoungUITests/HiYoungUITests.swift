@@ -20,8 +20,8 @@ final class HiYoungUITests: XCTestCase {
     private func checkAssistantHeader(in app: XCUIApplication) {
         let name = app.staticTexts["message.assistant.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 3))
-        XCTAssertEqual(name.label, "豌豆")
-        XCTAssertTrue(app.buttons["豌豆"].exists)
+        XCTAssertEqual(name.label, "新氧豌豆")
+        XCTAssertTrue(app.buttons["新氧豌豆"].exists)
     }
 
     func testEnglishBrandTitle() {
@@ -76,7 +76,7 @@ final class HiYoungUITests: XCTestCase {
         aboutRow.tap()
 
         XCTAssertTrue(app.descendants(matching: .any)["SoYoung HARNESS"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["豌豆 · SoYoung Harness 手机端"].exists)
+        XCTAssertTrue(app.staticTexts["新氧豌豆 · SoYoung Harness 手机端"].exists)
         XCTAssertTrue(app.staticTexts["版本 0.1.65"].exists)
         XCTAssertTrue(app.staticTexts["Beta"].exists)
         XCTAssertTrue(app.staticTexts["· 构建 f9bb515"].exists)

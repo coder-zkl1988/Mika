@@ -157,7 +157,7 @@ private struct LicenseEntry: Identifiable {
 
 struct LicensesView: View {
     private let components: [LicenseEntry] = [
-        LicenseEntry(id: "app", name: "WanDot (豌豆)", license: "Apache-2.0", note: "Mobile AI assistant & SoYoung Harness client."),
+        LicenseEntry(id: "app", name: "WanDot (新氧豌豆)", license: "Apache-2.0", note: "Mobile AI assistant & SoYoung Harness client."),
         LicenseEntry(id: "swiftui", name: "Apple SwiftUI / Foundation / Swift Charts", license: "Apple SDK", note: "Native iOS user interface, networking, storage, and charting."),
         LicenseEntry(id: "cryptokit", name: "Apple CryptoKit / Security", license: "Apple SDK", note: "SHA-256 integrity checks, PKCE S256, and Keychain credential storage."),
         LicenseEntry(id: "pdfkit", name: "Apple PDFKit / QuickLook", license: "Apple SDK", note: "On-device PDF text extraction and local attachment preview."),

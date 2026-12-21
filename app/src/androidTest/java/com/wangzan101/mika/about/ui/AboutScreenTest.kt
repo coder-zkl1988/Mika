@@ -40,7 +40,7 @@ class AboutScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val r020 = ReleaseInfo(
-        "0.2.0", "豌豆 0.2.0", "### 新增\n- 附件面板", "2026-11-05",
+        "0.2.0", "新氧豌豆 0.2.0", "### 新增\n- 附件面板", "2026-11-05",
         "https://example.org/distribution/releases/tag/v0.2.0", "https://example.org/distribution/iYoung-0.2.0.apk",
     )
 
@@ -50,7 +50,7 @@ class AboutScreenTest {
         var licenses = 0
     }
 
-    private val sampleDiagnostics = "豌豆诊断信息 / 豌豆 diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
+    private val sampleDiagnostics = "新氧豌豆诊断信息 / 新氧豌豆 diagnostics\n\n[App]\nversion: 0.1.0 (build abc1234)\n"
 
     private val releases = "https://example.org/distribution/releases"
     private fun about(update: UpdateState = UpdateState(), releasePage: String? = releases): Calls {

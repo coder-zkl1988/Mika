@@ -18,8 +18,8 @@ internal const val JUMP_HIGHLIGHT_MS = 1_800L
 internal val ComposerInset = 16.dp
 
 internal val FileTileShape = IYoungShapes.Tile
-/** 空对话的问候:比大标题轻一档(中粗),字距略收。 */
-internal val EmptyGreeting = IYoungType.LargeTitle.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.55).sp)
+/** 空对话问候使用常规字重，按可用宽度等比缩放。 */
+internal val EmptyGreeting = TextStyle(fontSize = 23.sp, lineHeight = 32.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
 /** 空对话问候下面的示例:比正文小一档。 */
 internal val EmptyIdeaText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
 internal val BubbleText = IYoungType.Body.copy(fontSize = 15.sp)

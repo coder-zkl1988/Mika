@@ -148,7 +148,7 @@ internal fun ModelListRow(o: ModelOption, ui: ModelSetupUi, providerId: String, 
 internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: ProviderDetailActions, onDismiss: () -> Unit) {
     val c = IYoungTheme.colors
     val option = ui.options(p).firstOrNull { it.id == model }
-    // 目录里写明豌豆不会说的模型(如仅朗读)才不给选对话用途;手填的(目录里没有)先当对话模型,选上时再试调用验证
+    // 目录里写明新氧豌豆不会说的模型(如仅朗读)才不给选对话用途;手填的(目录里没有)先当对话模型,选上时再试调用验证
     val chatCapable = option != null || p.models.orEmpty().none { it.id == model }
     val pick = ui.manualPick[p.id]
     val running = pick == ListState.Running

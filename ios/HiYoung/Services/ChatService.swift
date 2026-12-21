@@ -181,9 +181,9 @@ struct ChatService: Sendable {
         let model = target.model
         let basePrompt: String
         if let nick = target.assistantNickname?.trimmed, !nick.isEmpty {
-            basePrompt = "You are \(nick) (WanDot / 豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
+            basePrompt = "You are \(nick) (WanDot / 新氧豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
         } else {
-            basePrompt = "You are WanDot (豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
+            basePrompt = "You are WanDot (新氧豌豆 in Chinese), the user's mobile assistant.\n" + MobileSurface.instructions
         }
         let fullInstruction: String
         if let addendum = target.systemAddendum?.trimmed, !addendum.isEmpty {

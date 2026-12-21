@@ -117,7 +117,7 @@ private struct PlanEditorSheet: View {
             Form {
                 Section(L10n.text("任务内容", "任務內容", "Task")) {
                     TextField(L10n.text("标题", "標題", "Title"), text: $plan.title)
-                    TextField(L10n.text("到点时让豌豆做什么…", "到點時讓豌豆做什麼…", "Prompt to run when triggered…"), text: $plan.prompt, axis: .vertical)
+                    TextField(L10n.text("到点时让新氧豌豆做什么…", "到點時讓新氧豌豆做什麼…", "Prompt to run when triggered…"), text: $plan.prompt, axis: .vertical)
                         .lineLimit(3...8)
                 }
                 Section(L10n.text("时间安排", "時間安排", "Schedule")) {

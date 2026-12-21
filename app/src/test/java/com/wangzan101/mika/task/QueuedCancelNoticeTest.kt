@@ -91,7 +91,7 @@ class QueuedCancelNoticeTest {
         fun sent(id: Int) = MockResponse().setBody("""{"ok":true,"result":{"message_id":$id,"chat":{"id":777,"type":"private"}}}""")
         fun deleted() = MockResponse().setBody("""{"ok":true,"result":true}""")
         val outbox = Outbox()
-        val thinking = "豌豆正在思考…"
+        val thinking = "新氧豌豆正在思考…"
 
         // 同一对话里两件任务先后登记(排队的那件同样有登记确认),各有一条占位
         server.enqueue(sent(101)); server.enqueue(sent(102))

@@ -59,7 +59,7 @@ internal object IYoungStatus : SelfTool {
 /** 打开 iYoung 自己的一页;只改用户眼前的页面,不改任何设置。 */
 internal object IYoungOpenScreen : SelfTool {
     override val verb = Verb.SelfOpenScreen
-    override val label = "打开豌豆的页面"
+    override val label = "打开新氧豌豆的页面"
     override val risk = Risk.Write
     override val def = ToolDef(
         "mika_open_screen",

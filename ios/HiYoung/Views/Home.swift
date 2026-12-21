@@ -54,7 +54,7 @@ struct HomeView: View {
                     TimelineView(.periodic(from: .now, by: 60)) { context in
                         let hour = Calendar.current.component(.hour, from: context.date)
                         Text(L10n.text("\(Self.greeting(hour))，今天想做点什么？", "\(Self.greeting(hour))，今天想做點什麼？", "\(Self.greeting(hour)), what can I help with?"))
-                            .font(.title2.weight(.semibold)).tracking(-0.35)
+                            .font(.title2.weight(.regular))
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                             .minimumScaleFactor(0.76)
                             .multilineTextAlignment(.center)

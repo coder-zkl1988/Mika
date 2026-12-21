@@ -25,6 +25,7 @@ import okio.ByteString.Companion.toByteString
 
 internal class DeviceLink(private val context: Context, private val account: HarnessAccount) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val desktopModels = DesktopModels(scope)
     private val client = OkHttpClient.Builder().connectTimeout(4, TimeUnit.SECONDS).pingInterval(8, TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build()
     private var identity: HarnessIdentity? = null
@@ -44,6 +45,15 @@ internal class DeviceLink(private val context: Context, private val account: Har
     val session = MutableStateFlow<DeviceSession?>(null)
     val direct = MutableStateFlow(false)
     val cloud = MutableStateFlow(false)
+    val taskAccess = MutableStateFlow(false)
+    private var grant = 0L
+    private var requests = 0
+    fun allowTasks(enabled: Boolean) {
+        grant++
+        taskAccess.value = enabled && session.value?.connected == true
+        if (direct.value) local?.send(capabilities().toString())
+    }
+    private fun capabilities() = packet("desk.access", "tasks" to taskAccess.value.toString())
     val sharing = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
     val signedIn = MutableStateFlow(false)
@@ -156,6 +166,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
         val lan = client.newBuilder().proxy(Proxy.NO_PROXY).sslSocketFactory(ssl.socketFactory, trust)
             .hostnameVerifier { host, connection -> host == address.host && digest(connection.peerCertificates.first().encoded) == address.pin }
             .build()
+        desktopModels.connected(lan, address)
         local = lan.newWebSocket(Request.Builder().url("wss://${address.host}:${address.port}/wandot").build(), listener(address))
     }
 
@@ -204,7 +215,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
         }
     }
 
-    private fun handle(frame: JsonObject, address: DesktopAddress?): JsonObject {
+    private suspend fun handle(frame: JsonObject, address: DesktopAddress?): JsonObject {
         val old = session.value
         if (address != null) lastDirect = now()
         if (frame.field("type") == "offer") {
@@ -218,10 +229,28 @@ internal class DeviceLink(private val context: Context, private val account: Har
         }
         if (old == null || (address != null && !live)) return packet("denied")
         if (address == null && old.ticket != frame.field("ticket")) return packet("denied")
+        if (address != null && old.connected && frame.field("type") == "desk.models") {
+            desktopModels.update(frame)
+            return capabilities()
+        }
+        if (frame.field("type") == "desk.request") {
+            if (!old.connected || !taskAccess.value || requests >= 4) return capabilities()
+            val currentGrant = grant
+            requests++
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    (context.applicationContext as com.wangzan101.mika.IYoungApp).mcp.desktopTasks
+                        .execute(frame, digest(old.ticket.toByteArray()))
+                }
+                if (grant != currentGrant || session.value?.ticket != old.ticket) return packet("denied")
+                return result
+            } finally { requests-- }
+        }
         val (next, reply) = old.exchange(frame, address != null)
         if (next == null) disconnect() else {
             lastCheck = now(); session.value = next; direct.value = live && next.connected
         }
+        if (reply.field("type") == "active" && next?.connected == true) return capabilities()
         return reply
     }
 
@@ -245,12 +274,15 @@ internal class DeviceLink(private val context: Context, private val account: Har
         if (direct.value) local?.send(packet("message", "id" to row.id, "text" to row.text).toString())
     }
     fun disconnect() {
+        grant++
+        taskAccess.value = false
         val previous = local
         local = null
         previous?.close(1000, "unpair")
         lostLocal(); session.value = null
     }
     private fun lostLocal() {
+        desktopModels.clear()
         live = false; direct.value = false; stopShare()
         local?.cancel(); local = null; retryAt = now() + 4000
     }

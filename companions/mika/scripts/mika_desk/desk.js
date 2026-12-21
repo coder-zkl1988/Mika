@@ -1,6 +1,8 @@
 "use strict";
 
 const STRINGS = {
+  searchTasks: ["搜索会话", "Search chats"],
+  resizeNav: ["调整侧栏宽度", "Resize sidebar"],
   attachFile: ["附加文件", "Attach files"],
   removeFile: ["移除 {name}", "Remove {name}"],
   downloadFile: ["下载 {name}", "Download {name}"],
@@ -209,6 +211,7 @@ function applyLanguage() {
   lang = (pref === "zh" || pref === "en" ? pref : browserLanguage).toLowerCase().startsWith("zh") ? 0 : 1;
   document.documentElement.lang = lang ? "en" : "zh-CN";
   document.title = t("title");
+  $("task-search").placeholder = t("searchTasks") + "    " + (navigator.platform.startsWith("Mac") ? "⌘ K" : "Ctrl K");
   for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = t(node.dataset.i18n);
   for (const node of document.querySelectorAll("[data-i18n-label]"))
     node.setAttribute("aria-label", t(node.dataset.i18nLabel));
@@ -641,7 +644,9 @@ function renderNav() {
   $("new-chat").setAttribute("aria-current", String(groupKey === fresh));
   $("count").textContent = groups.length || "";
   $("count").title = t(overview?.history_enabled ? "historyHint" : "recentHint");
-  const rows = groups.map(g => {
+  const query = $("task-search").value.trim().toLocaleLowerCase();
+  const rows = groups.filter(g => !query || [g.title, ...g.turns.flatMap(turn => [turn.goal, turn.answer, turn.question])]
+    .some(value => value?.toLocaleLowerCase().includes(query))).map(g => {
     const task = g.primary;
     const shortLabel = { waiting_for_answer: "attention", waiting_on_phone: "handoff" }[task?.status];
     const marker = task && isActive(task) ? (shortLabel ? t(shortLabel) : statusText(task.status)) : "";
@@ -756,7 +761,11 @@ function addTurn(task, index) {
   slot.hidden = true;
   process.setAttribute("aria-controls", slot.id);
   process.setAttribute("aria-expanded", "false");
-  node.append(author, process, slot, el("p", "answer", taskMessage(task)));
+  node.append(author);
+  const response = el("div", task.status === "waiting_for_answer" ? "answer-card" : "response");
+  response.append(el("p", "answer", taskMessage(task)));
+  if (task.status === "waiting_for_answer" && currentTask()?.task_id === id) response.append(choiceBox);
+  node.append(response);
   if (task.text_truncated) node.append(el("p", "guidance", t("clippedRecord")));
   if (task.status === "paused" && task.progress && task.waiting_for && task.progress !== task.waiting_for) {
     node.append(el("p", "guidance", t("waitingCondition") + " · " + task.waiting_for));
@@ -790,7 +799,8 @@ function addTurn(task, index) {
     stop.disabled = busy || !online;
     tools.append(stop);
   }
-  if (tools.childElementCount) node.append(tools);
+  tools.prepend(process);
+  node.append(tools, slot);
   return node;
 }
 
@@ -820,6 +830,7 @@ function renderTurns() {
     fa = focus?.dataset.action;
   const focusedInProcess = processContent.contains(focus);
   const focusedTurn = focus?.matches(".turn") && focus.dataset.id;
+  if (container.contains(choiceBox)) $("compose").before(choiceBox);
   container.replaceChildren();
   if (g) {
     if (!g.turns.length) container.append(el("p", "guidance", t("historyLoading")));
@@ -1135,6 +1146,7 @@ $("goal").addEventListener("paste", event => {
   }));
 });
 
+const choiceBox = $("options");
 let optionsSignature = "";
 function syncComposer() {
   const route = composeTarget(),
@@ -1648,6 +1660,25 @@ processContent.addEventListener("click", ev => {
   renderProcess();
 });
 document.addEventListener("keydown", e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  const search = $("task-search");
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (matchMedia("(max-width: 680px)").matches) setNav(true);
+    search.focus(); search.select(); return;
+  }
+  if (e.target === search) {
+    const rows = [...$("threads").querySelectorAll("button[data-group]")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const active = rows.findIndex(row => row.classList.contains("highlight"));
+      const next = Math.max(0, Math.min(rows.length - 1, active === -1 ? 0 : active + (e.key === "ArrowDown" ? 1 : -1)));
+      rows.forEach((row, i) => row.classList.toggle("highlight", i === next));
+      rows[next]?.scrollIntoView({ block: "nearest" }); return;
+    }
+    if (e.key === "Enter") { (rows.find(row => row.classList.contains("highlight")) || rows[0])?.click(); return; }
+    if (e.key === "Escape" && search.value) { e.preventDefault(); search.value = ""; renderNav(); return; }
+  }
   if (e.key !== "Escape") return;
   if ($("workspace").classList.contains("nav-open")) {
     setNav(false);
@@ -1753,3 +1784,37 @@ document.addEventListener("visibilitychange", () => {
 });
 render();
 schedule(true);
+
+$("task-search").addEventListener("input", () => { navSignature = ""; renderNav(); });
+const grip = $("rail-grip");
+function railWidth(value, save = true) {
+  const width = Math.max(232, Math.min(400, Number(value) || 284));
+  $("workspace").style.setProperty("--rail-width", width + "px");
+  grip.setAttribute("aria-valuenow", width);
+  if (save) localStorage.setItem("phoneDeskWidth", String(width));
+}
+grip.setAttribute("aria-valuemin", "232");
+grip.setAttribute("aria-valuemax", "400");
+railWidth(localStorage.getItem("phoneDeskWidth"), false);
+grip.onpointerdown = e => grip.setPointerCapture(e.pointerId);
+grip.onpointermove = e => { if (grip.hasPointerCapture(e.pointerId)) railWidth(e.clientX, false); };
+grip.onpointerup = e => railWidth(e.clientX);
+grip.ondblclick = () => railWidth(284);
+grip.onkeydown = e => {
+  if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+    e.preventDefault(); railWidth(Number(grip.getAttribute("aria-valuenow")) + (e.key === "ArrowLeft" ? -12 : 12));
+  }
+};
+const dropTarget = $("thread");
+document.addEventListener("dragover", e => {
+  if (!e.dataTransfer?.types.includes("Files")) return;
+  e.preventDefault();
+  dropTarget.classList.toggle("dropping", dropTarget.contains(e.target) && !busy && composeTarget().kind === "run");
+});
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) dropTarget.classList.remove("dropping"); });
+document.addEventListener("drop", e => {
+  dropTarget.classList.remove("dropping");
+  if (!e.dataTransfer?.files.length) return;
+  e.preventDefault();
+  if (dropTarget.contains(e.target) && !busy && composeTarget().kind === "run") addFiles([...e.dataTransfer.files]);
+});

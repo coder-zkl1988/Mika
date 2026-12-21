@@ -40,3 +40,45 @@ final class DeviceLinkTests: XCTestCase {
         XCTAssertFalse(link.paired)
     }
 }
+
+extension DeviceLinkTests {
+    @MainActor func testDesktopTasksStreamAndRecoverWithScopedFiles() async throws {
+        let origin = try IntegrationTests.fixture()
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = AppStore(directory: root, keychain: Keychain(service: UUID().uuidString))
+        try app.guestVault.prepare()
+        app.personal = PersonalModel(base: origin.appending(path: "v1"), name: "test-model", key: "", vision: false)
+        let desk = DeviceTasks()
+        func call(_ path: String, _ body: ChannelJSON? = nil, query: String = "") -> ChannelJSON {
+            var frame: ChannelJSON = ["id": UUID().uuidString, "path": path, "query": query]
+            frame["body"] = body
+            return desk.respond(frame, app: app)
+        }
+        let first = app.currentID
+        let rejected = call("tasks", ["request_id": UUID().uuidString, "goal": "x", "conversation": first])
+        XCTAssertEqual(rejected["status"] as? Int, 409)
+        let upload = call("uploads", ["name": "memo.txt", "size": 4])
+        let file = try XCTUnwrap((upload["body"] as? ChannelJSON)?["upload_id"] as? String)
+        XCTAssertEqual(call("uploads/" + file, ["offset": 3, "data": "dGVzdA=="])["status"] as? Int, 400)
+        XCTAssertEqual(call("uploads/" + file, ["offset": 0, "data": "dGVzdA=="])["status"] as? Int, 200)
+        let key = UUID().uuidString
+        let body: ChannelJSON = ["goal": "Summarize", "request_id": key, "attachments": [file]]
+        XCTAssertEqual(call("tasks", body)["status"] as? Int, 201)
+        XCTAssertEqual(call("tasks", body)["status"] as? Int, 200)
+        for _ in 0..<100 {
+            let row = call("tasks/" + key)["body"] as? ChannelJSON
+            if row?["status"] as? String != "running" { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        let row = try XCTUnwrap(call("tasks/" + key)["body"] as? ChannelJSON)
+        XCTAssertEqual(row["status"] as? String, "done")
+        XCTAssertFalse((row["answer"] as? String ?? "").isEmpty)
+        XCTAssertEqual(app.currentID, first)
+        let rows = (call("tasks")["body"] as? ChannelJSON)?["tasks"] as? [ChannelJSON]
+        XCTAssertEqual(rows?.count, 1)
+        XCTAssertEqual(call("tasks/" + key + "/export", query: "offset=0")["status"] as? Int, 200)
+        desk.reset()
+        XCTAssertEqual(call("tasks/" + key)["status"] as? Int, 404)
+    }
+}

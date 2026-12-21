@@ -30,6 +30,12 @@ import com.wangzan101.mika.ui.components.PageScaffold
 internal fun DeviceScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val link = (context.applicationContext as IYoungApp).deviceLink
+    val models by link.desktopModels.choices.collectAsState()
+    val modelTurns by link.desktopModels.turns.collectAsState()
+    val modelBusy by link.desktopModels.running.collectAsState()
+    val modelFailed by link.desktopModels.failed.collectAsState()
+    var question by remember(models) { mutableStateOf("") }
+    val tasks by link.taskAccess.collectAsState()
     val session by link.session.collectAsState()
     val active by link.active.collectAsState()
     val direct by link.direct.collectAsState()
@@ -143,6 +149,10 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                             }
                         )
                     )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(stringResource(R.string.device_tasks), Modifier.weight(1f))
+                        Switch(tasks, link::allowTasks, Modifier.testTag("device-tasks"))
+                    }
                     if (direct) {
                         IYoungButton(
                             stringResource(
@@ -161,6 +171,19 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                             },
                             Modifier.testTag("device-mirror"),
                         )
+                    }
+                    if (direct && models.isNotEmpty()) {
+                        Text(stringResource(R.string.desktop_models), style = MaterialTheme.typography.titleMedium)
+                        modelTurns.forEach { Text((if (it.role == "user") "↑ " else "↓ ") + it.content) }
+                        if (modelFailed) Text(stringResource(R.string.desktop_model_failed))
+                        IYoungTextField(question, { if (it.length <= 4000) question = it }, Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.desktop_model_prompt)) })
+                        models.forEach { model ->
+                            IYoungButton(model.name, { link.desktopModels.ask(model, question); question = "" },
+                                enabled = !modelBusy && question.isNotBlank())
+                        }
+                        if (modelBusy) TextButton(onClick = link.desktopModels::stop) { Text(stringResource(R.string.desktop_model_stop)) }
+                        if (modelTurns.isNotEmpty()) TextButton(onClick = link.desktopModels::reset) { Text(stringResource(R.string.desktop_model_clear)) }
                     }
                     IYoungTextField(
                         draft,

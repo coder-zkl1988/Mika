@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DevicesPanel: View {
     @Environment(AppStore.self) private var app
+    @State private var question = ""
     @State private var address = ""
     @State private var draft = ""
     @State private var confirm = false
@@ -75,6 +76,10 @@ struct DevicesPanel: View {
                                 .accessibilityIdentifier("device.approve")
                         }
                     }
+                    if link.connected {
+                        Toggle(L10n.text("允许这台电脑发起任务、传送文件并使用已授权的工具", "允許此電腦發起任務、傳送檔案並使用已授權的工具", "Allow tasks, files and configured tools until disconnected"), isOn: Binding(get: { link.taskAccess }, set: { link.taskAccess = $0 }))
+                        Text(L10n.text("断开后失效。云端连接时任务数据经过企业中转。", "中斷後失效。雲端連線時任務資料經企業中繼。", "Cloud connections relay task data through your enterprise service.")).font(.footnote)
+                    }
                     if link.direct {
                         Button(
                             link.sharing || link.sharingPending
@@ -85,6 +90,22 @@ struct DevicesPanel: View {
                         }.accessibilityIdentifier("device.mirror")
                     }
                     Button(L10n.text("断开连接", "中斷連線", "Disconnect"), role: .destructive) { link.disconnect() }
+                }
+                if link.direct && !link.desktopModels.models.isEmpty {
+                    let models = link.desktopModels
+                    Section(L10n.text("共享模型 · 计入电脑账号用量", "共享模型 · 計入電腦帳號用量", "Shared models · billed to the desktop account")) {
+                        ForEach(models.turns) { turn in
+                            Text(verbatim: (turn.role == "user" ? "↑ " : "↓ ") + turn.text).textSelection(.enabled)
+                        }
+                        if models.failed { Text(L10n.text("请求中断，请检查电脑端授权。", "請求中斷，請檢查電腦端授權。", "Request interrupted. Check desktop access.")) }
+                        TextField(L10n.text("输入问题后选择模型", "輸入問題後選擇模型", "Ask a model below"), text: $question, axis: .vertical)
+                        ForEach(models.models) { model in
+                            Button(model.name) { models.ask(question, using: model); question = "" }
+                                .disabled(models.running || question.trimmed.isEmpty || question.utf16.count > 4000)
+                        }
+                        if models.running { Button(L10n.text("停止生成", "停止產生", "Stop")) { models.stop() } }
+                        if !models.turns.isEmpty { Button(L10n.text("清空对话", "清空對話", "Clear chat")) { models.reset() } }
+                    }.onDisappear { question = "" }
                 }
                 if link.connected {
                     Section {

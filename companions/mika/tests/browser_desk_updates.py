@@ -62,6 +62,23 @@ def read_tasks(tasks, path):
 
 @unittest.skipIf(sync_playwright is None, "Playwright is not installed")
 class DeskUpdatesTest(unittest.TestCase):
+    def test_search_select_inline_choices_and_sidebar_restore(self):
+        tasks = [snapshot("a", "mcp-1", "First", "waiting_for_answer", question="Format?", options=["Summary", "Full"]),
+                 snapshot("b", "mcp-2", "Second")]
+        with browser_desk(lambda _, path, __: read_tasks(tasks, path)) as (page, _):
+            page.locator('[data-group="chat:mcp-2"]').click()
+            page.keyboard.press("Control+k")
+            search = page.locator("#task-search")
+            expect(search).to_be_focused()
+            search.fill("Format")
+            expect(page.locator("#threads .conversation")).to_have_count(1)
+            search.press("Enter")
+            page.locator(".answer-card #options button").first.click()
+            expect(page.locator("#goal")).to_have_value("Summary")
+            page.locator("#rail-grip").press("ArrowRight")
+            page.reload()
+            expect(page.locator("#rail-grip")).to_have_attribute("aria-valuenow", "296")
+
     def test_lost_submission_survives_reload_and_recovers_without_a_second_task(self):
         for location in ("recent", "older", "missing"):
             with self.subTest(location=location):
@@ -310,7 +327,9 @@ class DeskUpdatesTest(unittest.TestCase):
                 thread = page.locator("#thread").bounding_box()
                 self.assertAlmostEqual(before["width"], thread["width"], delta=1)
                 self.assertGreaterEqual(process.bounding_box()["y"], turn.locator(".turn-process").bounding_box()["y"])
-                self.assertLess(process.bounding_box()["y"], turn.locator(".answer").bounding_box()["y"])
+                # Results stay above their disclosure, including when the activity list grows.
+                answer = turn.locator(".answer").bounding_box()
+                self.assertGreaterEqual(turn.locator(".turn-process").bounding_box()["y"], answer["y"] + answer["height"])
                 self.assertEqual(width, page.evaluate("document.documentElement.scrollWidth"))
                 colors.append(page.locator("#main").evaluate("e=>getComputedStyle(e).backgroundColor"))
                 field.focus()

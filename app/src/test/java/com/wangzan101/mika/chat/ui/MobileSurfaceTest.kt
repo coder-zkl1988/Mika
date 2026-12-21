@@ -6,6 +6,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MobileSurfaceTest {
+    @Test fun weatherIsReadOnlyAndValidatesTheTemperatureRange() {
+        val weather = valid.replace(""""component":"Choice","title":"When?","options":["Morning","Afternoon"]""",
+            """"component":"Weather","title":"Beijing","temperature":4,"low":-2,"high":8,"unit":"°C"""")
+        val card = MobileCards.read(weather).cards.single()
+        assertFalse(card.decision)
+        assertTrue(card.plain.contains("4°C"))
+        assertTrue(MobileCards.read(weather.replace("-2", "20")).cards.isEmpty())
+    }
+
     private val valid = MobileCards.INSTRUCTIONS.substringAfter("Example:\n").substringBefore("\nUse a short")
 
     @Test fun protocolSurvivesHistoryAndPreservesTheVisibleAnswer() {

@@ -1,13 +1,22 @@
 package com.wangzan101.mika.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.IYoungType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,6 +31,27 @@ class MarkdownJustifyTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val answerStyle = IYoungType.Body.copy(textAlign = TextAlign.Justify)
+
+    @Test fun longChineseTableWrapsBothColumnsInsideTheReply() {
+        val left = "收入结构：平台信息服务与自营业务的占比"
+        val right = "广告是高毛利轻资产，诊所是重资产，需要投入开店。"
+        val body = "| 看点 | 为什么重要 |\n| --- | --- |\n| $left | $right |\n| 现金储备 | 核对资金 |"
+        compose.setContent {
+            IYoungTheme {
+                CompositionLocalProvider(LocalMarkdownLook provides MarkdownLook(fitTables = true)) {
+                    MarkdownText(body, answerStyle, Modifier.width(300.dp).testTag("answer"))
+                }
+            }
+        }
+        fun cell(text: String) = compose.onNodeWithText(text).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val bounds = compose.onNodeWithTag("answer").getUnclippedBoundsInRoot()
+        val a = cell(left)
+        val b = cell(right)
+        assertTrue(a.left >= bounds.left && b.right <= bounds.right)
+        assertEquals(a.top, b.top)
+        assertTrue(cell("现金储备").top >= maxOf(a.bottom, b.bottom))
+        assertEquals(cell("现金储备").top, cell("核对资金").top)
+    }
 
     @Test
     fun quoteInJustifiedAnswerRenders() {

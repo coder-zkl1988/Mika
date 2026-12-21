@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">المصادر</string>
+    <string name="reply_checklist">قائمة التحقق</string>
+    <string name="reply_remind">ذكّرني</string>
+    <string name="reply_confirm">تأكيد التذكير</string>
+    <string name="reply_saved">حفظ الرد</string>
+    <string name="reply_unsave">إلغاء الحفظ</string>
+    <string name="reply_marks">الردود المحفوظة</string>
+    <string name="reply_none">لا توجد ردود محفوظة</string>
+    <string name="reply_full">الجدول الكامل</string>
+    <string name="reply_row">تفاصيل الصف</string>
+    <string name="reply_quote">اقتباس هذا الصف</string>
+    <string name="reply_share">مشاركة الرد</string>
+    <string name="reply_notification">فعّل الإشعارات لتلقي التذكيرات.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Kaynaklar</string>
+    <string name="reply_checklist">Kontrol listesi</string>
+    <string name="reply_remind">Hatırlat</string>
+    <string name="reply_confirm">Hatırlatmayı onayla</string>
+    <string name="reply_saved">Yanıtı kaydet</string>
+    <string name="reply_unsave">Kaydı kaldır</string>
+    <string name="reply_marks">Kayıtlı yanıtlar</string>
+    <string name="reply_none">Kayıtlı yanıt yok</string>
+    <string name="reply_full">Tam tablo</string>
+    <string name="reply_row">Satır ayrıntıları</string>
+    <string name="reply_quote">Satırı alıntıla</string>
+    <string name="reply_share">Yanıtı paylaş</string>
+    <string name="reply_notification">Hatırlatmalar için bildirimleri açın.</string>
+</resources>

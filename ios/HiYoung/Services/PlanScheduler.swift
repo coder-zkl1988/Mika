@@ -6,6 +6,7 @@ final class PlanScheduler: NSObject, UNUserNotificationCenterDelegate {
     static let shared = PlanScheduler()
 
     var onTriggerPlan: ((String) -> Void)?
+    var onReview: ((String) -> Void)?
     private var installed = false
 
     func installDelegate() {
@@ -86,7 +87,9 @@ final class PlanScheduler: NSObject, UNUserNotificationCenterDelegate {
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let planID = response.notification.request.content.userInfo["planID"] as? String
-        if let planID {
+        if let thread = response.notification.request.content.userInfo["reviewThread"] as? String {
+            Task { @MainActor in PlanScheduler.shared.onReview?(thread) }
+        } else if let planID {
             Task { @MainActor in
                 PlanScheduler.shared.onTriggerPlan?(planID)
             }

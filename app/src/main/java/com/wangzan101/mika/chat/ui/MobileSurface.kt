@@ -26,7 +26,7 @@ internal data class MobileCard(
         return (if (value != 0.0 && kotlin.math.abs(value) < 1e-6) value.toString()
             else java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()) + unit
     }
-    val plain get() = (listOf(title, summary) + labels.mapIndexed { i, label -> when (component) {
+    val plain get() = (listOf(title, summary) + (if (component == "Weather") listOf(value(0), value(1) + " – " + value(2)) else emptyList()) + labels.mapIndexed { i, label -> when (component) {
         "Progress" -> (if (i < completed) "✓ " else "○ ") + label
         "Data" -> label + "  " + value(i)
         else -> "• " + label
@@ -62,6 +62,18 @@ internal object MobileCards {
                 card.copy(labels = options, multiple = multi)
             }
             "Confirmation" -> { fields(); card.copy(labels = listOf("取消", "确认")) }
+            "Weather" -> {
+                fields("temperature", "low", "high", "unit")
+                val unit = o.text("unit", 3)
+                require(unit == "°C" || unit == "°F")
+                val values = listOf("temperature", "low", "high").map { name ->
+                    val v = o.getValue(name).jsonPrimitive
+                    require(!v.isString && v.double in -200.0..200.0)
+                    v.double
+                }
+                require(values[1] <= values[2])
+                card.copy(values = values, unit = unit)
+            }
             "Progress" -> {
                 fields("steps", "completed")
                 val steps = o.getValue("steps").jsonArray.map { it.literal() }
@@ -158,10 +170,10 @@ internal object MobileCards {
     }
 
     const val INSTRUCTIONS = """
-Use normal Markdown for ordinary answers. For decisions, real progress, numeric comparisons or actual attached deliverables you may end a brief answer with ONE fenced a2ui block. Use literal text in the user's language. Example:
+Use normal Markdown for ordinary answers. Answer the question first, then add only relevant detail. Keep paragraphs short, highlight key phrases sparingly, and use concise two-column tables for comparisons when helpful. Keep material qualifications, units and dates visible. Use Markdown links only for actual sources you consulted. Never invent citations, action buttons, activity logs or timing. Do not add generic follow-up suggestions. For a concrete checklist use Markdown task items. Prefer a short choice or confirmation when a decision is needed and reuse known context. Respect explicit output formats. For decisions, real progress, numeric comparisons or actual attached deliverables you may end a brief answer with ONE fenced a2ui block. Use literal text in the user's language. Example:
 ```a2ui
 [{"version":"1.0","createSurface":{"surfaceId":"plan","catalogId":"urn:iyoung:cards:1"}},{"version":"1.0","updateComponents":{"surfaceId":"plan","components":[{"id":"root","component":"Choice","title":"When?","options":["Morning","Afternoon"]}]}}]
 ```
-Use a short ASCII surfaceId. Each card has title and optional summary. Choice has 2-8 unique text options, optional multiple:true. Confirmation has no other fields (native confirm/cancel replies only, never a permission grant). Progress has steps (1-10 strings) and completed (integer count of finished steps). Data has rows (1-10 objects with label and numeric value) and optional unit. Delivery uses only real files attached to this reply, no paths or links. For multiple cards use root Column with children listing card ids in order followed by those cards in components. At most one decision per reply. Never put code, links or tools in cards. Only report known facts. Never invent progress or files. For real progress updates append up to 10 events inside the same array: {"version":"1.0","updateDataModel":{"surfaceId":"plan","path":"/root/completed","value":2}}. Use the Progress card id in the path. Counts never decrease. Do not use cards when exact output is requested.
+Use a short ASCII surfaceId. Each card has title and optional summary. Choice has 2-8 unique text options, optional multiple:true. For meetings, put known participants and agenda in the summary and offer concrete date/time choices before asking for confirmation. Compare alternatives in Markdown tables. For verified weather only, Weather has location and date in title, conditions in summary, numeric temperature, low and high, and unit "°C" or "°F". Never guess weather or measurements. Confirmation has no other fields (native confirm/cancel replies only, never a permission grant). Progress has steps (1-10 strings) and completed (integer count of finished steps). Data has rows (1-10 objects with label and numeric value) and optional unit. Delivery uses only real files attached to this reply, no paths or links. For multiple cards use root Column with children listing card ids in order followed by those cards in components. At most one decision per reply. Never put code, links or tools in cards. Only report known facts. Never invent progress or files. For real progress updates append up to 10 events inside the same array: {"version":"1.0","updateDataModel":{"surfaceId":"plan","path":"/root/completed","value":2}}. Use the Progress card id in the path. Counts never decrease. Do not use cards when exact output is requested.
 """
 }

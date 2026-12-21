@@ -80,6 +80,7 @@ final class AppStore {
     var drafts = [String: ChatDraft]()
     var lastReplyError: String?
     var replyProgress = ReplyProgress()
+    var bookmarkedLine: String?
     var generatingID: String?
     var streaming = ""
     var showImporter = false
@@ -141,6 +142,7 @@ final class AppStore {
         loadWorkspace()
         applyProxySetting()
         PlanScheduler.shared.installDelegate()
+        PlanScheduler.shared.onReview = { [weak self] thread in self?.open(thread) }
         PlanScheduler.shared.onTriggerPlan = { [weak self] planID in
             self?.triggerScheduledPlan(planID)
         }

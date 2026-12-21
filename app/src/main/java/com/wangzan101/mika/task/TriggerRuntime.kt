@@ -42,6 +42,8 @@ import kotlinx.coroutines.launch
 
 /** 安卓闹钟的薄壳；时间与去重由持久化 TriggerStore 决定，闹钟广播可以重复来。 */
 object TriggerRuntime {
+    // Reserved for a review confirmed under a chat reply. Never deliver these to a linked account.
+    internal const val REVIEW_PREFIX = "reply-review-"
     private var recovered = false
     /** 存下并布置闹钟;系统没准许准时闹钟(到点可能不准时或起不来)时引导用户去开一次,结果里照实说有没有提示到。 */
     @Synchronized fun schedule(context: Context, definition: TriggerDefinition, original: TriggerDefinition? = null): Scheduled {
@@ -282,14 +284,17 @@ object TriggerRuntime {
 
     private fun deliverReminder(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, key: String) {
         val text = trigger.reminderText ?: return
-        val conversations = ConversationStore.shared(context)
-        val runId = "reminder:$key"
-        if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
-            conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
+        val localReview = trigger.id.startsWith(REVIEW_PREFIX)
+        if (!localReview) {
+            val conversations = ConversationStore.shared(context)
+            val runId = "reminder:$key"
+            if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
+                conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
+            }
         }
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text)
         // 机主绑定了消息渠道时提醒也推过去:优先建这条提醒的渠道,否则默认渠道;没绑定只留本机通知
-        com.wangzan101.mika.channel.pushToOwnerChannel(context, "reminder:$key", text, trigger.channelPeer)
+        if (!localReview) com.wangzan101.mika.channel.pushToOwnerChannel(context, "reminder:$key", text, trigger.channelPeer)
         store.mark(key, TriggerWindowState.Delivered)
         store.retireDeliveredOneShots()
     }

@@ -43,8 +43,9 @@ internal fun MobileCardList(
 @Composable
 internal fun MobileCardView(card: MobileCard, interaction: CardInteraction = CardInteraction(), files: (@Composable () -> Unit)? = null) {
     val c = IYoungTheme.colors
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(16.dp)
     val icon = when (card.component) {
+        "Weather" -> IYoungIcons.Cloud
         "Confirmation" -> IYoungIcons.Shield
         "Progress" -> IYoungIcons.Clock
         "Data" -> IYoungIcons.Chart
@@ -65,6 +66,13 @@ internal fun MobileCardView(card: MobileCard, interaction: CardInteraction = Car
         }
         if (card.summary.isNotEmpty()) Text(card.summary, style = IYoungType.Caption, color = c.ink2)
         when (card.component) {
+            "Weather" -> {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(card.value(0), style = IYoungType.LargeTitle, color = c.ink)
+                    Text(card.value(1) + " – " + card.value(2), style = IYoungType.Body, color = c.ink2)
+                }
+            }
             "Progress" -> {
                 Meter(card.completed.toFloat() / card.labels.size)
                 card.labels.forEachIndexed { i, label ->

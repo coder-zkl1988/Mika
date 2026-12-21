@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import org.commonmark.ext.gfm.strikethrough.Strikethrough
@@ -57,7 +58,7 @@ sealed interface MdBlock {
     /** [start] 为 null 是无序列表;每个列表项是一组块。 */
     data class ListBlock(val start: Int?, val tight: Boolean, val items: List<List<MdBlock>>) : MdBlock
     /** 每行的格数都补齐到表头的列数。 */
-    data class Table(val header: List<AnnotatedString>, val rows: List<List<AnnotatedString>>) : MdBlock
+    data class Table(val header: List<AnnotatedString>, val rows: List<List<AnnotatedString>>, val align: List<TextAlign>) : MdBlock
     data object Rule : MdBlock
 }
 
@@ -180,14 +181,29 @@ object MarkdownModel {
     private fun table(t: TableBlock, s: Styles): MdBlock.Table {
         val rows = mutableListOf<List<AnnotatedString>>()
         var header: List<AnnotatedString> = emptyList()
+        var alignment: List<TableCell.Alignment?> = emptyList()
         for (section in children(t)) for (row in children(section).filterIsInstance<TableRow>()) {
-            val cells = children(row).filterIsInstance<TableCell>().map { inlines(it, s) }.toList()
-            if (section is TableHead && header.isEmpty()) header = cells else rows += cells
+            val cells = children(row).filterIsInstance<TableCell>().toList()
+            if (section is TableHead && header.isEmpty()) {
+                header = cells.map { inlines(it, s) }
+                alignment = cells.map { it.alignment }
+            } else rows += cells.map { inlines(it, s) }
         }
         val cols = maxOf(header.size, rows.maxOfOrNull { it.size } ?: 0)
         fun pad(r: List<AnnotatedString>) = r + List(cols - r.size) { AnnotatedString("") }
-        return MdBlock.Table(pad(header), rows.map(::pad))
+        val padded = rows.map(::pad)
+        val align = List(cols) { i ->
+            when (alignment.getOrNull(i)) {
+                TableCell.Alignment.RIGHT -> TextAlign.End
+                TableCell.Alignment.CENTER -> TextAlign.Center
+                TableCell.Alignment.LEFT -> TextAlign.Start
+                null -> if (i > 0 && padded.any { it[i].isNotBlank() } && padded.all { it[i].isBlank() || numericCell.matches(it[i].text) }) TextAlign.End else TextAlign.Start
+            }
+        }
+        return MdBlock.Table(pad(header), padded, align)
     }
+
+    private val numericCell = Regex("[+−-]?[¥￥$€£]?[0-9][0-9,.]*[%％万亿]?")
 
     private fun inlines(parent: Node, s: Styles): AnnotatedString = buildAnnotatedString { appendInlines(parent, s) }
 

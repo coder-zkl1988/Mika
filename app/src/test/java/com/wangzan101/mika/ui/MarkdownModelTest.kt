@@ -11,6 +11,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MarkdownModelTest {
+    @Test fun chatTablesShareTheAvailableWidthWithoutCrushingShortColumns() {
+        fun fit(viewport: Int, vararg columns: Int): List<Int> =
+            columns.copyOf().also { fitTableColumns(it, viewport, 88) }.toList()
+        assertEquals(listOf(178, 179), fit(357, 240, 240))
+        assertEquals(listOf(56, 132, 132), fit(320, 56, 240, 240))
+        assertEquals(listOf(240, 240, 240, 240), fit(320, 240, 240, 240, 240))
+        assertEquals(listOf(60, 72), fit(320, 60, 72))
+    }
+
     private fun para(md: String) = (MarkdownModel.parse(md).single() as MdBlock.Para).text
 
     @Test

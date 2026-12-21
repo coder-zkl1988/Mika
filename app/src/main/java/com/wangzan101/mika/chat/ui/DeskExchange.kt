@@ -47,6 +47,7 @@ internal fun LazyListScope.deskExchange(
     gapAbove: androidx.compose.ui.unit.Dp, vm: ChatViewModel,
     cards: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(), onTaskDetail: (String) -> Unit = {},
     via: String? = null, interaction: CardInteraction = CardInteraction(),
+    actions: (@Composable () -> Unit)? = null,
 ) {
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
@@ -55,7 +56,12 @@ internal fun LazyListScope.deskExchange(
         }
     }
     item("r$index") {
-        JumpHighlight(highlightKey == "r$index", reduceMotion) { DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, interaction) }
+        JumpHighlight(highlightKey == "r$index", reduceMotion) {
+            Column {
+                DeskReply(ex, "r$index", conversationId, reduceMotion, gapAbove, interaction)
+                actions?.invoke()
+            }
+        }
     }
     deskTaskCards(cards, highlightKey, reduceMotion, vm, onTaskDetail)
     // 汇报那一行带着后台任务导出的文件(存到「下载/iYoung」的),和任务卡片下面一样出文件卡片
@@ -91,6 +97,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth().padding(top = gapAbove, bottom = ReplyGap).testTag("desk-reply")) {
+        if (text.isNotBlank() || surface.cards.isNotEmpty() || working) ReplyHeader()
         ex.deskTool?.takeUnless { receiptInReply(it, surface.plain) }?.let { tool ->
             Text(
                 tool, Modifier.padding(bottom = 4.dp).background(c.fill, IYoungShapes.Chip).padding(horizontal = 8.dp, vertical = 1.dp),

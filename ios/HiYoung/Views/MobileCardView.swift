@@ -13,6 +13,7 @@ struct MobileCardView: View {
         case "Confirmation": "checkmark.shield"
         case "Progress": "clock"
         case "Data": "chart.bar"
+        case "Weather": "cloud.sun"
         case "Delivery": "doc.text"
         default: "checklist"
         }
@@ -34,6 +35,11 @@ struct MobileCardView: View {
             switch card.component {
             case "Progress": steps
             case "Data": chart
+            case "Weather":
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text(card.value(0)).font(.title.weight(.medium))
+                    Text(card.value(1) + " – " + card.value(2)).font(.subheadline).foregroundStyle(.secondary)
+                }.monospacedDigit()
             case "Delivery":
                 if files.isEmpty {
                     Text("这条消息没有可用的附件原件。").font(.footnote).foregroundStyle(.secondary)
@@ -43,8 +49,8 @@ struct MobileCardView: View {
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.paper, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Brand.hair))
+        .background(Brand.paper, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Brand.hair))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("a2ui-" + card.component)
         .onChange(of: card) { picked.removeAll() }

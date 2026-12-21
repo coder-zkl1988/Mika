@@ -49,6 +49,7 @@ internal fun ChatMoreMenu(
     onTasks: () -> Unit,
     onCallSettings: () -> Unit,
     onExport: (() -> Unit)? = null,
+    onBookmarks: (() -> Unit)? = null,
     /** 放在顶栏共用的玻璃块里:只画图标,不自带底。 */
     bare: Boolean = false,
 ) {
@@ -68,6 +69,7 @@ internal fun ChatMoreMenu(
         }
         // 圆角跟着顶栏那几块按钮走(TopBarShape,14dp),不再用卡片那档 16dp
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
+            onBookmarks?.let { show -> MenuRow(R.string.reply_marks, IYoungIcons.Bookmark, "chat-bookmarks") { open = false; show() } }
             MenuRow(R.string.voicecall_records, IYoungIcons.Clock, "chat-menu-records") { open = false; onRecords() }
             MenuRow(R.string.chat_menu_tasks, IYoungIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
             MenuRow(R.string.voicecall_settings, IYoungIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }

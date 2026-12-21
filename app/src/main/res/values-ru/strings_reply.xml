@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Источники</string>
+    <string name="reply_checklist">Чек-лист</string>
+    <string name="reply_remind">Напомнить</string>
+    <string name="reply_confirm">Подтвердить</string>
+    <string name="reply_saved">Сохранить ответ</string>
+    <string name="reply_unsave">Убрать из сохранённых</string>
+    <string name="reply_marks">Сохранённые ответы</string>
+    <string name="reply_none">Нет сохранённых ответов</string>
+    <string name="reply_full">Вся таблица</string>
+    <string name="reply_row">Сведения о строке</string>
+    <string name="reply_quote">Цитировать строку</string>
+    <string name="reply_share">Поделиться ответом</string>
+    <string name="reply_notification">Включите уведомления для напоминаний.</string>
+</resources>

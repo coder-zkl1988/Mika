@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">출처</string>
+    <string name="reply_checklist">체크리스트</string>
+    <string name="reply_remind">다시 알림</string>
+    <string name="reply_confirm">알림 설정</string>
+    <string name="reply_saved">답변 저장</string>
+    <string name="reply_unsave">저장 취소</string>
+    <string name="reply_marks">저장한 답변</string>
+    <string name="reply_none">저장된 답변 없음</string>
+    <string name="reply_full">전체 표</string>
+    <string name="reply_row">행 세부 정보</string>
+    <string name="reply_quote">이 행 인용</string>
+    <string name="reply_share">답변 공유</string>
+    <string name="reply_notification">알림을 허용하세요.</string>
+</resources>

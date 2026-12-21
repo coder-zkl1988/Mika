@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Sumber</string>
+    <string name="reply_checklist">Daftar periksa</string>
+    <string name="reply_remind">Ingatkan</string>
+    <string name="reply_confirm">Konfirmasi pengingat</string>
+    <string name="reply_saved">Simpan jawaban</string>
+    <string name="reply_unsave">Batal simpan</string>
+    <string name="reply_marks">Jawaban tersimpan</string>
+    <string name="reply_none">Belum ada jawaban tersimpan</string>
+    <string name="reply_full">Tabel lengkap</string>
+    <string name="reply_row">Detail baris</string>
+    <string name="reply_quote">Kutip baris</string>
+    <string name="reply_share">Bagikan jawaban</string>
+    <string name="reply_notification">Aktifkan notifikasi untuk menerima pengingat.</string>
+</resources>

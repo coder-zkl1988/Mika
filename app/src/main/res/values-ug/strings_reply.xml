@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">مەنبە</string>
+    <string name="reply_checklist">تەكشۈرۈش تىزىملىكى</string>
+    <string name="reply_remind">ئەسكەرتىش</string>
+    <string name="reply_confirm">ئەسكەرتىشنى جەزملەش</string>
+    <string name="reply_saved">جاۋابنى ساقلاش</string>
+    <string name="reply_unsave">ساقلاشنى بىكار قىلىش</string>
+    <string name="reply_marks">ساقلانغان جاۋابلار</string>
+    <string name="reply_none">ساقلانغان جاۋاب يوق</string>
+    <string name="reply_full">تولۇق جەدۋەل</string>
+    <string name="reply_row">قۇر تەپسىلاتى</string>
+    <string name="reply_quote">قۇردىن نەقىل ئېلىش</string>
+    <string name="reply_share">جاۋابنى ھەمبەھىرلەش</string>
+    <string name="reply_notification">ئەسكەرتىش ئۈچۈن ئۇقتۇرۇشنى ئېچىڭ.</string>
+</resources>

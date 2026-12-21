@@ -2,6 +2,15 @@ import XCTest
 @testable import WanDot
 
 final class MobileSurfaceTests: XCTestCase {
+    func testWeatherIsReadOnlyAndRequiresValidTemperatures() throws {
+        let valid = sample.replacingOccurrences(of: #""component":"Choice","title":"When?","options":["Morning","Afternoon"]"#,
+            with: #""component":"Weather","title":"Beijing","temperature":4,"low":-2,"high":8,"unit":"°C""#)
+        let card = try XCTUnwrap(MobileSurface.read(valid).cards.first)
+        XCTAssertFalse(card.decision)
+        XCTAssertTrue(card.plain.contains("4°C"))
+        XCTAssertTrue(MobileSurface.read(valid.replacingOccurrences(of: "-2", with: "20")).cards.isEmpty)
+    }
+
     private var sample: String {
         MobileSurface.instructions.components(separatedBy: "Example:\n")[1].components(separatedBy: "\nUse a short")[0]
     }

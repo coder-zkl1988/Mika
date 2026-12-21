@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">查看依据</string>
+    <string name="reply_checklist">核对清单</string>
+    <string name="reply_remind">提醒我复盘</string>
+    <string name="reply_confirm">确认提醒</string>
+    <string name="reply_saved">收藏回复</string>
+    <string name="reply_unsave">取消收藏</string>
+    <string name="reply_marks">本对话收藏</string>
+    <string name="reply_none">还没有收藏回复</string>
+    <string name="reply_full">完整表格</string>
+    <string name="reply_row">行详情</string>
+    <string name="reply_quote">引用这一行追问</string>
+    <string name="reply_share">分享回复</string>
+    <string name="reply_notification">请开启通知以接收提醒。</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Menbe</string>
+    <string name="reply_checklist">Tekshürüsh tizimliki</string>
+    <string name="reply_remind">Eskertish</string>
+    <string name="reply_confirm">Eskertishni jezmlesh</string>
+    <string name="reply_saved">Jawabni saqlash</string>
+    <string name="reply_unsave">Saqlashni bikar qilish</string>
+    <string name="reply_marks">Saqlanghan jawablar</string>
+    <string name="reply_none">Saqlanghan jawab yoq</string>
+    <string name="reply_full">Toluq jedwel</string>
+    <string name="reply_row">Qur tepsilati</string>
+    <string name="reply_quote">Qurdin neqil ëlish</string>
+    <string name="reply_share">Jawabni hembehirlesh</string>
+    <string name="reply_notification">Eskertish üchün uqturushni ëching.</string>
+</resources>

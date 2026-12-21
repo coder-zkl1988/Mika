@@ -103,6 +103,8 @@ internal val LocalFindHighlight = compositionLocalOf<FindHighlight?> { null }
  */
 @Immutable
 data class MarkdownLook(
+    /** 聊天表格优先按消息宽度换行，列太多时仍可横向滚动。 */
+    val fitTables: Boolean = false,
     /** 段与段之间的距离(dp)。 */
     val gap: Int = 8,
     /** 标题和正文差不多大,只靠加粗区分。 */
@@ -316,27 +318,44 @@ private fun Block(b: MdBlock, style: TextStyle, depth: Int) {
                 }
             }
         }
-        is MdBlock.Table -> TableBlock(b, style)
+        is MdBlock.Table -> {
+            val quote = LocalTableQuote.current
+            if (look.fitTables && quote != null && b.header.size >= 2 && b.rows.isNotEmpty()) ReplyTable(b, style, quote)
+            else TableGrid(b, style)
+        }
         MdBlock.Rule -> Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(0.5.dp).background(IYoungTheme.colors.hair))
     }
 }
 
-/** 表格:各列取本列最宽的格(有上限,超了换行),各行取本行最高的格;整张表可左右滑动。 */
+/** 短列按内容占宽，剩余宽度分给长列。列宽无法保证可读时保留原宽度，允许横滑。 */
+internal fun fitTableColumns(widths: IntArray, viewport: Int, readable: Int) {
+    if (viewport <= 0 || widths.sum() <= viewport || widths.sumOf { minOf(it, readable) } > viewport) return
+    var remaining = viewport
+    widths.indices.sortedBy { widths[it] }.forEachIndexed { offset, column ->
+        widths[column] = minOf(widths[column], remaining / (widths.size - offset))
+        remaining -= widths[column]
+    }
+}
+
+/** 先分列，再按各行最高的单元格统一行高。 */
 @Composable
-private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
+internal fun TableGrid(t: MdBlock.Table, style: TextStyle) {
     val report = LocalReportStyle.current
     val find = LocalFindHighlight.current
     val cols = t.header.size
     if (cols == 0) return
-    // 单元格按左对齐:表格列宽本来就是定的,两端对齐只会把短句也拉满
+    // 尊重 Markdown 列对齐，未指定的数字列靠末端排列。
     val cellStyle = style.copy(fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Start)
     val rows = listOf(t.header) + t.rows
+    val fit = LocalMarkdownLook.current.fitTables && !report
+    val viewport = remember { mutableIntStateOf(0) }
     Box(Modifier.then(if (report) Modifier.clip(IYoungShapes.Card).background(IYoungTheme.colors.surface) else Modifier)
+        .then(if (fit) Modifier.fillMaxWidth().onSizeChanged { viewport.intValue = it.width } else Modifier)
         .horizontalScroll(rememberScrollState())) {
         Layout(
             content = {
                 rows.forEachIndexed { r, row ->
-                    row.forEach { cell ->
+                    row.forEachIndexed { col, cell ->
                         Box(
                             Modifier.then(if (report) Modifier else Modifier.border(0.5.dp, IYoungTheme.colors.hair))
                                 .then(if (r == 0) Modifier.background(IYoungTheme.colors.fill) else Modifier)
@@ -344,6 +363,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
                         ) {
                             Text(
                                 remember(cell, find) { cell.withFind(find) },
+                                modifier = Modifier.fillMaxWidth(), textAlign = t.align[col],
                                 style = if (r == 0) cellStyle.copy(fontWeight = FontWeight.SemiBold) else cellStyle,
                             )
                         }
@@ -359,6 +379,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
                 val c = i % cols
                 widths[c] = maxOf(widths[c], m.maxIntrinsicWidth(Constraints.Infinity).coerceIn(minCol, maxCol))
             }
+            if (fit) fitTableColumns(widths, viewport.intValue, 88.sp.roundToPx())
             val heights = measurables.chunked(cols).map { row -> row.withIndex().maxOf { (c, m) -> m.minIntrinsicHeight(widths[c]) } }
             // 同一行的格一样高,边框和表头底色才对齐
             val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i % cols], heights[i / cols])) }

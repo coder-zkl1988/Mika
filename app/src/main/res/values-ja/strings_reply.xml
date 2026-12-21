@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">出典</string>
+    <string name="reply_checklist">チェックリスト</string>
+    <string name="reply_remind">リマインド</string>
+    <string name="reply_confirm">通知を設定</string>
+    <string name="reply_saved">返信を保存</string>
+    <string name="reply_unsave">保存を解除</string>
+    <string name="reply_marks">保存した返信</string>
+    <string name="reply_none">保存した返信はありません</string>
+    <string name="reply_full">表全体</string>
+    <string name="reply_row">行の詳細</string>
+    <string name="reply_quote">この行を引用</string>
+    <string name="reply_share">返信を共有</string>
+    <string name="reply_notification">通知を有効にしてください。</string>
+</resources>

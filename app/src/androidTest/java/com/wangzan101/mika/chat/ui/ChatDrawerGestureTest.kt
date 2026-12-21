@@ -31,6 +31,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -99,10 +100,11 @@ class ChatDrawerGestureTest {
 
     private fun show(
         rtl: Boolean = false, scrollable: Boolean = false, realChat: Boolean = false,
+        question: String = "侧拉交互验收", answer: String = "这是一条本地测试对话",
         readHistory: (() -> List<ConversationSummary>)? = null,
     ) {
         compose.runOnUiThread { compose.activity.systemBarsFor(dark = false) }
-        store.append("sample", Turn("侧拉交互验收", "这是一条本地测试对话", "succeeded"))
+        store.append("sample", Turn(question, answer, "succeeded"))
         val vm = ChatViewModel(
             scope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
             io = Dispatchers.Main.immediate,
@@ -415,15 +417,97 @@ class ChatDrawerGestureTest {
         compose.onNodeWithTag("chat-menu-tasks").assertIsDisplayed()
     }
 
+    private fun capture(name: String) {
+        compose.waitForIdle()
+        android.os.SystemClock.sleep(320)
+        compose.waitForIdle()
+        val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        val shots = File(context.getExternalFilesDir(null), "drawer-review").also { it.mkdirs() }
+        File(shots, "$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+    }
+
+    @Test fun replyReadingActionsUseRealTableAndNeverSendImmediately() {
+        show(realChat = true, question = "新氧这份财报，最值得看什么？", answer = """
+            先看**收入结构**，再看**利润有没有变成现金**。把两项放在一起看，才知道增长能否持续。
+
+            | 看点 | 核对问题 |
+            | --- | --- |
+            | 收入结构 | 增长来自平台，还是自营诊所？ |
+            | 盈利质量 | 扣除一次性收益，还能赚钱吗？ |
+            | 经营现金流 | 账面利润有多少真正收回来了？ |
+
+            时间有限，先对照[净利润和经营现金流](https://example.org/report)。两者走势不一致时，再查应收账款。
+        """.trimIndent())
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("reply-checklist").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("reply-sources").assertIsDisplayed()
+        capture("reading")
+        compose.runOnUiThread { dark.value = true; compose.activity.systemBarsFor(dark = true) }
+        capture("reading-dark")
+        compose.runOnUiThread { dark.value = false; compose.activity.systemBarsFor(dark = false) }
+        compose.onNodeWithTag("reply-sources").performClick()
+        compose.onNodeWithText("example.org").assertIsDisplayed()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithTag("reply-bookmark").performClick()
+        compose.onNodeWithContentDescription("取消收藏").assertExists()
+        compose.onNodeWithTag("reply-bookmark").performClick()
+        compose.onNodeWithTag("reply-checklist").performClick()
+        compose.onNodeWithTag("reply-check-0").performClick()
+        compose.onNodeWithText("1 / 3", substring = true).assertExists()
+        capture("checklist")
+        compose.onNodeWithTag("reply-check-0").performClick()
+        compose.onNodeWithText("关闭").performClick()
+        compose.onNodeWithTag("reply-reminder").performClick()
+        compose.onNodeWithTag("reply-confirm").assertIsDisplayed()
+        capture("reminder")
+        compose.onNodeWithText("取消").performClick()
+        compose.onNodeWithTag("table-row-2").performTouchInput { click(center) }
+        compose.onNodeWithTag("table-quote").assertIsDisplayed()
+        capture("row-details")
+        compose.onNodeWithTag("table-quote").performClick()
+        compose.onNodeWithTag("quote-item-0").assertIsDisplayed()
+        compose.onNodeWithTag("composer-field").assertTextEquals("")
+        capture("row-quote")
+        assertEquals(1, store.turns("sample").size)
+    }
+
+    @Test fun wideTableOpensInFullAndQuotesHiddenColumns() {
+        show(realChat = true, answer = "| 指标 | 去年 | 今年 |\n| --- | ---: | ---: |\n| 利润 | 3% | 5% |")
+        compose.onNodeWithTag("reply-checklist").assertDoesNotExist()
+        compose.onNodeWithTag("reply-sources").assertDoesNotExist()
+        compose.onNodeWithTag("table-expand").performClick()
+        compose.onNodeWithText("今年").assertIsDisplayed()
+        compose.onNodeWithText("5%").assertIsDisplayed()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithTag("table-row-0").performClick()
+        compose.onNodeWithText("5%").assertIsDisplayed()
+        compose.onNodeWithTag("table-quote").performClick()
+        compose.onNodeWithTag("quote-item-0").assertIsDisplayed()
+        assertEquals(1, store.turns("sample").size)
+    }
+
+    @Test fun confirmedReviewCanBeUndoneWithoutSending() {
+        org.junit.Assume.assumeTrue(context.getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled())
+        val runtime = com.wangzan101.mika.task.TriggerRuntime
+        val id = runtime.REVIEW_PREFIX + Exchange("", emptyList(), ExchangeStatus.Done("- [ ] 甲\n- [ ] 乙", null), false).replyKey("sample", 0)
+        org.junit.Assume.assumeTrue(runtime.list(context).none { it.id == id })
+        try {
+            show(realChat = true, answer = "- [ ] 甲\n- [ ] 乙")
+            compose.waitUntil(8_000) { compose.onAllNodesWithTag("reply-reminder").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("reply-reminder").performClick()
+            assertTrue(runtime.list(context).none { it.id == id })
+            compose.onNodeWithTag("reply-confirm").performClick()
+            compose.waitUntil(8_000) { runtime.list(context).any { it.id == id && it.reminderText != null } }
+            compose.onNodeWithText(context.getString(com.wangzan101.mika.R.string.undo)).performClick()
+            compose.waitUntil(8_000) { runtime.list(context).none { it.id == id } }
+            assertEquals(1, store.turns("sample").size)
+        } finally {
+            if (runtime.list(context).any { it.id == id }) runtime.remove(context, id)
+        }
+    }
+
     @Test fun realChatRemainsUsableAfterOpeningAndClosingTheDrawer() {
         show(realChat = true)
-        fun capture(name: String) {
-            compose.waitForIdle()
-            val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-            val shots = File(context.getExternalFilesDir(null), "drawer-review").also { it.mkdirs() }
-            File(shots, "$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-            bitmap.recycle()
-        }
         capture("01-chat")
         compose.onNodeWithContentDescription("菜单").performClick()
         compose.onNodeWithTag("drawer").assertIsDisplayed()

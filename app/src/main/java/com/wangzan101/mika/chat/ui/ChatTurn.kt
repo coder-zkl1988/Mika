@@ -108,6 +108,7 @@ internal fun LazyListScope.exchange(
     /** 前台这一轮派出、要画卡片的几件事,和卡片上「查看过程」。 */
     deskCards: List<com.wangzan101.mika.core.frontdesk.DeskTaskView> = emptyList(),
     reportedTask: String? = null,
+    latest: Boolean = false,
     onTaskDetail: (String) -> Unit = {},
     /** 没经前台直接开跑的这一轮,任务卡片上的名字(见 [directTitle])。 */
     taskTitle: String = "",
@@ -116,9 +117,11 @@ internal fun LazyListScope.exchange(
     interaction: CardInteraction = CardInteraction(),
 ) {
     // 前台的一轮:用户的话、前台回的话、派出的每件事一张卡片
+    val actions: @Composable () -> Unit = { ReplyActions(ex, index, conversationId, latest) }
     if (ex.deskReply != null) {
-        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, interaction)
-        if (reportedTask != null) taskDetailLink(deskCardKey(reportedTask), highlightKey, reduceMotion) { onTaskDetail(reportedTask) }
+        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via, interaction,
+            if (reportedTask == null) actions else null)
+        if (reportedTask != null) taskDetailLink(deskCardKey(reportedTask), highlightKey, reduceMotion, actions) { onTaskDetail(reportedTask) }
         return
     }
     // 没经前台直接开跑的一轮:和前台的事同一种样子(气泡、任务卡片、回话)
@@ -126,7 +129,10 @@ internal fun LazyListScope.exchange(
     ex.draft?.takeIf(String::isNotBlank)?.let { draft -> item("d$index") { DraftText(draft, ex.waitingForModel) } }
     item("r$index") {
         JumpHighlight(highlightKey == "r$index", reduceMotion) {
-            TurnReply(ex.status, "r$index", conversationId = conversationId, interaction = interaction, hasFiles = ex.files.isNotEmpty())
+            Column {
+                TurnReply(ex.status, "r$index", conversationId = conversationId, interaction = interaction, hasFiles = ex.files.isNotEmpty())
+                if (ex.resultRun == null) actions()
+            }
         }
     }
     // 这一轮结束后留在后台运行的那一页:还开着是绿色一行(能关),关了是一句原因
@@ -140,7 +146,7 @@ internal fun LazyListScope.exchange(
     if (ex.files.isNotEmpty()) item("f$index") {
         JumpHighlight(highlightKey == "f$index", reduceMotion) { DeliveredFiles(ex.files, (ex.status as? ExchangeStatus.Done)?.answer) }
     }
-    ex.resultRun?.let { id -> taskDetailLink("s$index", highlightKey, reduceMotion) { openRun(id) } }
+    ex.resultRun?.let { id -> taskDetailLink("s$index", highlightKey, reduceMotion, actions) { openRun(id) } }
     learningNotes(index, ex, vm)
 }
 
@@ -166,7 +172,7 @@ internal fun ExchangeStatus.isActive() =
     this !is ExchangeStatus.Done && this !is ExchangeStatus.Failed && this !is ExchangeStatus.Cancelled
 
 /**
- * 用户的话:淡蓝底气泡(深字),四角圆角一样([IYoungShapes.UserBubble]),最宽八成。[note] 是插话的去向。
+ * 用户的话:中性灰底气泡,四角圆角一样([IYoungShapes.UserBubble]),最宽八成。[note] 是插话的去向。
  * 带着用户此刻的屏幕时上面是截图缩略图和「你此刻的屏幕 · App · 时刻」,附言在下面的气泡里(见 [UserMessage])。
  * 带着附件时上面是照片格子和文件卡片(见 [SentAttachments]),点开在 App 里的查看页看;写的话在下面另起一个气泡,路径那几行不显示。
  * 引用了前面的消息时最上面是引的那条(见 [SentQuote])。长按气泡弹出复制 / 引用 / 选择文字([key] 认是哪一条,见 [MessageArea])。
@@ -192,7 +198,7 @@ internal fun UserBubble(
     var showEdits by remember(key, editHistory.size) { mutableStateOf(false) }
     val maxHistoryHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.28f
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.CenterEnd) {
-        val max = maxWidth * 0.8f
+        val max = maxWidth * 0.86f
         Column(horizontalAlignment = Alignment.End) {
             // 改过(还没重发,或重发后留着改前版本)就标「已编辑」,有改前版本时点开看
             val hasHistory = editHistory.isNotEmpty()
@@ -370,7 +376,13 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
                 MarkdownText(answer, AnswerText.copy(color = IYoungTheme.colors.ink), Modifier.padding(horizontal = 14.dp, vertical = 12.dp), streaming = false)
             }
         },
-    ) { content() }
+    ) {
+        val menu = LocalMessageMenu.current
+        val quote: ((String) -> Unit)? = if (menu == null || menu.selecting == key) null else { text ->
+            menu.quote(QuoteMessage.From.Mika, text)
+        }
+        CompositionLocalProvider(com.wangzan101.mika.ui.LocalTableQuote provides quote) { content() }
+    }
 }
 
 /** 同一句话下面几条回复之间的距离。 */

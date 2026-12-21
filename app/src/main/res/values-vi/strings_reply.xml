@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Nguồn</string>
+    <string name="reply_checklist">Danh sách kiểm tra</string>
+    <string name="reply_remind">Nhắc tôi</string>
+    <string name="reply_confirm">Xác nhận lời nhắc</string>
+    <string name="reply_saved">Lưu trả lời</string>
+    <string name="reply_unsave">Bỏ lưu</string>
+    <string name="reply_marks">Trả lời đã lưu</string>
+    <string name="reply_none">Chưa lưu câu trả lời nào</string>
+    <string name="reply_full">Bảng đầy đủ</string>
+    <string name="reply_row">Chi tiết hàng</string>
+    <string name="reply_quote">Trích dẫn hàng</string>
+    <string name="reply_share">Chia sẻ trả lời</string>
+    <string name="reply_notification">Bật thông báo để nhận lời nhắc.</string>
+</resources>

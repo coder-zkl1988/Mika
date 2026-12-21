@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.theme.IYoungTheme
@@ -121,6 +122,16 @@ private fun DrawScope.pea(pose: WandouIdle.Pose) {
             drawCircle(Color(0xFF171717), radius = 4f, center = Offset(-11f, 0f))
             drawCircle(Color(0xFF171717), radius = 4f, center = Offset(11f, 0f))
         }
+    }
+}
+
+/** Same face as the home mark, at chat byline size. */
+@Composable
+internal fun WandouReplyAvatar() {
+    Canvas(Modifier.size(22.dp)) {
+        val unit = size.minDimension / 24f
+        drawCircle(HarnessLime, 11f * unit)
+        for (x in listOf(8f, 16f)) drawCircle(Color(0xFF171717), 1.48f * unit, Offset(x * unit, 9.5f * unit))
     }
 }
 

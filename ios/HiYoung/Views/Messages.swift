@@ -109,8 +109,7 @@ struct Transcript: View {
                                 if waiting { ReplyActivityView(progress: app.replyProgress) }
                             }
                             if !partial.prose.isEmpty {
-                                Text(partial.prose).textSelection(.enabled).lineSpacing(5)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                MarkdownText(markdown: partial.prose, streaming: true).textSelection(.enabled)
                             }
                             ForEach(partial.cards) { card in MobileCardView(card: card) }
                             if app.replyProgress.hasDetails { ReplyProgressLink { showingSteps = true } }
@@ -148,6 +147,12 @@ struct Transcript: View {
             .onChange(of: item.lines.last?.id, initial: true) {
                 if item.lines.last?.body.role == .user { follow = true }
                 if follow { proxy.scrollTo("end", anchor: .bottom) }
+            }
+            .onChange(of: app.bookmarkedLine) {
+                guard let line = app.bookmarkedLine else { return }
+                follow = false
+                proxy.scrollTo(line, anchor: .center)
+                app.bookmarkedLine = nil
             }
             .onChange(of: app.replyProgress.hasDetails) {
                 if follow && app.generatingID == item.id { proxy.scrollTo("end", anchor: .bottom) }
@@ -218,11 +223,6 @@ private struct MessageBubble: View {
             .accessibilityIdentifier("quote.select")
     }
 
-    private func assistantText(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text,
-            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
-    }
-
     var body: some View {
         let isUser = bodyContent.role == .user
         let parsed = isUser ? ChatQuote.parse(bodyContent.text) : nil
@@ -265,15 +265,14 @@ private struct MessageBubble: View {
                         .modifier(SwipeToQuote { quote(surface.prose) })
                 } else {
                     if !surface.prose.isEmpty {
-                        Text(assistantText(surface.prose)).lineSpacing(5).tint(.accentColor)
+                        MarkdownText(markdown: surface.prose, onQuote: { quote(surface.plain) }, onRowQuote: quote)
                             .contextMenu {
                                 Button(L10n.text("复制", "複製", "Copy"), systemImage: "doc.on.doc") {
                                     UIPasteboard.general.string = surface.plain
                                 }
                                 quoteActions(surface.plain)
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                            .modifier(SwipeToQuote { quote(surface.plain) })
+                            .contentShape(Rectangle())
                     }
                     ForEach(surface.cards) { card in
                         MobileCardView(card: card, files: bodyContent.files, thread: thread, next: next,
@@ -282,22 +281,10 @@ private struct MessageBubble: View {
                             } : nil)
                     }
                     if let onShowSteps { ReplyProgressLink(action: onShowSteps) }
-                    HStack(spacing: 14) {
-                        Button { UIPasteboard.general.string = surface.plain } label: {
-                            Image(systemName: "doc.on.doc").frame(minWidth: 30, minHeight: 32)
-                        }.accessibilityLabel(L10n.text("复制回复", "複製回覆", "Copy reply"))
-                        ShareLink(item: surface.plain) {
-                            Image(systemName: "square.and.arrow.up").frame(minWidth: 30, minHeight: 32)
-                        }.accessibilityLabel(L10n.text("分享回复", "分享回覆", "Share reply"))
-                        Button { quote(surface.plain) } label: {
-                            Image(systemName: "quote.bubble").frame(minWidth: 30, minHeight: 32)
-                        }.accessibilityLabel(L10n.text("引用回复", "引用回覆", "Quote reply"))
-                        if isLastAssistant {
-                            Button { app.regenerateLastReply(threadID: thread) } label: {
-                                Image(systemName: "arrow.clockwise").frame(minWidth: 30, minHeight: 32)
-                            }.accessibilityLabel(L10n.text("重新生成", "重新產生", "Regenerate"))
-                        }
-                    }.font(.subheadline).foregroundStyle(.secondary)
+                    ReplyActions(thread: thread, lineID: lineID, text: surface.prose, plain: surface.plain,
+                                 latest: isLastAssistant, allowSuggestions: !surface.cards.contains(where: { $0.decision }),
+                                 quote: { quote(surface.plain) }, select: { selectingText = true })
+                        .id(lineID)
                 }
             }
         }
@@ -317,10 +304,11 @@ struct Composer: View {
     var body: some View {
         let _ = appLanguage
         @Bindable var app = app
+        let expanded = focus.wrappedValue || !app.draft.text.isEmpty || !app.draft.quotes.isEmpty || !app.draft.files.isEmpty || voice.listening
         let mcpToolCount = app.boundMCPTools().count
         let projectName = app.projectName(for: app.current?.projectID ?? app.activeProjectID)
         VStack(alignment: .leading, spacing: 7) {
-            if let model = app.model {
+            if expanded, let model = app.model {
                 HStack(spacing: 8) {
                     Button { app.present(.models) } label: {
                         HStack(spacing: 5) {
@@ -360,7 +348,7 @@ struct Composer: View {
                         .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 6)
                 }
             }
-            if projectName != nil || mcpToolCount > 0 {
+            if expanded && (projectName != nil || mcpToolCount > 0) {
                 HStack(spacing: 8) {
                     if let projectName {
                         Button { app.present(.projects) } label: {
@@ -386,11 +374,9 @@ struct Composer: View {
                 if !app.draft.files.isEmpty || app.importing {
                     attachmentStrip
                 }
-                TextField(voice.listening ? L10n.text("正在听…", "正在聽…", "Listening…") : L10n.text("打字，或点按说话", "打字，或點按說話", "Message or tap mic to speak"), text: $app.draft.text, axis: .vertical)
-                    .font(.body).lineLimit(1...5).focused(focus)
-                    .padding(.horizontal, 14).padding(.top, 8).accessibilityIdentifier("composer")
                 HStack(spacing: 0) {
                     Menu {
+                        Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
                         Button(L10n.text("从文件添加", "從檔案新增", "Add from Files"), systemImage: "folder") { app.showImporter = true }
                         Button(L10n.text("从相册选择", "從相簿選擇", "Choose from Photos"), systemImage: "photo") { app.showPhotos = true }
                         Button(L10n.text("常用任务", "常用任務", "Saved tasks"), systemImage: "star") { app.present(.saved) }
@@ -399,8 +385,10 @@ struct Composer: View {
                             .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
                     .accessibilityLabel(L10n.text("添加附件", "新增附件", "Add attachment")).disabled(app.importing)
-                    Spacer()
-                    if voice.listening { Text(L10n.text("点按结束", "點按結束", "Tap to stop")).font(.caption).foregroundStyle(.secondary) }
+                    let hint = app.current == nil ? L10n.text("发消息…", "傳送訊息…", "Message…") : L10n.text("继续追问…", "繼續追問…", "Ask a follow-up…")
+                    TextField(voice.listening ? L10n.text("正在听…", "正在聽…", "Listening…") : hint, text: $app.draft.text, axis: .vertical)
+                    .font(.body).lineLimit(1...5).focused(focus)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 5).accessibilityIdentifier("composer")
                     SymbolButton(symbol: voice.listening ? "stop.circle.fill" : "mic",
                                  label: voice.listening ? L10n.text("结束语音", "結束語音", "Stop dictation") : L10n.text("语音输入", "語音輸入", "Voice input"),
                                  pointSize: 20) { voice.toggle(app: app) }
@@ -420,8 +408,8 @@ struct Composer: View {
                     .accessibilityLabel(busy ? L10n.text("停止生成", "停止產生", "Stop") : L10n.text("发送", "傳送", "Send")).accessibilityIdentifier("send")
                 }
             }
-            .padding(8)
-            .background { ChatGlass(cornerRadius: 25) }
+            .padding(.horizontal, 6).padding(.vertical, 5)
+            .background { ChatGlass(cornerRadius: 26) }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
     }

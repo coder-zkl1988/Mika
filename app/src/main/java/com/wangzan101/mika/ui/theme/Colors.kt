@@ -105,7 +105,7 @@ class IYoungColors(
     /** Harness 的用户消息用独立底色，用户自选强调色时保留个性化气泡。 */
     val userBubble: Color
         get() = when (accent) {
-            LightColors.accent -> Color(0xFFEDF3FE)
+            LightColors.accent -> Color(0xFFF2F3F4)
             DarkColors.accent -> Color(0xFF2C2C2E)
             else -> accent.copy(alpha = if (isDark) 0.24f else 0.09f).compositeOver(bg)
         }

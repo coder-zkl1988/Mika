@@ -173,6 +173,19 @@ class Fixture(BaseHTTPRequestHandler):
             assert body["model"] == ("soyoung:2" if responses else "soyoung:1")
             assert body["input" if responses else "messages"][-1]["role"] == "user"
             messages = body["input" if responses else "messages"]
+            if messages[-1]["content"] == "wide-table":
+                return self.stream(responses, "| 指标 | 去年 | 今年 |\n| --- | ---: | ---: |\n| 利润 | 3% | 5% |")
+            if messages[-1]["content"] == "table-preview":
+                return self.stream(responses, """### 公司自身
+
+| 看点 | 为什么重要 |
+| --- | --- |
+| 季度财报 | 对比营收和净利润的变化，判断公司盈利是否稳定、是否具有持续性。 |
+| 收入结构：平台信息服务（广告和预约）与自营业务的占比 | 两类业务的成本不同。 |
+| 用户与流量 | 反映核心流量入口是否被侵蚀。 |
+| 现金储备 | 结合经营现金流判断资金是否充足。 |
+
+**下一步**：核对[原始财报](https://example.org/report)。""")
             if messages[-1]["content"] == "cards":
                 assert "urn:iyoung:cards:1" in messages[0]["content"]
                 return self.stream(responses, card("choice"))

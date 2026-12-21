@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">منابع</string>
+    <string name="reply_checklist">فهرست بررسی</string>
+    <string name="reply_remind">یادآوری</string>
+    <string name="reply_confirm">تأیید یادآوری</string>
+    <string name="reply_saved">ذخیره پاسخ</string>
+    <string name="reply_unsave">لغو ذخیره</string>
+    <string name="reply_marks">پاسخ‌های ذخیره‌شده</string>
+    <string name="reply_none">پاسخی ذخیره نشده است</string>
+    <string name="reply_full">جدول کامل</string>
+    <string name="reply_row">جزئیات ردیف</string>
+    <string name="reply_quote">نقل قول ردیف</string>
+    <string name="reply_share">اشتراک پاسخ</string>
+    <string name="reply_notification">اعلان‌ها را برای یادآوری فعال کنید.</string>
+</resources>

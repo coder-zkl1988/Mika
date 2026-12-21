@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Fuentes</string>
+    <string name="reply_checklist">Lista de control</string>
+    <string name="reply_remind">Recordarme</string>
+    <string name="reply_confirm">Confirmar aviso</string>
+    <string name="reply_saved">Guardar respuesta</string>
+    <string name="reply_unsave">Quitar de guardados</string>
+    <string name="reply_marks">Respuestas guardadas</string>
+    <string name="reply_none">Sin respuestas guardadas</string>
+    <string name="reply_full">Tabla completa</string>
+    <string name="reply_row">Detalles de fila</string>
+    <string name="reply_quote">Citar fila</string>
+    <string name="reply_share">Compartir respuesta</string>
+    <string name="reply_notification">Activa las notificaciones para recibir avisos.</string>
+</resources>

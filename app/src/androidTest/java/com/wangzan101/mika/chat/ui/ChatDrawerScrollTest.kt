@@ -281,6 +281,9 @@ class ChatDrawerScrollTest {
         // 先滚到中部,切进搜索应从顶部展示结果,清空后回到原来的普通列表位置
         drawerList().performScrollToNode(hasText("历史对话 22"))
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
+        fun scrollPosition() = drawerList().fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        val originalScroll = scrollPosition()
+        val originalHeight = drawerList().fetchSemanticsNode().boundsInRoot.height
 
         compose.onNodeWithTag("drawer-search").performClick().performTextInput("历史对话")
         compose.waitUntil(5_000) {
@@ -288,7 +291,11 @@ class ChatDrawerScrollTest {
         }
         compose.onNodeWithText("搜索结果").assertIsDisplayed()
         compose.onNodeWithTag("drawer-search-clear").performClick()
-        compose.waitForIdle()
+        // 清空仍保留焦点。软键盘会遮住原列表底部的第 22 行，先核对滚动位置，退出搜索恢复原高度后再核对可见行。
+        compose.onNodeWithText("搜索结果").assertDoesNotExist()
+        assertEquals(originalScroll, scrollPosition(), 0.01f)
+        compose.onNodeWithTag("drawer-search-cancel").performClick()
+        compose.waitUntil(5_000) { drawerList().fetchSemanticsNode().boundsInRoot.height >= originalHeight - 1f }
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
 
         // 滚到底部进入归档视图:归档页从顶部开始,退出后普通列表仍留在底部附近

@@ -215,6 +215,7 @@ fun ChatScreen(
     var showRecords by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showTasks by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showExport by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
+    var showBookmarks by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     // 面板开着时选照片会把首页的草稿提升成对话(id 从 null 变成新值),所以不跟对话 id 绑;换对话时用户本来就会先关掉
     var showPlus by rememberSaveable { mutableStateOf(false) }
     var showMainModel by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
@@ -454,7 +455,7 @@ fun ChatScreen(
                 state = listState,
                 contentPadding = with(density) {
                     PaddingValues(
-                        start = if (emptyConversation) 0.dp else 16.dp, end = if (emptyConversation) 0.dp else 16.dp,
+                        start = if (emptyConversation) 0.dp else 19.dp, end = if (emptyConversation) 0.dp else 19.dp,
                                         top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + if (emptyConversation) 0.dp else 12.dp,
                     )
                 },
@@ -472,6 +473,7 @@ fun ChatScreen(
                         highlightKey = highlightKey,
                         gapAbove = turnGapAbove(ui.exchanges, i),
                         deskCards = desk.at(i),
+                        latest = i == ui.exchanges.lastIndex,
                         reportedTask = desk.resultAt(i),
                         onTaskDetail = openDeskTask,
                         taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
@@ -543,6 +545,7 @@ fun ChatScreen(
                                 backdrop,
                                 onRecords = { showRecords = true },
                                 onTasks = { showTasks = true },
+                                onBookmarks = { showBookmarks = true }.takeIf { ui.conversationId != null },
                                 onCallSettings = openCallSettings,
                                 onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
                                 bare = true,
@@ -652,6 +655,18 @@ fun ChatScreen(
             reduceMotion = reduceMotion,
         )
 
+        if (showBookmarks) ui.conversationId?.let { thread ->
+            SavedReplies(thread, ui.exchanges, jump = { turn ->
+                val target = "r$turn"
+                val row = chatItemKeys(ui.exchanges, kept, setupRow, ui.blocked != null, calls, needs, desk).indexOf(target)
+                if (row >= 0) {
+                    scrollToBottomJob?.cancel()
+                    followingTail = false
+                    scope.launch { listState.scrollToItem(row) }
+                    cardFlash = CardFlash(thread, target, System.nanoTime())
+                }
+            }, dismiss = { showBookmarks = false })
+        }
         if (showMainModel) {
             MainModelSheet(
                 ui = ui.mainModel,

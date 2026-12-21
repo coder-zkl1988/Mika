@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reply_sources">Sources</string>
+    <string name="reply_checklist">Checklist</string>
+    <string name="reply_remind">Remind me</string>
+    <string name="reply_confirm">Confirm reminder</string>
+    <string name="reply_saved">Save reply</string>
+    <string name="reply_unsave">Unsave</string>
+    <string name="reply_marks">Saved replies</string>
+    <string name="reply_none">No saved replies</string>
+    <string name="reply_full">Full table</string>
+    <string name="reply_row">Row details</string>
+    <string name="reply_quote">Quote this row</string>
+    <string name="reply_share">Share reply</string>
+    <string name="reply_notification">Enable notifications to receive reminders.</string>
+</resources>

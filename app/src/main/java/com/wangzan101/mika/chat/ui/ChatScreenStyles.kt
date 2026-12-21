@@ -22,10 +22,9 @@ internal val FileTileShape = IYoungShapes.Tile
 internal val EmptyGreeting = TextStyle(fontSize = 23.sp, lineHeight = 32.sp, fontWeight = FontWeight.Normal, letterSpacing = 0.sp)
 /** 空对话问候下面的示例:比正文小一档。 */
 internal val EmptyIdeaText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
-internal val BubbleText = IYoungType.Body.copy(fontSize = 15.sp)
-/** 回答:正文字号,两端对齐(中文整段行尾整齐,最后一行除外)。 */
-/** iYoung 回答的正文:左对齐(两端对齐会把字撑开)、行高约 1.55 倍(段内紧凑,段与段靠段距拉开)、字距略松。 */
-internal val AnswerText = IYoungType.Body.copy(fontSize = 15.sp, lineHeight = 23.5.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Start)
+internal val BubbleText = IYoungType.Body.copy(fontSize = 16.sp, lineHeight = 24.sp)
+/** 对话正文按自然字距排版，长段落留出约 1.6 倍行高。 */
+internal val AnswerText = IYoungType.Body.copy(fontSize = 16.sp, lineHeight = 26.sp, letterSpacing = 0.sp, textAlign = TextAlign.Start)
 internal val ClockText = IYoungType.Hint.copy(fontFeatureSettings = "tnum")
 /** 插话收成的小字:14sp,比正文淡一点点。 */
 internal val SupplementText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
@@ -43,6 +42,7 @@ internal val FileMeta = IYoungType.Hint
 internal fun chatMarkdownLook(c: com.wangzan101.mika.ui.theme.IYoungColors): com.wangzan101.mika.ui.MarkdownLook {
     val deeper = if (c.isDark) androidx.compose.ui.graphics.Color(0x14FFFFFF) else androidx.compose.ui.graphics.Color(0xFFE9EBEF)
     return com.wangzan101.mika.ui.MarkdownLook(
+        fitTables = true,
         gap = 14,
         flatHeadings = true,
         bodyInk = if (c.isDark) androidx.compose.ui.graphics.Color(0xFFE2E2E6) else androidx.compose.ui.graphics.Color(0xFF2B2E34),

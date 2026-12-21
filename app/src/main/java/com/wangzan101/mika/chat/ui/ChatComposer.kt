@@ -231,7 +231,8 @@ internal fun Composer(
                     }
                 }
             }
-            if (mainModel.canChooseEffort && editing == null && !voiceHolding) {
+            val expanded = fieldFocused || text.isNotEmpty() || attachments.isNotEmpty() || quote != null || editing != null
+            if (expanded && mainModel.canChooseEffort && editing == null && !voiceHolding) {
                 ThinkingLevelShortcut(mainModel, onThinking, Modifier.align(Alignment.End))
             }
             if (vh != null) {
@@ -244,9 +245,8 @@ internal fun Composer(
             GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
-                // 首页展开输入框和操作栏。已有消息时，空闲状态收成一行给对话留空间。
-                val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
-                val oneLine = hasHistory && !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
+                // 默认收成一行。编辑、引用或输入时展开，模型和推理仍可从「＋」打开。
+                val oneLine = !expanded
                 ComposerLayout(oneLine, reduceMotion, Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth()) {
                         val converting = vState is HoldToTalk.State.Converting
@@ -292,7 +292,7 @@ internal fun Composer(
                                 Icon(IYoungIcons.Plus, label, Modifier.size(20.dp), tint = c.ink)
                             }
                         }
-                        MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
+                        if (expanded) MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // 话筒常驻:按住才听,点一下提示按住(引擎不可用则直接弹说明页);键盘出来以后长按输入框留给系统选字

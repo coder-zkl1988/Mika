@@ -32,6 +32,7 @@ struct MainView: View {
     @State private var drag: CGFloat = 0
     @State private var monitoring = NWPathMonitor()
     @State private var showWelcome = false
+    @State private var showingBookmarks = false
     @State private var skinImage: UIImage?
 
     var body: some View {
@@ -83,6 +84,21 @@ struct MainView: View {
         }
         .foregroundStyle(Brand.ink)
         .background(Brand.paper.ignoresSafeArea())
+        .sheet(isPresented: $showingBookmarks) {
+            NavigationStack {
+                if let item = app.current {
+                    let marks = item.lines.filter { $0.body.role == .assistant && ReplyKey.bookmarked(item.id, $0.id) }
+                    List(marks) { line in
+                        Button { showingBookmarks = false; app.bookmarkedLine = line.id } label: {
+                            Text(verbatim: MobileSurface.read(line.body.text).plain).lineLimit(3)
+                        }.foregroundStyle(Brand.ink)
+                    }
+                    .overlay { if marks.isEmpty { Text(L10n.text("还没有收藏回复", "還沒有收藏回覆", "No saved replies")).foregroundStyle(.secondary) } }
+                    .navigationTitle(L10n.text("本对话收藏", "本對話收藏", "Saved replies")).navigationBarTitleDisplayMode(.inline)
+                    .toolbar { Button(L10n.text("完成", "完成", "Done")) { showingBookmarks = false } }
+                }
+            }
+        }
         .sheet(item: $app.panel) { destination in
             Panels(start: destination)
         }
@@ -230,6 +246,7 @@ struct MainView: View {
                     Button(L10n.text("云端记录", "雲端記錄", "Cloud history"), systemImage: "icloud") { app.present(.history) }
                     Button(L10n.text("对话用量", "對話用量", "Usage"), systemImage: "chart.bar") { app.present(.usage) }
                     if let item = app.current {
+                        Button(L10n.text("本对话收藏", "本對話收藏", "Saved replies"), systemImage: "bookmark") { showingBookmarks = true }
                         Button(item.pinned ? L10n.text("取消置顶", "取消置頂", "Unpin") : L10n.text("置顶对话", "置頂對話", "Pin chat"), systemImage: "pin") {
                             app.update(item) { $0.pinned.toggle() }
                         }

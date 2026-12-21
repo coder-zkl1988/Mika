@@ -156,6 +156,7 @@ internal fun TurnReply(
         if (status is ExchangeStatus.Done) MobileCards.read(text) else MobileSurface(text, emptyList())
     }
     Column(Modifier.padding(bottom = ReplyGap)) {
+        if (status is ExchangeStatus.Done) ReplyHeader()
         if (surface.prose.isNotBlank() || (status as? ExchangeStatus.Done)?.unverifiedLine != null) AnswerArea(key, surface.plain, Modifier.answerSurface()) {
             Column {
                 (status as? ExchangeStatus.Done)?.unverifiedLine?.let { line ->

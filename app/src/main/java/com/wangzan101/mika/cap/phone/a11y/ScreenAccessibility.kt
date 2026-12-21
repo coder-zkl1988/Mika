@@ -321,6 +321,7 @@ open class ScreenAccessibility : AccessibilityService() {
          * 事件对象回调返回后可能被回收,要在回调里读完。
          */
         fun addEventListener(listener: EventListener) { listeners += listener }
+        fun removeEventListener(listener: EventListener) { listeners -= listener }
 
         private const val TAG = "IYoungA11y"
         private val _instance = MutableStateFlow<ScreenAccessibility?>(null)

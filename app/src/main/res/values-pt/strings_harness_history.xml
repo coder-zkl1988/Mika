@@ -14,4 +14,7 @@
     <string name="harness_download_help">Toque no arquivo para abrir offline após baixar. Use o botão de download para salvar outra cópia.</string>
     <string name="harness_offline">Mostrando chats salvos. A sincronização será retomada quando houver conexão.</string>
     <string name="harness_deleting">A conversa e os anexos serão removidos da nuvem após a sincronização.</string>
+    <string name="harness_workspace_disabled">Este servidor ainda não permite sincronizar o espaço de trabalho. As alterações ficam apenas neste dispositivo.</string>
+    <string name="harness_workspace_error">Falha ao sincronizar o espaço de trabalho. As alterações continuam neste dispositivo. Atualize para tentar novamente.</string>
+    <string name="harness_workspace_scope">Se o servidor permitir, a mesma conta empresarial sincroniza entre iOS e Android a personalidade, as memórias, os projetos, as tarefas salvas, as habilidades de texto e as opções de fixar, arquivar e atribuir conversas na nuvem a projetos. As chaves e os planos agendados ficam neste dispositivo.</string>
 </resources>

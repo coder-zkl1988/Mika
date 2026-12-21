@@ -27,6 +27,7 @@ data class TaskModelSnapshot(
     val retestProvider: Provider? = null,
     val routeLightSeparately: Boolean = true,
     val conversationChoice: ModelChoice? = null,
+    val providerId: String? = null,
 ) {
     /**
      * 任务主循环之外的一次性调用(起标题、收尾交代、结局判定、记忆提取……)用的模型:自带这个用途的备援链和重试,
@@ -56,6 +57,7 @@ data class TaskModelSnapshot(
                     retestProvider = store.untestedMainProvider(mainOverride),
                     routeLightSeparately = !choices.sameModel(ModelRole.Main, ModelRole.Light),
                     conversationChoice = store.usableMainChoice(mainOverride),
+                    providerId = store.mainProviderId(mainOverride),
                 )
             }
     }

@@ -14,4 +14,7 @@
     <string name="harness_download_help">ファイルをタップするとダウンロード後にオフラインで開けます。右のボタンで別に保存できます。</string>
     <string name="harness_offline">保存済みのチャットを表示しています。再接続後に同期を再試行します。</string>
     <string name="harness_deleting">同期待ちです。完了するとクラウドの記録と添付ファイルが削除されます。</string>
+    <string name="harness_workspace_disabled">このサーバーはまだワークスペースの同期に対応していません。変更はこの端末にのみ保存されます。</string>
+    <string name="harness_workspace_error">ワークスペースを同期できませんでした。変更はこの端末に保存されています。更新してもう一度お試しください。</string>
+    <string name="harness_workspace_scope">対応するサーバーでは、同じ企業アカウントで iOS と Android の間でペルソナ、メモリ、プロジェクト、保存したタスク、テキストのみのスキル、クラウドチャットのピン留め・アーカイブ・プロジェクトへの割り当てを同期します。キーとスケジュール済みのプランはこの端末に残ります。</string>
 </resources>

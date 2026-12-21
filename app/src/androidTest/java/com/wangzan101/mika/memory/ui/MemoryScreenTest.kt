@@ -87,16 +87,16 @@ class MemoryScreenTest {
     @Test fun invalidSaveKeepsDialogOpenWithText() {
         show()
         compose.onNodeWithText("手写一条").performClick()
-        compose.onNodeWithTag("memory-content").performTextInput("字".repeat(205))
+        compose.onNodeWithTag("memory-content").performTextInput("字".repeat(505))
         // 还没点保存,超长就已经在输入框下面报字数
-        compose.onNodeWithTag("memory-length").assertTextContains("205 / 200", substring = true)
+        compose.onNodeWithTag("memory-length").assertTextContains("505 / 500", substring = true)
         compose.onNodeWithTag("memory-save").performClick()
         compose.waitForIdle()
         // 页面上不另弹提示:原因只在框里出现一次
         compose.onNodeWithTag("memory-problem").assertExists()
-        compose.onNodeWithTag("memory-content").assertTextContains("字".repeat(205))
+        compose.onNodeWithTag("memory-content").assertTextContains("字".repeat(505))
         assertTrue(store.items.value.isEmpty())
-        // 删到 200 字以内再存:存进去、框关掉
+        // 删到 500 字以内再存:存进去、框关掉
         compose.onNodeWithTag("memory-content").performTextClearance()
         compose.onNodeWithTag("memory-content").performTextInput("用户住在张江")
         compose.onNodeWithTag("memory-save").performClick()
@@ -115,7 +115,7 @@ class MemoryScreenTest {
         compose.onNodeWithTag("memory-content").performTextInput("   ")
         compose.onNodeWithTag("memory-save").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("memory-problem").assertTextContains("一条记忆要写 1 到 200 个字")
+        compose.onNodeWithTag("memory-problem").assertTextContains("一条记忆要写 1 到 500 个字")
         compose.onNodeWithTag("memory-content").assertTextContains("   ")
         assertEquals("用户住在张江", store.items.value.single().content)
         // 用户自己写的就是他要记的:带密码字样也照存,框关掉
@@ -159,7 +159,7 @@ class MemoryScreenTest {
     /** 记忆页只有三类记忆和手写一条:没有开关、全部清除、办过的任务、通知入口、网站登录;手写一条不填检索词。 */
     @Test fun memoryPageHasOnlyMemoriesAndAdd() {
         show()
-        listOf("使用记忆", "自动记住我说过的事", "让豌豆自己归纳着记", "记住办过的任务", "清除记忆", "办过的任务", "从通知里认识的", "网站登录").forEach {
+        listOf("使用记忆", "自动记住我说过的事", "让新氧豌豆自己归纳着记", "记住办过的任务", "清除记忆", "办过的任务", "从通知里认识的", "网站登录").forEach {
             compose.onAllNodesWithText(it).assertCountEquals(0)
         }
         compose.onNodeWithText("手写一条").performClick()

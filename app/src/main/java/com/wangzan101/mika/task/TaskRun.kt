@@ -20,7 +20,6 @@ import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.cap.sandbox.SharedFile
-import com.wangzan101.mika.chat.WorkspaceResolver
 import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.agent.AgentLoop
 import com.wangzan101.mika.core.agent.FailKind
@@ -48,7 +47,6 @@ import com.wangzan101.mika.core.run.RunProvenance
 import com.wangzan101.mika.core.model.usage.PriceBook
 import com.wangzan101.mika.core.model.usage.RunUsageTally
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.record.RunHandle
 import com.wangzan101.mika.knowledge.FileRouteStore
 import com.wangzan101.mika.settings.ProviderStore
@@ -298,7 +296,7 @@ class TaskRun(
         mcpConnections?.let { addAll(it.connections) }
     }
     /** 本次任务使用的沙箱工作区(同项目对话共用 `p:<projectId>`,其余沿用对话工作区)。 */
-    internal val workspaceKey: WorkspaceKey by lazy { WorkspaceResolver.resolveFor(service, conversationId) }
+    internal val workspaceKey: WorkspaceKey by lazy { runWorkspace.resolver.resolve(conversationId) }
 
     /** 自己的一份;显示中时同步写到服务对外的那份。[show] 时整份抄过去。 */
     /** App 给的模型来源、评测钩子、屏幕画面的开关。 */
@@ -310,7 +308,10 @@ class TaskRun(
         private set
     /** App 给的手机服务(共用的 shell 连接、「去设置」提示)、记忆、经验路线、异常退出后的恢复。 */
     internal val phoneServices = PhoneServices.of(service)
-    internal val memoryRuntime = MemoryRuntime.of(service)
+    private val login = (service.application as IYoungApp).harness.state.value.identity
+    internal val runWorkspace = (service.application as IYoungApp).workspaceFor(login?.owner)
+    internal var memoryRuntime = runWorkspace.privateMemory
+        private set
     internal val routeStore = FileRouteStore.shared(service)
     internal val recovery = TaskRecovery.of(service)
 
@@ -337,12 +338,12 @@ class TaskRun(
         setStopPressed = { stopPressed = it },
     )
     /** 收尾后的交代与学习。 */
-    private val runTeardown = RunTeardown(
+    private val runTeardown by lazy { RunTeardown(
         service, conversationId, goal, runState,
         kit = { kit }, env = env, memoryRuntime = memoryRuntime, snapshot = { modelSnapshot },
         routeStore = routeStore,
         noticeTainted = { noticeTainted }, provenance = { provenance },
-    )
+    ) }
     /** 手机侧运行时(浮层声音、静音、目标监视、浏览器页触摸暂停)。 */
     internal val phoneRuntime = PhoneRuntime(
         service, conversationId, scope, runState,
@@ -565,7 +566,7 @@ class TaskRun(
         if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return@withContext null
         val dirs = com.wangzan101.mika.cap.sandbox.SandboxDirs(service)
         val bytes = dirs.tree.shared {
-            dirs.gate.openRead(dirs.workspace(com.wangzan101.mika.chat.WorkspaceResolver.resolveFor(service, conversationId)), rel).use { g ->
+            dirs.gate.openRead(dirs.workspace(workspaceKey), rel).use { g ->
                 if (g.size > 20L * 1024 * 1024) null else g.read(0, g.size.toInt())
             }
         } ?: return@withContext null
@@ -590,7 +591,7 @@ class TaskRun(
             ?.takeIf { it.startsWith("video/") } ?: return@withContext null
         val dirs = com.wangzan101.mika.cap.sandbox.SandboxDirs(service)
         dirs.tree.shared {
-            dirs.gate.openRead(dirs.workspace(com.wangzan101.mika.chat.WorkspaceResolver.resolveFor(service, conversationId)), rel).use { g ->
+            dirs.gate.openRead(dirs.workspace(workspaceKey), rel).use { g ->
                 if (g.size > com.wangzan101.mika.media.AndroidVideoPort.MAX_BYTES) null
                 else com.wangzan101.mika.media.ShareFileExporter(service).save(g.input(), mime, trimmed.substringAfterLast('/'))
             }
@@ -799,6 +800,10 @@ class TaskRun(
                 }.getOrDefault(null to null)
             }
             val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
+            val app = service.application as IYoungApp
+            if (login != app.harness.state.value.identity) return TaskState.Cancelled
+            if (login != null && provenance.origin == com.wangzan101.mika.core.run.RunOrigin.Ui &&
+                app.history.canLearn(login, conversationId, snapshot.providerId)) memoryRuntime = runWorkspace.memory
             val m = assembleModels(snapshot) ?: return TaskState.Failed(tr(R.string.fail_no_main_model), FailKind.Environment)
             val ph = assemblePhone(a)
             val taskGate = assembleGate(ph)

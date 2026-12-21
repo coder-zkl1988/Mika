@@ -419,8 +419,8 @@ class ChatAttachmentsTest {
     }
 
     @Test fun plusSheetGroupsIntoAttachTurnAndReuse() {
-        // 避免「首次打开弹照片权限」打断断言
-        RecentPhotos.markAsked(compose.activity)
+        val asked = RecentPhotos.asked(compose.activity)
+        var opened = false
         compose.setContent {
             IYoungTheme {
                 ChatPlusSheet(
@@ -432,11 +432,17 @@ class ChatAttachmentsTest {
                     onDeviceFiles = null,
                     onPaste = {},
                     onTeach = {},
+                    onCloud = { opened = true },
                     tasks = emptyList(),
                     onPickTask = {},
                     onPickSkill = {},
                 )
             }
+        }
+        compose.onNodeWithTag("plus-feishu").performClick()
+        compose.runOnIdle {
+            org.junit.Assert.assertTrue(opened)
+            org.junit.Assert.assertEquals(asked, RecentPhotos.asked(compose.activity))
         }
         // 第一排四个按钮,中间教 iYoung 和技能,下面一行「常用任务」
         listOf("plus-camera", "plus-album", "plus-files", "plus-clipboard", "plus-teach", "plus-skills")

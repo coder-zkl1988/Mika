@@ -172,6 +172,12 @@ internal class HarnessAccount(
         if (state.value.identity == null) login?.cancel()
     }
 
+    /** Commit an acknowledged local snapshot only while this exact login still owns the session. */
+    internal suspend fun <T> whileCurrent(id: HarnessIdentity, commit: () -> T): T = lock.withLock {
+        matching(id)
+        commit()
+    }
+
     /** Calls are cancelled at sign-out; an old response may never update a new login. */
     suspend fun <T> authorized(id: HarnessIdentity, send: suspend (HarnessSession) -> T): T = coroutineScope {
         val call = coroutineContext.job
@@ -252,7 +258,7 @@ internal class HarnessAccount(
         } catch (e: Exception) {
             val status = (e as? HarnessFailure)?.status?.takeIf { it in 300..599 }
             if (BuildConfig.DEBUG) runCatching {
-                android.util.Log.w("WanDotCatalog", "Model refresh: "+failure(e)+" HTTP="+status+" type="+e.javaClass.simpleName)
+                com.wangzan101.mika.diag.IYoungLog.w("WanDotCatalog", "Model refresh: ${failure(e)} HTTP=$status type=${e.javaClass.simpleName}")
             }
             mutableState.update { if (it.identity == id) it.copy(issue = failure(e), catalogHttpStatus = status) else it }
         } finally {

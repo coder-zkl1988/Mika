@@ -115,12 +115,13 @@ internal fun ChatPlusSheet(
     /** 只有空着的时候才能开始示范;任务在跑时为 null,这一行不出现。 */
     onTeach: (() -> Unit)?,
     tasks: List<RecommendedTask>,
+    onCloud: (() -> Unit)? = null,
     onPickTask: (RecommendedTask) -> Unit,
     onPickSkill: (PlusSkill) -> Unit,
 ) {
     val context = LocalContext.current
-    val attach = rememberAttachLaunchers(onPicked, onToggle, onFull, onDeviceFiles)
     var view by remember { mutableStateOf(PlusView.Main) }
+    val attach = rememberAttachLaunchers(onPicked, onToggle, onFull, onDeviceFiles, photosOpen = view == PlusView.Photos)
     // 技能要读盘;真到「技能」那一页才读,面板开合不额外读
     val skills by produceState<List<PlusSkill>?>(null, view) {
         if (view == PlusView.Skills && value == null) {
@@ -203,6 +204,10 @@ internal fun ChatPlusSheet(
                                         },
                                     )
                                 }
+                            }
+                            onCloud?.let { cloud ->
+                                PlusRow(IYoungIcons.Cloud, stringResource(R.string.im_feishu), stringResource(R.string.im_cloud), first = first, onClick = cloud, tag = "plus-feishu")
+                                first = false
                             }
                             onTeach?.let { teach ->
                                 PlusRow(IYoungIcons.Hand, stringResource(R.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")

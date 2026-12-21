@@ -1,44 +1,22 @@
 import Foundation
 import SwiftUI
 
+/// Languages offered in this release. Earlier builds also saved ja, ko, es, pt, ru, ar, fa, id, tr, vi,
+/// ug and ug-Latn; read stored values with `init(storedValue:)` so those fall back to System.
 enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
     case system
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
     case en
-    case ja
-    case ko
-    case es
-    case pt
-    case ru
-    case ar
-    case fa
-    case id
-    case tr
-    case vi
-    case ug
-    case ugLatn = "ug-Latn"
 
     var id: String { rawValue }
 
     var nativeName: String {
         switch self {
-        case .system: "跟随系统 / System"
+        case .system: L10n.text("跟随系统", "跟隨系統", "System")
         case .zhHans: "简体中文"
         case .zhHant: "繁體中文"
         case .en: "English"
-        case .ja: "日本語"
-        case .ko: "한국어"
-        case .es: "Español"
-        case .pt: "Português"
-        case .ru: "Русский"
-        case .ar: "العربية"
-        case .fa: "فارسی"
-        case .id: "Bahasa Indonesia"
-        case .tr: "Türkçe"
-        case .vi: "Tiếng Việt"
-        case .ug: "ئۇيغۇرچە"
-        case .ugLatn: "Uyghurche (Latin)"
         }
     }
 
@@ -46,32 +24,20 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
         self == .system ? nil : Locale(identifier: rawValue)
     }
 
-    var layoutDirection: LayoutDirection {
-        switch resolved {
-        case .ar, .fa, .ug: .rightToLeft
-        default: .leftToRight
-        }
-    }
+    /// Every release language is written left to right.
+    var layoutDirection: LayoutDirection { .leftToRight }
 
     var resolved: AppLanguage {
-        if self != .system { return self }
-        for code in Locale.preferredLanguages {
+        self == .system ? Self.systemMatch(in: Locale.preferredLanguages) : self
+    }
+
+    /// The release language closest to the device's preferred languages.
+    static func systemMatch(in preferredLanguages: [String]) -> AppLanguage {
+        for code in preferredLanguages {
             let lower = code.lowercased()
             if lower.hasPrefix("zh-hant") || lower.hasPrefix("zh-tw") || lower.hasPrefix("zh-hk") || lower.hasPrefix("zh-mo") { return .zhHant }
             if lower.hasPrefix("zh") { return .zhHans }
-            if lower.hasPrefix("ja") { return .ja }
-            if lower.hasPrefix("ko") { return .ko }
-            if lower.hasPrefix("es") { return .es }
-            if lower.hasPrefix("pt") { return .pt }
-            if lower.hasPrefix("ru") { return .ru }
-            if lower.hasPrefix("ar") { return .ar }
-            if lower.hasPrefix("fa") { return .fa }
-            if lower.hasPrefix("id") || lower.hasPrefix("in") { return .id }
-            if lower.hasPrefix("tr") { return .tr }
-            if lower.hasPrefix("vi") { return .vi }
-            if lower.hasPrefix("ug-latn") { return .ugLatn }
-            if lower.hasPrefix("ug") { return .ug }
-            if lower.hasPrefix("en") { return .en }
+            if lower == "en" || lower.hasPrefix("en-") { return .en }
         }
         return .en
     }
@@ -81,28 +47,47 @@ enum AppLanguage: String, CaseIterable, Identifiable, Codable, Sendable {
         return r == .zhHans || r == .zhHant
     }
 
+    /// Voice input follows the chosen language. System keeps following the device language, including
+    /// languages that are no longer offered, so the shorter picker does not break dictation for them.
     var speechIdentifier: String {
-        switch resolved {
+        switch self {
         case .zhHans: "zh-CN"
         case .zhHant: "zh-TW"
-        case .ja: "ja-JP"
-        case .ko: "ko-KR"
-        case .es: "es-ES"
-        case .pt: "pt-BR"
-        case .ru: "ru-RU"
-        case .ar: "ar-MA"
-        case .fa: "fa-IR"
-        case .id: "id-ID"
-        case .tr: "tr-TR"
-        case .vi: "vi-VN"
-        case .ug, .ugLatn: "ug-CN"
-        default: "en-US"
+        case .en: "en-US"
+        case .system: Self.systemSpeechMatch(in: Locale.preferredLanguages)
         }
     }
 
+    /// Speech locale for the device's preferred languages. Anything unrecognized uses US English.
+    static func systemSpeechMatch(in preferredLanguages: [String]) -> String {
+        for code in preferredLanguages {
+            let lower = code.lowercased()
+            if lower.hasPrefix("zh-hant") || lower.hasPrefix("zh-tw") || lower.hasPrefix("zh-hk") || lower.hasPrefix("zh-mo") { return "zh-TW" }
+            if lower.hasPrefix("zh") { return "zh-CN" }
+            if lower.hasPrefix("ja") { return "ja-JP" }
+            if lower.hasPrefix("ko") { return "ko-KR" }
+            if lower.hasPrefix("es") { return "es-ES" }
+            if lower.hasPrefix("pt") { return "pt-BR" }
+            if lower.hasPrefix("ru") { return "ru-RU" }
+            if lower.hasPrefix("ar") { return "ar-MA" }
+            if lower.hasPrefix("fa") { return "fa-IR" }
+            if lower.hasPrefix("id") || lower.hasPrefix("in") { return "id-ID" }
+            if lower.hasPrefix("tr") { return "tr-TR" }
+            if lower.hasPrefix("vi") { return "vi-VN" }
+            if lower.hasPrefix("ug-latn") || lower.hasPrefix("ug") { return "ug-CN" }
+            if lower.hasPrefix("en") { return "en-US" }
+        }
+        return "en-US"
+    }
+
+    /// Reads a value that was saved as `rawValue`. A language that is no longer offered, a corrupt or an
+    /// empty value all resolve to System instead of failing, so an upgraded install always has a valid language.
+    init(storedValue: String) {
+        self = AppLanguage(rawValue: storedValue) ?? .system
+    }
+
     static var current: AppLanguage {
-        let raw = UserDefaults.standard.string(forKey: "appLanguage") ?? AppLanguage.system.rawValue
-        return AppLanguage(rawValue: raw) ?? .system
+        AppLanguage(storedValue: UserDefaults.standard.string(forKey: "appLanguage") ?? AppLanguage.system.rawValue)
     }
 }
 
@@ -149,17 +134,25 @@ enum ThemeAccent: String, CaseIterable, Identifiable, Codable, Sendable {
 }
 
 enum L10n {
-    static func text(_ zhHans: String, _ zhHant: String? = nil, _ en: String) -> String {
-        switch AppLanguage.current.resolved {
+    /// `zhHant` falls back to the Simplified text. Pass `for` to resolve for a language other than the current one.
+    static func text(_ zhHans: String, _ zhHant: String? = nil, _ en: String,
+                     for language: AppLanguage = .current) -> String {
+        switch language.resolved {
         case .zhHans: return zhHans
         case .zhHant: return zhHant ?? zhHans
         default: return en
         }
     }
 
+    static var workspaceSyncNotice: String {
+        text("服务器支持时，同一企业账号的 iOS 和 Android 还会同步人格、记忆、项目、常用任务、纯文本技能，以及云端对话的置顶、归档和项目归属。密钥和本机计划不参与同步。",
+             "伺服器支援時，同一企業帳號的 iOS 和 Android 還會同步人格、記憶、專案、常用任務、純文字技能，以及雲端對話的置頂、封存和專案歸屬。金鑰和本機計畫不參與同步。",
+             "On supported servers, iOS and Android also sync your persona, memories, projects, saved tasks, text skills and cloud chat pins, archives and project assignments. Keys and scheduled plans stay on this device.")
+    }
+
     static func appDisplayName(for language: AppLanguage = .current) -> String {
         switch language.resolved {
-        case .zhHans, .zhHant: "豌豆"
+        case .zhHans, .zhHant: "新氧豌豆"
         default: "WanDot"
         }
     }

@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">我的裝置</string>
+    <string name="device_section">連線與裝置</string>
+    <string name="device_share">開始投影</string>
+    <string name="device_sharing">正在透過區域網路投影</string>
+    <string name="device_stop">停止投影</string>
+    <string name="device_intro">開啟電腦端的「我的裝置」，在兩端核對配對碼。只有區域網路直連時可以投影。</string>
+    <string name="device_enable">允許裝置連線</string>
+    <string name="device_offline">僅區域網路可用，登入後可用雲端中繼</string>
+    <string name="device_available">雲端中繼可用</string>
+    <string name="device_wait">等待連線</string>
+    <string name="device_failed">連線失敗，請檢查網路後重試</string>
+    <string name="device_address">電腦連線位址</string>
+    <string name="device_pair">配對</string>
+    <string name="device_confirm">配對碼一致，允許連線</string>
+    <string name="device_approve_desktop">請在電腦上批准</string>
+    <string name="device_lan">區域網路直連</string>
+    <string name="device_cloud">雲端中繼</string>
+    <string name="device_message">傳送至電腦</string>
+    <string name="device_send">傳送</string>
+    <string name="device_draft">開啟為新對話草稿</string>
+    <string name="device_disconnect">中斷連線</string>
+    <string name="device_scan">掃描配對 QR 碼</string>
+    <string name="device_remote">遠端存取（雲端中繼）</string>
+</resources>

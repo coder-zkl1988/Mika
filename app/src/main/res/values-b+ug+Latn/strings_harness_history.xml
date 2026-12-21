@@ -14,4 +14,7 @@
     <string name="harness_download_help">Höjjetni chëkip chüshürgendin këyin torsizmu köreleysiz. Chüshürüsh kunupkisi bilen ayrim saqlang.</string>
     <string name="harness_offline">Saqlanghan söhbetler körsitiliwatidu. Torgha ulanghanda qayta sinaydu.</string>
     <string name="harness_deleting">Masqedemlesh tamamlanghanda buluttiki xatire we esli höjjet öchürülidu.</string>
+    <string name="harness_workspace_disabled">Bu mulazimëtir xizmet boshluqini mas qedemleshni tëxi qollimaydu. Özgertishler peqet mushu üskünide saqlinidu.</string>
+    <string name="harness_workspace_error">Xizmet boshluqini mas qedemlesh meghlup boldi. Özgertishler yenila mushu üskünide saqlaqliq. Yëngilap qayta sinang.</string>
+    <string name="harness_workspace_scope">Mulazimëtir qollisa, oxshash karxana hësabatida iOS bilen Android arisida xaraktër, eslime, tür, saqlanghan wezipe, sap tëkistlik maharet hemde buluttiki söhbetlerni choqqilash, arxiplash we türge tewe qilish uchurliri mas qedemlinidu. Achquchlar we waqit belgilengen pilanlar mushu üskünide qalidu.</string>
 </resources>

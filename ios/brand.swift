@@ -16,7 +16,7 @@ func manifest(_ path: URL, _ fields: [String:Any] = [:]) throws {
 }
 
 try manifest(assets)
-for (name, input) in [("HiGlyph","iyoung_mark_light"),("YoungLetters","iyoung_letters"),("SoYoungLetters","soyoung_letters"),("IYoungTitle","iyoung_title")] {
+for (name, input) in [("HiGlyph","iyoung_mark_light"),("SoYoungLetters","soyoung_letters")] {
     let xml = try XMLDocument(contentsOf:vectors.appendingPathComponent(input + ".xml"))
     let el = xml.rootElement()!
     func attr(_ node: XMLElement, _ key: String) -> String {

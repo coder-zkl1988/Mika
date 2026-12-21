@@ -14,4 +14,7 @@
     <string name="harness_download_help">Dosyayı indirdikten sonra çevrimdışı açmak için dokunun. Ayrı kaydetmek için indirme düğmesini kullanın.</string>
     <string name="harness_offline">Kayıtlı sohbetler gösteriliyor. Bağlantı gelince tekrar denenecek.</string>
     <string name="harness_deleting">Eşitleme bittiğinde kayıt ve eklerin asılları buluttan silinecek.</string>
+    <string name="harness_workspace_disabled">Bu sunucu henüz çalışma alanı eşitlemesini desteklemiyor. Değişiklikler yalnızca bu cihazda saklanır.</string>
+    <string name="harness_workspace_error">Çalışma alanı eşitlenemedi. Değişiklikleriniz bu cihazda kayıtlı. Tekrar denemek için yenileyin.</string>
+    <string name="harness_workspace_scope">Sunucu destekliyorsa aynı kurumsal hesapla iOS ve Android arasında kişilik, anılar, projeler, kayıtlı görevler, metin tabanlı beceriler ve bulut sohbetlerinin sabitleme, arşivleme ve proje atama bilgileri eşitlenir. Anahtarlar ve zamanlanmış planlar bu cihazda kalır.</string>
 </resources>

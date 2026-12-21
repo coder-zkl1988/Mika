@@ -224,7 +224,12 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
     @Volatile private var generation = 0L
     @Volatile private var cached: Pair<Long, Map<String, ByteArray>>? = null
 
-    private fun changed() { generation++ }
+    private val updates = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    internal val changes: kotlinx.coroutines.flow.StateFlow<Long> = updates
+    private fun changed() { updates.value = ++generation }
+
+    @Synchronized internal fun textOnly(name: String): Boolean = PersonalSkills.NAME.matches(name) &&
+        File(personalDir, name).listFiles()?.all { it.isFile && it.name in setOf(SKILL_FILE, META) } == true
 
     /**
      * 在用、试用的导入标准技能要放进沙箱的文件:`imported/<name>/<相对路径>`,再加一份按脚本和依赖生成的

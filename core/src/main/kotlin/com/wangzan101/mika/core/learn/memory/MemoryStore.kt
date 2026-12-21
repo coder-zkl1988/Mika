@@ -167,8 +167,24 @@ class MemoryStore(
         commit(emptyList())
     }
 
+    /** Keep local edits and usage counters stable during a multi-store snapshot/commit. */
+    fun <T> withItemsLocked(action: () -> T): T = synchronized(lock, action)
+
+    fun replaceActive(next: List<MemoryItem>) = synchronized(lock) {
+        check(loaded)
+        require(next.size <= limit && next.distinctBy { it.id }.size == next.size)
+        require(next.all { it.status == MemoryStatus.active && it.content.isNotBlank() &&
+            it.content.codePointCount(0, it.content.length) <= MAX_MANUAL_CONTENT })
+        if (_items.value != next) {
+            commit(next)
+            undos.clear()
+        }
+    }
+
     private fun check(content: String, keywords: List<String>, source: MemorySource, userAsked: Boolean): MemoryRejected? {
-        if (content.isEmpty() || content.length > MAX_CONTENT) return MemoryRejected("too_long")
+        val manual = userAsked && source.type == "manual"
+        val tooLong = if (manual) content.codePointCount(0, content.length) > MAX_MANUAL_CONTENT else content.length > MAX_CONTENT
+        if (content.isEmpty() || tooLong) return MemoryRejected("too_long")
         if (userAsked) return null
         val texts = listOf(content) + keywords + listOfNotNull(source.quote)
         if (texts.any { SensitiveFilter.hit(it) != null }) return MemoryRejected("sensitive")
@@ -194,6 +210,7 @@ class MemoryStore(
 
     companion object {
         const val MAX_CONTENT = 200
+        const val MAX_MANUAL_CONTENT = 500
         const val MAX_KEYWORDS = 8
         const val UNDO_KEEP = 50
         private val WHITESPACE = Regex("\\s+")
@@ -202,6 +219,6 @@ class MemoryStore(
         private fun clean(content: String) = WHITESPACE.replace(content.trim(), " ")
 
         /** 输入框里的字数按存进去的样子算([clean] 之后),免得和实际能不能存对不上。 */
-        fun storedLength(content: String): Int = clean(content).length
+        fun storedLength(content: String): Int = clean(content).let { it.codePointCount(0, it.length) }
     }
 }

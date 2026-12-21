@@ -90,9 +90,9 @@ class AndroidSelfPort(
             plans = TriggerRuntime.list(app).count { it.threadId == conversationId },
             updateVersion = app.updates.state.value.update?.version,
             sandbox = sandboxName(app.sandboxState.status.value),
-            mcpInbound = app.mcp.settings.enabled.value || app.mcp.usb.enabled.value,
+            mcpInbound = false,
             mcpServers = app.mcpServers.servers.value.map { it.name },
-            relayEnabled = app.mcp.relaySettings.config.value.enabled,
+            relayEnabled = app.deviceLink.cloud.value,
         )
     }
 

@@ -2,7 +2,7 @@
 
 [简体中文](channels.md) | English
 
-WanDot has four built-in messaging channels: WeChat, Telegram, Discord and Slack. Once one is connected, you can message WanDot from any device; it gets the work done on this Android phone and sends text and image results back. Go to Settings › Messaging channels; each channel has its own page.
+WanDot has four built-in messaging channels: WeChat, Telegram, Discord and Slack. Once one is connected, you can message WanDot from any device; it gets the work done on this Android phone and sends text and image results back. Go to Settings › Connections and devices › Messaging channels; each channel has its own page.
 
 What all channels have in common:
 
@@ -20,7 +20,7 @@ What all channels have in common:
 
 No token needed: link by scanning a QR code.
 
-1. Open Settings › Messaging channels › WeChat and tap "Scan QR code to connect".
+1. Open Settings › Connections and devices › Messaging channels › WeChat and tap "Scan QR code to connect".
 2. Scan the code in WeChat and confirm. The code is only for this binding; if it expires, tap "Get a new QR code".
 3. Then open the bot's private chat in WeChat and send text or images.
 
@@ -35,7 +35,7 @@ No token needed: link by scanning a QR code.
 
 Uses your own Telegram bot, in a private chat by default; you can also @mention it in groups (see "Use WanDot in groups" below).
 
-1. Open Settings › Messaging channels › Telegram. In step 1 tap "Open" (it copies `/newbot` for you), send it to @BotFather, pick a display name, then a unique username ending in `_bot` (for example `my_mika_bot`).
+1. Open Settings › Connections and devices › Messaging channels › Telegram. In step 1 tap "Open" (it copies `/newbot` for you), send it to @BotFather, pick a display name, then a unique username ending in `_bot` (for example `my_mika_bot`).
 2. Copy the HTTP API token @BotFather replies with, paste it into "Bot token", and tap "Verify & pair".
 3. Pair your Telegram account: tap "Open in Telegram" (or scan the QR code from another device) and press Start. From then on the bot answers only your account by default; it greets you with "Connected to WanDot!".
 

@@ -30,9 +30,13 @@ import kotlinx.coroutines.flow.stateIn
  * 对话页 [ChatViewModel] 的装配:把任务中心、对话记录、语音、附件、前台(含它的 brain 和起标题)等接上。
  * 由 [IYoungApp.chat] 建一份,跟进程走。
  */
-internal fun chatViewModel(app: IYoungApp): ChatViewModel = with(app) {
+internal fun chatViewModel(app: IYoungApp, workspace: com.wangzan101.mika.enterprise.PhoneWorkspace): ChatViewModel = with(app) {
+        val chatScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val memory = workspace.memory
+        val workspaceResolver = workspace.resolver
+        val projectDeleter = workspace.projectDeleter
         ChatViewModel(
-            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+            chatScope,
             taskState.state,
             taskState.takeoverStage,
             object : TaskActions {
@@ -63,7 +67,7 @@ internal fun chatViewModel(app: IYoungApp): ChatViewModel = with(app) {
             conversations,
             mainModels = com.wangzan101.mika.chat.ui.ProviderMainModelCatalog(providers),
             onAcceptedChat = { id, fresh, choice, paths ->
-                history.sent(id, fresh, providers.mainProviderId(choice), paths)
+                if (app.workspace === workspace) history.sent(id, fresh, providers.mainProviderId(choice), paths)
             },
             // 通话里在等主人回话时,这个对话里的下一句就是回话
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
@@ -71,7 +75,7 @@ internal fun chatViewModel(app: IYoungApp): ChatViewModel = with(app) {
             appLabel = { ConfirmationNotifier.appLabel(app, it) },
             // 虚拟屏上打开过 App,或在用内置浏览器:画中画才有画面可看(只建了空屏的不算)
             screenOpen = tasks.previewOpen
-                .stateIn(appScope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),
+                .stateIn(chatScope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),
             endedRunId = taskState.endedRunId,
             // 按对话取它自己的任务,不用服务对外那一份(并行时那是显示中的别的任务)
             liveRunId = { taskState.run(it)?.runId?.value },
@@ -91,10 +95,10 @@ internal fun chatViewModel(app: IYoungApp): ChatViewModel = with(app) {
             },
             runNotes = memory.notes,
             learning = AppLearningActions(app, memory),
-            memoryItems = memory.items(),
+            memoryItems = memory.items(chatScope),
             // 附件进对话的工作区,不需要运行环境已准备好:设备支持就给附件按钮
             sandboxReady = SandboxState.get(app).status.map { it !is SandboxStatus.Unsupported }
-                .stateIn(appScope, SharingStarted.Eagerly, SandboxState.get(app).status.value !is SandboxStatus.Unsupported),
+                .stateIn(chatScope, SharingStarted.Eagerly, SandboxState.get(app).status.value !is SandboxStatus.Unsupported),
             sharedFiles = taskState.sharedFiles,
             generatedAudios = taskState.audios,
             generatedVideos = taskState.videos,
@@ -134,14 +138,14 @@ internal fun chatViewModel(app: IYoungApp): ChatViewModel = with(app) {
                 android.widget.Toast.makeText(app, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
             },
             voiceReady = voiceSettings.state.map { it.enabled && it.choice != null }
-                .stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),
+                .stateIn(chatScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),
             autoRead = voiceSettings.state.map { it.enabled && it.autoRead }
-                .stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.let { it.enabled && it.autoRead }),
+                .stateIn(chatScope, SharingStarted.Eagerly, voiceSettings.state.value.let { it.enabled && it.autoRead }),
             voicePlayback = voicePlayer.state,
             speakText = { text -> chatMedia.speak(text) },
             stopVoice = { voicePlayer.stop() },
             voiceFailed = voicePlayer::fail,
-            projectStore = projects,
+            projectStore = workspace.projects,
             projectDeletionImpact = projectDeleter::impact,
             removeProject = { pid ->
                 projectDeleter.memberConversationIds(pid).forEach(followUpQueue::dropConversation)

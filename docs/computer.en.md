@@ -2,6 +2,10 @@
 
 [简体中文](computer.md) | English
 
+Use [My devices](device-link.md) to pair the desktop app with your phone. The legacy gateway, inbound MCP and ADB forwarding instructions below apply only to earlier releases.
+
+## Legacy connection instructions
+
 AI tools on your computer (or you, in a terminal) can hand a job to WanDot on your phone, check progress, answer its follow-up questions and get the result back. The computer says what to get done; WanDot on the phone decides how. This page helps you pick an entry point and a connection, then points you to the step-by-step guides.
 
 AI agents: go straight to the [agent quick path](agent-quickstart.en.md).

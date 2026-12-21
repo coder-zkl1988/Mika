@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">マイデバイス</string>
+    <string name="device_section">接続とデバイス</string>
+    <string name="device_share">画面共有を開始</string>
+    <string name="device_sharing">ローカルネットワークで画面を共有中</string>
+    <string name="device_stop">共有を停止</string>
+    <string name="device_intro">パソコンで「マイデバイス」を開き、両方のコードを確認してください。画面共有はローカル接続でのみ利用できます。</string>
+    <string name="device_enable">デバイスの接続を許可</string>
+    <string name="device_offline">ローカル接続のみ。クラウド接続にはログインしてください。</string>
+    <string name="device_available">クラウド中継が利用可能</string>
+    <string name="device_wait">接続待ち</string>
+    <string name="device_failed">接続できません。ネットワークを確認して再試行してください。</string>
+    <string name="device_address">パソコンのアドレス</string>
+    <string name="device_pair">ペアリング</string>
+    <string name="device_confirm">コードが一致しました。許可する</string>
+    <string name="device_approve_desktop">パソコンで承認してください</string>
+    <string name="device_lan">ローカル接続</string>
+    <string name="device_cloud">クラウド中継</string>
+    <string name="device_message">パソコンに送るメッセージ</string>
+    <string name="device_send">送信</string>
+    <string name="device_draft">チャットの下書きとして開く</string>
+    <string name="device_disconnect">切断</string>
+    <string name="device_scan">ペアリング用QRコードをスキャン</string>
+    <string name="device_remote">クラウド経由のリモートアクセス</string>
+</resources>

@@ -36,7 +36,7 @@ import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.IYoungType
 
-/** 上手第一步:说清豌豆是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
+/** 上手第一步:说清新氧豌豆是什么、能做哪几类事,开始前要做的两件事和大概时间。 */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
     val c = IYoungTheme.colors

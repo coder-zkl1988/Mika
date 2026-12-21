@@ -20,8 +20,8 @@ final class HiYoungUITests: XCTestCase {
     private func checkAssistantHeader(in app: XCUIApplication) {
         let name = app.staticTexts["message.assistant.name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 3))
-        XCTAssertEqual(name.label, "豌豆")
-        XCTAssertTrue(app.buttons["豌豆"].exists)
+        XCTAssertEqual(name.label, "新氧豌豆")
+        XCTAssertTrue(app.buttons["新氧豌豆"].exists)
     }
 
     func testEnglishBrandTitle() {
@@ -31,6 +31,24 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertTrue(app.buttons["WanDot"].waitForExistence(timeout: 15))
         capture("EnglishHome", in: app)
     }
+
+    #if targetEnvironment(simulator)
+    func testDeniedMicrophoneKeepsDraft() throws {
+        guard ProcessInfo.processInfo.environment["HIYOUNG_TEST_ORIGIN"]?.hasPrefix("http://127.0.0.1:") == true
+        else { throw XCTSkip("Requires the disposable simulator with microphone access denied") }
+        let app = launch()
+        let composer = app.descendants(matching: .any)["composer"].firstMatch
+        XCTAssertTrue(composer.waitForExistence(timeout: 15))
+        composer.tap()
+        composer.typeText("Keep this draft")
+        app.buttons["语音输入"].firstMatch.tap()
+        let message = app.alerts.staticTexts["请在系统设置中允许新氧豌豆使用麦克风。"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        app.alerts.buttons["知道了"].tap()
+        XCTAssertEqual(composer.value as? String, "Keep this draft")
+        XCTAssertFalse(app.buttons["结束语音"].exists)
+    }
+    #endif
 
     func testWelcomeOnboarding() {
         let app = XCUIApplication()
@@ -62,15 +80,167 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertTrue(aboutRow.waitForExistence(timeout: 5))
         aboutRow.tap()
 
+        XCTAssertTrue(app.navigationBars["关于新氧豌豆"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["SoYoung HARNESS"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["豌豆 · SoYoung Harness 手机端"].exists)
+        XCTAssertTrue(app.staticTexts["新氧豌豆 · SoYoung Harness 手机端"].exists)
         XCTAssertTrue(app.staticTexts["版本 0.1.65"].exists)
         XCTAssertTrue(app.staticTexts["Beta"].exists)
-        XCTAssertTrue(app.staticTexts["· 构建 f9bb515"].exists)
+        let revision = NSPredicate(format: "label MATCHES %@", "· 构建 [0-9a-f]{7,40}")
+        XCTAssertTrue(app.staticTexts.matching(revision).firstMatch.exists)
         XCTAssertTrue(app.buttons["about.diagnostics"].exists)
         app.buttons["about.diagnostics"].tap()
         XCTAssertTrue(app.buttons["diagnostics.copy"].waitForExistence(timeout: 5))
         app.buttons["完成"].firstMatch.tap()
+    }
+
+    private func openSetting(_ id: String, in app: XCUIApplication) {
+        app.buttons["设置"].tap()
+        XCTAssertTrue(app.buttons[id].waitForExistence(timeout: 4))
+        app.buttons[id].tap()
+    }
+
+    func testSidebarReorderAcrossMore() {
+        let app = launch()
+        let drawer = app.buttons["drawer.open"]
+        XCTAssertTrue(drawer.waitForExistence(timeout: 15))
+        drawer.tap()
+        let more = app.buttons["drawer.more"]
+        more.tap()
+        let teach = app.buttons["drawer.teach"]
+        XCTAssertTrue(teach.waitForExistence(timeout: 3))
+        teach.press(forDuration: 0.65, thenDragTo: more)
+        XCTAssertLessThan(teach.frame.midY, more.frame.midY)
+        more.tap()
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(drawer.waitForExistence(timeout: 15))
+        drawer.tap()
+        XCTAssertTrue(teach.waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["drawer.project"].exists)
+        teach.press(forDuration: 0.65, thenDragTo: more)
+        XCTAssertTrue(teach.waitForNonExistence(timeout: 3))
+        more.tap()
+        XCTAssertTrue(teach.waitForExistence(timeout: 3))
+        teach.tap()
+        XCTAssertTrue(app.navigationBars["教新氧豌豆"].waitForExistence(timeout: 4))
+    }
+
+    func testDeviceConnectionRequiresOptIn() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["drawer.open"].waitForExistence(timeout: 15))
+        app.buttons["drawer.open"].tap()
+        XCTAssertTrue(app.buttons["drawer.files"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["drawer.channels"].exists)
+        capture("DeviceDrawer", in: app)
+        app.buttons["设置"].tap()
+        let row = app.buttons["settings.devices"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        if !row.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        capture("ConnectionSettings", in: app)
+        row.tap()
+        XCTAssertTrue(app.navigationBars["我的设备"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.switches["device.enable"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["device.mirror"].exists)
+        XCTAssertFalse(app.textFields["device.address"].exists)
+        capture("DeviceSettings", in: app)
+    }
+
+    func testChannelSetupFromSettings() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["drawer.open"].waitForExistence(timeout: 15))
+        app.buttons["drawer.open"].tap()
+        XCTAssertTrue(app.buttons["drawer.browser"].waitForExistence(timeout: 4))
+        capture("ChannelsDrawer", in: app)
+        openSetting("settings.channels", in: app)
+        XCTAssertTrue(app.navigationBars["消息渠道"].waitForExistence(timeout: 5))
+        for channel in ["wechat", "telegram", "discord", "slack"] {
+            XCTAssertTrue(app.buttons["channel." + channel].exists)
+        }
+        capture("ChannelsList", in: app)
+        app.buttons["channel.slack"].tap()
+        XCTAssertTrue(app.secureTextFields["channel.token"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.secureTextFields["channel.appToken"].exists)
+        XCTAssertFalse(app.buttons["channel.bind"].isEnabled)
+        capture("SlackSetup", in: app)
+    }
+
+    func testFeishuCloudEntry() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["drawer.open"].waitForExistence(timeout: 15))
+        app.buttons["drawer.open"].tap()
+        openSetting("settings.channels", in: app)
+        let cloud = app.buttons["channel.feishu.cloud"]
+        XCTAssertTrue(cloud.waitForExistence(timeout: 5))
+        XCTAssertLessThan(cloud.frame.minY, app.buttons["channel.wechat"].frame.minY)
+        capture("ChannelsWithFeishu", in: app)
+        cloud.tap()
+        XCTAssertTrue(app.staticTexts["请先登录企业账号"].waitForExistence(timeout: 5))
+        capture("FeishuSignedOut", in: app)
+        app.buttons["feishu.openAccount"].tap()
+        XCTAssertTrue(app.buttons["enterprise.signin"].waitForExistence(timeout: 5))
+    }
+
+    func testCommunicationSettingsNavigation() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["drawer.open"].waitForExistence(timeout: 15))
+        app.buttons["drawer.open"].tap()
+        app.buttons["设置"].tap()
+        let row = app.buttons["settings.channels"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        if !row.isHittable { app.collectionViews.firstMatch.swipeUp() }
+        row.tap()
+        XCTAssertTrue(app.buttons["channel.wechat"].waitForExistence(timeout: 5))
+        app.buttons["channel.wechat"].tap()
+        XCTAssertTrue(app.buttons["channel.bind"].waitForExistence(timeout: 5))
+        capture("WechatSetup", in: app)
+        app.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["channel.telegram"].waitForExistence(timeout: 4))
+        app.buttons["channel.telegram"].tap()
+        XCTAssertTrue(app.secureTextFields["channel.token"].waitForExistence(timeout: 4))
+        capture("TelegramSetup", in: app)
+        app.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["channel.discord"].waitForExistence(timeout: 4))
+        app.buttons["channel.discord"].tap()
+        XCTAssertTrue(app.secureTextFields["channel.token"].waitForExistence(timeout: 4))
+        capture("DiscordSetup", in: app)
+        app.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["channel.wechat"].waitForExistence(timeout: 4))
+        app.buttons["BackButton"].firstMatch.tap()
+        let browser = app.buttons["settings.browser"]
+        if !browser.waitForExistence(timeout: 1) || !browser.isHittable {
+            app.collectionViews.containing(.button, identifier: "settings.channels").firstMatch.swipeUp()
+        }
+        XCTAssertTrue(browser.waitForExistence(timeout: 5))
+        browser.tap()
+        XCTAssertTrue(app.textFields["web.address"].waitForExistence(timeout: 5))
+    }
+
+    func testBrowserFromDrawer() throws {
+        guard let url = ProcessInfo.processInfo.environment["HIYOUNG_TEST_ORIGIN"],
+              URL(string: url)?.host() == "127.0.0.1" else { throw XCTSkip("Requires loopback fixture") }
+        let app = launch()
+        XCTAssertTrue(app.buttons["drawer.open"].waitForExistence(timeout: 15))
+        app.buttons["drawer.open"].tap()
+        app.buttons["drawer.browser"].tap()
+        let address = app.textFields["web.address"]
+        XCTAssertTrue(address.waitForExistence(timeout: 6))
+        capture("BrowserStart", in: app)
+        address.tap()
+        if app.buttons["清空"].firstMatch.exists { app.buttons["清空"].firstMatch.tap() }
+        address.typeText(url + "/browser-fixture")
+        app.buttons["web.go"].tap()
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.webViews.staticTexts["Orchids bloom in spring."].firstMatch.waitForExistence(timeout: 15))
+        capture("BrowserPage", in: app)
+        app.buttons["web.ask"].tap()
+        XCTAssertTrue(app.textViews["web.question"].firstMatch.waitForExistence(timeout: 4) || app.textFields["web.question"].firstMatch.exists)
+        capture("BrowserQuestion", in: app)
+        app.buttons["完成"].firstMatch.tap()
+        app.buttons["web.tabs"].tap()
+        XCTAssertTrue(app.buttons["web.newTab"].waitForExistence(timeout: 4))
+        app.buttons["web.newTab"].tap()
+        XCTAssertTrue(app.buttons["web.tabs"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.webViews.firstMatch.exists)
     }
 
     func testHomeDrawerAndSettings() {
@@ -79,8 +249,38 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertTrue(drawer.waitForExistence(timeout: 15))
         capture("Home", in: app)
         drawer.tap()
-        XCTAssertTrue(app.buttons["drawer.models"].waitForExistence(timeout: 4))
+        let saved = app.buttons["drawer.saved"]
+        let plans = app.buttons["drawer.plans"]
+        let more = app.buttons["drawer.more"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["drawer.channels"].exists)
+        XCTAssertLessThan(app.buttons["drawer.browser"].frame.midY, saved.frame.midY)
+        XCTAssertFalse(app.buttons["drawer.history"].exists)
+        XCTAssertLessThan(app.buttons["drawer.files"].frame.midY, more.frame.midY)
+        XCTAssertFalse(app.buttons["drawer.account"].exists)
+        XCTAssertFalse(app.buttons["drawer.models"].exists)
+        XCTAssertLessThan(saved.frame.midY, plans.frame.midY)
+        XCTAssertLessThan(plans.frame.midY, more.frame.midY)
+        XCTAssertTrue(plans.label.contains("定时任务"))
         capture("Menu", in: app)
+        more.tap()
+        let files = app.buttons["drawer.files"]
+        let teach = app.buttons["drawer.teach"]
+        XCTAssertTrue(files.waitForExistence(timeout: 3))
+        XCTAssertLessThan(files.frame.midY, teach.frame.midY)
+        XCTAssertTrue(teach.label.contains("教新氧豌豆"))
+        let project = app.buttons["drawer.project"]
+        XCTAssertLessThan(teach.frame.midY, project.frame.midY)
+        capture("DrawerMore", in: app)
+        project.tap()
+        XCTAssertTrue(app.alerts["新建项目"].waitForExistence(timeout: 3))
+        app.alerts.buttons["取消"].tap()
+        more.tap()
+        app.textFields["historySearch"].tap()
+        XCTAssertTrue(app.buttons["取消"].firstMatch.waitForExistence(timeout: 3))
+        XCTAssertFalse(more.exists)
+        app.buttons["取消"].firstMatch.tap()
+        XCTAssertTrue(more.waitForExistence(timeout: 3))
         let logo = app.descendants(matching: .any)["SoYoung HARNESS"].firstMatch
         XCTAssertTrue(logo.waitForExistence(timeout: 3))
         let newChat = app.buttons["drawer.new"]
@@ -104,7 +304,7 @@ final class HiYoungUITests: XCTestCase {
         let drawer = app.buttons["drawer.open"]
         XCTAssertTrue(drawer.waitForExistence(timeout: 12))
         drawer.tap()
-        app.buttons["drawer.models"].tap()
+        openSetting("settings.models", in: app)
         let base = app.textFields["personal.base"]
         XCTAssertTrue(base.waitForExistence(timeout: 5))
         base.tap()
@@ -112,10 +312,23 @@ final class HiYoungUITests: XCTestCase {
         let model = app.textFields["personal.model"]
         model.tap()
         model.typeText("test-model")
+        let profile = app.textFields["personal.profileName"]
+        profile.tap()
+        // Submit the single-line field before scrolling to the actions below it.
+        profile.typeText("Test Lab\n")
+        let test = app.buttons["personal.test"]
+        if !test.isHittable { app.swipeUp() }
+        test.tap()
+        let result = app.staticTexts["personal.testResult"]
+        XCTAssertTrue(result.waitForExistence(timeout: 8))
+        XCTAssertTrue(result.label.contains("连接成功"), result.label)
+        capture("ModelProbe", in: app)
         let picker = app.descendants(matching: .any)["personal.effort"].firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 3))
         picker.tap()
-        app.buttons["高"].firstMatch.tap()
+        let high = app.buttons["高"].firstMatch
+        XCTAssertTrue(high.waitForExistence(timeout: 3))
+        high.tap()
         capture("PersonalSettings", in: app)
         app.buttons["保存并使用"].tap()
         let shortcut = app.buttons["composer.effort"]
@@ -153,16 +366,35 @@ final class HiYoungUITests: XCTestCase {
         let button = app.buttons["drawer.open"]
         XCTAssertTrue(button.waitForExistence(timeout: 15))
         button.tap()
-        app.buttons["drawer.account"].firstMatch.tap()
+        openSetting("settings.account", in: app)
         XCTAssertTrue(app.buttons["enterprise.signin"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["企业服务地址"].exists)
         XCTAssertFalse(app.textFields["enterprise.address"].exists)
         app.buttons["enterprise.signin"].tap()
-        XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 20))
+        // A cold Safari process can take more than 20 seconds on a fresh simulator.
+        XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 45))
         app.buttons["完成"].tap()
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()
-        app.buttons["drawer.models"].tap()
+        openSetting("settings.channels", in: app)
+        XCTAssertTrue(app.buttons["channel.feishu.cloud"].waitForExistence(timeout: 5))
+        app.buttons["channel.feishu.cloud"].tap()
+        let task = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "汇总本周交付的文件数量")).firstMatch
+        XCTAssertTrue(task.waitForExistence(timeout: 10))
+        capture("FeishuOverview", in: app)
+        task.tap()
+        XCTAssertTrue(app.buttons["仅补发结果"].waitForExistence(timeout: 5))
+        capture("FeishuDelivery", in: app)
+        app.buttons["BackButton"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["消息渠道"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["完成"].waitForExistence(timeout: 5))
+        app.buttons["完成"].tap()
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.tap()
+        XCTAssertTrue(app.buttons["drawer.history"].waitForExistence(timeout: 3))
+        XCTAssertLessThan(app.buttons["drawer.history"].frame.midY, app.buttons["drawer.browser"].frame.midY)
+        capture("SyncedDrawer", in: app)
+        openSetting("settings.models", in: app)
         let secondModel = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "测试推理")).firstMatch
         XCTAssertTrue(secondModel.waitForExistence(timeout: 7))
         secondModel.tap()
@@ -197,11 +429,72 @@ final class HiYoungUITests: XCTestCase {
         let input = app.descendants(matching: .any)["composer"].firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 3))
         input.tap()
+        input.typeText("/task")
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.buttons["新建计划"].waitForExistence(timeout: 6))
+        capture("CardMenu", in: app)
+        app.buttons["新建计划"].tap()
+        let scheduleInput = app.descendants(matching: .any)["dialogue.input"].firstMatch
+        XCTAssertTrue(scheduleInput.waitForExistence(timeout: 5))
+        scheduleInput.tap()
+        scheduleInput.typeText("9")
+        app.buttons["dialogue.submit"].tap()
+        XCTAssertTrue(app.buttons["09:00"].waitForExistence(timeout: 5))
+        capture("CardTime", in: app)
+        app.buttons["09:00"].tap()
+        XCTAssertTrue(app.buttons["确认启用"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["整理日报"].exists)
+        XCTAssertTrue(app.staticTexts["09:00"].exists)
+        XCTAssertTrue(app.staticTexts["下次执行 12月22日 · 北京时间"].exists)
+        XCTAssertTrue(app.staticTexts["本人飞书私聊"].exists)
+        XCTAssertTrue(app.buttons["确认启用"].isHittable)
+        capture("ChatPlanPreview", in: app)
+        app.buttons["确认启用"].tap()
+        XCTAssertTrue(app.staticTexts["计划已启用"].waitForExistence(timeout: 6))
+        app.buttons["dialogue.close"].tap()
+        input.tap()
+        input.typeText("/task review")
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.buttons["确认执行"].waitForExistence(timeout: 6))
+        XCTAssertFalse(app.staticTexts["旧版摘要"].exists)
+        capture("CardReview", in: app)
+        app.buttons["确认执行"].tap()
+        XCTAssertTrue(app.buttons["仅补发结果"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["执行成功"].exists)
+        XCTAssertTrue(app.staticTexts["投递失败"].exists)
+        XCTAssertTrue(app.buttons["result.txt"].exists)
+        capture("CardDeliveryFailure", in: app)
+        app.buttons["仅补发结果"].tap()
+        XCTAssertTrue(app.staticTexts["已发送至本人飞书私聊"].waitForExistence(timeout: 6))
+        let expandResult = app.buttons["dialogue.result.expand"]
+        XCTAssertTrue(expandResult.waitForExistence(timeout: 5))
+        expandResult.tap()
+        capture("CardDelivered", in: app)
+        expandResult.tap()
+        app.buttons["dialogue.close"].tap()
+        input.tap()
         input.typeText("WanDot")
         app.buttons["send"].tap()
         XCTAssertTrue(app.staticTexts["已收到你的消息，流式联调成功。"].waitForExistence(timeout: 8))
         checkAssistantHeader(in: app)
         capture("Reply", in: app)
+        input.tap()
+        input.typeText("I prefer tea")
+        app.buttons["send"].tap()
+        let undo = app.buttons["memory.undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 10))
+        capture("MemoryUpdate", in: app)
+        undo.tap()
+        XCTAssertTrue(undo.waitForNonExistence(timeout: 4))
+        app.buttons["chat.new"].tap()
+        input.tap()
+        input.typeText("markdown")
+        app.buttons["send"].tap()
+        let copy = app.buttons["code.copy"]
+        XCTAssertTrue(copy.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["准备材料"].exists)
+        copy.tap()
+        capture("Markdown", in: app)
         app.buttons["chat.new"].tap()
         input.tap()
         input.typeText("cards")
@@ -222,14 +515,14 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["周报整理进度"].exists)
         capture("Report", in: app)
         button.tap()
-        app.buttons["drawer.account"].tap()
+        openSetting("settings.account", in: app)
         XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 3))
         app.buttons["enterprise.signout"].tap()
         app.alerts.buttons["退出"].tap()
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()
-        XCTAssertTrue(app.buttons["drawer.account"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["drawer.account"].label.contains("登录企业账号"))
+        XCTAssertTrue(app.buttons["drawer.saved"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["drawer.history"].exists)
         XCTAssertFalse(desktop.exists)
     }
 }

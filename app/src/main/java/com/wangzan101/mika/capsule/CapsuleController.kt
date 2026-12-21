@@ -243,6 +243,17 @@ class CapsuleController(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
+        scope.launch {
+            var owner = (context.applicationContext as IYoungApp).harness.state.value.identity
+            (context.applicationContext as IYoungApp).harness.state.collect { login ->
+                if (owner != login.identity) {
+                    owner = login.identity
+                    if (savedFill != null || savedList) collapse()
+                    savedFill = null
+                    savedList = false
+                }
+            }
+        }
         val screen = DeviceStateWatcher(context) { -1 }
         val mode = flags.capsuleModeChanges()
         val fullscreen = combine(flags.capsuleHideFullscreenChanges(), ScreenAccessibility.instance, mode) { enabled, service, m ->

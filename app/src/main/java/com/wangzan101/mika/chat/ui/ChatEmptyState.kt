@@ -67,6 +67,7 @@ internal fun EmptyState(
     reduceMotion: Boolean = false,
     /** 输入框此刻有焦点:失焦的那一刻示例就回来,不等收键盘的动画放完。 */
     fieldFocused: Boolean = false,
+    showSuggestions: Boolean = true,
     onPick: (RecommendedTask) -> Unit,
 ) {
     val c = IYoungTheme.colors
@@ -80,6 +81,21 @@ internal fun EmptyState(
     // 键盘动画的目标高度:开始收起时它先变 0(焦点还在),示例跟着这一刻回来,和收键盘的动画一起放
     val keyboardStaying = WindowInsets.imeAnimationTarget.getBottom(LocalDensity.current) > 0
     val typing = fieldFocused && keyboardStaying
+    if (!showSuggestions) {
+        BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val availableHeight = maxHeight
+            if (availableHeight >= 54.dp) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    WandouHomeMark(minOf(112.dp, availableHeight * .5f), reduceMotion || IYoungTheme.reduceMotion)
+                    if (availableHeight >= 220.dp * LocalDensity.current.fontScale) {
+                        Spacer(Modifier.size(18.dp))
+                        HomeGreeting(hour)
+                    }
+                }
+            }
+        }
+        return
+    }
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.Center,

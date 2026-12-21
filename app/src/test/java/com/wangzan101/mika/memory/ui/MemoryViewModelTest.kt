@@ -42,7 +42,7 @@ class MemoryViewModelTest {
     @Test fun inferredMemoryShowsItWasIYoungsConclusion() = runTest {
         store.add(MemoryKind.fact, "用户常在张江路一带活动", emptyList(), said.copy(type = com.wangzan101.mika.core.learn.memory.MemoryContext.INFERRED, quote = "你自己总结几条写进记忆")).getOrThrow()
         val vm = vm()
-        assertEquals("豌豆在 10 月 23 日按你的要求归纳：『你自己总结几条写进记忆』", vm.ui.value.rows.first { it.content == "用户常在张江路一带活动" }.source)
+        assertEquals("新氧豌豆在 10 月 23 日按你的要求归纳：『你自己总结几条写进记忆』", vm.ui.value.rows.first { it.content == "用户常在张江路一带活动" }.source)
     }
 
     @Test fun memoriesListAllKindsWithKind() = runTest {
@@ -98,13 +98,13 @@ class MemoryViewModelTest {
     // 新增/改的输入框:存不进去就把原因拿回去显示在框里,页面上不另弹提示,框里打的字由调用方原样留着
     @Test fun saveReturnsReasonInsteadOfPoppingMessage() = runTest {
         val vm = vm()
-        assertEquals("一条记忆要写 1 到 200 个字", vm.save(null, MemoryKind.fact, "字".repeat(201), emptyList()))
-        assertEquals("一条记忆要写 1 到 200 个字", vm.save(null, MemoryKind.fact, "   ", emptyList()))
+        assertEquals("一条记忆要写 1 到 500 个字", vm.save(null, MemoryKind.fact, "字".repeat(501), emptyList()))
+        assertEquals("一条记忆要写 1 到 500 个字", vm.save(null, MemoryKind.fact, "   ", emptyList()))
         assertEquals(null, vm.ui.value.message)
         assertEquals(4, vm.ui.value.rows.size)
         // 改一条:同样把原因返回去,原内容不动
         val id = vm.ui.value.rows.first { it.kind == MemoryKind.fact }.id
-        assertEquals("一条记忆要写 1 到 200 个字", vm.save(id, MemoryKind.fact, "   ", emptyList()))
+        assertEquals("一条记忆要写 1 到 500 个字", vm.save(id, MemoryKind.fact, "   ", emptyList()))
         assertEquals("用户住在张江", store.items.value.first { it.id == id }.content)
         assertEquals(null, vm.ui.value.message)
         // 自己手写的密码也照存:是用户亲手让记的

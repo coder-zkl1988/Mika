@@ -72,7 +72,7 @@ struct AboutPanel: View {
                     "你选择的模型会收到请求。SoYoung Harness 会同步新企业对话及附件原件，旧对话由你逐条选择。",
                     "你選擇的模型會收到請求。SoYoung Harness 會同步新企業對話及附件原件，舊對話由你逐條選擇。",
                     "Your model receives the requests you send it. SoYoung Harness syncs new enterprise chats and their original attachments. Older chats sync only when you select them."
-                ))
+                ) + "\n" + L10n.workspaceSyncNotice)
             }
         }
         .sheet(isPresented: $showDiagnostics) {
@@ -156,14 +156,14 @@ private struct LicenseEntry: Identifiable {
 }
 
 struct LicensesView: View {
-    private let components: [LicenseEntry] = [
-        LicenseEntry(id: "app", name: "WanDot (豌豆)", license: "Apache-2.0", note: "Mobile AI assistant & SoYoung Harness client."),
-        LicenseEntry(id: "swiftui", name: "Apple SwiftUI / Foundation / Swift Charts", license: "Apple SDK", note: "Native iOS user interface, networking, storage, and charting."),
-        LicenseEntry(id: "cryptokit", name: "Apple CryptoKit / Security", license: "Apple SDK", note: "SHA-256 integrity checks, PKCE S256, and Keychain credential storage."),
-        LicenseEntry(id: "pdfkit", name: "Apple PDFKit / QuickLook", license: "Apple SDK", note: "On-device PDF text extraction and local attachment preview."),
-        LicenseEntry(id: "speech", name: "Apple Speech / AVFoundation", license: "Apple SDK", note: "On-device and system voice dictation into editable composer drafts."),
-        LicenseEntry(id: "notifications", name: "Apple UserNotifications", license: "Apple SDK", note: "Local schedule reminders for user-defined plans."),
-    ]
+    private var components: [LicenseEntry] { [
+        LicenseEntry(id: "app", name: AppName.localized, license: "Apache-2.0", note: L10n.text("移动 AI 助手和 SoYoung Harness 客户端。", "行動 AI 助理和 SoYoung Harness 用戶端。", "Mobile AI assistant and SoYoung Harness client.")),
+        LicenseEntry(id: "swiftui", name: "Apple SwiftUI / Foundation / Swift Charts", license: "Apple SDK", note: L10n.text("原生界面、网络、存储和图表。", "原生介面、網路、儲存和圖表。", "Native iOS interface, networking, storage, and charts.")),
+        LicenseEntry(id: "cryptokit", name: "Apple CryptoKit / Security", license: "Apple SDK", note: L10n.text("SHA-256 完整性校验、PKCE S256 和钥匙串凭据存储。", "SHA-256 完整性驗證、PKCE S256 和鑰匙圈憑證儲存。", "SHA-256 integrity checks, PKCE S256, and Keychain credential storage.")),
+        LicenseEntry(id: "pdfkit", name: "Apple PDFKit / QuickLook", license: "Apple SDK", note: L10n.text("在本机提取 PDF 文本并预览附件。", "在本機擷取 PDF 文字並預覽附件。", "On-device PDF text extraction and local attachment preview.")),
+        LicenseEntry(id: "speech", name: "Apple Speech / AVFoundation", license: "Apple SDK", note: L10n.text("将语音转为可编辑的草稿。", "將語音轉為可編輯的草稿。", "Dictation into editable drafts.")),
+        LicenseEntry(id: "notifications", name: "Apple UserNotifications", license: "Apple SDK", note: L10n.text("为定时计划发送本机提醒。", "為定時計畫傳送本機提醒。", "Local reminders for scheduled plans.")),
+    ] }
 
     var body: some View {
         List {

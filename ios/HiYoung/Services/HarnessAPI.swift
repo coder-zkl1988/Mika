@@ -21,14 +21,14 @@ enum PersonalEffort: String, Codable, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .automatic: "默认"
-        case .none: "关闭"
-        case .minimal: "最低"
-        case .low: "低"
-        case .medium: "中"
-        case .high: "高"
-        case .xhigh: "极高"
-        case .max: "最大"
+        case .automatic: L10n.text("默认", "預設", "Default")
+        case .none: L10n.text("关闭", "關閉", "Off")
+        case .minimal: L10n.text("最低", "最低", "Minimal")
+        case .low: L10n.text("低", "低", "Low")
+        case .medium: L10n.text("中", "中", "Medium")
+        case .high: L10n.text("高", "高", "High")
+        case .xhigh: L10n.text("极高", "極高", "Extra high")
+        case .max: L10n.text("最大", "最大", "Max")
         }
     }
 

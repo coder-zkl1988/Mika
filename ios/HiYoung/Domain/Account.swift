@@ -50,13 +50,19 @@ extension AppStore {
     }
 
     func activate(_ next: EnterpriseSession) throws {
+        guard session == nil, !restoringBackup else { throw HiError.interrupted }
         let newVault = Vault(root: directory, owner: next.owner)
         let shelf = try newVault.load()
+        try shelf.workspaceBase?.validate()
         try keychain.write(next, key: "enterprise")
+        localWorkspace = workspace
+        deviceLink.disable()
         generation = UUID()
         session = next
+        switchWorkspace(to: shelf.accountWorkspace ?? WorkspaceSnapshot())
         accountVault = newVault
         enterprise = shelf
+        switchCommunicationScope()
         activeID = nil
         freshID = Identifier.make()
         drafts.removeAll()
@@ -93,7 +99,7 @@ extension AppStore {
                     library.effort = nil
                 }
                 try self.commit(library, account: true)
-                if catalog.isEmpty { self.modelError = "该账号暂未获授权使用对话模型。" }
+                if catalog.isEmpty { self.modelError = L10n.text("该账号暂未获授权使用对话模型。", "該帳號暫未獲授權使用對話模型。", "This account is not authorized to use any chat models yet.") }
             } catch {
                 if context == self.generation && !Task.isCancelled { self.modelError = HiError.message(error) }
             }
@@ -160,6 +166,7 @@ extension AppStore {
 
     func leave(revoke: Bool = true) {
         guard let previous = session else { return }
+        deviceLink.disable()
         generation = UUID()
         cancelLogin()
         stopReply()
@@ -185,11 +192,13 @@ extension AppStore {
         do { try keychain.remove("enterprise") }
         catch { self.error = HiError.message(error) }
         session = nil
+        switchWorkspace(to: localWorkspace)
         lastSync = nil
         syncError = nil
         modelError = nil
         enterprise = Library()
         accountVault = nil
+        switchCommunicationScope()
         activeID = nil
         freshID = Identifier.make()
         panel = nil
@@ -199,7 +208,7 @@ extension AppStore {
             Task { [weak self] in
                 do { try await api.logout(previous) }
                 catch {
-                    if self?.generation == context { self?.error = "本机已退出，服务端未确认注销。" }
+                    if self?.generation == context { self?.error = L10n.text("本机已退出，服务端未确认注销。", "本機已登出，伺服器未確認登出。", "Signed out on this device, but the server did not confirm the sign-out.") }
                 }
             }
         }

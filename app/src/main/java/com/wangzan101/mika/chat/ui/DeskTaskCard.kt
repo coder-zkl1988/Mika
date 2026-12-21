@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
-import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungShapes
 import com.wangzan101.mika.ui.theme.IYoungTheme
@@ -104,10 +103,10 @@ internal fun TaskCard(
     val waiting = phase == DeskTaskPhase.NeedsYou
     var expanded by rememberSaveable(stateKey) { mutableStateOf(true) }
     val now = rememberNow(startedAt != null)
-    val shape = IYoungShapes.Card
+    val shape = FunctionShape
     Column(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
-            .cardSurface(c, shape)
+            .functionSurface()
             .then(if (need != null) Modifier.border(1.dp, c.warnSolid, shape) else Modifier)
             .clip(shape),
     ) {

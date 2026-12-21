@@ -111,8 +111,11 @@ class CallPolicyTest {
     @Test fun legacyGreetingMigratesOnlyTheExactOldDefault() {
         val legacyDefault = "您好，我是 HiYoung 的 AI 电话助手。请问有什么需要我转告？"
         val customWithOldName = "您好，我是 HiYoung 的 AI 电话助手。请留下可回拨的时间。"
-        val currentDefault = "您好，我是豌豆 AI 电话助手。请问有什么需要我转告？"
+        val currentDefault = "您好，我是新氧豌豆 AI 电话助手。请问有什么需要我转告？"
         assertEquals(currentDefault, CallConfig().greeting)
+        assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting("您好，我是豌豆 AI 电话助手。请问有什么需要我转告？"))
+        val custom = "您好，我是豌豆 AI 电话助手。请留下可回拨的时间。"
+        assertEquals(custom, CallPolicy.spokenGreeting(custom, hasTask = true))
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting("您好，我是 iYoung AI 电话助手。请问有什么需要我转告？"))
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting("您好，我是 HiYoung AI 电话助手。请问有什么需要我转告？"))
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting("您好，我是 iYoung 的 AI 电话助手。请问有什么需要我转告？"))
@@ -120,7 +123,7 @@ class CallPolicyTest {
         assertEquals(currentDefault, CallPolicy.spokenGreeting(legacyDefault, hasTask = false))
         assertEquals(customWithOldName, CallPolicy.migrateDefaultGreeting(customWithOldName))
         assertEquals(customWithOldName, CallPolicy.spokenGreeting(customWithOldName, hasTask = false))
-        assertEquals("您好，我是豌豆 AI 电话助手。请问现在方便通话吗？",
+        assertEquals("您好，我是新氧豌豆 AI 电话助手。请问现在方便通话吗？",
             CallPolicy.spokenGreeting(currentDefault, hasTask = true))
     }
 

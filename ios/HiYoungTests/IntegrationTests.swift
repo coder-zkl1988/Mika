@@ -12,7 +12,41 @@ private final class OfflineTransport: URLProtocol, @unchecked Sendable {
 
 /// Set HIYOUNG_TEST_ORIGIN to the local, ephemeral server in Testing/harness_fixture.py.
 final class IntegrationTests: XCTestCase {
-    private static func fixture() throws -> URL {
+    @MainActor
+    func testDialogueOnlyRoutesExplicitUserCommands() {
+        for command in ["每天早上九点整理日报", "飞书任务 整理周报", "我的计划", "异常任务", "每周一 09:30 发布摘要"] {
+            XCTAssertTrue(TaskDialogue.matches(command), command)
+        }
+        for message in ["确认执行", "今天九点开会吗", "请解释飞书任务", "每天九点上班吗？", "飞书任务怎么用", "云端任务\n示例", "大家说我的任务"] {
+            XCTAssertFalse(TaskDialogue.matches(message), message)
+        }
+    }
+
+    @MainActor
+    func testFeishuCloudAuthenticatedEndpoints() async throws {
+        let api = HarnessAPI()
+        let session = try await Self.signIn(api, port: 49738)
+        let root = URL.temporaryDirectory.appending(path: Identifier.make())
+        let app = AppStore(directory: root, keychain: Keychain(service: "FeishuTests." + Identifier.make()),
+                           api: api, enterpriseOrigin: session.origin)
+        defer { app.leave(revoke: false); try? FileManager.default.removeItem(at: root) }
+        app.session = session
+        let account: FeishuAccount = try await app.feishu("me")
+        XCTAssertTrue(account.bound)
+        let tasks: FeishuList<FeishuRecord> = try await app.feishu("tasks")
+        let row = try XCTUnwrap(tasks.items.first)
+        XCTAssertEqual(row.execution, "succeeded")
+        XCTAssertEqual(row.delivery?.can_retry, true)
+        let bytes = try await app.feishuFile(row.id, file: XCTUnwrap(row.files?.first))
+        XCTAssertEqual(bytes, Data("fixture report".utf8))
+        let plan: FeishuRecord = try await app.feishu("plans/preview", body: [
+            "text": "weekly", "frequency": "weekly", "zone": "Asia/Shanghai"
+        ])
+        XCTAssertEqual(plan.state, "draft")
+        XCTAssertEqual(plan.preview_id, "v1")
+    }
+
+    static func fixture() throws -> URL {
         guard let text = ProcessInfo.processInfo.environment["HIYOUNG_TEST_ORIGIN"],
               let origin = try? Server.address(text), origin.host() == "127.0.0.1" else {
             throw XCTSkip("Requires the simulator loopback fixture")
@@ -20,11 +54,11 @@ final class IntegrationTests: XCTestCase {
         return origin
     }
 
-    private static func signIn(_ api: HarnessAPI) async throws -> EnterpriseSession {
+    static func signIn(_ api: HarnessAPI, port: Int = 49677) async throws -> EnterpriseSession {
         let origin = try Self.fixture()
         let verifier = try BrowserLogin.nonce()
         let state = try BrowserLogin.nonce()
-        let auth = try await api.authorize(origin: origin, redirect: "http://127.0.0.1:49677/dsh/callback",
+        let auth = try await api.authorize(origin: origin, redirect: "http://127.0.0.1:\(port)/dsh/callback",
                                            verifier: verifier, state: state)
         let (_, response) = try await api.http.urlSession.data(from: auth.url)
         let redirect = try XCTUnwrap((response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Location"))

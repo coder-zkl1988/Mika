@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">ئۈسكۈنىلىرىم</string>
+    <string name="device_section">ئۇلىنىش ۋە ئۈسكۈنىلەر</string>
+    <string name="device_share">ئېكراننى ھەمبەھىرلەش</string>
+    <string name="device_sharing">يەرلىك توردا ئېكران ھەمبەھىرلىنىۋاتىدۇ</string>
+    <string name="device_stop">ھەمبەھىرلەشنى توختىتىش</string>
+    <string name="device_intro">كومپيۇتېردا ئۈسكۈنىلىرىمنى ئېچىپ كودلارنى سېلىشتۇرۇڭ. ئېكراننى پەقەت يەرلىك توردا ھەمبەھىرلىگىلى بولىدۇ.</string>
+    <string name="device_enable">ئۈسكۈنە ئۇلىنىشىغا رۇخسەت</string>
+    <string name="device_offline">پەقەت يەرلىك تور. بۇلۇت ئۈچۈن كىرىڭ.</string>
+    <string name="device_available">بۇلۇت ئۇلىنىشى بار</string>
+    <string name="device_wait">ئۇلىنىشنى كۈتۈۋاتىدۇ</string>
+    <string name="device_failed">ئۇلىنالمىدى. تورنى تەكشۈرۈپ قايتا سىناڭ.</string>
+    <string name="device_address">كومپيۇتېر ئادرېسى</string>
+    <string name="device_pair">جۈپلەش</string>
+    <string name="device_confirm">كود ماس كەلدى، رۇخسەت</string>
+    <string name="device_approve_desktop">كومپيۇتېردا تەستىقلاڭ</string>
+    <string name="device_lan">يەرلىك تور</string>
+    <string name="device_cloud">بۇلۇت ئارقىلىق</string>
+    <string name="device_message">كومپيۇتېرغا ئۇچۇر</string>
+    <string name="device_send">ئەۋەتىش</string>
+    <string name="device_draft">سۆھبەت دەسلەپكى نۇسخىسىدا ئېچىش</string>
+    <string name="device_disconnect">ئۈزۈش</string>
+    <string name="device_scan">جۈپلەش كودىنى سىكانىرلاش</string>
+    <string name="device_remote">بۇلۇت ئارقىلىق يىراقتىن زىيارەت</string>
+</resources>

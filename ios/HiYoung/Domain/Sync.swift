@@ -22,13 +22,23 @@ extension AppStore {
                 var attempts = 0
                 repeat {
                     attempts += 1
-                    guard attempts <= 5 else { throw HiError.detail("更改频繁，剩余内容将在下次同步时处理。") }
+                    guard attempts <= 5 else { throw HiError.detail(L10n.text("更改频繁，剩余内容将在下次同步时处理。", "變更頻繁，剩餘內容將在下次同步時處理。", "Too many changes at once. The rest will sync next time.")) }
                     self.syncAgain = false
                     try await self.pull(context)
                     try await self.push(context)
                     try self.check(context)
                     self.lastSync = .now
                     self.syncError = nil
+                    // Older deployments can still sync chats without the workspace endpoint.
+                    do {
+                        try await self.syncWorkspace(context)
+                        self.workspaceSyncError = nil
+                    } catch {
+                        try self.check(context)
+                        self.workspaceSyncError = (error as? HiError) == .server(404)
+                            ? L10n.text("服务器尚未开通工作区同步，更改仅保存在本机。", "伺服器尚未開通工作區同步，變更僅儲存在本機。", "This server does not support workspace sync yet. Changes are saved on this device only.")
+                            : L10n.text("工作区未同步：", "工作區未同步：", "Workspace not synced: ") + HiError.message(error)
+                    }
                 } while self.syncAgain
             } catch is CancellationError {
             } catch {
@@ -144,7 +154,7 @@ extension AppStore {
                     _ = try await folder.store(path, as: file.name, in: copy.id, expected: file)
                 }
                 try self.check(context)
-                guard self.conversation(source.id) == source else { throw HiError.detail("这条本地会话已变更，请重新选择。") }
+                guard self.conversation(source.id) == source else { throw HiError.detail(L10n.text("这条本地会话已变更，请重新选择。", "這條本機會話已變更，請重新選擇。", "This local chat changed. Select it again.")) }
                 try self.store(copy, account: true)
                 if self.activeID == source.id { self.activeID = copy.id }
                 self.synchronize()

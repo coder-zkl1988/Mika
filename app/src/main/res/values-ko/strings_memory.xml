@@ -20,7 +20,7 @@
     <string name="memory_pinned_prefix">"고정됨 · "</string>
     <string name="memory_was">이전: %1$s</string>
     <string name="memory_content">내용</string>
-    <string name="memory_too_long">메모리는 1자에서 200자 사이여야 해요</string>
+    <string name="memory_too_long">메모리는 1자에서 %1$d자 사이여야 해요</string>
     <string name="memory_length">%1$d / %2$d자</string>
     <string name="memory_full">메모리가 가득 찼어요. 먼저 몇 개를 삭제하세요</string>
     <string name="memory_unavailable">지금은 메모리를 읽을 수 없어요. 나중에 다시 시도하세요</string>

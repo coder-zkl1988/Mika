@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">أجهزتي</string>
+    <string name="device_section">الاتصالات والأجهزة</string>
+    <string name="device_share">بدء مشاركة الشاشة</string>
+    <string name="device_sharing">تتم مشاركة الشاشة عبر الشبكة المحلية</string>
+    <string name="device_stop">إيقاف المشاركة</string>
+    <string name="device_intro">افتح أجهزتي على الكمبيوتر وقارن الرمزين. تتوفر مشاركة الشاشة عبر الشبكة المحلية فقط.</string>
+    <string name="device_enable">السماح باتصال الأجهزة</string>
+    <string name="device_offline">اتصال محلي فقط. سجل الدخول لاستخدام السحابة.</string>
+    <string name="device_available">الاتصال السحابي متاح</string>
+    <string name="device_wait">بانتظار الاتصال</string>
+    <string name="device_failed">فشل الاتصال. تحقق من الشبكة وحاول مجددًا.</string>
+    <string name="device_address">عنوان الكمبيوتر</string>
+    <string name="device_pair">إقران</string>
+    <string name="device_confirm">الرمزان متطابقان، سماح</string>
+    <string name="device_approve_desktop">وافق على الكمبيوتر</string>
+    <string name="device_lan">الشبكة المحلية</string>
+    <string name="device_cloud">عبر السحابة</string>
+    <string name="device_message">رسالة إلى الكمبيوتر</string>
+    <string name="device_send">إرسال</string>
+    <string name="device_draft">فتح كمسودة محادثة</string>
+    <string name="device_disconnect">قطع الاتصال</string>
+    <string name="device_scan">مسح رمز الاقتران</string>
+    <string name="device_remote">الوصول عن بُعد عبر السحابة</string>
+</resources>

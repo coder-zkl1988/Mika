@@ -15,12 +15,18 @@
             buildConfigurationList = C020E04BBA0CD621304D6922; compatibilityVersion = "Xcode 16.0";
             developmentRegion = "zh-Hans"; knownRegions = ("zh-Hans", "zh-Hant", en, Base, ); mainGroup = C2F6EFFE336011318F27339C;
             productRefGroup = CCCF5EEF3C10E6287D064DC6; projectDirPath = ""; projectRoot = ""; targets = (D9AA69EEC427B0EA6A110A7E, B670FE72C7892E9025E1EFC9, 03454ED937925E635BCE03DE, ); };
+		372ED027730BA728D8DE0001 = { isa = PBXShellScriptBuildPhase;
+            name = "Embed build revision"; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = ();
+            inputPaths = ("$(SRCROOT)/build-revision.sh", );
+            outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BuildRevision.txt", );
+            runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh;
+            shellScript = "/bin/sh \"$SCRIPT_INPUT_FILE_0\"\n"; };
 		89179CCCCEC7B19FF8A86432 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		56DC9B763840646DB1891D55 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		6DB625252794BCA45D7E630A = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		C206842628A24DBD0354173E = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WanDot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9AA69EEC427B0EA6A110A7E = { isa = PBXNativeTarget; buildConfigurationList = 735AFBA02A311D213E559B9C;
-            buildPhases = (89179CCCCEC7B19FF8A86432, 6DB625252794BCA45D7E630A, 56DC9B763840646DB1891D55, );
+            buildPhases = (89179CCCCEC7B19FF8A86432, 6DB625252794BCA45D7E630A, 56DC9B763840646DB1891D55, 372ED027730BA728D8DE0001, );
             buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (9395ABA2F7462E4D8997B764, );
             name = HiYoung; productName = WanDot; productReference = C206842628A24DBD0354173E;
             productType = "com.apple.product-type.application"; };
@@ -82,7 +88,11 @@
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
                 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
                 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-                INFOPLIST_KEY_NSMicrophoneUsageDescription = "WanDot uses the microphone to turn your speech into editable text.";
+                INFOPLIST_FILE = DeviceInfo.plist;
+                INFOPLIST_KEY_NSLocalNetworkUsageDescription = "发现并连接你批准的局域网电脑。";
+                INFOPLIST_KEY_NSCameraUsageDescription = "用于扫描设备配对码，以及在你允许时供浏览器中的网站使用。";
+                INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "允许后，浏览器中的网站可以获取你的位置。";
+                INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于语音输入，以及在你允许时供浏览器中的网站使用。";
                 INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "将你主动录入的语音转为文字，确认后发送。";
             }; name = Debug; };
 		0466B5799A2FB2CCBD07187B = { isa = XCBuildConfiguration; buildSettings = {
@@ -101,7 +111,11 @@
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
                 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
                 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-                INFOPLIST_KEY_NSMicrophoneUsageDescription = "WanDot uses the microphone to turn your speech into editable text.";
+                INFOPLIST_FILE = DeviceInfo.plist;
+                INFOPLIST_KEY_NSLocalNetworkUsageDescription = "发现并连接你批准的局域网电脑。";
+                INFOPLIST_KEY_NSCameraUsageDescription = "用于扫描设备配对码，以及在你允许时供浏览器中的网站使用。";
+                INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "允许后，浏览器中的网站可以获取你的位置。";
+                INFOPLIST_KEY_NSMicrophoneUsageDescription = "用于语音输入，以及在你允许时供浏览器中的网站使用。";
                 INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "将你主动录入的语音转为文字，确认后发送。";
             }; name = Release; };
 		658E52F8FDADE53580FEBEDE = { isa = XCConfigurationList; buildConfigurations = (61AA7ECDBC22964155365E40, A276D2381799104C1419F6EE, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };

@@ -59,6 +59,8 @@ class PersonaStore(private val dir: File) {
     private val file = File(dir, "personas.json")
     // coerceInputValues:选项里不认识的取值(以后的版本、手改的文件)按默认读,不让整份文件被当成坏文件
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
+    internal var unreadable = false
+        private set
     private val _personas: MutableStateFlow<List<Persona>>
     private val _activeId: MutableStateFlow<String?>
 
@@ -168,6 +170,16 @@ class PersonaStore(private val dir: File) {
         return runCatching { save(next, _activeId.value.takeIf { it != id }); true }.getOrDefault(false)
     }
 
+    @Synchronized internal fun replaceActive(nickname: String, prompt: String, style: PersonaStyle) {
+        val current = active()
+        val now = System.currentTimeMillis()
+        val next = (current ?: Persona(name = "WanDot", prompt = "", createdAt = now)).copy(
+            nickname = nickname, prompt = prompt, style = style, updatedAt = now, revision = (current?.revision ?: 0) + 1)
+        validate(next)
+        if (current == null) checkRoom()
+        save(if (current == null) _personas.value + next else _personas.value.map { if (it == current) next else it }, next.id)
+    }
+
     private fun checkRoom() = check(_personas.value.size < MAX_PERSONAS) { "too many personas" }
 
     private fun validate(persona: Persona) {
@@ -198,6 +210,7 @@ class PersonaStore(private val dir: File) {
             Loaded(personas, stored.active?.takeIf { id -> personas.any { it.id == id } })
         }.getOrElse {
             // 读不懂的旧文件留着,别被下一次保存直接盖掉
+            unreadable = true
             runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameBad, dedupe = false) }
             Loaded(emptyList(), null)
         }

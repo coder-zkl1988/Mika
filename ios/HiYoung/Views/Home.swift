@@ -30,6 +30,7 @@ struct HomeView: View {
     @Environment(AppStore.self) private var app
     let choose: (Starter) -> Void
     var showSuggestions = true
+    var showingCard = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.appLanguage) private var appLanguage
 
@@ -47,71 +48,82 @@ struct HomeView: View {
         let _ = appLanguage
         let customTasks = (app.session == nil ? app.guest.tasks : app.enterprise.tasks) ?? []
         GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 12)
-                    HiMark(size: proxy.size.height < 430 ? 78 : 112, animated: true)
-                    TimelineView(.periodic(from: .now, by: 60)) { context in
-                        let hour = Calendar.current.component(.hour, from: context.date)
-                        Text(L10n.text("\(Self.greeting(hour))，今天想做点什么？", "\(Self.greeting(hour))，今天想做點什麼？", "\(Self.greeting(hour)), what can I help with?"))
-                            .font(.title2.weight(.semibold)).tracking(-0.35)
-                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                            .minimumScaleFactor(0.76)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 18)
-                    if showSuggestions {
-                        VStack(spacing: 10) {
-                            ForEach(Starter.allCases) { item in
-                                Button { choose(item) } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: item.icon).font(.system(size: 17, weight: .regular))
-                                            .foregroundStyle(.secondary).frame(width: 21)
-                                        Text(item.title).font(.body).multilineTextAlignment(.leading)
-                                        Spacer(minLength: 8)
-                                        Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .medium))
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .padding(.horizontal, 17).padding(.vertical, 12).frame(minHeight: 50)
-                                    .background(Brand.paper)
-                                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Brand.hair, lineWidth: 1))
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain).accessibilityIdentifier("starter.\(item.rawValue)")
-                            }
-                            if let firstCustom = customTasks.first {
-                                Button {
-                                    if firstCustom.isTemplate {
-                                        app.pendingTemplateTask = firstCustom
-                                    } else {
-                                        app.draft.text = firstCustom.text
-                                    }
-                                } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: "star").font(.system(size: 17, weight: .regular))
-                                            .foregroundStyle(.secondary).frame(width: 21)
-                                        Text(firstCustom.title).font(.body).multilineTextAlignment(.leading)
-                                        Spacer(minLength: 8)
-                                        Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .medium))
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .padding(.horizontal, 17).padding(.vertical, 12).frame(minHeight: 50)
-                                    .background(Brand.paper)
-                                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Brand.hair, lineWidth: 1))
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .frame(maxWidth: 344).padding(.top, 32)
-                    }
-                    Spacer(minLength: 24)
+            if showingCard && (proxy.size.height < 200 || typeSize.isAccessibilitySize) {
+                if proxy.size.height >= 54 {
+                    HiMark(size: min(78, proxy.size.height * 0.65), animated: true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                .padding(.horizontal, 28)
+            } else {
+                suggestions(in: proxy, customTasks: customTasks)
             }
-            .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
         }
+    }
+
+    private func suggestions(in proxy: GeometryProxy, customTasks: [SavedTask]) -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                Spacer(minLength: 12)
+                HiMark(size: proxy.size.height < 430 ? 78 : 112, animated: true)
+                TimelineView(.periodic(from: .now, by: 60)) { context in
+                    let hour = Calendar.current.component(.hour, from: context.date)
+                    Text(L10n.text("\(Self.greeting(hour))，今天想做点什么？", "\(Self.greeting(hour))，今天想做點什麼？", "\(Self.greeting(hour)), what can I help with?"))
+                        .font(.title2.weight(.semibold)).tracking(-0.35)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(0.76)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.top, 18)
+                if showSuggestions {
+                    VStack(spacing: 10) {
+                        ForEach(Starter.allCases) { item in
+                            Button { choose(item) } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: item.icon).font(.system(size: 17, weight: .regular))
+                                        .foregroundStyle(.secondary).frame(width: 21)
+                                    Text(item.title).font(.body).multilineTextAlignment(.leading)
+                                    Spacer(minLength: 8)
+                                    Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 17).padding(.vertical, 12).frame(minHeight: 50)
+                                .background(Brand.paper)
+                                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Brand.hair, lineWidth: 1))
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain).accessibilityIdentifier("starter.\(item.rawValue)")
+                        }
+                        if let firstCustom = customTasks.first {
+                            Button {
+                                if firstCustom.isTemplate {
+                                    app.pendingTemplateTask = firstCustom
+                                } else {
+                                    app.draft.text = firstCustom.text
+                                }
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "star").font(.system(size: 17, weight: .regular))
+                                        .foregroundStyle(.secondary).frame(width: 21)
+                                    Text(firstCustom.title).font(.body).multilineTextAlignment(.leading)
+                                    Spacer(minLength: 8)
+                                    Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 17).padding(.vertical, 12).frame(minHeight: 50)
+                                .background(Brand.paper)
+                                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Brand.hair, lineWidth: 1))
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(maxWidth: 344).padding(.top, 32)
+                }
+                Spacer(minLength: 24)
+            }
+            .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            .padding(.horizontal, 28)
+        }
+        .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
     }
 }
 

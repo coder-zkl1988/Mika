@@ -67,9 +67,11 @@ struct MCPServersPanel: View {
         }
         .sheet(isPresented: $showNew) {
             if let initial = editingServer {
-                MCPServerEditorView(config: initial, existingToken: "") { updated, token in
-                    app.saveMCPServer(updated, token: token)
-                    showNew = false
+                MCPServerEditorView(config: initial, existingToken: "", existingHeaders: [:]) { updated, token, headers, reentered in
+                    do {
+                        try app.saveMCPServer(updated, token: token, headers: headers, secretsReentered: reentered)
+                        showNew = false
+                    } catch { app.error = HiError.message(error) }
                 } onCancel: { showNew = false }
             }
         }
@@ -77,7 +79,7 @@ struct MCPServersPanel: View {
 
     @ViewBuilder
     private func statusDot(for server: MCPServerConfig) -> some View {
-        if app.mcpTesting.contains(server.id) {
+        if app.mcpTesting[server.id] != nil {
             ProgressView().controlSize(.mini)
         } else if !server.enabled {
             Circle().fill(Brand.hair).frame(width: 8, height: 8)
@@ -90,7 +92,7 @@ struct MCPServersPanel: View {
 
     private func serverSubtitle(_ server: MCPServerConfig) -> String {
         if !server.enabled { return L10n.text("已停用", "已停用", "Disabled") }
-        if app.mcpTesting.contains(server.id) { return L10n.text("正在检查连接…", "正在檢查連線…", "Checking…") }
+        if app.mcpTesting[server.id] != nil { return L10n.text("正在检查连接…", "正在檢查連線…", "Checking…") }
         if let health = app.mcpHealth[server.id] {
             if health.ok {
                 return L10n.text("\(health.tools.count) 个工具可用", "\(health.tools.count) 個工具可用", "\(health.tools.count) tools ready")
@@ -125,11 +127,11 @@ private struct MCPServerManageView: View {
                         Task { await app.testMCPServer(server.id) }
                     } label: {
                         HStack {
-                            if app.mcpTesting.contains(server.id) { ProgressView().padding(.trailing, 6) }
+                            if app.mcpTesting[server.id] != nil { ProgressView().padding(.trailing, 6) }
                             Text(L10n.text("测试连接", "測試連線", "Test connection"))
                         }
                     }
-                    .disabled(app.mcpTesting.contains(server.id))
+                    .disabled(app.mcpTesting[server.id] != nil)
                     if let health = app.mcpHealth[server.id], !health.ok, let msg = health.message {
                         Text(msg).font(.caption).foregroundStyle(.red)
                     }
@@ -150,7 +152,8 @@ private struct MCPServerManageView: View {
                                         list.removeAll { $0 == tool.name }
                                     }
                                     updated.allowedTools = list.count == health.tools.count ? nil : list
-                                    app.saveMCPServer(updated, token: nil, retest: false)
+                                    do { try app.saveMCPServer(updated, token: nil, retest: false) }
+                                    catch { app.error = HiError.message(error) }
                                 }
                             )) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -167,16 +170,21 @@ private struct MCPServerManageView: View {
                 Section {
                     Button(L10n.text("编辑配置", "編輯設定", "Edit configuration")) { showEdit = true }
                     Button(L10n.text("删除服务器", "刪除伺服器", "Delete server"), role: .destructive) {
-                        app.deleteMCPServer(id: server.id)
-                        dismiss()
+                        do {
+                            try app.deleteMCPServer(id: server.id)
+                            dismiss()
+                        } catch { app.error = HiError.message(error) }
                     }
                 }
             }
             .navigationTitle(server.name)
             .sheet(isPresented: $showEdit) {
-                MCPServerEditorView(config: server, existingToken: app.mcpTokens[server.id] ?? "") { updated, token in
-                    app.saveMCPServer(updated, token: token)
-                    showEdit = false
+                MCPServerEditorView(config: server, existingToken: app.mcpTokens[server.id] ?? "",
+                                    existingHeaders: app.mcpHeaderValues[server.id] ?? [:]) { updated, token, headers, reentered in
+                    do {
+                        try app.saveMCPServer(updated, token: token, headers: headers, secretsReentered: reentered)
+                        showEdit = false
+                    } catch { app.error = HiError.message(error) }
                 } onCancel: { showEdit = false }
             }
         }
@@ -186,14 +194,66 @@ private struct MCPServerManageView: View {
 private struct MCPServerEditorView: View {
     @State var config: MCPServerConfig
     @State var token: String
-    let onSave: (MCPServerConfig, String?) -> Void
+    @State var headerFields: [MCPHeaderField]
+    /// Secrets as loaded from the Keychain. They belong to `secretsOrigin` and are only kept while the
+    /// server stays on that origin.
+    @State private var savedToken: String
+    @State private var savedHeaders: [String: String]
+    @State private var secretsOrigin: String?
+    @State private var secretsBound: Bool
+    let onSave: (MCPServerConfig, String?, [String: String], Bool) -> Void
     let onCancel: () -> Void
 
-    init(config: MCPServerConfig, existingToken: String, onSave: @escaping (MCPServerConfig, String?) -> Void, onCancel: @escaping () -> Void) {
+    init(config: MCPServerConfig, existingToken: String, existingHeaders: [String: String],
+         onSave: @escaping (MCPServerConfig, String?, [String: String], Bool) -> Void, onCancel: @escaping () -> Void) {
         _config = State(initialValue: config)
         _token = State(initialValue: existingToken)
+        _headerFields = State(initialValue: Self.rows(from: existingHeaders))
+        _savedToken = State(initialValue: existingToken)
+        _savedHeaders = State(initialValue: existingHeaders)
+        let origin = CredentialOrigin.of(config.url)
+        _secretsOrigin = State(initialValue: origin)
+        _secretsBound = State(initialValue: origin != nil)
         self.onSave = onSave
         self.onCancel = onCancel
+    }
+
+    private static func rows(from headers: [String: String]) -> [MCPHeaderField] {
+        headers.keys.sorted().map { MCPHeaderField(name: $0, value: headers[$0] ?? "") }
+    }
+
+    private var headerError: String? {
+        do {
+            _ = try MCPHTTPHeader.resolve(headerFields)
+            return nil
+        } catch let failure as MCPHTTPHeader.Failure {
+            return failure.message
+        } catch {
+            return HiError.message(error)
+        }
+    }
+
+    private var canSave: Bool {
+        !config.name.trimmed.isEmpty
+            && (try? Server.address(config.url, allowPath: true)) != nil
+            && headerError == nil
+    }
+
+    /// True when the user typed a token or header value for this edit instead of keeping the loaded ones.
+    private var secretsReentered: Bool {
+        let headers = (try? MCPHTTPHeader.resolve(headerFields)) ?? [:]
+        let expectedHeaders = secretsBound ? savedHeaders : [:]
+        let expectedToken = secretsBound ? savedToken : ""
+        return token.trimmed != expectedToken.trimmed || headers != expectedHeaders
+    }
+
+    /// Secrets are only kept while the server stays on the origin they were saved for.
+    private func trackOrigin(in address: String) {
+        let bound = secretsOrigin != nil && CredentialOrigin.of(address) == secretsOrigin
+        guard bound != secretsBound else { return }
+        secretsBound = bound
+        token = bound ? savedToken : ""
+        headerFields = Self.rows(from: bound ? savedHeaders : [:])
     }
 
     var body: some View {
@@ -211,22 +271,66 @@ private struct MCPServerEditorView: View {
                         }
                     }
                 }
-                Section(L10n.text("认证", "驗證", "Authentication")) {
-                    SecureField("Bearer Token (optional)", text: $token)
+                Section {
+                    SecureField(L10n.text("Bearer Token（可选）", "Bearer Token（選填）", "Bearer Token (optional)"), text: $token)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Stepper(L10n.text("超时：\(config.timeoutSec) 秒", "逾時：\(config.timeoutSec) 秒", "Timeout: \(config.timeoutSec)s"), value: $config.timeoutSec, in: 10...180, step: 5)
+                } header: {
+                    Text(L10n.text("认证", "驗證", "Authentication"))
+                } footer: {
+                    Text(L10n.text("令牌和请求头值保存在本机钥匙串。它们不参与同步或诊断，只有勾选导出密钥时才会写入备份。",
+                                   "權杖和請求標頭值儲存在本機鑰匙圈。不參與同步或診斷，只有勾選匯出金鑰時才會寫入備份。",
+                                   "Tokens and header values are stored in the device Keychain, excluded from sync and diagnostics, and backed up only if you choose to include keys."))
+                }
+                Section {
+                    ForEach($headerFields) { $field in
+                        VStack(alignment: .leading, spacing: 6) {
+                            TextField(L10n.text("名称，如 X-Api-Key", "名稱，如 X-Api-Key", "Name, e.g. X-Api-Key"), text: $field.name)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                            SecureField(L10n.text("值", "值", "Value"), text: $field.value)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                headerFields.removeAll { $0.id == $field.wrappedValue.id }
+                            } label: {
+                                Label(L10n.text("删除", "刪除", "Delete"), systemImage: "trash")
+                            }
+                        }
+                    }
+                    if headerFields.count < MCPHTTPHeader.maxCount {
+                        Button {
+                            headerFields.append(MCPHeaderField())
+                        } label: {
+                            Label(L10n.text("添加请求头", "新增請求標頭", "Add header"), systemImage: "plus")
+                        }
+                        .accessibilityIdentifier("mcp.header.add")
+                    }
+                } header: {
+                    Text(L10n.text("自定义请求头", "自訂請求標頭", "Custom HTTP headers"))
+                } footer: {
+                    if let headerError {
+                        Text(headerError).foregroundStyle(.red)
+                    } else {
+                        Text(L10n.text("用于网关或企业代理要求的附加请求头，例如 X-Api-Key。更换服务器主机后，令牌和请求头需要重新填写。",
+                                       "用於閘道或企業代理要求的附加請求標頭，例如 X-Api-Key。更換伺服器主機後，權杖與請求標頭需要重新填寫。",
+                                       "Extra headers required by a gateway or corporate proxy, such as X-Api-Key. After the server host changes, enter the token and headers again."))
+                    }
                 }
             }
+            .onChange(of: config.url) { _, address in trackOrigin(in: address) }
             .navigationTitle(config.name.isEmpty ? L10n.text("添加 MCP 服务器", "新增 MCP 伺服器", "Add MCP Server") : config.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L10n.text("取消", "取消", "Cancel"), action: onCancel) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.text("保存", "儲存", "Save")) {
-                        onSave(config, token)
+                        onSave(config, token, (try? MCPHTTPHeader.resolve(headerFields)) ?? [:], secretsReentered)
                     }
-                    .disabled(config.name.trimmed.isEmpty || (try? Server.address(config.url, allowPath: true)) == nil)
+                    .disabled(!canSave)
                 }
             }
         }

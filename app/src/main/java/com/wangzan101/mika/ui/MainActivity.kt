@@ -205,6 +205,8 @@ class MainActivity : ComponentActivity() {
             IYoungTheme(dark = dark, reduceMotion = animationsOff(this)) {
                 // 在输入框外面点一下或拖动就收起键盘,全 App 统一
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
+                    val login by (application as IYoungApp).harness.state.collectAsState()
+                    androidx.compose.runtime.key(login.identity?.owner, login.identity?.sessionId) {
                     IYoungRoot(
                         store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                         requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
@@ -225,6 +227,7 @@ class MainActivity : ComponentActivity() {
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
                     )
+                    }
                 }
             }
         }
@@ -334,8 +337,6 @@ class MainActivity : ComponentActivity() {
                 app.automaticUpdates.watch(app.updates.state)
             }
         }
-        // 电脑连接开着、服务却不在(被系统停过、从后台没能起来):界面在前台时补起来
-        (application as IYoungApp).mcp.ensureRunning()
         // 远程渠道的保活服务同理:Android 12+ 后台拉不起来,回到前台一并补上
         (application as IYoungApp).channels.ensureRunning()
         // 启动时因为连着崩跳过的主动能力,用户亲手打开后补上
@@ -771,8 +772,9 @@ private fun IYoungRoot(
             }
             // 聊天页看得见时,前台的汇报说在对话里;离开或退到后台就交回兜底(通知)
             LifecycleStartEffect(route) {
-                app.chat.pageShown(route == Route.Chat)
-                onStopOrDispose { app.chat.pageShown(false) }
+                val chat = app.chat
+                chat.pageShown(route == Route.Chat)
+                onStopOrDispose { chat.pageShown(false) }
             }
             Box(Modifier.fillMaxSize()) {
                     val readyRelease = readyUpdate?.takeIf { autoUpdate && it.apkUrl == updateState.update?.apkUrl }
@@ -1025,8 +1027,6 @@ private fun IYoungRoot(
                 onTeach = { app.teach.prefill(""); openFromSidebar(Route.Teach) },
                 onCalls = { openFromSidebar(Route.Calls) },
                 // 和设置里那两行进的是同一页,在它上面返回就回到侧栏
-                onConnectAi = { settingsOpen = SettingsPage.ComputerAccess; openFromSidebar(Route.Settings) },
-                onChannels = { settingsOpen = SettingsPage.MessagingChannels; openFromSidebar(Route.Settings) },
                 frames = if (nav.current == Route.Chat) app.taskState.frames else null,
                 operationRun = app.taskState::run,
                 chatActive = nav.current == Route.Chat,

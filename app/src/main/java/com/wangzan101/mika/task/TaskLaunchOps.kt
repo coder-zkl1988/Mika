@@ -10,7 +10,6 @@ import android.widget.Toast
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.ConversationTitler
-import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.agent.FailKind
 import com.wangzan101.mika.core.agent.RunOutcome
@@ -311,7 +310,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
             // A storage failure skips sending but must still release this task's slot below.
             val delivery = prepareResult(run, end, deliveryId)
             center.markResult(run, describe(end).second, deliveryId, successful = end is TaskState.Succeeded)
-            RunLearning.launchAfter(MemoryRuntime.of(service).scope + meter, {
+            RunLearning.launchAfter(run.memoryRuntime.scope + meter, {
                 delivered = notifyResult(run, delivery) == DeliveryState.Delivered
                 // 失败结局不需要额外判定,送达后立即结束定时窗口。
                 if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->

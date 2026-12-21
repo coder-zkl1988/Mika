@@ -14,4 +14,7 @@
     <string name="harness_download_help">点文件可下载并查看，之后可离线打开。点右侧下载按钮可另存一份。</string>
     <string name="harness_offline">当前显示本机缓存，连接恢复后会自动重试。</string>
     <string name="harness_deleting">正在等待同步。同步完成后，云端记录和附件原件才会移除。</string>
+    <string name="harness_workspace_disabled">企业服务尚未开放工作区同步。更改仅保存在这台设备上。</string>
+    <string name="harness_workspace_error">工作区同步失败。更改仍保存在这台设备上，请刷新重试。</string>
+    <string name="harness_workspace_scope">服务器支持时，使用同一企业账号的 iOS 和 Android 还会同步人格、记忆、项目、常用任务、纯文本技能，以及云端对话的置顶、归档和项目归属。密钥和定时计划保留在本机。</string>
 </resources>

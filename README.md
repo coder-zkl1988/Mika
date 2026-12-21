@@ -49,7 +49,7 @@ English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/re
 | **Floating capsule** | In any app, tap the capsule and pick **Ask about this screen** to send it what you're looking at: "how should I reply?", "save these places"; you can also type or speak |
 | **Long-press power** | Once WanDot is the default digital assistant, long-press to call it with the current screen attached |
 | **Phone calls** | Answers and places calls for you, then writes up a summary and follow-up messages |
-| **Other AI products** (Doubao, Manus, Today, WorkBuddy…) | Open **Let an AI use WanDot** and connect it; that AI then talks to WanDot just like you ([use WanDot from a computer](docs/computer.en.md)) |
+| **SoYoung Harness desktop** | Open [My devices](docs/device-link.md), pair locally or through your enterprise account, send text and view an authorized local screen share. |
 
 ## Get started in three steps
 
@@ -80,7 +80,7 @@ The names are shown as they appear in the knowledge files.
 |---|---|
 | **Apps** | 阿里巴巴, 支付宝, Amazon, Android 设置, 百度, 百家号, 哔哩哔哩, BOSS直聘, ChatGPT, Chrome, 得到, 大众点评, Discord, 抖音, 飞书, GitHub, Gmail, Google Calendar, Google Maps, Instagram, 京东, 即刻, 快手, 领英, 美团, 美团外卖, Netflix, 拼多多, QQ, QQ邮箱, QQ音乐, Reddit, Slack, Spotify, 淘宝, Telegram, TikTok, 今日头条, Uber, Uber Eats, 微信, 微博, WhatsApp, X, 闲鱼, 小黑盒, 小红书, YouTube, 知乎 |
 | **Websites** | 铁路12306, 1688, Amazon, 百度搜索, 哔哩哔哩, Google Calendar, 携程旅行, 大众点评, 豆瓣, 抖音, GitHub, Instagram, 京东, Gmail, Google Maps, 美团, 淘宝网, Telegram, 百度贴吧, 百度热搜, 微博, 搜狗微信, WhatsApp, 小红书, 小宇宙, QQ音乐, YouTube, 知乎, BOSS直聘 |
-| **How-to skills** | App 自带函数, 改豌豆自己的设置, 把内容整理成文字, 处理 PDF 文档, 查清一件事, 消息与邮件, 做小应用, 写技能 |
+| **How-to skills** | App 自带函数, 改新氧豌豆自己的设置, 把内容整理成文字, 处理 PDF 文档, 查清一件事, 消息与邮件, 做小应用, 写技能 |
 <!-- generated:knowledge:end -->
 
 </details>

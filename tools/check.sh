@@ -18,6 +18,7 @@ cli() {
   "$PY" tools/i18n/translations.py check
   "$PY" -m unittest discover -s tools -p 'test_pull_logs.py' -v
   "$PY" -m unittest discover -s tools/voice-models -v
+  "$PY" -m unittest discover -s tools/mobile_workspace -v
   "$PY" -m unittest discover -s plugins -p 'test_*.py' -v
   "$PY" -m unittest discover -s tools/mcp/tests -p 'test_*.py' -v
   "$PY" tools/mcp/build_catalog.py --check

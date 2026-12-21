@@ -201,12 +201,9 @@ The apps and websites that already have usage knowledge are listed in the collap
 - When it is online these commands also use **Settings › Advanced › Network proxy** (the same proxy WanDot uses for model calls, updates and the in-app browser; see [Models and sign-in](models.en.md#network-proxy)).
 - The same page shows how much space the sandbox uses and lets you clear a conversation's workspace files; conversations with a running task are skipped.
 
-## AI tools on your computer can use it (CLI / MCP)
+## My devices
 
-Computer AI tools can use **CLI + Skill or MCP** to hand WanDot tasks, check progress and get results. Normally choose one; you don't need both, though you can use both to connect different clients. Both require the phone APK and use the same phone task service. For how to choose and connect, see [Use WanDot from a computer](computer.en.md).
-
-- **CLI + Skill** suits computer agents that support Skills and can run commands. The Skill includes its own CLI script, so you do not need a separate global CLI installation or MCP configuration. For terminal or script use alone, install just the CLI. See the [computer CLI / Skill guide](computer-install.en.md) for installation, updates and removal.
-- **MCP** offers a quick USB connection (ADB forwarding with token authentication) direct Wi-Fi / private-network access, which must be enabled separately on the phone, and access from outside through Tailscale (no server needed) or a self-hosted gateway; see the [computer access guide](mcp.en.md). Confirmations such as payments still have to be handled on the phone.
+Use [My devices](device-link.md) to pair the desktop app with your phone. The legacy gateway, inbound MCP and ADB forwarding instructions below apply only to earlier releases.
 
 ### Let an AI agent on your computer install WanDot
 

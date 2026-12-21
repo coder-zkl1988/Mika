@@ -74,6 +74,9 @@ private fun HistorySheet(sync: PhoneHistory, state: HistoryState, owner: Harness
     var deleting by remember { mutableStateOf<HistorySummary?>(null) }
     val scope = rememberCoroutineScope()
     val c = IYoungTheme.colors
+    val metadata by sync.workspace.collectAsState()
+    val workspace = metadata.takeIf { it.owner == owner } ?: WorkspaceState(owner)
+    var archived by rememberSaveable { mutableStateOf(false) }
     val current = state.rows.find { it.id == selected }
     LaunchedEffect(current, selected) { if (current == null) selected = null }
     fun back() {
@@ -106,6 +109,10 @@ private fun HistorySheet(sync: PhoneHistory, state: HistoryState, owner: Harness
                     else -> R.string.harness_sync_error
                 }), Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = IYoungType.Caption, color = c.warn)
             }
+            workspace.issue?.let { issue ->
+                Text(stringResource(if (issue == HarnessIssue.Disabled) R.string.harness_workspace_disabled else R.string.harness_workspace_error),
+                    Modifier.padding(horizontal = 12.dp, vertical = 6.dp).testTag("workspace-warning"), style = IYoungType.Caption, color = c.warn)
+            }
             when {
                 current != null -> key(current.id) { Transcript(sync, owner, current, state.revision) }
                 choosing -> {
@@ -124,12 +131,23 @@ private fun HistorySheet(sync: PhoneHistory, state: HistoryState, owner: Harness
                 else -> {
                     IYoungButton(stringResource(R.string.harness_choose), { choosing = true },
                         Modifier.fillMaxWidth().padding(vertical = 10.dp).testTag("history-choose"), kind = ButtonKind.Tonal)
-                    if (state.rows.isEmpty() && !state.working) FooterNote(stringResource(R.string.harness_empty))
+                    val rows = state.rows.filter { (workspace.rows[it.id]?.archived == true) == archived }
+                        .sortedByDescending { workspace.rows[it.id]?.pinned == true }
+                    if (archived || state.rows.any { workspace.rows[it.id]?.archived == true }) {
+                        TextButton({ archived = !archived }) {
+                            Text(stringResource(if (archived) R.string.drawer_recent else R.string.drawer_archived))
+                        }
+                    }
+                    if (rows.isEmpty() && !state.working) FooterNote(stringResource(if (archived) R.string.drawer_archive_empty else R.string.harness_empty))
                     LazyColumn {
-                        items(state.rows, key = { it.id }) { row ->
+                        items(rows, key = { it.id }) { row ->
                             val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(row.updated))
-                            ListRow(IYoungIcons.Chats, row.title, if (row.pending) stringResource(R.string.harness_pending) else date,
+                            val info = workspace.rows[row.id] ?: WorkspaceThread(row.id, false, false)
+                            val subtitle = listOfNotNull(workspace.projects[info.projectID],
+                                if (row.pending) stringResource(R.string.harness_pending) else date).joinToString(" · ")
+                            ListRow(if (info.pinned) IYoungIcons.Pin else IYoungIcons.Chats, row.title, subtitle,
                                 titleMaxLines = 2, onClick = { selected = row.id }, modifier = Modifier.testTag("history-row-${row.id}")) {
+                                ThreadMenu(info, workspace.projects) { sync.editMetadata(owner, row.id, it) }
                                 IconButton({ deleting = row }) {
                                     Icon(IYoungIcons.Trash, stringResource(R.string.harness_remove), Modifier.size(18.dp), tint = c.ink3)
                                 }
@@ -161,6 +179,42 @@ private fun HistorySheet(sync: PhoneHistory, state: HistoryState, owner: Harness
             dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+@Composable
+private fun ThreadMenu(info: WorkspaceThread, projects: Map<String, String>, edit: ((WorkspaceThread) -> WorkspaceThread) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var choosingProject by remember { mutableStateOf(false) }
+    Box {
+        IconButton({ open = true }, Modifier.testTag("history-options-${info.id}")) {
+            Icon(IYoungIcons.More, stringResource(R.string.drawer_actions), Modifier.size(18.dp), tint = IYoungTheme.colors.ink2)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(if (info.pinned) R.string.unpin else R.string.pin)) },
+                onClick = { open = false; edit { it.copy(pinned = !it.pinned) } })
+            DropdownMenuItem(text = { Text(stringResource(if (info.archived) R.string.drawer_unarchive else R.string.drawer_archive)) },
+                onClick = { open = false; edit { it.copy(archived = !it.archived) } })
+            if (projects.isNotEmpty()) DropdownMenuItem(text = { Text(stringResource(R.string.drawer_projects)) },
+                onClick = { open = false; choosingProject = true })
+        }
+    }
+    if (choosingProject) IYoungDialog(onDismissRequest = { choosingProject = false },
+        title = { Text(stringResource(R.string.drawer_projects)) },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                items(projects.keys.toList(), key = { it }) { id ->
+                    DropdownMenuItem(text = { Text(projects.getValue(id)) }, onClick = {
+                        choosingProject = false
+                        edit { it.copy(projectID = id) }
+                    })
+                }
+            }
+        },
+        confirmButton = { TextButton({ choosingProject = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton({ choosingProject = false; edit { it.copy(projectID = null) } }) {
+            Text(stringResource(R.string.drawer_select_none))
+        } },
+    )
 }
 
 @Composable

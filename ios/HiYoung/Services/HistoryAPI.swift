@@ -138,7 +138,15 @@ extension Library {
     mutating func merge(_ remote: RemoteThread) throws -> String? {
         try remote.validate()
         guard let i = threads.firstIndex(where: { $0.remoteID == remote.id }) else {
-            if !remote.deleted { threads.append(Conversation(remote: remote)) }
+            let flags = pendingThreadFlags?.first { $0.id == remote.id }
+            if flags != nil { pendingThreadFlags?.removeAll { $0.id == remote.id } }
+            if !remote.deleted {
+                var arrived = Conversation(remote: remote)
+                arrived.pinned = flags?.pinned ?? false
+                arrived.archived = flags?.archived ?? false
+                arrived.projectID = flags?.projectID
+                threads.append(arrived)
+            }
             return nil
         }
         guard remote.revision > threads[i].revision else { return nil }

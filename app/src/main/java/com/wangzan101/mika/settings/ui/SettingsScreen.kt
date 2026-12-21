@@ -96,7 +96,7 @@ import com.wangzan101.mika.capsule.ui.CapsuleEntriesScreen
 import com.wangzan101.mika.capsule.ui.CapsuleScreen
 import com.wangzan101.mika.capsule.ui.CapsuleSettingsCopy
 import com.wangzan101.mika.files.ui.DeviceDirectoriesScreen
-import com.wangzan101.mika.mcp.ui.McpScreen
+import com.wangzan101.mika.device.ui.DeviceScreen
 import com.wangzan101.mika.mcp.ui.McpServersScreen
 import com.wangzan101.mika.memory.ui.Link
 import com.wangzan101.mika.plugin.ui.PluginsScreen
@@ -235,16 +235,9 @@ fun SettingsScreen(
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
     val deviceDirectories = remember { com.wangzan101.mika.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.wangzan101.mika.settings.EnvVarStore.get(context) }
-    val mcp = remember { (context.applicationContext as com.wangzan101.mika.IYoungApp).mcp }
     val mcpServerList = mcpServers?.servers?.collectAsState()?.value
-    val mcpNetworkOn by mcp.settings.enabled.collectAsState()
-    val mcpUsbOn by mcp.usb.enabled.collectAsState()
-    val relayConfig by mcp.relaySettings.config.collectAsState()
-    val tailscaleConfig by mcp.tailscaleSettings.config.collectAsState()
-    // 远程(Tailscale 或网关)开着也算开着
-    val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
-    val mcpClients by mcp.oauth.clients.collectAsState()
-    val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
+    val deviceLink = (context.applicationContext as com.wangzan101.mika.IYoungApp).deviceLink
+    val connectedDevice by deviceLink.session.collectAsState()
     val pluginRegistry = remember { (context.applicationContext as com.wangzan101.mika.IYoungApp).plugins }
     val pluginRecords by pluginRegistry.plugins.collectAsState()
     // 开发者选项只在调试版和性能测试版里列出:发布版的各开关按评测结果统一定默认值。
@@ -323,7 +316,7 @@ fun SettingsScreen(
             slack = slack,
             onOpenProactive = { page = SettingsPage.Proactive },
             readNotices = remember { (context.applicationContext as com.wangzan101.mika.IYoungApp).proactive.enabled }.collectAsState().value,
-            computerAccess = mcpOn, connectedAis = mcpClients.size + mcpTokenClients.size, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
+            computerAccess = connectedDevice?.connected == true, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
             onOpenMemory = onOpenMemory, onOpenSkills = onOpenSkills,
@@ -448,7 +441,7 @@ fun SettingsScreen(
         }
         SettingsPage.Sandbox -> SandboxScreen(onBack = back)
         SettingsPage.SelfCheck -> SelfCheckScreen(status, onBack = back)
-        SettingsPage.ComputerAccess -> McpScreen(mcp, onBack = back, onOpenConversation = onOpenConversation)
+        SettingsPage.ComputerAccess -> DeviceScreen(onBack = back)
         SettingsPage.McpServers -> mcpServers?.let { McpServersScreen(it, onBack = back) }
         SettingsPage.Root -> RootScreen(helperRow = status.sdkInt >= Prerequisites.MIN_SDK, onBack = back)
         SettingsPage.Developer -> DeveloperOptionsScreen(
@@ -546,7 +539,6 @@ internal fun SettingsContent(
     /** 「连接电脑」开着没有,写在那一行右边;为空时不显示这一行。在「远程」里。 */
     computerAccess: Boolean? = null,
     /** 经授权接入的 AI 有几个:开着、有的时候行尾写它,否则写开没开。 */
-    connectedAis: Int = 0,
     onOpenComputerAccess: () -> Unit = {},
     /** 加了几个 MCP 服务器;为空时不显示这一行。在「能力」里。 */
     mcpServersCount: Int? = null,
@@ -632,17 +624,16 @@ internal fun SettingsContent(
             }
         }
 
-        // 在手机外面找 iYoung——聊天软件里发任务、电脑上的 AI 把事交给手机
         CardGap()
+        GroupLabel(stringResource(R.string.device_section))
         GroupCard {
-            ListRow(IYoungIcons.Chats, stringResource(R.string.messaging_channels_title), first = true, onClick = onOpenMessagingChannels) {
+            ListRow(IYoungIcons.MessagingChannels, stringResource(R.string.messaging_channels_title), first = true, onClick = onOpenMessagingChannels) {
                 MessagingChannelsSummary(wechatState, telegramState, discord, slack)
                 RowChevron()
             }
             computerAccess?.let { on ->
-                ListRow(IYoungIcons.Link, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
-                    RowValue(if (on && connectedAis > 0) stringResource(R.string.connect_ais_in_use, connectedAis)
-                        else stringResource(if (on) R.string.state_on else R.string.state_off))
+                ListRow(IYoungIcons.Link, stringResource(R.string.device_title), onClick = onOpenComputerAccess, modifier = Modifier.testTag("settings-devices")) {
+                    RowValue(stringResource(if (on) R.string.state_on else R.string.state_off))
                     RowChevron()
                 }
             }

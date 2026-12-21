@@ -3,6 +3,8 @@ import Foundation
 struct MCPBoundTool: Sendable {
     let server: MCPServerConfig
     let token: String?
+    /// Custom header values read from the Keychain. They are sent with every call and never stored in `server`.
+    var headers: [String: String] = [:]
     let tool: MCPToolInfo
 
     var functionName: String {
@@ -48,8 +50,9 @@ struct MCPBoundTool: Sendable {
 private actor SSEBridge {
     private var endpoint: URL?
     private var endpointWaiter: CheckedContinuation<URL, Error>?
-    private var pending: [Int: CheckedContinuation<Data, Error>] = [:]
-    private var buffered: [Int: Data] = [:]
+    private var pending: CheckedContinuation<Data, Error>?
+    private var expected: Int?
+    private var buffered: Data?
     private var failure: Error?
 
     func waitForEndpoint() async throws -> URL {
@@ -68,26 +71,27 @@ private actor SSEBridge {
         }
     }
 
+    // The two requests in a session are sequential. The SSE reply can precede the POST's 202.
+    func expect(_ id: Int) {
+        expected = id
+        buffered = nil
+    }
+
     func deliverMessage(id: Int, data: Data) {
-        if let waiter = pending.removeValue(forKey: id) {
+        guard expected == id else { return }
+        expected = nil
+        if let waiter = pending {
+            pending = nil
             waiter.resume(returning: data)
         } else {
-            buffered[id] = data
+            buffered = data
         }
     }
 
-    func waitForMessage(id: Int) async throws -> Data {
-        if let data = buffered.removeValue(forKey: id) { return data }
+    func waitForMessage() async throws -> Data {
+        if let buffered { return buffered }
         if let failure { throw failure }
-        return try await withCheckedThrowingContinuation { cont in
-            pending[id] = cont
-        }
-    }
-
-    func fail(id: Int, error: Error) {
-        if let waiter = pending.removeValue(forKey: id) {
-            waiter.resume(throwing: error)
-        }
+        return try await withCheckedThrowingContinuation { pending = $0 }
     }
 
     func failAll(_ error: Error) {
@@ -96,11 +100,34 @@ private actor SSEBridge {
             endpointWaiter = nil
             waiter.resume(throwing: error)
         }
-        let waiters = pending
-        pending.removeAll()
-        for waiter in waiters.values {
-            waiter.resume(throwing: error)
+        pending?.resume(throwing: error)
+        pending = nil
+    }
+}
+
+// AsyncBytes.lines drops empty lines, but an empty line terminates an SSE event.
+private struct MCPEventReader {
+    private var line = Data()
+    private var lastWasCR = false
+    private var event = ""
+    private var payload = Data()
+
+    mutating func consume(_ byte: UInt8) -> (name: String, data: Data)? {
+        defer { lastWasCR = byte == 13 }
+        if byte == 10 && lastWasCR { return nil }
+        guard byte == 10 || byte == 13 else { line.append(byte); return nil }
+        if line.isEmpty {
+            defer { event = ""; payload = Data() }
+            return payload.isEmpty ? nil : (event, payload)
         }
+        defer { line.removeAll(keepingCapacity: true) }
+        if line.starts(with: "event:".utf8) {
+            event = String(decoding: line.dropFirst(6), as: UTF8.self).trimmed
+        } else if line.starts(with: "data:".utf8) {
+            if !payload.isEmpty { payload.append(10) }
+            payload.append(contentsOf: line.dropFirst(line.dropFirst(5).first == 32 ? 6 : 5))
+        }
+        return nil
     }
 }
 
@@ -113,73 +140,97 @@ struct MCPClient: Sendable {
         try Server.address(config.url, allowPath: true)
     }
 
-    func testConnection(_ config: MCPServerConfig, token: String?) async throws -> MCPHealth {
+    /// Custom header values arrive separately from the config because they are secrets kept in the
+    /// Keychain. `config.headers` only carries the names, so its values are never read here.
+    func testConnection(_ config: MCPServerConfig, token: String?, headers: [String: String] = [:]) async throws -> MCPHealth {
         let url = try endpointURL(config)
-        let initParams: [String: Any] = [
-            "protocolVersion": "2025-03-26",
-            "capabilities": [:] as [String: Any],
-            "clientInfo": ["name": "WanDot-iOS", "version": AppBuildInfo.versionName],
-        ]
+        let initialize = try Self.initializeBody()
+        let listTools = try Self.requestBody(id: 2, method: "tools/list", params: [:])
         if config.transport == .sse {
-            return try await withLegacySSESession(url: url, config: config, token: token) { postURL, bridge in
+            return try await withLegacySSESession(url: url, config: config, token: token, headers: headers) { postURL, bridge in
                 let initReply = try await self.sseRPC(url: postURL, bridge: bridge, config: config, token: token,
-                                                      id: 1, method: "initialize", params: initParams)
+                                                      headers: headers, id: 1, body: initialize)
                 let serverInfo = (initReply["serverInfo"] as? [String: Any])?["name"] as? String
-                _ = try? await self.notify(url: postURL, config: config, token: token, sessionID: nil, method: "notifications/initialized")
+                try await self.notify(url: postURL, config: config, token: token, headers: headers,
+                                           sessionID: nil, method: "notifications/initialized")
                 let toolsReply = try await self.sseRPC(url: postURL, bridge: bridge, config: config, token: token,
-                                                       id: 2, method: "tools/list", params: [:])
+                                                       headers: headers, id: 2, body: listTools)
                 return MCPHealth(ok: true, message: nil, serverName: serverInfo,
-                                 tools: Self.decodeTools(from: toolsReply), checkedAt: Date())
+                                 tools: try Self.decodeTools(from: toolsReply), checkedAt: Date())
             }
         }
         let initReply = try await rpc(
-            url: url, config: config, token: token, sessionID: nil, id: 1,
-            method: "initialize", params: initParams
+            url: url, config: config, token: token, headers: headers, sessionID: nil, id: 1, body: initialize
         )
         let sessionID = initReply.sessionID
         let serverInfo = (initReply.result["serverInfo"] as? [String: Any])?["name"] as? String
-        _ = try? await notify(url: url, config: config, token: token, sessionID: sessionID, method: "notifications/initialized")
-        let toolsReply = try await rpc(url: url, config: config, token: token, sessionID: sessionID, id: 2,
-                                       method: "tools/list", params: [:])
+        try await notify(url: url, config: config, token: token, headers: headers, sessionID: sessionID,
+                              method: "notifications/initialized")
+        let toolsReply = try await rpc(url: url, config: config, token: token, headers: headers, sessionID: sessionID,
+                                       id: 2, body: listTools)
         return MCPHealth(ok: true, message: nil, serverName: serverInfo,
-                         tools: Self.decodeTools(from: toolsReply.result), checkedAt: Date())
+                         tools: try Self.decodeTools(from: toolsReply.result), checkedAt: Date())
     }
 
-    func callTool(_ config: MCPServerConfig, token: String?, name: String, arguments: [String: Any]) async throws -> String {
+    func callTool(_ config: MCPServerConfig, token: String?, headers: [String: String] = [:],
+                  name: String, arguments: [String: Any]) async throws -> String {
         let url = try endpointURL(config)
-        let initParams: [String: Any] = [
-            "protocolVersion": "2025-03-26",
-            "capabilities": [:] as [String: Any],
-            "clientInfo": ["name": "WanDot-iOS", "version": AppBuildInfo.versionName],
-        ]
+        let initialize = try Self.initializeBody()
+        let call = try Self.requestBody(id: 2, method: "tools/call", params: ["name": name, "arguments": arguments])
         if config.transport == .sse {
-            return try await withLegacySSESession(url: url, config: config, token: token) { postURL, bridge in
+            return try await withLegacySSESession(url: url, config: config, token: token, headers: headers) { postURL, bridge in
                 _ = try await self.sseRPC(url: postURL, bridge: bridge, config: config, token: token,
-                                          id: 1, method: "initialize", params: initParams)
-                _ = try? await self.notify(url: postURL, config: config, token: token, sessionID: nil, method: "notifications/initialized")
+                                          headers: headers, id: 1, body: initialize)
+                try await self.notify(url: postURL, config: config, token: token, headers: headers,
+                                           sessionID: nil, method: "notifications/initialized")
                 let callReply = try await self.sseRPC(url: postURL, bridge: bridge, config: config, token: token,
-                                                      id: 2, method: "tools/call",
-                                                      params: ["name": name, "arguments": arguments])
+                                                      headers: headers, id: 2, body: call)
                 return Self.formatToolResult(callReply)
             }
         }
         let initReply = try await rpc(
-            url: url, config: config, token: token, sessionID: nil, id: 1,
-            method: "initialize", params: initParams
+            url: url, config: config, token: token, headers: headers, sessionID: nil, id: 1, body: initialize
         )
-        _ = try? await notify(url: url, config: config, token: token, sessionID: initReply.sessionID, method: "notifications/initialized")
+        try await notify(url: url, config: config, token: token, headers: headers, sessionID: initReply.sessionID,
+                              method: "notifications/initialized")
         let callReply = try await rpc(
-            url: url, config: config, token: token, sessionID: initReply.sessionID, id: 2,
-            method: "tools/call",
-            params: ["name": name, "arguments": arguments]
+            url: url, config: config, token: token, headers: headers, sessionID: initReply.sessionID, id: 2, body: call
         )
         return Self.formatToolResult(callReply.result)
     }
 
-    private static func decodeTools(from result: [String: Any]) -> [MCPToolInfo] {
-        let rawTools = result["tools"] as? [[String: Any]] ?? []
-        return rawTools.compactMap { row in
-            guard let name = row["name"] as? String, !name.trimmed.isEmpty else { return nil }
+    /// JSON for one JSON-RPC message. Callers encode before a `@Sendable` closure is formed: `Data` is
+    /// Sendable, while the `[String: Any]` parameters never are.
+    private static func requestBody(id: Int?, method: String, params: [String: Any]?) throws -> Data {
+        var message: [String: Any] = ["jsonrpc": "2.0", "method": method]
+        if let id { message["id"] = id }
+        if let params { message["params"] = params }
+        return try JSONSerialization.data(withJSONObject: message)
+    }
+
+    private static func initializeBody() throws -> Data {
+        try requestBody(id: 1, method: "initialize", params: [
+            "protocolVersion": "2025-03-26",
+            "capabilities": [:] as [String: Any],
+            "clientInfo": ["name": "WanDot-iOS", "version": AppBuildInfo.versionName],
+        ])
+    }
+
+    /// Puts validated custom headers on a request. Reserved names are rejected, so the client's own
+    /// Content-Type, Accept, Authorization and session headers cannot be replaced.
+    private func applyCustomHeaders(_ headers: [String: String], to request: inout URLRequest) throws {
+        for (name, value) in try MCPHTTPHeader.checked(headers) {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
+    }
+
+    private static func decodeTools(from result: [String: Any]) throws -> [MCPToolInfo] {
+        guard let rawTools = result["tools"] as? [[String: Any]] else { throw HiError.invalidResponse }
+        var seen = Set<String>()
+        return try rawTools.map { row in
+            guard let name = row["name"] as? String, !name.trimmed.isEmpty, seen.insert(name).inserted else {
+                throw HiError.invalidResponse
+            }
             let desc = (row["description"] as? String)?.trimmed ?? ""
             let schemaObj = row["inputSchema"] as? [String: Any] ?? ["type": "object", "properties": [:]]
             let schemaData = (try? JSONSerialization.data(withJSONObject: schemaObj)) ?? Data("{}".utf8)
@@ -198,7 +249,7 @@ struct MCPClient: Sendable {
     }
 
     private func withLegacySSESession<T: Sendable>(
-        url: URL, config: MCPServerConfig, token: String?,
+        url: URL, config: MCPServerConfig, token: String?, headers: [String: String],
         body: @Sendable (URL, SSEBridge) async throws -> T
     ) async throws -> T {
         let timeoutSec = TimeInterval(max(10, min(180, config.timeoutSec)))
@@ -206,9 +257,7 @@ struct MCPClient: Sendable {
         req.httpMethod = "GET"
         req.timeoutInterval = timeoutSec
         req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
-        for (k, v) in config.headers where !k.trimmed.isEmpty {
-            req.setValue(v, forHTTPHeaderField: k)
-        }
+        try applyCustomHeaders(headers, to: &req)
         if let token, !token.trimmed.isEmpty {
             req.setValue("Bearer \(token.trimmed)", forHTTPHeaderField: "Authorization")
         }
@@ -218,162 +267,133 @@ struct MCPClient: Sendable {
             do {
                 let (bytes, response) = try await session.bytes(for: req)
                 try HTTPClient.check(response)
-                var eventName = ""
-                var dataLines: [String] = []
-                var gotEndpoint = false
-                func flush() async throws {
-                    guard !dataLines.isEmpty else { eventName = ""; return }
-                    let rawText = dataLines.joined(separator: "\n").trimmed
-                    let currentEvent = eventName
-                    eventName = ""
-                    dataLines.removeAll()
-                    guard !rawText.isEmpty, rawText != "[DONE]" else { return }
-                    if currentEvent == "endpoint" || (!gotEndpoint && !rawText.hasPrefix("{")) {
-                        let resolved = URL(string: rawText, relativeTo: url)?.absoluteURL.absoluteString ?? rawText
-                        let safeURL = try Server.address(resolved, allowPath: true)
-                        gotEndpoint = true
-                        await bridge.deliverEndpoint(safeURL)
-                        return
-                    }
-                    let data = Data(rawText.utf8)
-                    guard data.count <= Self.maxResponseBytes else { throw HiError.limit }
-                    if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                       let msgID = obj["id"] as? Int {
-                        await bridge.deliverMessage(id: msgID, data: data)
-                    }
-                }
-                for try await line in bytes.lines {
+                defer { bytes.task.cancel() }
+                guard response.mimeType == "text/event-stream" else { throw HiError.invalidResponse }
+                var events = MCPEventReader(), size = 0
+                for try await byte in bytes {
+                    size += 1
+                    guard size <= Self.maxResponseBytes else { throw HiError.limit }
+                    guard let event = events.consume(byte) else { continue }
                     try Task.checkCancellation()
-                    if line.isEmpty {
-                        try await flush()
-                    } else if line.hasPrefix("event:") {
-                        eventName = String(line.dropFirst(6)).trimmed
-                    } else if line.hasPrefix("data:") {
-                        dataLines.append(String(line.dropFirst(5)).trimmed)
+                    if event.name == "endpoint" {
+                        // Session queries are normal here. Never forward credentials to another origin.
+                        let raw = String(decoding: event.data, as: UTF8.self).trimmed
+                        guard !raw.isEmpty, !raw.contains("\\"), !raw.contains(where: \.isWhitespace),
+                              let endpoint = URL(string: raw, relativeTo: url)?.absoluteURL,
+                              endpoint.user == nil, endpoint.password == nil, endpoint.fragment == nil,
+                              CredentialOrigin.of(endpoint) == CredentialOrigin.of(url) else { throw HiError.invalidServer }
+                        await bridge.deliverEndpoint(endpoint)
+                    } else if let id = Self.replyID(event.data) {
+                        await bridge.deliverMessage(id: id, data: event.data)
                     }
                 }
-                try await flush()
                 await bridge.failAll(HiError.interrupted)
             } catch {
                 await bridge.failAll(error)
             }
         }
         defer { reader.cancel() }
-        let endpointTimer = Task {
-            try? await Task.sleep(for: .seconds(timeoutSec))
-            await bridge.failAll(HiError.network)
-        }
-        let postURL: URL
-        do {
-            postURL = try await bridge.waitForEndpoint()
+        return try await withTaskCancellationHandler {
+            let endpointTimer = Task {
+                try await Task.sleep(for: .seconds(timeoutSec))
+                await bridge.failAll(HiError.network)
+            }
+            defer { endpointTimer.cancel() }
+            let postURL = try await bridge.waitForEndpoint()
             endpointTimer.cancel()
-        } catch {
-            endpointTimer.cancel()
-            throw error
+            try Task.checkCancellation()
+            return try await body(postURL, bridge)
+        } onCancel: {
+            reader.cancel()
+            Task { await bridge.failAll(CancellationError()) }
         }
-        return try await body(postURL, bridge)
     }
 
-    private func sseRPC(url: URL, bridge: SSEBridge, config: MCPServerConfig, token: String?,
-                        id: Int, method: String, params: [String: Any]) async throws -> [String: Any] {
+    private func sseRPC(url: URL, bridge: SSEBridge, config: MCPServerConfig, token: String?, headers: [String: String],
+                        id: Int, body: Data) async throws -> [String: Any] {
         let timeoutSec = TimeInterval(max(10, min(180, config.timeoutSec)))
-        let req = try buildRequest(url: url, config: config, token: token, sessionID: nil,
-                                   body: ["jsonrpc": "2.0", "id": id, "method": method, "params": params])
+        let req = try buildRequest(url: url, config: config, token: token, headers: headers, sessionID: nil, body: body)
+        await bridge.expect(id)
         let (data, response) = try await http.urlSession.data(for: req)
         try HTTPClient.check(response)
         guard data.count <= Self.maxResponseBytes else { throw HiError.limit }
-        if !data.isEmpty,
-           let payloadData = extractJSONPayload(from: data, expectedID: id),
-           let obj = try? JSONSerialization.jsonObject(with: payloadData) as? [String: Any],
-           obj["result"] != nil || obj["error"] != nil {
-            if let err = obj["error"] as? [String: Any] {
-                throw HiError.detail((err["message"] as? String) ?? "MCP server error")
-            }
-            guard let result = obj["result"] as? [String: Any] else { throw HiError.invalidResponse }
-            return result
+        if !data.isEmpty, (response as? HTTPURLResponse)?.statusCode != 202 {
+            return try Self.result(data, id: id)
         }
         let timer = Task {
-            try? await Task.sleep(for: .seconds(timeoutSec))
-            await bridge.fail(id: id, error: HiError.network)
+            try await Task.sleep(for: .seconds(timeoutSec))
+            await bridge.failAll(HiError.network)
         }
         defer { timer.cancel() }
-        let msgData = try await bridge.waitForMessage(id: id)
-        guard msgData.count <= Self.maxResponseBytes,
-              let obj = try JSONSerialization.jsonObject(with: msgData) as? [String: Any] else {
-            throw HiError.invalidResponse
-        }
-        if let err = obj["error"] as? [String: Any] {
-            throw HiError.detail((err["message"] as? String) ?? "MCP server error")
-        }
-        guard let result = obj["result"] as? [String: Any] else { throw HiError.invalidResponse }
-        return result
+        return try Self.result(await bridge.waitForMessage(), id: id)
     }
 
-    private func buildRequest(url: URL, config: MCPServerConfig, token: String?, sessionID: String?, body: [String: Any]) throws -> URLRequest {
+    private func buildRequest(url: URL, config: MCPServerConfig, token: String?, headers: [String: String],
+                              sessionID: String?, body: Data) throws -> URLRequest {
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.timeoutInterval = TimeInterval(max(10, min(180, config.timeoutSec)))
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
-        for (k, v) in config.headers where !k.trimmed.isEmpty {
-            req.setValue(v, forHTTPHeaderField: k)
-        }
+        try applyCustomHeaders(headers, to: &req)
         if let token, !token.trimmed.isEmpty {
             req.setValue("Bearer \(token.trimmed)", forHTTPHeaderField: "Authorization")
         }
         if let sessionID, !sessionID.isEmpty {
             req.setValue(sessionID, forHTTPHeaderField: "Mcp-Session-Id")
         }
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        req.httpBody = body
         return req
     }
 
-    private func notify(url: URL, config: MCPServerConfig, token: String?, sessionID: String?, method: String) async throws {
-        let req = try buildRequest(url: url, config: config, token: token, sessionID: sessionID,
-                                   body: ["jsonrpc": "2.0", "method": method])
-        _ = try await http.urlSession.data(for: req)
+    private func notify(url: URL, config: MCPServerConfig, token: String?, headers: [String: String],
+                        sessionID: String?, method: String) async throws {
+        let req = try buildRequest(url: url, config: config, token: token, headers: headers, sessionID: sessionID,
+                                   body: try Self.requestBody(id: nil, method: method, params: nil))
+        _ = try await http.data(req)
     }
 
-    private func rpc(url: URL, config: MCPServerConfig, token: String?, sessionID: String?,
-                     id: Int, method: String, params: [String: Any]) async throws -> (result: [String: Any], sessionID: String?) {
-        let req = try buildRequest(url: url, config: config, token: token, sessionID: sessionID,
-                                   body: ["jsonrpc": "2.0", "id": id, "method": method, "params": params])
-        let (data, response) = try await http.urlSession.data(for: req)
+    private func rpc(url: URL, config: MCPServerConfig, token: String?, headers: [String: String], sessionID: String?,
+                     id: Int, body: Data) async throws -> (result: [String: Any], sessionID: String?) {
+        let req = try buildRequest(url: url, config: config, token: token, headers: headers, sessionID: sessionID,
+                                   body: body)
+        let (bytes, response) = try await http.urlSession.bytes(for: req)
+        defer { bytes.task.cancel() }
         try HTTPClient.check(response)
-        guard data.count <= Self.maxResponseBytes else { throw HiError.limit }
-        let httpResp = response as? HTTPURLResponse
-        let nextSession = httpResp?.value(forHTTPHeaderField: "Mcp-Session-Id") ?? sessionID
-        guard let payloadData = extractJSONPayload(from: data, expectedID: id),
-              let obj = try JSONSerialization.jsonObject(with: payloadData) as? [String: Any] else {
+        let nextSession = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Mcp-Session-Id") ?? sessionID
+        if let nextSession, nextSession.isEmpty || !nextSession.utf8.allSatisfy({ (33...126).contains($0) }) {
             throw HiError.invalidResponse
         }
-        if let err = obj["error"] as? [String: Any] {
-            throw HiError.detail((err["message"] as? String) ?? "MCP server error")
+        let streaming = response.mimeType == "text/event-stream"
+        var events = MCPEventReader(), data = Data(), size = 0
+        for try await byte in bytes {
+            size += 1
+            guard size <= Self.maxResponseBytes else { throw HiError.limit }
+            if streaming {
+                guard let event = events.consume(byte), Self.replyID(event.data) == id else { continue }
+                return (try Self.result(event.data, id: id), nextSession)
+            }
+            data.append(byte)
         }
-        guard let result = obj["result"] as? [String: Any] else {
-            throw HiError.invalidResponse
-        }
-        return (result, nextSession)
+        return (try Self.result(data, id: id), nextSession)
     }
 
-    private func extractJSONPayload(from data: Data, expectedID: Int) -> Data? {
-        guard !data.isEmpty else { return nil }
-        let text = String(decoding: data, as: UTF8.self)
-        guard text.contains("data:") else { return data }
-        var fallback: Data?
-        for line in text.components(separatedBy: .newlines) {
-            guard line.hasPrefix("data:") else { continue }
-            let piece = String(line.dropFirst(5)).trimmed
-            guard piece != "[DONE]", !piece.isEmpty else { continue }
-            let chunk = Data(piece.utf8)
-            guard let obj = try? JSONSerialization.jsonObject(with: chunk) as? [String: Any] else { continue }
-            if let msgID = obj["id"] as? Int, msgID == expectedID {
-                return chunk
-            }
-            if obj["result"] != nil || obj["error"] != nil {
-                fallback = chunk
-            }
+    private static func replyID(_ data: Data) -> Int? {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              obj["jsonrpc"] as? String == "2.0", obj["method"] == nil,
+              (obj["result"] != nil) != (obj["error"] != nil),
+              let number = obj["id"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        return number as? Int
+    }
+
+    private static func result(_ data: Data, id: Int) throws -> [String: Any] {
+        guard replyID(data) == id, let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw HiError.invalidResponse
         }
-        return fallback ?? data
+        if let err = obj["error"] as? [String: Any], let message = err["message"] as? String {
+            throw HiError.detail(String(message.prefix(512)))
+        }
+        guard let result = obj["result"] as? [String: Any] else { throw HiError.invalidResponse }
+        return result
     }
 }

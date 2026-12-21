@@ -35,14 +35,14 @@ final class Dictation {
         Task { [self] in
             do {
                 guard await AVAudioApplication.requestRecordPermission() else {
-                    throw HiError.detail("请在系统设置中允许\(AppName.localized)使用麦克风。")
+                    throw HiError.detail(L10n.text("请在系统设置中允许\(AppName.localized)使用麦克风。", "請在系統設定中允許\(AppName.localized)使用麥克風。", "Allow \(AppName.localized) to use the microphone in Settings."))
                 }
                 guard generation == id else { return }
                 let permission: SFSpeechRecognizerAuthorizationStatus = await withCheckedContinuation { continuation in
                     SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
                 }
                 guard permission == .authorized, let recognizer = SFSpeechRecognizer(locale: Locale(identifier: AppLanguage.current.speechIdentifier)),
-                      recognizer.isAvailable else { throw HiError.detail("语音识别不可用，请检查系统语音权限和网络。") }
+                      recognizer.isAvailable else { throw HiError.detail(L10n.text("语音识别不可用，请检查系统语音权限和网络。", "語音辨識無法使用，請檢查系統語音權限和網路。", "Speech recognition is unavailable. Check the Speech Recognition permission and your network.")) }
                 guard generation == id, app.currentID == draftID else { return }
                 let audio = AVAudioSession.sharedInstance()
                 try audio.setCategory(.record, mode: .measurement)
@@ -52,7 +52,7 @@ final class Dictation {
                 let format = input.outputFormat(forBus: 0)
                 guard format.sampleRate > 0 && format.channelCount > 0 else {
                     try? audio.setActive(false)
-                    throw HiError.detail("未检测到可用的麦克风。")
+                    throw HiError.detail(L10n.text("未检测到可用的麦克风。", "未偵測到可用的麥克風。", "No working microphone was found."))
                 }
                 let request = SFSpeechAudioBufferRecognitionRequest()
                 request.shouldReportPartialResults = true
@@ -69,14 +69,14 @@ final class Dictation {
                         guard let self, self.generation == id else { return }
                         guard app.currentID == draftID else { self.stop(); return }
                         if let text { app.draft.text = original + text }
-                        if error != nil, app.draft.text == original { app.error = "未识别到语音，请重试。" }
+                        if error != nil, app.draft.text == original { app.error = L10n.text("未识别到语音，请重试。", "未辨識到語音，請重試。", "No speech was recognized. Please try again.") }
                         if ended { self.stop() }
                     }
                 }
             } catch {
                 guard generation == id else { return }
                 stop()
-                app.error = (error as? HiError)?.localizedDescription ?? "暂时无法使用语音输入。"
+                app.error = (error as? HiError)?.localizedDescription ?? L10n.text("暂时无法使用语音输入。", "暫時無法使用語音輸入。", "Voice input is temporarily unavailable.")
             }
         }
     }

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.text.SimpleDateFormat
@@ -73,6 +74,12 @@ class MemoryViewModel(
     private val local = MutableStateFlow(MemoryUi())
     private val skillsVersion = MutableStateFlow(0)
 
+    init {
+        (skills as? com.wangzan101.mika.skills.PersonalSkillFiles)?.let { files ->
+            scope.launch { files.changes.collect { skillsChanged() } }
+        }
+    }
+
     val ui: StateFlow<MemoryUi> = combine(local, store.items, brokenNotice, skillsVersion) { l, items, broken, _ ->
         val all = filtered(items, l.query)
         l.copy(
@@ -92,7 +99,7 @@ class MemoryViewModel(
         val result = if (id == null) store.add(kind, content, keywords, source, userAsked = true) else store.update(id, content, keywords, source, userAsked = true)
         return when ((result.exceptionOrNull() as? MemoryRejected)?.code) {
             null -> null
-            "too_long" -> tr(R.string.memory_too_long)
+            "too_long" -> tr(R.string.memory_too_long, MemoryStore.MAX_MANUAL_CONTENT)
             "memory_full" -> tr(R.string.memory_full)
             "unavailable" -> tr(R.string.memory_unavailable)
             else -> tr(R.string.memory_not_changed)

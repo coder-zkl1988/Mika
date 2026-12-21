@@ -189,7 +189,7 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     // 对话旁文件里以前存的绑定不再读。
     val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
         env.modelFactory !== TaskEnvironment.defaultModelFactory) null
-    else (service.application as IYoungApp).personas.active()
+    else runWorkspace.personas.active()
     // 称呼是助理的自称(默认 iYoung):身份句和人格层的固定头都用它。
     val assistant = PersonaPrompt.nickname(persona?.nickname).let {
         if (it == PersonaPrompt.DEFAULT_NICKNAME) service.getString(com.wangzan101.mika.R.string.iyoung_name) else it

@@ -28,6 +28,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -192,17 +193,17 @@ class ChatDrawerScrollTest {
         val bottom = compose.onNodeWithTag("drawer-settings").fetchSemanticsNode().boundsInRoot
         assertEquals(top.center.x, bottom.center.x, 1f)
         val density = context.resources.displayMetrics.density
-        for (entry in listOf("connect-ai", "channels", "browser", "saved-tasks", "plans", "all-features")) {
+        for (entry in listOf("browser", "saved-tasks", "plans", "files", "all-features")) {
             val box = compose.onNodeWithTag("drawer-$entry").fetchSemanticsNode().boundsInRoot
             assertTrue("$entry should be at least 48dp high", box.height >= density * 48 - 1f)
         }
         val more = compose.onNodeWithTag("drawer-all-features")
         more.performTouchInput { click() }
-        compose.onNodeWithTag("drawer-files").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-miniapps").assertIsDisplayed()
         drawerList().performScrollToNode(hasTestTag("drawer-new-project"))
         compose.onNodeWithTag("drawer-new-project").performScrollTo().assertIsDisplayed()
         more.performScrollTo().performTouchInput { click() }
-        compose.onNodeWithTag("drawer-files").assertIsNotDisplayed()
+        compose.onNodeWithTag("drawer-miniapps").assertIsNotDisplayed()
     }
 
     @Test
@@ -243,8 +244,8 @@ class ChatDrawerScrollTest {
         compose.waitForIdle()
         val list = drawerList().fetchSemanticsNode()
         assertEquals(0f, list.config[SemanticsProperties.VerticalScrollAxisRange].value(), 0.01f)
-        compose.onNodeWithTag("drawer-connect-ai").assertIsDisplayed()
-        // Six 48dp shortcuts can fill a short window. The first conversation follows immediately.
+        compose.onNodeWithTag("drawer-browser").assertIsDisplayed()
+        // Five 48dp shortcuts can fill a short window. The first conversation follows immediately.
         if (height == 480.dp) drawerList().performScrollToNode(hasText("历史对话 01"))
 
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 01")).assertIsDisplayed()
@@ -278,8 +279,9 @@ class ChatDrawerScrollTest {
             compose.onAllNodes(hasTestTag("conversation-row") and hasText("历史对话 01")).fetchSemanticsNodes().isNotEmpty()
         }
 
-        // 先滚到中部,切进搜索应从顶部展示结果,清空后回到原来的普通列表位置
-        drawerList().performScrollToNode(hasText("历史对话 22"))
+        // Anchor the row near the top before the keyboard reduces the viewport. Scrolling
+        // only until the row first appears can leave it under the keyboard after clearing.
+        drawerList().performScrollToKey("c-c-22")
         compose.onNode(hasTestTag("conversation-row") and hasText("历史对话 22")).assertIsDisplayed()
 
         compose.onNodeWithTag("drawer-search").performClick().performTextInput("历史对话")

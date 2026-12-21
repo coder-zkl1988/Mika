@@ -137,12 +137,13 @@ internal fun rememberAttachLaunchers(
     onToggle: (PendingAttachment) -> Boolean,
     onFull: () -> Unit,
     onDeviceFiles: (() -> Unit)? = null,
+    photosOpen: Boolean,
 ): AttachLaunchers {
     val context = LocalContext.current
     var access by remember { mutableStateOf(RecentPhotos.access(context)) }
     var refresh by remember { mutableIntStateOf(0) }
-    val recent by produceState<List<PendingAttachment>?>(null, access, refresh) {
-        value = if (access == PhotoAccess.None) emptyList() else RecentPhotos.query(context)
+    val recent by produceState<List<PendingAttachment>?>(null, access, refresh, photosOpen) {
+        value = if (!photosOpen || access == PhotoAccess.None) emptyList() else RecentPhotos.query(context)
     }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         access = RecentPhotos.access(context)
@@ -158,8 +159,8 @@ internal fun rememberAttachLaunchers(
         resumedOnce = true
         onPauseOrDispose { }
     }
-    LaunchedEffect(Unit) {
-        if (access == PhotoAccess.None && !RecentPhotos.asked(context)) {
+    LaunchedEffect(photosOpen) {
+        if (photosOpen && access == PhotoAccess.None && !RecentPhotos.asked(context)) {
             RecentPhotos.markAsked(context)
             permissions.launch(RecentPhotos.permissions())
         }
@@ -478,7 +479,7 @@ internal fun GeneratedPhotos(photos: List<GeneratedPhoto>, conversationId: Strin
 @Composable
 private fun SentFileCard(f: AttachmentMessage.Item, maxWidth: Dp, onClick: () -> Unit) {    val c = IYoungTheme.colors
     Row(
-        Modifier.testTag("sent-file").widthIn(min = minOf(220.dp, maxWidth), max = maxWidth).cardSurface(c, FileCardShape).clip(FileCardShape)
+        Modifier.testTag("sent-file").widthIn(min = minOf(220.dp, maxWidth), max = maxWidth).functionSurface()
             .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -519,7 +520,6 @@ private val NeutralBadge = Color(0xFF8E8E93)
 private val CellShape = RoundedCornerShape(IYoungRadius.BubbleTail)
 private val ChipShape = IYoungShapes.Chip
 private val GridPhotoShape = IYoungShapes.Button
-private val FileCardShape = IYoungShapes.Button
 private val BadgeText = IYoungType.Hint.copy(fontWeight = FontWeight.SemiBold)
 private val BadgeSmall = IYoungType.Micro.copy(fontWeight = FontWeight.Bold)
 private val BadgeLarge = IYoungType.Micro.copy(fontWeight = FontWeight.Bold)

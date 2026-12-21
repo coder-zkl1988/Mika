@@ -3,16 +3,18 @@ import UniformTypeIdentifiers
 
 struct FileRow: View {
     @Environment(AppStore.self) private var app
+    @Environment(\.appLanguage) private var appLanguage
     let file: Attachment
     let thread: String
 
     var body: some View {
+        let _ = appLanguage
         let local = app.vault(thread).available(file, in: thread)
         let busy = app.transferring.contains(thread + file.sha256)
         Button { app.preview(file, id: thread) } label: {
             HStack(spacing: 10) {
-                Image(systemName: file.symbol).frame(width: 34, height: 36)
-                    .background(Brand.fill, in: RoundedRectangle(cornerRadius: 8))
+                Image(systemName: file.symbol).foregroundStyle(CardPalette.accent).frame(width: 34, height: 36)
+                    .background(CardPalette.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(file.name).font(.subheadline.weight(.medium)).lineLimit(1).truncationMode(.middle)
                     Text("\(file.sizeLabel) · \(local ? L10n.text("可离线查看", "可離線查看", "Offline ready") : L10n.text("下载原件", "下載原件", "Download"))")
@@ -27,7 +29,7 @@ struct FileRow: View {
             }
             .frame(minHeight: 46).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).disabled(busy).accessibilityLabel("\(file.name)，\(local ? "预览" : "下载原件")")
+        .buttonStyle(.plain).disabled(busy).accessibilityLabel(L10n.text("\(file.name)，\(local ? "预览" : "下载原件")", "\(file.name)，\(local ? "預覽" : "下載原件")", "\(file.name), \(local ? "Preview" : "Download")"))
     }
 }
 
@@ -88,8 +90,7 @@ struct Transcript: View {
                             } else {
                                 let partial = MobileSurface.read(app.streaming, streaming: true)
                                 if !partial.prose.isEmpty {
-                                    Text(partial.prose).textSelection(.enabled).lineSpacing(5)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    MarkdownText(markdown: partial.prose, streaming: true)
                                 } else if partial.cards.isEmpty { ProgressView() }
                                 ForEach(partial.cards) { card in MobileCardView(card: card) }
                             }
@@ -164,19 +165,13 @@ private struct MessageBubble: View {
     var onEditUserMessage: () -> Void = {}
     @Environment(AppStore.self) private var app
 
-    private func assistantText(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text,
-            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
-    }
-
     var body: some View {
         let isUser = bodyContent.role == .user
         let surface = isUser ? MobileSurface(prose: bodyContent.text) : MobileSurface.read(bodyContent.text)
         VStack(alignment: isUser ? .trailing : .leading, spacing: 9) {
             if !isUser { AssistantHeader() }
             ForEach(isUser ? bodyContent.files : []) { file in
-                FileRow(file: file, thread: thread).padding(10).frame(maxWidth: 298)
-                    .background(Brand.paper).overlay(RoundedRectangle(cornerRadius: 14).stroke(Brand.hair))
+                FileRow(file: file, thread: thread).padding(10).functionSurface().frame(maxWidth: 298)
             }
             if !isUser && surface.delivery == nil && !bodyContent.files.isEmpty {
                 MobileCardView(card: MobileCard(id: "files", component: "Delivery", title: L10n.text("文件", "檔案", "Files"), summary: ""),
@@ -208,13 +203,23 @@ private struct MessageBubble: View {
                         }
                 } else {
                     if !surface.prose.isEmpty {
-                        Text(assistantText(surface.prose)).lineSpacing(5).textSelection(.enabled).tint(.accentColor)
+                        MarkdownText(markdown: surface.prose)
                     }
                     ForEach(surface.cards) { card in
                         MobileCardView(card: card, files: bodyContent.files, thread: thread, next: next,
                             send: app.canReplyToCard(thread: thread, lineID: lineID) ? { answer in
                                 app.replyToCard(answer, thread: thread, lineID: lineID)
                             } : nil)
+                    }
+                    if let change = app.memoryUndo, change.thread == thread, change.line == lineID {
+                        HStack(spacing: 12) {
+                            Button { app.present(.memory) } label: {
+                                Label(L10n.text("记忆已更新", "記憶已更新", "Memory updated"), systemImage: "brain")
+                            }
+                            Button(L10n.text("撤销", "復原", "Undo")) { app.undoMemoryExtraction() }
+                                .accessibilityIdentifier("memory.undo")
+                        }
+                        .font(.footnote).buttonStyle(.borderless)
                     }
                     HStack(spacing: 14) {
                         Button { UIPasteboard.general.string = surface.plain } label: {
@@ -240,6 +245,7 @@ private struct MessageBubble: View {
 }
 
 struct Composer: View {
+    let dialogue: TaskDialogue
     @Environment(AppStore.self) private var app
     @Environment(Dictation.self) private var voice
     @Environment(\.appLanguage) private var appLanguage
@@ -251,6 +257,7 @@ struct Composer: View {
         let mcpToolCount = app.boundMCPTools().count
         let projectName = app.projectName(for: app.current?.projectID ?? app.activeProjectID)
         VStack(alignment: .leading, spacing: 7) {
+            if dialogue.visible { TaskDialogueCard(chat: dialogue) }
             if let model = app.model {
                 HStack(spacing: 8) {
                     Button { app.present(.models) } label: {
@@ -261,7 +268,7 @@ struct Composer: View {
                             Spacer(minLength: 0)
                             if app.session != nil {
                                 let cloud = app.current?.hasCloudCopy ?? true
-                                Label(cloud ? "企业同步" : "仅本机", systemImage: cloud ? "icloud" : "iphone")
+                                Label(cloud ? L10n.text("企业同步", "企業同步", "Enterprise sync") : L10n.text("仅本机", "僅本機", "Local only"), systemImage: cloud ? "icloud" : "iphone")
                             }
                         }
                         .frame(minHeight: app.session == nil ? 36 : 0).contentShape(Rectangle())
@@ -275,19 +282,19 @@ struct Composer: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Image(systemName: "slider.horizontal.3")
-                                Text("推理 · \(config.effort.label)")
+                                Text(L10n.text("推理 · \(config.effort.label)", "推理 · \(config.effort.label)", "Reasoning · \(config.effort.label)"))
                                 Image(systemName: "chevron.down").font(.caption2)
                             }
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .background(Brand.fill, in: Capsule()).frame(minHeight: 36)
                         }
-                        .fixedSize().accessibilityLabel("推理强度").accessibilityValue(config.effort.label)
+                        .fixedSize().accessibilityLabel(L10n.text("推理强度", "推理強度", "Reasoning effort")).accessibilityValue(config.effort.label)
                         .accessibilityIdentifier("composer.effort")
                     }
                 }
                 .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 6)
                 if app.session != nil, let current = app.current, !current.hasCloudCopy {
-                    Text("记录只保存在本机。发送时，企业模型会收到对话上下文。")
+                    Text(L10n.text("记录只保存在本机。发送时，企业模型会收到对话上下文。", "記錄只保存在本機。傳送時，企業模型會收到對話上下文。", "This chat stays on this device. When you send, the enterprise model receives the conversation context."))
                         .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 6)
                 }
             }
@@ -334,6 +341,10 @@ struct Composer: View {
                     Menu {
                         Button(L10n.text("从文件添加", "從檔案新增", "Add from Files"), systemImage: "folder") { app.showImporter = true }
                         Button(L10n.text("从相册选择", "從相簿選擇", "Choose from Photos"), systemImage: "photo") { app.showPhotos = true }
+                        Button(L10n.text("飞书任务", "飛書任務", "Feishu tasks"), systemImage: "cloud") {
+                            focus.wrappedValue = false
+                            dialogue.begin("/task", app)
+                        }
                         Button(L10n.text("常用任务", "常用任務", "Saved tasks"), systemImage: "star") { app.present(.saved) }
                     } label: {
                         Image(systemName: "plus").font(.system(size: 20, weight: .regular))
@@ -349,7 +360,13 @@ struct Composer: View {
                     let ready = app.canSend && !app.importing
                     Button {
                         voice.stop()
-                        if busy { app.stopReply() } else { focus.wrappedValue = false; app.send() }
+                        if busy { app.stopReply() } else {
+                            focus.wrappedValue = false
+                            let text = app.draft.text.trimmed
+                            if app.quotedText == nil, app.draft.files.isEmpty, !app.restoringBackup, TaskDialogue.matches(text), app.session != nil || text == "/task" || text == "飞书任务" {
+                                if dialogue.begin(text, app), app.session != nil { app.draft.text = "" }
+                            } else { dialogue.close(); app.send() }
+                        }
                     } label: {
                         Image(systemName: busy ? "stop.fill" : "arrow.up").font(.system(size: busy ? 14 : 19, weight: .semibold))
                             .foregroundStyle(ready || busy ? Brand.paper : .secondary.opacity(0.52))
@@ -379,7 +396,7 @@ struct Composer: View {
                             Text(file.name).lineLimit(1).truncationMode(.middle).frame(maxWidth: 146)
                             Button { app.discardFile(file) } label: {
                                 Image(systemName: "xmark.circle.fill").frame(width: 26, height: 32)
-                            }.accessibilityLabel("移除\(file.name)")
+                            }.accessibilityLabel(L10n.text("移除\(file.name)", "移除\(file.name)", "Remove \(file.name)"))
                         }
                         .font(.footnote).padding(.horizontal, 8)
                         .background(Brand.fill, in: RoundedRectangle(cornerRadius: 10))
@@ -387,7 +404,7 @@ struct Composer: View {
                 }
             }.scrollIndicators(.hidden)
             if !app.draft.files.isEmpty {
-                Text("PDF 和文本提取文字，视觉模型可看图片。其他附件仅向模型提供文件名。")
+                Text(L10n.text("PDF 和文本提取文字，视觉模型可看图片。其他附件仅向模型提供文件名。", "PDF 和文字會擷取文字內容，視覺模型可看圖片。其他附件僅向模型提供檔名。", "Text is extracted from PDFs and text files, and vision models can see images. Other attachments only send their file name to the model."))
                     .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 6)
             }
         }

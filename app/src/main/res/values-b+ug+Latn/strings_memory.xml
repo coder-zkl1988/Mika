@@ -20,7 +20,7 @@
     <string name="memory_pinned_prefix">"Choqqigha qadalghan · "</string>
     <string name="memory_was">Eslidikisi: %1$s</string>
     <string name="memory_content">Mezmun</string>
-    <string name="memory_too_long">Bir eslime 1 din 200 herpkiche yëzilishi kërek</string>
+    <string name="memory_too_long">Bir eslime 1 din %1$d herpkiche yëzilishi kërek</string>
     <string name="memory_length">%1$d / %2$d herp</string>
     <string name="memory_full">Eslime toshti, awwal bir qanchisini öchürüng</string>
     <string name="memory_unavailable">Eslimini waqtinche oqughili bolmidi, sel turup qayta sinang</string>

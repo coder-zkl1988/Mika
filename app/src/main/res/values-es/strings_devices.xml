@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">Mis dispositivos</string>
+    <string name="device_section">Conexiones y dispositivos</string>
+    <string name="device_share">Compartir pantalla</string>
+    <string name="device_sharing">Compartiendo pantalla en la red local</string>
+    <string name="device_stop">Dejar de compartir</string>
+    <string name="device_intro">Abre Mis dispositivos en el ordenador y compara los códigos. La pantalla solo se comparte por la red local.</string>
+    <string name="device_enable">Permitir conexiones</string>
+    <string name="device_offline">Solo red local. Inicia sesión para usar la nube.</string>
+    <string name="device_available">Enlace en la nube disponible</string>
+    <string name="device_wait">Esperando conexión</string>
+    <string name="device_failed">Error de conexión. Comprueba la red e inténtalo de nuevo.</string>
+    <string name="device_address">Dirección del ordenador</string>
+    <string name="device_pair">Vincular</string>
+    <string name="device_confirm">Los códigos coinciden, permitir</string>
+    <string name="device_approve_desktop">Aprueba en el ordenador</string>
+    <string name="device_lan">Red local</string>
+    <string name="device_cloud">Enlace en la nube</string>
+    <string name="device_message">Mensaje al ordenador</string>
+    <string name="device_send">Enviar</string>
+    <string name="device_draft">Abrir como borrador de chat</string>
+    <string name="device_disconnect">Desconectar</string>
+    <string name="device_scan">Escanear código de vinculación</string>
+    <string name="device_remote">Acceso remoto por la nube</string>
+</resources>

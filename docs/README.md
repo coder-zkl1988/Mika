@@ -25,7 +25,7 @@
 
 ## 从电脑使用
 
-先读[从电脑使用 WanDot](computer.md)：选 CLI + Skill 还是 MCP、经 USB 还是 Wi-Fi / VPN 连接。选好以后按下面对应的一份做。
+当前版本请用[我的设备](device-link.md)连接桌面端。下面的第三方网关、入站 MCP 和 ADB 转发说明仅适用于旧版。
 
 | 文档 | 讲什么 |
 | --- | --- |

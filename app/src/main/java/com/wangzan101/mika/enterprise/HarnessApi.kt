@@ -55,7 +55,9 @@ internal class HarnessSession(
 }
 
 internal enum class HarnessIssue { Address, Disabled, Incompatible, Cancelled, Timeout, Expired, Offline, Denied, Server, Storage, LogoutUnconfirmed }
-internal class HarnessFailure(val issue: HarnessIssue, val status: Int = 0) : Exception(issue.name)
+internal class HarnessFailure(
+    val issue: HarnessIssue, val status: Int = 0, val terminalReceipt: Boolean = false,
+) : Exception(issue.name)
 internal fun invalid(): Nothing = throw HarnessFailure(HarnessIssue.Incompatible)
 
 internal fun canonicalOrigin(raw: String, debug: Boolean = BuildConfig.DEBUG): String {
@@ -100,7 +102,11 @@ private suspend fun executeJson(http: OkHttpClient, request: Request): JsonObjec
                                 403 -> HarnessIssue.Denied
                                 else -> HarnessIssue.Server
                             }
-                            throw HarnessFailure(issue, it.code)
+                            val retired = if (request.url.encodedPath == "$HARNESS_ROOT/messaging/feishu/devices/receipt" && it.code in setOf(404, 409)) {
+                                val code = runCatching { Json.parseToJsonElement(it.peekBody(4096).string()).jsonObject.number("status_code") }.getOrNull()
+                                (it.code == 404 && code == 28306L) || (it.code == 409 && code == 28305L)
+                            } else false
+                            throw HarnessFailure(issue, it.code, terminalReceipt = retired)
                         }
                         if (it.code == 204) return@use JsonObject(emptyMap())
                         val source = it.body?.source() ?: invalid()
@@ -124,13 +130,14 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
         .callTimeout(30, TimeUnit.SECONDS).build()
 
     suspend fun request(
-        origin: String, path: String, token: String? = null, body: JsonObject? = null,
+        origin: String, path: String, token: String? = null, body: JsonObject? = null, idempotency: String? = null,
     ): JsonObject {
         require(path.startsWith("/") && !path.contains("..") && !path.contains('\\'))
         val builder = Request.Builder().url("$origin$HARNESS_ROOT$path")
             .header("Accept", "application/json").header("User-Agent", "WanDot/${BuildConfig.VERSION_NAME}")
         token?.let { builder.header("Authorization", "Bearer $it") }
         body?.let { builder.post(it.toString().toRequestBody("application/json".toMediaType())) }
+        if (body != null && idempotency != null) builder.header("Idempotency-Key", idempotency)
         val request = builder.build()
         val auth = path == "/authorizations" || path == "/token" || path == "/logout"
         val client = if (auth) grants else http

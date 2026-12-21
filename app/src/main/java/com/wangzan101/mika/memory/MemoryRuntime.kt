@@ -48,7 +48,7 @@ data class MemoryOpen(val draftId: String? = null, val import: com.wangzan101.mi
  * 记忆存储、个人技能、开关与结果卡片提示。由 App 建一份、经 [Owner] 给出:并行的几个任务共用同一个 [MemoryStore],
  * 写入由它自己的锁串行。第一次取用会读盘解密,别在主线程上调。
  */
-class MemoryRuntime(context: Context) {
+class MemoryRuntime(context: Context, private val root: File = context.applicationContext.filesDir) {
     private val app = context.applicationContext
 
     private var file: EncryptedMemoryFile? = null
@@ -78,14 +78,14 @@ class MemoryRuntime(context: Context) {
      * 记忆条目,给结果卡片现取提示文字。第一次取用时在后台读盘解密,读出之前是空的;
      * 之后跟着存储变。
      */
-    fun items(): StateFlow<List<MemoryItem>> {
+    fun items(ownerScope: CoroutineScope = scope): StateFlow<List<MemoryItem>> {
         val out = MutableStateFlow<List<MemoryItem>>(emptyList())
-        scope.launch(Dispatchers.IO) { runCatching { store() }.getOrNull()?.items?.collect { out.value = it } }
+        ownerScope.launch(Dispatchers.IO) { runCatching { store() }.getOrNull()?.items?.collect { out.value = it } }
         return out.asStateFlow()
     }
 
     @Synchronized fun file(): EncryptedMemoryFile =
-        file ?: EncryptedMemoryFile(app.filesDir, PlainData.codec(KEY_ALIAS), System::currentTimeMillis).also { file = it }
+        file ?: EncryptedMemoryFile(root, PlainData.codec(KEY_ALIAS), System::currentTimeMillis).also { file = it }
 
     @Synchronized fun store(): MemoryStore =
         store ?: MemoryStore(
@@ -93,19 +93,19 @@ class MemoryRuntime(context: Context) {
         ).also { store = it }
 
     @Synchronized fun skills(): PersonalSkillFiles =
-        skills ?: PersonalSkillFiles(app.filesDir).also { skills = it }
+        skills ?: PersonalSkillFiles(root).also { skills = it }
 
     @Synchronized fun profile(): ProfileStore =
-        profile ?: ProfileStore(FileProfileBackend(File(app.filesDir, "memory/profile.bin"), PlainData.codec(KEY_ALIAS)), ids = { UUID.randomUUID().toString() }).also { profile = it }
+        profile ?: ProfileStore(FileProfileBackend(File(root, "memory/profile.bin"), PlainData.codec(KEY_ALIAS)), ids = { UUID.randomUUID().toString() }).also { profile = it }
 
     @Synchronized fun appKnowledge(): AppKnowledgeFiles =
-        appKnowledge ?: AppKnowledgeFiles(app.filesDir).also { appKnowledge = it }
+        appKnowledge ?: AppKnowledgeFiles(root).also { appKnowledge = it }
 
     @Synchronized fun screenMaps(): FileScreenMapStore =
-        screenMaps ?: FileScreenMapStore(app.filesDir).also { screenMaps = it }
+        screenMaps ?: FileScreenMapStore(root).also { screenMaps = it }
 
     @Synchronized fun taskMemoryFile(): TaskMemoryFile =
-        taskMemoryFile ?: TaskMemoryFile(app.filesDir, PlainData.codec(KEY_ALIAS), System::currentTimeMillis).also { taskMemoryFile = it }
+        taskMemoryFile ?: TaskMemoryFile(root, PlainData.codec(KEY_ALIAS), System::currentTimeMillis).also { taskMemoryFile = it }
 
     @Synchronized fun taskMemory(): TaskMemoryStore =
         taskMemory ?: TaskMemoryStore(taskMemoryFile(), System::currentTimeMillis, { UUID.randomUUID().toString() }).also { taskMemory = it }
@@ -127,8 +127,8 @@ class MemoryRuntime(context: Context) {
         taskMemory().clearAll()
         taskMemoryFile().wipe()
         skills().clearAll()
-        File(app.filesDir, "knowledge/app-drafts").deleteRecursively()
-        File(app.filesDir, "knowledge/apps").deleteRecursively()
+        File(root, "knowledge/app-drafts").deleteRecursively()
+        File(root, "knowledge/apps").deleteRecursively()
         stripMemory(null)
         _notes.update { m -> m.mapValues { (_, n) -> n.copy(skillNotes = emptyList()) } }
     }

@@ -48,7 +48,7 @@ class RowTrailingWidthTest {
 
     @Test
     fun shortTitleLeavesTheValueAllTheRoomItNeeds() {
-        row("关于豌豆")
+        row("关于新氧豌豆")
         assertEquals("「$value」应该一个字都不省", width("ruler"), width("value"), 1f)
     }
 

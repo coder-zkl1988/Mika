@@ -14,4 +14,7 @@
     <string name="harness_download_help">Ketuk berkas agar bisa dibuka luring setelah diunduh. Tombol unduh menyimpan salinan terpisah.</string>
     <string name="harness_offline">Menampilkan chat tersimpan. Sinkronisasi dilanjutkan saat terhubung.</string>
     <string name="harness_deleting">Chat dan lampiran asli dihapus dari cloud setelah sinkronisasi selesai.</string>
+    <string name="harness_workspace_disabled">Server ini belum mendukung sinkronisasi ruang kerja. Perubahan hanya disimpan di perangkat ini.</string>
+    <string name="harness_workspace_error">Sinkronisasi ruang kerja gagal. Perubahan masih tersimpan di perangkat ini. Muat ulang untuk mencoba lagi.</string>
+    <string name="harness_workspace_scope">Jika server mendukungnya, akun perusahaan yang sama menyinkronkan persona, memori, proyek, tugas tersimpan, keterampilan teks, serta status pin, arsip, dan penetapan proyek obrolan cloud di iOS dan Android. Kunci dan rencana terjadwal tetap di perangkat ini.</string>
 </resources>

@@ -7,6 +7,7 @@ struct MobileCardView: View {
     var next: String?
     var send: ((String) -> Void)?
     @State private var picked = Set<Int>()
+    @Environment(\.appLanguage) private var appLanguage
 
     private var icon: String {
         switch card.component {
@@ -19,12 +20,13 @@ struct MobileCardView: View {
     }
 
     var body: some View {
+        let _ = appLanguage
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 9) {
                 Image(systemName: icon).font(.system(size: 16, weight: .medium))
-                    .frame(width: 30, height: 30).background(Brand.fill, in: RoundedRectangle(cornerRadius: 10))
+                    .foregroundStyle(CardPalette.accent).frame(width: 32, height: 32).background(CardPalette.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityHidden(true)
-                Text(card.title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                Text(card.title).font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if card.component == "Progress" {
                     Text("\(card.completed) / \(card.labels.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -36,15 +38,14 @@ struct MobileCardView: View {
             case "Data": chart
             case "Delivery":
                 if files.isEmpty {
-                    Text("这条消息没有可用的附件原件。").font(.footnote).foregroundStyle(.secondary)
+                    Text(L10n.text("这条消息没有可用的附件原件。", "這則訊息沒有可用的附件原件。", "This message has no attachment originals available.")).font(.footnote).foregroundStyle(.secondary)
                 }
-                ForEach(files) { file in FileRow(file: file, thread: thread) }
+                ForEach(files) { file in FileRow(file: file, thread: thread).padding(.horizontal,12).padding(.vertical,5).background(Brand.fill,in:RoundedRectangle(cornerRadius:14)) }
             default: decision
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.paper, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Brand.hair))
+        .functionSurface()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("a2ui-" + card.component)
         .onChange(of: card) { picked.removeAll() }
@@ -62,12 +63,12 @@ struct MobileCardView: View {
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: chosen ? (card.multiple ? "checkmark.square.fill" : "checkmark.circle.fill") : (card.multiple ? "square" : "circle"))
-                            .foregroundStyle(chosen ? Brand.ink : Brand.ink.opacity(0.45))
+                            .foregroundStyle(chosen ? CardPalette.accent : Brand.ink.opacity(0.45))
                         Text(card.labels[i]).font(.subheadline).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 9).frame(minHeight: 46)
-                    .background(chosen ? Brand.lime.opacity(0.22) : Brand.fill, in: RoundedRectangle(cornerRadius: 12))
+                    .background(chosen ? CardPalette.accent.opacity(0.12) : Brand.fill, in: RoundedRectangle(cornerRadius: 12))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).disabled(send == nil)
@@ -77,10 +78,10 @@ struct MobileCardView: View {
             }
             if let send {
                 Button { send(card.reply(picked)) } label: {
-                    Label("发送", systemImage: "arrow.up.circle.fill").font(.subheadline.weight(.semibold))
+                    Label(L10n.text("发送", "傳送", "Send"), systemImage: "arrow.up.circle.fill").font(.subheadline.weight(.semibold))
                         .frame(minWidth: 64, minHeight: 44)
                 }
-                .disabled(picked.isEmpty).frame(maxWidth: .infinity, alignment: .trailing)
+                .buttonStyle(CardPrimary()).disabled(picked.isEmpty)
                 .accessibilityIdentifier("a2ui-send")
             }
         }
@@ -91,16 +92,16 @@ struct MobileCardView: View {
         ForEach(card.labels.indices, id: \.self) { i in
             HStack(spacing: 10) {
                 ZStack {
-                    Circle().fill(i < card.completed ? Brand.lime : Brand.fill)
+                    Circle().fill(i < card.completed ? CardPalette.color("success") : Brand.fill)
                     if i < card.completed {
-                        Image(systemName: "checkmark").foregroundStyle(.black).font(.caption.bold())
+                        Image(systemName: "checkmark").foregroundStyle(Brand.paper).font(.caption.bold())
                     } else { Text(String(i + 1)).font(.caption.monospacedDigit()) }
                 }.frame(width: 22, height: 22)
                 Text(card.labels[i]).font(.subheadline.weight(i == card.completed ? .semibold : .regular))
                     .foregroundStyle(i > card.completed ? Brand.ink.opacity(0.62) : Brand.ink)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityValue(i < card.completed ? "已完成" : "未完成")
+            .accessibilityValue(i < card.completed ? L10n.text("已完成", "已完成", "Done") : L10n.text("未完成", "未完成", "Not done"))
         }
     }
 
@@ -121,7 +122,7 @@ struct MobileCardView: View {
     private func meter(_ fraction: Double, negative: Bool = false) -> some View {
         GeometryReader { geo in
             Capsule().fill(Brand.fill).overlay(alignment: .leading) {
-                Capsule().fill(negative ? Color.orange : Brand.lime).frame(width: geo.size.width * fraction)
+                Capsule().fill(negative ? CardPalette.color("warning") : CardPalette.accent).frame(width: geo.size.width * fraction)
             }
         }.frame(height: 7).accessibilityHidden(true)
     }

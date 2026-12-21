@@ -19,6 +19,12 @@ struct MobileCard: Identifiable, Equatable {
 
     func selected(_ next: String?) -> Set<Int> {
         guard decision, let next else { return [] }
+        // A synced answer may have been submitted in another interface language.
+        if component == "Confirmation" {
+            for pair in [["取消", "确认"], ["取消", "確認"], ["Cancel", "Confirm"]] {
+                if let index = pair.firstIndex(where: { next == title + "\n✓ " + $0 }) { return [index] }
+            }
+        }
         let lines = next.components(separatedBy: "\n").dropFirst()
         let picked = Set(labels.indices.filter { lines.contains("✓ " + labels[$0]) })
         return (multiple || picked.count == 1) && reply(picked) == next ? picked : []
@@ -151,7 +157,7 @@ struct MobileSurface: Equatable {
             }
         case "Confirmation":
             try allow()
-            card.labels = ["取消", "确认"]
+            card.labels = [L10n.text("取消", "取消", "Cancel"), L10n.text("确认", "確認", "Confirm")]
         case "Progress":
             try allow("steps", "completed")
             let count = try number(node["completed"])

@@ -239,7 +239,7 @@ private fun EditDialog(
     var text by remember { mutableStateOf(content) }
     var problem by remember { mutableStateOf<String?>(null) }
     val length = MemoryStore.storedLength(text)
-    val overLength = length > MemoryStore.MAX_CONTENT
+    val overLength = length > MemoryStore.MAX_MANUAL_CONTENT
     IYoungDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -251,7 +251,7 @@ private fun EditDialog(
                     label = { Text(stringResource(R.string.memory_content)) },
                     isError = overLength,
                     supportingText = {
-                        Text(stringResource(R.string.memory_length, length, MemoryStore.MAX_CONTENT), Modifier.testTag("memory-length"))
+                        Text(stringResource(R.string.memory_length, length, MemoryStore.MAX_MANUAL_CONTENT), Modifier.testTag("memory-length"))
                     },
                 )
                 problem?.let { Text(it, Modifier.padding(top = 6.dp).testTag("memory-problem"), style = IYoungType.Hint, color = IYoungTheme.colors.bad) }

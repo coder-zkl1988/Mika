@@ -5,8 +5,10 @@ import UserNotifications
 final class PlanScheduler: NSObject, UNUserNotificationCenterDelegate {
     static let shared = PlanScheduler()
 
-    var onTriggerPlan: ((String) -> Void)?
+    var onTriggerPlan: ((String, String) -> Void)?
     private var installed = false
+    private var owner: String?
+    private(set) var refresh: Task<Void, Never>?
 
     func installDelegate() {
         guard !installed else { return }
@@ -29,25 +31,47 @@ final class PlanScheduler: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    func sync(plans: [PlanItem]) async {
-        let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests()
-        let prefix = "wandot.plan."
-        let existingIDs = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
-        if !existingIDs.isEmpty {
-            center.removePendingNotificationRequests(withIdentifiers: existingIDs)
+    func sync(plans: [PlanItem], owner: String, report: @escaping @MainActor (String?) -> Void) {
+        self.owner = owner
+        let previous = refresh
+        previous?.cancel()
+        report(nil)
+        refresh = Task {
+            // Let an already submitted add() finish before enumerating and removing old requests.
+            await previous?.value
+            guard !Task.isCancelled else { return }
+            do {
+                try await replace(plans: plans, owner: owner)
+            } catch {
+                guard !Task.isCancelled else { return }
+                report(L10n.text("提醒未设置成功，请检查系统通知权限。计划仍可手动运行。",
+                                 "提醒未設定成功，請檢查系統通知權限。計畫仍可手動執行。",
+                                 "Reminders could not be scheduled. Check notification permissions. You can still run plans manually."))
+            }
         }
+    }
+
+    private func replace(plans: [PlanItem], owner: String) async throws {
+        let center = UNUserNotificationCenter.current()
+        let prefix = "wandot.plan."
+        let pending = await center.pendingNotificationRequests()
+        let delivered = await center.deliveredNotifications()
+        try Task.checkCancellation()
         let enabled = plans.filter(\.enabled)
+        let activeIDs = Set(enabled.map { prefix + owner + "." + $0.id })
+        let obsolete = delivered.map(\.request.identifier).filter { $0.hasPrefix(prefix) && !activeIDs.contains($0) }
+        center.removeDeliveredNotifications(withIdentifiers: obsolete)
+        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
         guard !enabled.isEmpty else { return }
-        let granted = await requestPermissionIfNeeded()
-        guard granted else { return }
+        guard await requestPermissionIfNeeded() else { throw HiError.refused }
 
         for plan in enabled {
+            try Task.checkCancellation()
             let content = UNMutableNotificationContent()
             content.title = plan.title
             content.body = String(plan.prompt.prefix(120))
             content.sound = .default
-            content.userInfo = ["planID": plan.id]
+            content.userInfo = ["planID": plan.id, "owner": owner]
 
             let trigger: UNCalendarNotificationTrigger
             switch plan.schedule {
@@ -67,30 +91,22 @@ final class PlanScheduler: NSObject, UNUserNotificationCenterDelegate {
                 comps.minute = plan.minute
                 trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)
             }
-            let req = UNNotificationRequest(identifier: prefix + plan.id, content: content, trigger: trigger)
-            try? await center.add(req)
+            let req = UNNotificationRequest(identifier: prefix + owner + "." + plan.id, content: content, trigger: trigger)
+            try await center.add(req)
         }
     }
 
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification,
-        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-    ) {
-        completionHandler([.banner, .sound])
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        guard let target = notification.request.content.userInfo["owner"] as? String,
+              await owner == target else { return [] }
+        return [.banner, .sound]
     }
 
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse,
-        withCompletionHandler completionHandler: @escaping () -> Void
-    ) {
-        let planID = response.notification.request.content.userInfo["planID"] as? String
-        if let planID {
-            Task { @MainActor in
-                PlanScheduler.shared.onTriggerPlan?(planID)
-            }
-        }
-        completionHandler()
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let info = response.notification.request.content.userInfo
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+              let id = info["planID"] as? String, let target = info["owner"] as? String else { return }
+        await MainActor.run { self.onTriggerPlan?(id, target) }
     }
 }

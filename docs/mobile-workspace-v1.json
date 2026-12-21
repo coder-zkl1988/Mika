@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "revision": 7,
+  "data": {
+    "persona": {"nickname": "Pip", "prompt": "Lead with the answer.", "base": "crisp", "emoji": "less", "length": "default", "progress": "more"},
+    "memories": [{"id": "note-1", "kind": "preference", "text": "我喜欢喝茶", "pinned": true, "createdAt": 1700000000000, "updatedAt": 1700000000001}],
+    "projects": [{"id": "project-1", "name": "Research", "createdAt": 1700000000000, "updatedAt": 1700000000000}],
+    "tasks": [{"id": "task-1", "title": "Brief", "text": "Summarize {{topic}}", "fillIn": true}],
+    "skills": [{"id": "daily-brief", "markdown": "---\nname: daily-brief\ndisplay: Daily brief\ndescription: Plan the day\n---\n\nList three priorities.", "enabled": true, "createdAt": 1700000000000}],
+    "threads": [{"id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "pinned": true, "archived": false, "projectID": "project-1"}]
+  }
+}

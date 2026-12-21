@@ -6,7 +6,6 @@ import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.KeptFiles
-import com.wangzan101.mika.chat.WorkspaceResolver
 import com.wangzan101.mika.chat.ui.AttachFiles
 import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.core.agent.*
@@ -48,6 +47,10 @@ private fun inboxItem(path: String) = path.startsWith("/workspace/inbox/") &&
     '/' !in path.removePrefix("/workspace/inbox/") && path.substringAfterLast('/') !in setOf("", ".", "..")
 
 internal data class LocalChat(val id: String, val title: String, val originals: List<String>)
+internal data class WorkspaceState(
+    val owner: HarnessIdentity? = null, val issue: HarnessIssue? = null,
+    val rows: Map<String, WorkspaceThread> = emptyMap(), val projects: Map<String, String> = emptyMap(),
+)
 internal data class HistoryState(
     val owner: HarnessIdentity? = null, val rows: List<HistorySummary> = emptyList(),
     val pending: Int = 0, val working: Boolean = false, val issue: HarnessIssue? = null,
@@ -64,19 +67,29 @@ internal class PhoneHistory(
     val state = updates.asStateFlow()
     private val foreground = MutableStateFlow(false)
     private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val workspaceRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val workspaceUpdates = MutableStateFlow(WorkspaceState())
+    val workspace = workspaceUpdates.asStateFlow()
+    private val privateChats = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val accepted = java.util.concurrent.ConcurrentHashMap<String, HarnessIdentity>()
     @Volatile private var replica: HistoryReplica? = null
 
     init {
         scope.launch(Dispatchers.IO) {
             account.state.map { it.identity }.distinctUntilChanged().collectLatest { owner ->
                 updates.value = HistoryState(owner)
+                workspaceUpdates.value = WorkspaceState(owner)
+                accepted.entries.removeAll { it.value != owner }
                 mutex.withLock {
                     replica = null
                     AttachFiles.clearSyncedPreview(app)
                     if (owner != null) {
                         try {
                             replica = HistoryReplica(File(app.noBackupFilesDir, "iyoung/history"),
-                                KeystoreKeyCipher("iyoung-history"), owner, HistoryHttp(account)) { AttachFiles.clearSyncedPreview(app, it) }
+                                KeystoreKeyCipher("iyoung-history"), owner, HistoryHttp(account)) { thread ->
+                                AttachFiles.clearSyncedPreview(app, thread)
+                                editMetadata(owner, thread) { WorkspaceThread(thread, false, false) }
+                            }
                             publish(requireNotNull(replica))
                         } catch (e: Exception) {
                             if (e is CancellationException) throw e
@@ -84,12 +97,15 @@ internal class PhoneHistory(
                         }
                     }
                 }
-                if (owner == null || replica == null) return@collectLatest
+                if (owner == null) return@collectLatest
                 coroutineScope {
+                    launch { watchWorkspace(owner) }
+                    if (replica == null) return@coroutineScope
                     launch {
                         conversations.changes.collect { local ->
                             work(owner, busy = false) { disk ->
                                 val allowed = disk.approved(local) ?: return@work
+                                if (local in privateChats) { disk.unbind(local); return@work }
                                 if (!conversations.exists(local)) {
                                     if (disk.bound(local) != null) disk.unbind(local)
                                     return@work
@@ -116,7 +132,51 @@ internal class PhoneHistory(
     }
 
     fun setForeground(visible: Boolean) { foreground.value = visible }
-    fun refresh() { refreshes.tryEmit(Unit) }
+    fun refresh() { refreshes.tryEmit(Unit); workspaceRequests.tryEmit(Unit) }
+
+    @OptIn(FlowPreview::class)
+    private suspend fun watchWorkspace(owner: HarnessIdentity): Unit = coroutineScope {
+        var watcher: Job? = null
+        workspaceRequests.onSubscription { emit(Unit) }.collect {
+            try {
+                val stores = app.workspaceFor(owner.owner).stores
+                if (watcher == null) {
+                    watcher = launch {
+                        stores.changes.debounce(850).collect { workspaceRequests.tryEmit(Unit) }
+                    }
+                    launch {
+                        combine(stores.threads, stores.projects.projects) { rows, projects ->
+                            rows.associateBy { it.id } to projects.associate { (it.remoteId ?: it.id) to it.name }
+                        }.collect { (rows, projects) ->
+                            workspaceUpdates.update { if (it.owner == owner) it.copy(rows = rows, projects = projects) else it }
+                        }
+                    }
+                }
+                if (syncWorkspace(account, owner, stores)) workspaceRequests.tryEmit(Unit)
+                workspaceUpdates.update { if (it.owner == owner) it.copy(issue = null) else it }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                val issue = if (e is HarnessFailure && e.status == 404) HarnessIssue.Disabled else HarnessIssue.Offline
+                workspaceUpdates.update { if (it.owner == owner) it.copy(issue = issue) else it }
+            }
+        }
+    }
+
+    fun editMetadata(owner: HarnessIdentity, thread: String, change: (WorkspaceThread) -> WorkspaceThread) = scope.launch(Dispatchers.IO) {
+        try {
+            account.whileCurrent(owner) { app.workspaceFor(owner.owner).stores.edit(thread, change) }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            workspaceUpdates.update { if (it.owner == owner) it.copy(issue = HarnessIssue.Storage) else it }
+        }
+    }
+
+    /** An approved chat may later switch to a personal provider. Never authorize that run for extraction. */
+    fun canLearn(owner: HarnessIdentity, local: String, provider: String?): Boolean {
+        if (owner != account.state.value.identity || provider != owner.providerId) return false
+        val parent = conversations.deskParent(local) ?: local
+        return parent !in privateChats && (accepted[parent] == owner || replica?.takeIf { it.id == owner }?.approved(parent) != null)
+    }
 
     private fun publish(disk: HistoryReplica, issue: HarnessIssue? = null) {
         if (account.state.value.identity != disk.id) return
@@ -150,11 +210,22 @@ internal class PhoneHistory(
 
     /** Called only after the chat UI accepts a send. An existing local conversation cannot opt itself in. */
     fun sent(local: String, isNew: Boolean, provider: String?, added: List<String>) {
-        val owner = account.state.value.identity ?: return
+        val owner = account.state.value.identity
+        if (owner == null || provider != owner.providerId) {
+            privateChats.add(local)
+            accepted.remove(local)
+        }
+        if (owner == null) return
+        if (isNew && provider == owner.providerId) accepted[local] = owner
         scope.launch {
             work(owner, busy = false) { disk ->
-                if (disk.approved(local) == null && !(isNew && provider == owner.providerId)) return@work
+                if (provider != owner.providerId || local in privateChats) {
+                    if (disk.approved(local) != null) disk.unbind(local)
+                    return@work
+                }
+                if (disk.approved(local) == null && !isNew) return@work
                 disk.approve(local, added.filter(::inboxItem).toSet())
+                accepted.remove(local, owner)
                 if (conversations.exists(local)) {
                     snapshot(disk, local, disk.approved(local).orEmpty())
                     refresh()
@@ -184,6 +255,7 @@ internal class PhoneHistory(
             val paths = local.originals.filter(::inboxItem).toSet()
             snapshot(disk, local.id, paths)
             disk.approve(local.id, paths)
+            privateChats.remove(local.id)
             refresh()
         }
     }
@@ -194,7 +266,7 @@ internal class PhoneHistory(
         if (records.isEmpty()) return
         val thread = disk.bound(local)?.id ?: historyId()
         val dirs by lazy { SandboxDirs(app) }
-        val workspace by lazy { dirs.workspace(WorkspaceResolver.resolveFor(app, local)) }
+        val workspace by lazy { dirs.workspace(app.workspaceFor(disk.id.owner).resolver.resolve(local)) }
         val sources = mutableMapOf<String, HistoryFile>()
         fun original(key: String, name: String, load: (File) -> Pair<Long, String>): HistoryFile =
             sources.getOrPut(key) { disk.source(thread, key) ?: disk.stage(thread, name, load) }

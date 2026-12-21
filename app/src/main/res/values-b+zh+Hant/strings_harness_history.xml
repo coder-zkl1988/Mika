@@ -14,4 +14,7 @@
     <string name="harness_download_help">點選檔案即可下載並檢視，之後可離線開啟。點右側下載按鈕可另存一份。</string>
     <string name="harness_offline">目前顯示本機快取，重新連線後會自動重試。</string>
     <string name="harness_deleting">等待同步。完成後才會移除雲端對話與附件原檔。</string>
+    <string name="harness_workspace_disabled">企業伺服器尚未支援工作區同步。變更只會儲存在這台裝置上。</string>
+    <string name="harness_workspace_error">工作區同步失敗。變更仍保留在這台裝置上，請重新整理後再試。</string>
+    <string name="harness_workspace_scope">伺服器支援時，使用同一企業帳號的 iOS 和 Android 還會同步人格、記憶、專案、常用任務、純文字技能，以及雲端對話的置頂、封存和專案歸屬。金鑰和排程計畫保留在本機。</string>
 </resources>

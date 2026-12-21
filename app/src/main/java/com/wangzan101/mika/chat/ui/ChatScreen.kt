@@ -155,6 +155,9 @@ fun ChatScreen(
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()
     val ui by vm.ui.collectAsState()
+    val harness = (appContext as? IYoungApp)?.harness
+    val person = harness?.state?.collectAsState()?.value?.identity
+    val dialogue = remember(person, ui.conversationId) { TaskDialogue() }
     val projects by vm.projects.collectAsState()
     val currentProject = remember(projects, ui.projectId) { ui.projectId?.let { pid -> projects.firstOrNull { it.id == pid } } }
     var deviceBrowserConversation by rememberSaveable { mutableStateOf<String?>(null) }
@@ -221,6 +224,17 @@ fun ChatScreen(
     var showThinking by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val intercept: (String) -> Boolean = { text ->
+        if (harness != null && (person != null || text == "/task" || text == "飞书任务") && TaskDialogue.matches(text)) {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+            dialogue.begin(text)
+            true
+        } else {
+            dialogue.close()
+            false
+        }
+    }
     var saveTaskPrompt by remember(ui.conversationId) { mutableStateOf<String?>(null) }
     var fillTaskPrompt by rememberSaveable(ui.conversationId) { mutableStateOf<String?>(null) }
     var fillTaskTitle by rememberSaveable(ui.conversationId) { mutableStateOf("") }
@@ -456,7 +470,7 @@ fun ChatScreen(
             ) {
                 if (emptyConversation) {
                     item("empty") {
-                        EmptyState(ui.conversationId, Modifier.fillParentMaxHeight(), reduceMotion = reduceMotion, fieldFocused = composerFocused, onPick = pickTask)
+                        EmptyState(ui.conversationId, Modifier.fillParentMaxHeight(), reduceMotion = reduceMotion, fieldFocused = composerFocused, showSuggestions = dialogue.turn == null, onPick = pickTask)
                     }
                 }
                 ui.exchanges.forEachIndexed { i, ex ->
@@ -557,15 +571,21 @@ fun ChatScreen(
             }
         }
 
+        Column(Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height }) {
+        if (harness != null && dialogue.turn != null) {
+            androidx.compose.runtime.key(dialogue) {
+                TaskDialogueCard(dialogue, person, harness, !menuOpen)
+            }
+        }
         Composer(
-            Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
+            Modifier,
             backdrop = backdrop,
             text = input,
             draftKey = ui.conversationId,
             onText = vm::input,
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
-            onSend = { vm.submitComposer(check) { confirmEditSave = true } },
+            onSend = { vm.submitComposer(check, dialogue = intercept) { confirmEditSave = true } },
             onStop = vm::stopAll,
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = ui.queued,
@@ -602,7 +622,7 @@ fun ChatScreen(
             voice = voice,
             // 说的话接在已有的字后面;任务在跑时先作为补充消息排队
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },
-            onVoiceSend = { spoken -> vm.submitComposer(check, spoken) { confirmEditSave = true } },
+            onVoiceSend = { spoken -> vm.submitComposer(check, spoken, intercept) { confirmEditSave = true } },
             onPickSpeech = openSpeechModel,
             onOpenVoicePacks = openVoicePacks,
             steerTarget = null,
@@ -612,6 +632,7 @@ fun ChatScreen(
             onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
         )
 
+        }
         val composerBottomDp = with(density) { composerHeight.toDp() }
         ScrollToBottomButton(
             visible = showScrollToBottom,
@@ -683,6 +704,7 @@ fun ChatScreen(
                     onOpenTeach(vm.ui.value.input.trim())
                 }) else null,
                 tasks = recommendedTasks,
+                onCloud = { showPlus = false; dialogue.begin("/task") },
                 onPickTask = { showPlus = false; pickTask(it) },
                 onPickSkill = { skill ->
                     showPlus = false
@@ -961,12 +983,12 @@ fun ChatScreen(
 }
 
 /** 发送键与「松开 发送」共用入口。先填入转写，再按提交时的编辑状态处理。 */
-internal fun ChatViewModel.submitComposer(check: Prerequisites.Check, spoken: String? = null, confirmEdit: () -> Unit) {
+internal fun ChatViewModel.submitComposer(check: Prerequisites.Check, spoken: String? = null, dialogue: ((String) -> Boolean)? = null, confirmEdit: () -> Unit) {
     if (spoken != null) input(HoldToTalk.join(ui.value.input, spoken))
     val current = ui.value
     val editing = current.editing
     when {
-        editing == null -> send(current.input, check)
+        editing == null -> sending.send(current.input, check, dialogue)
         sending.editBlocked() -> return
         !hasPendingEditChanges() -> saveEditOnly()
         editing.hasReply || editing.hasLaterTurns -> confirmEdit()

@@ -1,0 +1,25 @@
+<resources>
+    <string name="device_title">Cihazlarım</string>
+    <string name="device_section">Bağlantılar ve cihazlar</string>
+    <string name="device_share">Ekran paylaşımını başlat</string>
+    <string name="device_sharing">Ekran yerel ağda paylaşılıyor</string>
+    <string name="device_stop">Paylaşımı durdur</string>
+    <string name="device_intro">Bilgisayarda Cihazlarım bölümünü açın ve kodları karşılaştırın. Ekran yalnızca yerel ağda paylaşılabilir.</string>
+    <string name="device_enable">Cihaz bağlantılarına izin ver</string>
+    <string name="device_offline">Yalnızca yerel ağ. Bulut için oturum açın.</string>
+    <string name="device_available">Bulut bağlantısı kullanılabilir</string>
+    <string name="device_wait">Bağlantı bekleniyor</string>
+    <string name="device_failed">Bağlantı kurulamadı. Ağı kontrol edip tekrar deneyin.</string>
+    <string name="device_address">Bilgisayar adresi</string>
+    <string name="device_pair">Eşleştir</string>
+    <string name="device_confirm">Kodlar eşleşiyor, izin ver</string>
+    <string name="device_approve_desktop">Bilgisayardan onaylayın</string>
+    <string name="device_lan">Yerel ağ</string>
+    <string name="device_cloud">Bulut bağlantısı</string>
+    <string name="device_message">Bilgisayara mesaj</string>
+    <string name="device_send">Gönder</string>
+    <string name="device_draft">Sohbet taslağı olarak aç</string>
+    <string name="device_disconnect">Bağlantıyı kes</string>
+    <string name="device_scan">Eşleştirme kodunu tara</string>
+    <string name="device_remote">Bulut üzerinden uzaktan erişim</string>
+</resources>

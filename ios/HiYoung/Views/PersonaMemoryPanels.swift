@@ -5,13 +5,14 @@ struct PersonaPanel: View {
     @Environment(\.appLanguage) private var appLanguage
     @State private var draft = PersonaConfig()
     @State private var loaded = false
+    @State private var owner: UUID?
 
     private var nicknameValid: Bool {
         PersonaPromptBuilder.nicknameAccepted(draft.nickname)
     }
 
     private var promptTooLong: Bool {
-        draft.prompt.count > PersonaPromptBuilder.maxPromptChars
+        draft.prompt.utf16.count > PersonaPromptBuilder.maxPromptChars
     }
 
     var body: some View {
@@ -118,8 +119,8 @@ struct PersonaPanel: View {
                             "Exceeds \(PersonaPromptBuilder.maxPromptChars) characters; changes will not save until shortened."
                         ))
                         .foregroundStyle(.red)
-                    } else if draft.prompt.count > PersonaPromptBuilder.maxPromptChars * 9 / 10 {
-                        Text("\(draft.prompt.count) / \(PersonaPromptBuilder.maxPromptChars)")
+                    } else if draft.prompt.utf16.count > PersonaPromptBuilder.maxPromptChars * 9 / 10 {
+                        Text("\(draft.prompt.utf16.count) / \(PersonaPromptBuilder.maxPromptChars)")
                     }
                     Text(L10n.text(
                         "从下一条消息开始对新旧对话生效；仅影响说话方式，不改变事实与安全规则。",
@@ -141,14 +142,17 @@ struct PersonaPanel: View {
         .onAppear {
             if !loaded {
                 draft = app.workspace.persona
+                owner = app.generation
                 loaded = true
             }
         }
-        .onDisappear { persistIfValid() }
+        .onChange(of: app.workspace.persona) { old, new in
+            if draft == old && owner == app.generation { draft = new }
+        }
     }
 
     private func persistIfValid() {
-        guard loaded else { return }
+        guard loaded, owner == app.generation else { return }
         var next = app.workspace.persona
         next.base = draft.base
         next.emoji = draft.emoji
@@ -178,6 +182,22 @@ struct MemoryPanel: View {
     var body: some View {
         let _ = appLanguage
         List {
+            Section {
+                Toggle(L10n.text("自动提取记忆", "自動擷取記憶", "Automatically save memories"), isOn: Binding(
+                    get: { app.workspace.autoRemember != false }, set: { app.setAutoRemember($0) }
+                ))
+                .accessibilityIdentifier("memory.autoRemember")
+                if let message = app.memoryError {
+                    Text(L10n.text("上次提取失败：", "上次擷取失敗：", "Last extraction failed: ") + message)
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            } footer: {
+                Text(L10n.text(
+                    "回复后，当前模型会另行处理你刚输入的文字和相关记忆，可能产生额外费用。可在回复下撤销。关闭后仍会使用已保存的记忆。",
+                    "回覆後，目前模型會另外處理你剛輸入的文字和相關記憶，可能產生額外費用。可在回覆下復原。關閉後仍會使用已儲存的記憶。",
+                    "After a reply, your model processes your latest text and related memories in a separate request that may cost extra. You can undo changes below the reply. Turning this off keeps existing memories in use."
+                ))
+            }
             ForEach(MemoryKind.allCases, id: \.self) { group in
                 let rows = filtered.filter { $0.kind == group }
                 if !rows.isEmpty {
@@ -217,8 +237,6 @@ struct MemoryPanel: View {
                     }
                 }
             }
-        }
-        .overlay {
             if filtered.isEmpty {
                 ContentUnavailableView(
                     search.isEmpty ? L10n.text("暂无记忆", "暫無記憶", "No memories yet") : L10n.text("没有匹配的记忆", "沒有符合的記憶", "No matching memories"),
@@ -271,6 +289,8 @@ struct MemoryPanel: View {
                 }
                 TextField(L10n.text("写下要记住的内容…", "寫下要記住的內容…", "What should WanDot remember?"), text: $content, axis: .vertical)
                     .lineLimit(3...8)
+                let length = content.trimmed.unicodeScalars.count
+                Text("\(length) / 500").font(.footnote).foregroundStyle(length > 500 ? Color.red : Color.secondary)
                 if let existing {
                     Section {
                         Button(existing.pinned ? L10n.text("取消置顶", "取消置頂", "Unpin") : L10n.text("置顶这条记忆", "置頂這條記憶", "Pin memory")) {
@@ -289,7 +309,8 @@ struct MemoryPanel: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L10n.text("取消", "取消", "Cancel"), action: onCancel) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.text("保存", "儲存", "Save"), action: onSave).disabled(content.trimmed.isEmpty)
+                    Button(L10n.text("保存", "儲存", "Save"), action: onSave)
+                        .disabled(content.trimmed.isEmpty || content.trimmed.unicodeScalars.count > 500)
                 }
             }
         }

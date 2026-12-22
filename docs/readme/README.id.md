@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ a0eadca6c19d -->
+<!-- translated-from: README.md @ 461f0c6901e8 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -52,7 +52,7 @@ WanDot mengoperasikan aplikasi, menjelajah web, menjalankan kode, membuat gambar
 | **Kapsul mengambang** | Di aplikasi apa pun, ketuk kapsul lalu pilih **Tanya tentang layar ini** untuk mengirim apa yang sedang Anda lihat: "sebaiknya saya balas apa?", "simpan tempat-tempat ini"; Anda juga bisa mengetik atau berbicara |
 | **Tekan lama tombol daya** | Setelah WanDot menjadi asisten digital default, tekan lama untuk memanggilnya beserta layar saat ini |
 | **Panggilan telepon** | Menerima dan melakukan panggilan untuk Anda, lalu menulis ringkasan dan pesan tindak lanjut |
-| **Aplikasi AI lain** (Doubao, Manus, Today, WorkBuddy, dan lainnya) | Buka **Pakai WanDot dari AI lain** dan hubungkan aplikasinya agar AI tersebut bisa berbicara dengan WanDot seperti Anda ([gunakan WanDot dari komputer](../computer.en.md)) |
+| **SoYoung Harness Desktop** | Pasangkan melalui jaringan lokal atau akun perusahaan di [Perangkat saya](../device-link.md). Bertukar pesan dan berikan izin terpisah untuk mengirim tugas beserta berkasnya. Berbagi layar hanya tersedia di jaringan lokal. |
 
 ## Mulai dalam tiga langkah
 

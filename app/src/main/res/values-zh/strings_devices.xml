@@ -30,4 +30,10 @@
     <string name="window_readonly">仅查看中</string>
     <string name="window_ended">共享已结束</string>
     <string name="window_empty">启动浏览器或应用任务后，可在这里共享任务画面。</string>
+    <string name="device_tasks">允许这台电脑执行手机任务并收发任务文件，断开后失效。云端连接时任务数据将经过企业中转。</string>
+    <string name="desktop_models">电脑共享模型 · 计入电脑账号用量</string>
+    <string name="desktop_model_prompt">输入问题后选择下方模型</string>
+    <string name="desktop_model_failed">请求中断，请检查电脑端授权。</string>
+    <string name="desktop_model_stop">停止生成</string>
+    <string name="desktop_model_clear">清空对话</string>
 </resources>

@@ -109,6 +109,11 @@ struct DeviceLine: Identifiable, Equatable {
 
 @MainActor @Observable final class DeviceLink {
     private weak var app: AppStore?
+    let desktopModels = DesktopModels()
+    private let desk = DeviceTasks()
+    var taskAccess = false {
+        didSet { if !taskAccess { desk.reset() } }
+    }
     private var device = "wdp_" + Identifier.make()
     private var ticket = ""
     private var pin = ""
@@ -301,7 +306,7 @@ struct DeviceLine: Identifiable, Equatable {
                     let frame = try await receive(socket)
                     guard local === socket else { return }
                     let reply = handle(frame, target: target)
-                    if let type = reply["type"] as? String, ["accepted", "message", "ack"].contains(type) {
+                    if let type = reply["type"] as? String, ["accepted", "message", "ack", "desk.access", "desk.result"].contains(type) {
                         try await send(reply, socket)
                     }
                 }
@@ -364,6 +369,14 @@ struct DeviceLine: Identifiable, Equatable {
             direct = connected
         }
         guard connected else { return ["type": "accepted"] }
+        if kind == "desk.models", let target {
+            desktopModels.update(frame, target, lanSession)
+            return ["type": "active"]
+        }
+        if kind == "desk.request" {
+            guard taskAccess, let app else { return ["type": "desk.access", "tasks": "false"] }
+            return desk.respond(frame, app: app)
+        }
         let id = frame["id"] as? String ?? ""
         let ack = kind == "ack" ? id : frame["ack"] as? String
         if ack == outbound?.id { outbound = nil }
@@ -378,7 +391,7 @@ struct DeviceLine: Identifiable, Equatable {
             return ["type": "ack", "id": id]
         }
         if let outbound { return ["type": "message", "id": outbound.id, "text": outbound.text] }
-        return ["type": "active"]
+        return ["type": "desk.access", "tasks": taskAccess ? "true" : "false"]
     }
     func approve() {
         guard paired, deadline > Date() else { return }
@@ -397,6 +410,7 @@ struct DeviceLine: Identifiable, Equatable {
         if direct, let local { Task { try? await send(["type": "message", "id": line.id, "text": line.text], local) } }
     }
     private func lostLocal() {
+        desktopModels.clear()
         direct = false
         stopSharing()
         local?.cancel(with: .goingAway, reason: nil)
@@ -405,6 +419,7 @@ struct DeviceLine: Identifiable, Equatable {
         lanSession = nil
     }
     func disconnect() {
+        taskAccess = false
         if let socket = local {
             local = nil
             socket.cancel(with: .normalClosure, reason: Data("unpair".utf8))

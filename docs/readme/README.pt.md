@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ a0eadca6c19d -->
+<!-- translated-from: README.md @ 461f0c6901e8 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -52,7 +52,7 @@ Ele usa apps, navega na web, executa código, cria imagens e vídeos, atende e f
 | **Cápsula flutuante** | Em qualquer app, toque na cápsula e escolha **Perguntar sobre esta tela** para mandar o que você está vendo: "como devo responder?", "salve estes lugares"; também dá para digitar ou falar |
 | **Segurar o botão liga/desliga** | Com o WanDot como assistente digital padrão, mantenha pressionado para chamá-lo já com a tela atual anexada |
 | **Ligações** | Atende e faz ligações por você, depois escreve um resumo e mensagens de acompanhamento |
-| **Outros aplicativos de IA** (Doubao, Manus, Today, WorkBuddy…) | Abra **Usar a WanDot em outras IAs** e conecte o aplicativo para que a IA possa conversar com a WanDot como você ([usar a WanDot pelo computador](../computer.en.md)) |
+| **SoYoung Harness Desktop** | Em [Meus dispositivos](../device-link.md), emparelhe pela rede local ou pela conta corporativa. Troque mensagens e, com autorização adicional, envie tarefas e arquivos. A tela só pode ser compartilhada na rede local. |
 
 ## Comece em três passos
 

@@ -30,4 +30,10 @@
     <string name="window_readonly">Viewing only</string>
     <string name="window_ended">Sharing ended</string>
     <string name="window_empty">Start a browser or app task to share its window.</string>
+    <string name="device_tasks">Allow this computer to run phone tasks and exchange task files until disconnected. Cloud connections relay task data through your enterprise service.</string>
+    <string name="desktop_models">Shared desktop models · billed to the desktop account</string>
+    <string name="desktop_model_prompt">Message for the selected desktop model</string>
+    <string name="desktop_model_failed">Request interrupted. Check desktop access.</string>
+    <string name="desktop_model_stop">Stop</string>
+    <string name="desktop_model_clear">Clear conversation</string>
 </resources>

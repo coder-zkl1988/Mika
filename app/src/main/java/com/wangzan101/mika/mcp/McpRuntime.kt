@@ -87,6 +87,9 @@ class McpRuntime(
         protocol = McpEndpoint,
         // 别的 AI 交来的话进对话的前台(和在 iYoung 里打字同一条路);电脑交来的文件用任务接口那份分块上传
         desk = com.wangzan101.mika.frontdesk.ExternalDeskEntry(context.applicationContext as com.wangzan101.mika.IYoungApp, tasks.fileAccess?.uploads))
+    internal val desktopTasks by lazy {
+        com.wangzan101.mika.device.DeviceTasks { endpoints.handle(it, deviceAccess = false) }
+    }
     /** 网页版 AI 的授权:授权码、已授权列表都在这;公网地址(Tailscale 给的或网关的)就是授权服务的地址。 */
     val oauth = com.wangzan101.mika.core.remote.RemoteOAuth(
         issuer = { publicBase() },

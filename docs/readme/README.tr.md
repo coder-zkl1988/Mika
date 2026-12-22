@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ a0eadca6c19d -->
+<!-- translated-from: README.md @ 461f0c6901e8 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -50,7 +50,7 @@ Uygulamaları kullanır, web'de gezinir, kod çalıştırır, görsel ve video �
 | **Yüzen kapsül** | Herhangi bir uygulamada kapsüle dokun ve baktığın şeyi göndermek için **Bu ekran hakkında sor**'u seç: "nasıl cevap vereyim?", "bu yerleri kaydet"; yazarak ya da konuşarak da kullanabilirsin |
 | **Güç düğmesine uzun basma** | WanDot varsayılan dijital asistan olduğunda, uzun basınca o anki ekran ekli olarak çağrılır |
 | **Telefon aramaları** | Senin yerine aramaları yanıtlar ve arama yapar, sonra bir özet ve takip mesajları yazar |
-| **Diğer yapay zekâ uygulamaları** (Doubao, Manus, Today, WorkBuddy…) | **Yapay zekâlar WanDot’yı kullansın** bölümünü açıp uygulamayı bağla. Artık o da senin gibi WanDot ile konuşabilir ([WanDot’u bilgisayardan kullanma](../computer.en.md)) |
+| **SoYoung Harness Desktop** | [Cihazlarım](../device-link.md) bölümünden yerel ağ veya kurumsal hesap üzerinden eşleştirin. Mesajlaşabilir ve ayrıca izin vererek görev ve dosya gönderebilirsiniz. Ekran paylaşımı yalnızca yerel ağda çalışır. |
 
 ## Üç adımda başla
 

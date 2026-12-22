@@ -4,7 +4,7 @@ extension AppStore {
     // Do not overwrite the current conversation, editor, or an in-flight local reply.
     // Web text and group posts are untrusted. Neither gets personal memory or tools.
     func answerExternal(
-        title: String, text: String, threadID: String?, images: [Data] = [],
+        title: String, text: String, threadID: String?, images: [Data] = [], documents: [(String, Data)] = [],
         trustedOwner: Bool = false, allowTools: Bool = false,
         progress: @escaping @MainActor @Sendable (String) -> Void = { _ in }
     ) async throws -> (id: String, text: String) {
@@ -32,6 +32,14 @@ extension AppStore {
                 let existing = Set((previous?.files ?? []).map(\.sha256))
                 for file in files where !existing.contains(file.sha256) { source.remove(file, in: thread.id) }
             }
+        }
+        for (name, bytes) in documents {
+            try check(context)
+            try Task.checkCancellation()
+            let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+            defer { try? FileManager.default.removeItem(at: file) }
+            try bytes.write(to: file, options: .completeFileProtection)
+            files.append(try await source.store(file, as: name, in: thread.id))
         }
         for (i, image) in images.prefix(6).enumerated() {
             try check(context)

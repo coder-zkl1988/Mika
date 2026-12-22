@@ -10,6 +10,8 @@ extension AppStore {
     }
 
     func switchCommunicationScope() {
+        live.clear()
+        stopWindow()
         storedBrowser?.suspend()
         storedBrowser = nil
         channels?.stop()

@@ -397,6 +397,7 @@ struct Composer: View {
                         Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
                         Button(L10n.text("从文件添加", "從檔案新增", "Add from Files"), systemImage: "folder") { app.showImporter = true }
                         Button(L10n.text("从相册选择", "從相簿選擇", "Choose from Photos"), systemImage: "photo") { app.showPhotos = true }
+                        Button(Panel.taskWindow.title,systemImage:"rectangle.on.rectangle"){app.present(.taskWindow)}
                         Button(L10n.text("飞书任务", "飛書任務", "Feishu tasks"), systemImage: "cloud") {
                             focus.wrappedValue = false
                             dialogue.begin("/task", app)

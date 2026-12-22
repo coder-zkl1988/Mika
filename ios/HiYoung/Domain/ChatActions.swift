@@ -116,6 +116,7 @@ extension AppStore {
     }
 
     func stopReply() {
+        live.end("reply")
         if generatingID != nil {
             replyProgress.record(.finish(.stopped))
             lastReplyError = L10n.text("已停止生成", "已停止產生", "Stopped generating")
@@ -135,6 +136,7 @@ extension AppStore {
         lastReplyError = nil
         streaming = ""
         generatingID = question.id
+        live.startReply(self,id:question.id)
         let service = ChatService(http: api.http)
         let custom = session == nil ? personal : nil
         let effort = enterprise.effort
@@ -148,6 +150,7 @@ extension AppStore {
             guard let self else { return }
             defer {
                 if self.sendGeneration == job {
+                    self.live.end("reply")
                     self.generatingID = nil
                     self.streaming = ""
                     self.replyTask = nil
@@ -159,6 +162,7 @@ extension AppStore {
                     guard let self, self.generation == context, self.sendGeneration == job else { return }
                     if case .start(.model) = event { self.streaming = "" }
                     self.replyProgress.record(event)
+                    self.live.progress(self,thread:question.id,event:event)
                 }
                 let stream: @MainActor @Sendable (String) -> Void = { [weak self] text in
                     guard let self, self.generation == context, self.sendGeneration == job else { return }

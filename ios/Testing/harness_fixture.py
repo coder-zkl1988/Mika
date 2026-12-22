@@ -6,6 +6,8 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from uuid import uuid4
 from pathlib import Path
 import argparse
+import http.client
+import os
 import json
 import queue
 import secrets
@@ -351,6 +353,15 @@ class Fixture(BaseHTTPRequestHandler):
         user = access.get(self.headers.get('Authorization', '').removeprefix('Bearer '))
         if not user:
             return self.reply({}, status=401)
+        if path == '/mobile/task-window' and os.getenv('WAN_TEST_CLOUD_UI') == '1':
+            bridge = http.client.HTTPConnection('127.0.0.1', 49841, timeout=10)
+            try:
+                bridge.request('POST', API + '/mobile/task-window', body=json.dumps(body), headers={
+                    'Authorization':'Bearer window-fixture','Content-Type':'application/json'})
+                response = bridge.getresponse()
+                return self.reply(json.loads(response.read()), status=response.status)
+            finally:
+                bridge.close()
         if path.startswith('/messaging/feishu/'):
             if self.command == 'POST' and not self.headers.get('Idempotency-Key'):
                 return self.reply({}, status=400)

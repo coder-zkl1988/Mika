@@ -81,6 +81,11 @@ struct MainView: View {
             .simultaneousGesture(swipe(width, screenWidth: proxy.size.width, edge: edge))
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: app.showDrawer)
             .clipped()
+            .overlay {
+                if app.taskStage.visible && !app.showDrawer && app.panel == nil && phase == .active {
+                    TaskWindow().id(app.generation)
+                }
+            }
             .accessibilityAction(.escape) { if app.showDrawer { app.showDrawer = false } }
         }
         .foregroundStyle(Brand.ink)
@@ -136,23 +141,36 @@ struct MainView: View {
                 } catch { app.error = HiError.message(error) }
             }
         }
+        .onOpenURL { url in app.live.accept(url,app:app,chat:dialogue) }
+        .alert(L10n.text("停止当前任务或结束查看？","停止目前任務或結束檢視？","Stop task or end viewing?"),isPresented:Binding(get:{app.live.confirming},set:{app.live.confirming=$0})) {
+            Button(L10n.text("停止","停止","Stop"),role:.destructive){app.live.confirm()}
+            Button(L10n.text("取消","取消","Cancel"),role:.cancel){}
+        }
         .onChange(of: skinVersion) {
             skinImage = SkinStorage.loadImage()
         }
         .onChange(of: app.showDrawer) { if app.showDrawer { focus = false; voice.stop() } }
-        .onChange(of: app.panel) { if app.panel != nil { focus = false; voice.stop() } }
+        .onChange(of: app.panel) {
+            if app.panel != nil {focus=false;voice.stop()}
+            if app.panel == .web, app.taskStage.visible {app.stopWindow()}
+        }
         .onChange(of: app.currentID) { voice.stop() }
         .onChange(of: phase) {
             if phase == .active { app.foreground(); app.resumeChannels() }
             else if phase == .background {
                 voice.stop(); focus = false
                 app.communicationActive = false
+                if app.taskStage.source == .remote {app.stopWindow(keepCloud:true)}
+                if app.taskStage.source == .browser,let tab=app.storedBrowser?.current {
+                    app.live.show("browser",id:tab.id.uuidString,state:"paused",app:app)
+                }
                 app.deviceLink.stopSharing()
                 app.channels?.background()
             }
         }
         .onAppear { [app] in
             app.start()
+            app.live.restore(app)
             if phase != .background { app.resumeChannels() }
             skinImage = SkinStorage.loadImage()
             if !onboardingDone && app.session == nil && app.personal == nil {
@@ -222,8 +240,12 @@ struct MainView: View {
                 }
             } else {
                 header
-                HomeView(choose: select, showSuggestions: !dialogue.visible && !focus && app.draft.text.isEmpty, showingCard: dialogue.visible)
+                if app.taskStage.visible && !app.taskStage.minimized {
+                    Brand.paper.frame(maxWidth:.infinity,maxHeight:.infinity).onTapGesture{focus=false}
+                } else {
+                    HomeView(choose: select, showSuggestions: !dialogue.visible && !focus && app.draft.text.isEmpty, showingCard: dialogue.visible)
                     .contentShape(Rectangle()).onTapGesture { focus = false }
+                }
             }
             Composer(dialogue: dialogue, focus: $focus)
                 .onChange(of: app.currentID + app.generation.uuidString) { _, _ in

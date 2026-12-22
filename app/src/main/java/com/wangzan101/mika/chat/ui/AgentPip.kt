@@ -105,7 +105,7 @@ import androidx.compose.ui.unit.Dp
 /** 小窗宽度:收起 / 展开。高度按画面(没有画面时按主屏)的长宽比算,整屏完整显示、不裁底部。 */
 private val CollapsedWidth = 76.dp
 private val ExpandedWidth = 220.dp
-private val PipButtonSize = 26.dp
+private val PipButtonSize = 30.dp
 private val PipToolbarSpacing = 6.dp
 private val PipToolbarPadding = 6.dp
 private val PipExpandedInset = 4.dp
@@ -339,7 +339,7 @@ private fun PipWindow(
     }
 
     val pos = free ?: bounds.position(corner).let { (x, y) -> Offset(x, y) }
-    val outer = RoundedCornerShape(if (pip.expanded) IYoungRadius.Sheet else IYoungRadius.Card)
+    val outer = RoundedCornerShape(if (pip.expanded) 18.dp else 16.dp)
     val inner = RoundedCornerShape(if (pip.expanded) IYoungRadius.Bubble else IYoungRadius.Chip)
     val insetDp = if (pip.expanded) PipExpandedInset else 3.dp
     val canOperate = showControl && frame != null
@@ -680,8 +680,8 @@ private fun PipButton(
     loading: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val bg = if (active) IYoungTheme.colors.accent else IYoungTheme.colors.glass
-    val tint = if (active) IYoungTheme.colors.onAccent else IYoungTheme.colors.ink
+    val bg = if (active) cardTint() else IYoungTheme.colors.surface
+    val tint = if (active) IYoungTheme.colors.bg else IYoungTheme.colors.ink
     Box(
         Modifier.size(size)
             .alpha(if (enabled || loading) 1f else 0.5f)

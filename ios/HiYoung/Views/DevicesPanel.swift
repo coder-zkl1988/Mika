@@ -10,6 +10,8 @@ struct DevicesPanel: View {
     var body: some View {
         let link = app.deviceLink
         Form {
+            NavigationLink(Panel.taskWindow.title, value: Panel.taskWindow).accessibilityIdentifier("devices.window")
+            Section { Toggle(L10n.text("锁屏与灵动岛实时活动","鎖定畫面與動態島即時動態","Live Activities"),isOn:Binding(get:{app.live.enabled},set:{app.live.enabled=$0})) }
             Section {
                 Toggle(
                     L10n.text("允许设备连接", "允許裝置連線", "Allow device connections"),

@@ -22,4 +22,12 @@
     <string name="device_disconnect">ئۈزۈش</string>
     <string name="device_scan">جۈپلەش كودىنى سىكانىرلاش</string>
     <string name="device_remote">بۇلۇت ئارقىلىق يىراقتىن زىيارەت</string>
+    <string name="window_title">ۋەزىپە كۆزنىكى</string>
+    <string name="window_intro">پەقەت بۇ بەت ئوچۇق ۋاقىتتا ھەمبەھىرلىنىدۇ. بۇلۇتتا تەشكىلات رەسىم ۋە مەشغۇلاتنى بىر تەرەپ قىلىدۇ.</string>
+    <string name="window_approve">كود ماس · كۆرۈشكە رۇخسەت</string>
+    <string name="window_control">چېكىش ۋە سىيرىشقا رۇخسەت</string>
+    <string name="window_revoke">كونترولنى قايتۇرۇۋېلىش</string>
+    <string name="window_readonly">پەقەت كۆرۈش</string>
+    <string name="window_ended">ھەمبەھىرلەش ئاخىرلاشتى</string>
+    <string name="window_empty">توركۆرگۈچ ياكى ئەپ ۋەزىپىسىنى باشلاپ، ئۇنىڭ كۆزنىكىنى بۇ يەردە ھەمبەھىرلەڭ.</string>
 </resources>

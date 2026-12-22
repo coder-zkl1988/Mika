@@ -22,4 +22,12 @@
     <string name="device_disconnect">Ngắt kết nối</string>
     <string name="device_scan">Quét mã ghép đôi</string>
     <string name="device_remote">Truy cập từ xa qua đám mây</string>
+    <string name="window_title">Xem tác vụ</string>
+    <string name="window_intro">Chỉ chia sẻ khi mở trang này. Tổ chức xử lý hình ảnh và thao tác khi dùng đám mây.</string>
+    <string name="window_approve">Đã khớp mã · Cho phép xem</string>
+    <string name="window_control">Cho phép chạm và vuốt</string>
+    <string name="window_revoke">Thu hồi điều khiển</string>
+    <string name="window_readonly">Chỉ xem</string>
+    <string name="window_ended">Đã dừng chia sẻ</string>
+    <string name="window_empty">Bắt đầu tác vụ trên trình duyệt hoặc ứng dụng để chia sẻ cửa sổ tại đây.</string>
 </resources>

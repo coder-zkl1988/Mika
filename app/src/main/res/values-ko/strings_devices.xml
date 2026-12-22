@@ -22,4 +22,12 @@
     <string name="device_disconnect">연결 해제</string>
     <string name="device_scan">페어링 QR 코드 스캔</string>
     <string name="device_remote">클라우드 원격 접근</string>
+    <string name="window_title">작업 화면</string>
+    <string name="window_intro">이 페이지에서만 공유합니다. 클라우드 중계 시 조직에서 화면과 입력을 처리합니다.</string>
+    <string name="window_approve">코드 확인 후 보기 허용</string>
+    <string name="window_control">탭 및 스와이프 허용</string>
+    <string name="window_revoke">제어 취소</string>
+    <string name="window_readonly">보기만 가능</string>
+    <string name="window_ended">공유 종료</string>
+    <string name="window_empty">브라우저나 앱에서 작업을 시작하면 여기서 작업 창을 공유할 수 있습니다.</string>
 </resources>

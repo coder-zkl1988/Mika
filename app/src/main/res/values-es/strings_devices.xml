@@ -22,4 +22,12 @@
     <string name="device_disconnect">Desconectar</string>
     <string name="device_scan">Escanear código de vinculación</string>
     <string name="device_remote">Acceso remoto por la nube</string>
+    <string name="window_title">Visor de tareas</string>
+    <string name="window_intro">Solo se comparte esta tarea con la página abierta. La organización procesa imágenes y acciones al usar la nube.</string>
+    <string name="window_approve">Código verificado · Permitir ver</string>
+    <string name="window_control">Permitir toques y deslizamientos</string>
+    <string name="window_revoke">Revocar control</string>
+    <string name="window_readonly">Solo lectura</string>
+    <string name="window_ended">Fin de la transmisión</string>
+    <string name="window_empty">Inicia una tarea en el navegador o en una aplicación para compartir su ventana.</string>
 </resources>

@@ -22,4 +22,12 @@
     <string name="device_disconnect">Bağlantıyı kes</string>
     <string name="device_scan">Eşleştirme kodunu tara</string>
     <string name="device_remote">Bulut üzerinden uzaktan erişim</string>
+    <string name="window_title">Görev ekranı</string>
+    <string name="window_intro">Yalnızca bu sayfa açıkken paylaşılır. Bulut aktarımında kuruluş görüntü ve işlemleri işler.</string>
+    <string name="window_approve">Kod doğru · Görüntülemeye izin ver</string>
+    <string name="window_control">Dokunma ve kaydırmaya izin ver</string>
+    <string name="window_revoke">Denetimi geri al</string>
+    <string name="window_readonly">Salt görüntüleme</string>
+    <string name="window_ended">Paylaşım sona erdi</string>
+    <string name="window_empty">Penceresini paylaşmak için bir tarayıcı veya uygulama görevi başlatın.</string>
 </resources>

@@ -22,4 +22,12 @@
     <string name="device_disconnect">قطع اتصال</string>
     <string name="device_scan">اسکن کد جفت کردن</string>
     <string name="device_remote">دسترسی از راه دور از طریق ابر</string>
+    <string name="window_title">نمای کار</string>
+    <string name="window_intro">فقط در این صفحه به اشتراک بگذارید. سازمان در حالت ابری تصویر و ورودی را پردازش می‌کند.</string>
+    <string name="window_approve">کد یکسان است · اجازه نمایش</string>
+    <string name="window_control">اجازه لمس و کشیدن</string>
+    <string name="window_revoke">لغو کنترل</string>
+    <string name="window_readonly">فقط مشاهده</string>
+    <string name="window_ended">پایان اشتراک</string>
+    <string name="window_empty">برای اشتراک‌گذاری پنجره، کاری را در مرورگر یا برنامه شروع کنید.</string>
 </resources>

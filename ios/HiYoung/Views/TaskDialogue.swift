@@ -32,6 +32,7 @@ struct DialogueCard: Decodable, Sendable {
     let id = UUID().uuidString
     let text: String
     let token: String?
+    var readTask: String?
     let zone = TimeZone.current.identifier
   }
   var turn: Turn?
@@ -65,6 +66,10 @@ struct DialogueCard: Decodable, Sendable {
     failed = false
     busy = false
   }
+  func openTask(_ id: String) {
+    close()
+    turn = Turn(text: "", token: nil, readTask: id)
+  }
   func send(_ token: String, text: String = "") {
     guard !busy else { return }
     prompt = nil
@@ -79,11 +84,22 @@ struct DialogueCard: Decodable, Sendable {
     let thread = app.currentID
     do {
       var data: [String: Any] = ["text": request.text, "zone": request.zone]
+      if let target = request.readTask { data["readTask"] = target }
       if let token = request.token { data["token"] = token }
       let result: DialogueCard = try await app.feishu("dialogue", body: data, key: request.id)
       guard !Task.isCancelled, app.generation == generation, thread == app.currentID,
         turn?.id == request.id
       else { return }
+      if result.kind == "task", let id = result.id {
+        if result.poll == true || result.actions.contains(where: { $0.symbol == "answer" }) {
+          app.live.show(
+            "cloud", id: id,
+            state: result.actions.contains(where: { $0.symbol == "answer" })
+              ? "waiting" : "running", app: app)
+        } else {
+          app.live.end("cloud", id: id)
+        }
+      }
       card = result
       answer = ""
       busy = false

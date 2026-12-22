@@ -30,6 +30,7 @@ struct Panels: View {
         let _ = appLanguage
         Group {
             switch destination {
+            case .taskWindow: WindowPanel()
             case .devices: DevicesPanel()
             case .channels: MessagingPanel()
             case .web: WebBrowserPanel(browser: app.webBrowser)

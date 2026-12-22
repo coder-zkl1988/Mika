@@ -27,15 +27,19 @@ struct LocalDesktop: Identifiable, Equatable {
     static func digest(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
 }
 
-private final class DesktopTrust: NSObject, URLSessionTaskDelegate, Sendable {
+final class DesktopTrust: NSObject, URLSessionTaskDelegate, Sendable {
     let target: LocalDesktop
     init(_ target: LocalDesktop) { self.target = target }
+    func urlSession(_ session: URLSession,task: URLSessionTask,didReceive challenge:URLAuthenticationChallenge,
+                    completionHandler:@escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void){
+        self.urlSession(session,didReceive:challenge,completionHandler:completionHandler)
+    }
     func urlSession(
         _ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
         completionHandler: @escaping @Sendable (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
     ) {
         let peer = challenge.protectionSpace
-        guard peer.authenticationMethod == NSURLAuthenticationMethodServerTrust, peer.host == target.host,
+        guard peer.authenticationMethod == NSURLAuthenticationMethodServerTrust, peer.host == target.host, peer.port == target.port,
             let trust = peer.serverTrust, let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
             let leaf = chain.first, LocalDesktop.digest(SecCertificateCopyData(leaf) as Data) == target.pin
         else {

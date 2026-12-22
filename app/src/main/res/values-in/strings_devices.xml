@@ -22,4 +22,12 @@
     <string name="device_disconnect">Putuskan</string>
     <string name="device_scan">Pindai kode penyandingan</string>
     <string name="device_remote">Akses jarak jauh via cloud</string>
+    <string name="window_title">Tampilan tugas</string>
+    <string name="window_intro">Hanya saat halaman ini terbuka. Organisasi memproses gambar dan tindakan melalui relai cloud.</string>
+    <string name="window_approve">Kode cocok · Izinkan melihat</string>
+    <string name="window_control">Izinkan ketukan dan geser</string>
+    <string name="window_revoke">Cabut kontrol</string>
+    <string name="window_readonly">Hanya lihat</string>
+    <string name="window_ended">Berbagi berakhir</string>
+    <string name="window_empty">Mulai tugas di browser atau aplikasi untuk membagikan jendelanya.</string>
 </resources>

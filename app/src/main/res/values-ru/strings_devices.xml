@@ -22,4 +22,12 @@
     <string name="device_disconnect">Отключить</string>
     <string name="device_scan">Сканировать QR-код</string>
     <string name="device_remote">Удалённый доступ через облако</string>
+    <string name="window_title">Просмотр задачи</string>
+    <string name="window_intro">Доступ только пока открыта эта страница. При облачной передаче организация обрабатывает кадры и действия.</string>
+    <string name="window_approve">Код совпадает · Разрешить просмотр</string>
+    <string name="window_control">Разрешить нажатия и жесты</string>
+    <string name="window_revoke">Отозвать управление</string>
+    <string name="window_readonly">Только просмотр</string>
+    <string name="window_ended">Показ завершён</string>
+    <string name="window_empty">Запустите задачу в браузере или приложении, чтобы поделиться её окном.</string>
 </resources>

@@ -22,4 +22,12 @@
     <string name="device_disconnect">断开连接</string>
     <string name="device_scan">扫描配对二维码</string>
     <string name="device_remote">远程访问（云端中转）</string>
+    <string name="window_title">任务视窗</string>
+    <string name="window_intro">仅在本页打开时共享这项任务。选择云端中转后，企业服务器会处理画面和操作。</string>
+    <string name="window_approve">核对一致，允许查看</string>
+    <string name="window_control">允许在此任务上点击和滑动</string>
+    <string name="window_revoke">收回控制权</string>
+    <string name="window_readonly">仅查看中</string>
+    <string name="window_ended">共享已结束</string>
+    <string name="window_empty">启动浏览器或应用任务后，可在这里共享任务画面。</string>
 </resources>

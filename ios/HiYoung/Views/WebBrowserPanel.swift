@@ -2,7 +2,7 @@ import QuickLook
 import SwiftUI
 import WebKit
 
-private struct WebCanvas: UIViewRepresentable {
+struct WebCanvas: UIViewRepresentable {
     let view: WKWebView
     func makeUIView(context: Context) -> WKWebView { view }
     func updateUIView(_ view: WKWebView, context: Context) {}
@@ -92,6 +92,7 @@ struct WebBrowserPanel: View {
             browser.current?.restore()
         }
         .onDisappear {
+            guard app.taskStage.source != .browser else {return}
             browser.visible = false
             browser.prompt?.resolve(nil)
             browser.prompt = nil
@@ -249,6 +250,15 @@ struct WebBrowserPanel: View {
 
     private func controls(_ tab: WebTab) -> some View {
         HStack(spacing: 0) {
+            Button {
+                editing = false
+                app.stopWindow()
+                app.taskStage.show(.browser)
+                app.live.show("browser",id:tab.id.uuidString,state:"running",app:app)
+                app.panel = nil
+            } label: {
+                Image(systemName: "pip.enter").frame(maxWidth: .infinity)
+            }.disabled(tab.web == nil).accessibilityLabel(L10n.text("小窗浏览", "小窗瀏覽", "Float over chat")).accessibilityIdentifier("web.float")
             Button {
                 tab.web?.goBack()
             } label: {

@@ -80,6 +80,7 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                 }
             }
             if (!active) return@Column
+            TaskViewPanel(context.applicationContext as IYoungApp, signedIn && remoteAccess)
             if (signedIn && remoteAccess)
                 TaskReceiver((context.applicationContext as IYoungApp).harness)
             Text(

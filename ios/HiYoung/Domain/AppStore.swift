@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 enum Panel: String, Identifiable, Hashable {
-    case devices, channels, web
+    case devices, channels, web, taskWindow
     case account, models, history, files, saved, settings, about, usage, archived
     case persona, memory, skills, teach, plans, mcp, backup, language, advanced, projects, welcome
 
@@ -11,6 +11,7 @@ enum Panel: String, Identifiable, Hashable {
         switch self {
         case .devices: L10n.text("我的设备", "我的裝置", "My devices")
         case .channels: L10n.text("消息渠道", "訊息管道", "Messaging channels")
+        case .taskWindow: L10n.text("任务视窗","任務視窗","Task viewer")
         case .web: L10n.text("浏览器", "瀏覽器", "Browser")
         case .account: L10n.text("企业账号", "企業帳號", "Enterprise Account")
         case .models: L10n.text("模型配置", "模型設定", "Models")
@@ -79,6 +80,9 @@ final class AppStore {
     var browser: AuthorizationRequest?
     @ObservationIgnored var storedBrowser: WebBrowser?
     @ObservationIgnored var communicationActive = false
+    let live = LiveTasks()
+    let remote = WindowSession()
+    let taskStage = TaskStage()
     let deviceLink = DeviceLink()
     var channels: MessageChannels?
     var panel: Panel?

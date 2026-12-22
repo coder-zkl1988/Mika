@@ -22,4 +22,12 @@
     <string name="device_disconnect">切断</string>
     <string name="device_scan">ペアリング用QRコードをスキャン</string>
     <string name="device_remote">クラウド経由のリモートアクセス</string>
+    <string name="window_title">タスク画面</string>
+    <string name="window_intro">このページを開いている間だけ共有します。クラウド中継では組織が画面と操作を処理します。</string>
+    <string name="window_approve">コードを確認し表示を許可</string>
+    <string name="window_control">タップとスワイプを許可</string>
+    <string name="window_revoke">操作権を取り消す</string>
+    <string name="window_readonly">閲覧のみ</string>
+    <string name="window_ended">共有終了</string>
+    <string name="window_empty">ブラウザまたはアプリのタスクを開始すると、ここで画面を共有できます。</string>
 </resources>

@@ -22,4 +22,12 @@
     <string name="device_disconnect">Disconnect</string>
     <string name="device_scan">Scan pairing code</string>
     <string name="device_remote">Remote access via cloud</string>
+    <string name="window_title">Task viewer</string>
+    <string name="window_intro">Share only this task while this page is open. Cloud relay lets your organization process frames and inputs.</string>
+    <string name="window_approve">Codes match · Allow viewing</string>
+    <string name="window_control">Allow taps and swipes on this task</string>
+    <string name="window_revoke">Revoke control</string>
+    <string name="window_readonly">Viewing only</string>
+    <string name="window_ended">Sharing ended</string>
+    <string name="window_empty">Start a browser or app task to share its window.</string>
 </resources>

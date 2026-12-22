@@ -22,4 +22,12 @@
     <string name="device_disconnect">Üzüsh</string>
     <string name="device_scan">Jüplesh kodini skanirlash</string>
     <string name="device_remote">Bulut arqiliq yiraqtin ziyaret</string>
+    <string name="window_title">Wezipe közniqi</string>
+    <string name="window_intro">Peqet bu bet ochuq chaghda hembehirlinidu. Bulutta teshkilat resim we meshghulatni bir terep qilidu.</string>
+    <string name="window_approve">Kod mas · Körüshke ruxset</string>
+    <string name="window_control">Chekish we siyirishqa ruxset</string>
+    <string name="window_revoke">Kontrolni qayturuwelish</string>
+    <string name="window_readonly">Peqet körüsh</string>
+    <string name="window_ended">Hembehirlesh axirlashti</string>
+    <string name="window_empty">Körgüch yaki programma wezipisini bashlap, uning kéznikini bu yerde hemmibehrileng.</string>
 </resources>

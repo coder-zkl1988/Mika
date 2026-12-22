@@ -22,4 +22,12 @@
     <string name="device_disconnect">中斷連線</string>
     <string name="device_scan">掃描配對 QR 碼</string>
     <string name="device_remote">遠端存取（雲端中繼）</string>
+    <string name="window_title">任務視窗</string>
+    <string name="window_intro">只在本頁開啟時分享此任務。選擇雲端中繼後，企業伺服器會處理畫面與操作。</string>
+    <string name="window_approve">核對一致，允許檢視</string>
+    <string name="window_control">允許在此任務上點按及滑動</string>
+    <string name="window_revoke">收回控制權</string>
+    <string name="window_readonly">僅檢視中</string>
+    <string name="window_ended">分享已結束</string>
+    <string name="window_empty">啟動瀏覽器或應用程式任務後，可在這裡分享任務畫面。</string>
 </resources>

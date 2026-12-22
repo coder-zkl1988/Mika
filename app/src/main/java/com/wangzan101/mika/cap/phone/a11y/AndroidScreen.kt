@@ -279,6 +279,8 @@ class AndroidScreen(
     /** 打开 App / 分享 / 链接,见 [AppOpening]。 */
     internal val opening = AppOpening(this)
 
+    override val localAppUserId: Int? get() = AppCopyReader.myUser
+
     override suspend fun openApp(packageName: String, cold: Boolean): ActionResult = opening.openApp(packageName, cold)
     private val handoff = UserAppHandoff(this)
     override suspend fun takeUserApp(): ActionResult = handoff.adopt()

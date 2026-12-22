@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.screen.uistate
 
 import com.wangzan101.mika.core.assembly.toolDispatcher
+import com.wangzan101.mika.core.device.access.AppAccessDenied
 import com.wangzan101.mika.core.device.access.AppAccessPolicy
 import com.wangzan101.mika.core.device.access.AppAccessState
 import com.wangzan101.mika.core.model.Part
@@ -165,6 +166,43 @@ class AppCopiesTest {
         val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.example.chat"}"""))
         assertEquals("true", r.content["ok"]!!.jsonPrimitive.content)
         assertEquals(listOf("com.example.chat"), screen.opened)
+    }
+
+    @Test fun explicitOwnerIdOpensTheMainAppBehindAccessChecks() = runTest {
+        val base = CopyScreen(copies = emptyList())
+        val screen = object : ScreenPort by base {
+            override val localAppUserId = 0
+            override suspend fun appCopies(): List<AppCopy> = error("main app must not query profiles")
+        }
+        val guarded = AppAccessScreenPort(screen, AppAccessPolicy { AppAccessState(blocked = setOf("com.example.notes")) }, { emptyList() })
+        suspend fun launch(pkg: String) = toolDispatcher(guarded).execute(Part.ToolCall(
+            "l", "phone_launch_app", """{"package":"$pkg","cold":false,"user":0,"wait":1}"""))
+        assertEquals("true", launch("com.example.chat").content["ok"]!!.jsonPrimitive.content)
+        assertTrue(runCatching { launch("com.example.notes") }.exceptionOrNull() is AppAccessDenied)
+        assertEquals(listOf("com.example.chat"), base.opened)
+    }
+
+    @Test fun zeroIsNotTheLocalProfileOnEveryDevice() = runTest {
+        val base = CopyScreen()
+        val screen = object : ScreenPort by base { override val localAppUserId = 11 }
+        for (user in listOf(0, 11, 128)) {
+            val args = """{"package":"com.example.chat","user":$user}"""
+            val r = toolDispatcher(screen).execute(Part.ToolCall("l", "phone_launch_app", args))
+            assertEquals(user != 0, r.content["ok"]!!.jsonPrimitive.content.toBoolean())
+        }
+        assertEquals(listOf("com.example.chat", "com.example.chat@128"), base.opened)
+    }
+
+    @Test fun afterTaskUsesTheSameProfileAsLaunch() = runTest {
+        val screen = object : ScreenPort by CopyScreen() {
+            override val localAppUserId = 0
+            override val afterTask = AfterTaskMarks()
+        }
+        for (user in listOf(0, 128)) {
+            val args = """{"package":"com.example.chat","action":"keep","reason":"resume","user":$user}"""
+            toolDispatcher(screen).execute(Part.ToolCall("m", "phone_app_after_task", args))
+        }
+        assertEquals(listOf("com.example.chat", "com.example.chat@128"), screen.afterTask.keepKeys())
     }
 
     @Test fun launchWithUserOpensThatCopy() = runTest {

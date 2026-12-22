@@ -129,6 +129,8 @@ class AppAccessScreenPort(
         checked { inner.watchEvents(kind, packageName, durationMs, maxEvents) }
 
     // ---------- 按目标打开:可以离开受限的 App,只看目标 ----------
+    override val localAppUserId: Int? get() = inner.localAppUserId
+
     override suspend fun openApp(packageName: String, cold: Boolean): ActionResult {
         target(packageName)
         return inner.openApp(packageName, cold)

@@ -273,6 +273,9 @@ interface ScreenPort {
     suspend fun gesture(paths: List<List<Pair<Int, Int>>>, durationMs: Long): ActionResult = ActionResult.Failed("unsupported")
     suspend fun back(): ActionResult
     suspend fun pressKey(keyCode: Int): ActionResult
+    /** Android user that owns this app process. Unknown ports never infer a profile from a number. */
+    val localAppUserId: Int? get() = null
+
     suspend fun openApp(packageName: String, cold: Boolean = false): ActionResult
 
     /**

@@ -100,9 +100,10 @@ internal object LaunchApp : PhoneTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val p = a.str("package")!!
         if (!LinkPolicy.PACKAGE.matches(p)) throw ArgError("package", "must be an Android package name")
-        val user = a.int("user", 0, MAX_USER)
+        val user = a.int("user", 0, MAX_USER)?.takeUnless { it == ctx.phone.screen.localAppUserId }
         val cold = a.bool("cold", false)
         val wait = a.int("wait", 1, MAX_WAIT_S)
+        // 有些模型会补全 user=0。只有和当前进程同一用户时才按原应用处理，其他编号仍须核对分身。
         // 只打开列出过的那几份:不在可用的另一份用户里(私密空间、别人的用户、没装)的一律不碰
         if (user != null && ctx.phone.screen.appCopies().none { it.packageName == p && it.userId == user }) {
             return ctx.action(ActionResult.Failed(COPY_NOT_FOUND))
@@ -132,7 +133,7 @@ internal object LaunchApp : PhoneTool {
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
         if (r.content["ok"] != JsonPrimitive(true)) return emptyList()
         return listOfNotNull(o.argStr("package")?.let { p ->
-            val copy = (o["user"] as? JsonPrimitive)?.contentOrNull?.let { "(另一份,用户 $it)" }.orEmpty()
+            val copy = (o["user"] as? JsonPrimitive)?.contentOrNull?.let { "(用户 $it)" }.orEmpty()
             Observation(ObsKind.Fact, "$name 打开了 $p$copy" + (log.appLabels[p]?.let { "(App 名字「$it」)" } ?: ""), source = PHONE)
         })
     }
@@ -173,7 +174,7 @@ internal object AppAfterTask : PhoneTool {
         val action = a.str("action")!!
         if (action != KEEP && action != CLOSE) throw ArgError("action", "must be keep or close")
         val reason = a.str("reason", max = 200)!!.trim()
-        val user = a.int("user", 0, MAX_USER)
+        val user = a.int("user", 0, MAX_USER)?.takeUnless { it == ctx.phone.screen.localAppUserId }
         val marks = ctx.phone.screen.afterTask ?: return failCode(AFTER_TASK_UNAVAILABLE)
         val previous = marks.mark(p, user, action == KEEP, reason)
         return ok {

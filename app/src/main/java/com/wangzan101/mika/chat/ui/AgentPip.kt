@@ -544,7 +544,9 @@ private fun PipWindow(
                         Modifier.size(fit.first, fit.second).testTag("pip-frame")
                             .then(when {
                                 operateInput != null -> Modifier.virtualScreenTouch(operateInput)
-                                touchToTakeOver != null -> Modifier.pointerInput(touchToTakeOver) {
+                                // 接管和触摸共用同一个 PipInput。切换模式时必须重启手势协程，
+                                // 否则下一次点击还会走申请接管，无法送达虚拟屏。
+                                touchToTakeOver != null -> Modifier.pointerInput(touchToTakeOver, PipControlAction.TakeOver) {
                                     awaitEachGesture { awaitFirstDown().consume(); requestControl(touchToTakeOver) }
                                 }
                                 else -> Modifier
@@ -614,6 +616,7 @@ private fun PipWindow(
                             icon = IYoungIcons.TouchControl,
                             label = stringResource(if (operate || handingBack) R.string.screen_control_resume else R.string.screen_control_start),
                             onClick = ::toggleOperate,
+                            tag = "pip-control",
                             size = buttonSize,
                             active = operate || handingBack,
                             enabled = (canOperate || operate) && !controlBusy,

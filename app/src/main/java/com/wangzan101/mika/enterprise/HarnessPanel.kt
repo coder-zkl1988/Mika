@@ -21,6 +21,7 @@ import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.browser.ui.findActivity
 import com.wangzan101.mika.settings.ui.models.AndroidSignInBrowser
 import com.wangzan101.mika.ui.components.*
 import com.wangzan101.mika.ui.theme.*
@@ -66,7 +67,8 @@ private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: Harness
     val id = state.identity
     var ticket by remember(state.waiting) { mutableStateOf("") }
     var confirmLogout by remember { mutableStateOf(false) }
-    val browser = remember(app) { AndroidSignInBrowser(app) }
+    val activity = LocalContext.current.findActivity()
+    val browser = remember(app, activity) { AndroidSignInBrowser(app, activity) }
     val failed = stringResource(R.string.harness_denied)
     IYoungSheet(onDismissRequest = dismiss) {
         Column(

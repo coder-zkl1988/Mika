@@ -204,7 +204,7 @@
             </intent-filter>
         </activity>
 
-        <!-- The browser return button only reopens iYoung. Authorization still uses the bound loopback listener. -->
+        <!-- A mobile reply is accepted only for the active PKCE login. Never forward its data to MainActivity. -->
         <activity
             android:name=".enterprise.ReturnToAppActivity"
             android:excludeFromRecents="true"
@@ -217,6 +217,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="${applicationId}" android:host="sign-in" android:path="/return" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="soyoung" android:host="login" />
             </intent-filter>
         </activity>
 

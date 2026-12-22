@@ -1,5 +1,8 @@
 package com.wangzan101.mika.settings.ui.models
 
+import android.app.Activity
+import android.os.Bundle
+import java.lang.ref.WeakReference
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -35,12 +38,22 @@ internal fun ChatGptWelcome(onDismiss: () -> Unit) {
  * 登录要用的系统能力:授权页用系统浏览器打开;回调页(换完令牌之后才给出)写成功或失败的原因,再放一个回到 iYoung 的链接(intent 链接,点了由浏览器打开 iYoung);
  * 登录完(成功或失败)把 iYoung 带回前台。安卓限制后台打开界面,带不回来时用户点回调页的链接或从最近任务回来。
  */
-internal class AndroidSignInBrowser(private val context: Context) : SignInBrowser {
+internal class AndroidSignInBrowser(private val context: Context, activity: Activity? = null) : SignInBrowser {
+    private val host = WeakReference(activity)
+    private fun activity() = host.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+
     override fun open(url: String) {
         try {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            val open = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+            val owner = activity()
+            if (owner != null) {
+                // Keep enterprise authorization in our task. A separate browser task can block
+                // Android's background launch when the hidden loopback completes.
+                open.putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
+                owner.startActivity(open)
+            } else {
+                context.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(context, tr(R.string.chatgpt_no_browser), Toast.LENGTH_SHORT).show()
         }
@@ -48,9 +61,13 @@ internal class AndroidSignInBrowser(private val context: Context) : SignInBrowse
 
     override fun returnToApp() {
         runCatching {
-            context.startActivity(
-                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
-            )
+            val owner = activity()
+            val back = Intent(context, MainActivity::class.java)
+            if (owner != null) {
+                owner.startActivity(back.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            } else {
+                context.startActivity(back.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+            }
         }
     }
 

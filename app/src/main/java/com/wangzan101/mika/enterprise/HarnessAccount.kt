@@ -65,7 +65,9 @@ internal class HarnessAccount(
     private val catalogueLock = Mutex()
     @Volatile private var session: HarnessSession? = null
     @Volatile private var login: Job? = null
-    @Volatile private var manual: CompletableDeferred<String>? = null
+    private class PendingLogin(val id: String, val state: String, val ticket: CompletableDeferred<String>)
+    @Volatile private var pending: PendingLogin? = null
+    @Volatile private var completedLoginId: String? = null
     @Volatile private var models: List<HarnessModel> = emptyList()
 
     private fun HarnessSession.public() = HarnessIdentity(owner, sessionId, displayName, tenantName, origin)
@@ -112,9 +114,11 @@ internal class HarnessAccount(
                 LoopbackCallback.harness().use { listener ->
                     val auth = api.authorize(origin, listener.redirectUri, verifier, stateKey)
                     withTimeoutOrNull(auth.timeoutMs) {
-                        manual = entered
+                        pending = PendingLogin(auth.id, stateKey, entered)
                         mutableState.value = HarnessState(busy = true, waiting = true)
-                        withContext(ui) { browser.open(auth.url) }
+                        // The deployed page calls its shared mobile callback mode wandot-ios.
+                        // Set it only after HarnessApi has verified the advertised origin, path and auth ID.
+                        withContext(ui) { browser.open(auth.url + "#wandot-ios") }
                         val exchanged = CompletableDeferred<Boolean>()
                         val automatic = async {
                             listener.await(auth.timeoutMs, accept = { params ->
@@ -139,6 +143,7 @@ internal class HarnessAccount(
                                     currentCoroutineContext().ensureActive()
                                     vault.save(result)
                                     session = result
+                                    completedLoginId = auth.id
                                     mutableState.value = HarnessState(identity = result.public())
                                 }
                                 exchanged.complete(true)
@@ -159,14 +164,31 @@ internal class HarnessAccount(
                 mutableState.update { it.copy(busy = false, waiting = false, issue = failure(e)) }
             } finally {
                 entered.cancel()
-                manual = null
+                pending = null
             }
         }
     }
 
     fun submitTicket(ticket: String) {
         val value = ticket.trim()
-        if (value.length in 1..256 && value.none(Char::isWhitespace)) manual?.complete(value)
+        if (value.length in 1..256 && value.none(Char::isWhitespace)) pending?.ticket?.complete(value)
+    }
+
+    /** The browser and the loopback listener race for the same one-shot PKCE exchange. */
+    fun receiveBrowserReturn(link: String): Boolean {
+        if (link.length > 1100 || !link.startsWith("soyoung://login#")) return false
+        val fragment = link.substringAfter('#')
+        if ('#' in fragment || fragment.count { it == '&' } != 2) return false
+        val params = try { LoopbackCallback.parseQuery(fragment) } catch (_: IllegalArgumentException) { return false }
+        if (params.keys != setOf("auth_id", "state", "identity_ticket")) return false
+        val ticket = params.getValue("identity_ticket")
+        if (ticket.length !in 1..256 || ticket.any { it.isWhitespace() || it.isISOControl() }) return false
+        val request = pending
+        // The hidden loopback may already have signed in while Android blocked the background launch.
+        if (request == null) return state.value.identity != null && completedLoginId == params["auth_id"]
+        if (request.id != params["auth_id"] || request.state != params["state"] || login?.isActive != true) return false
+        request.ticket.complete(ticket)
+        return true
     }
 
     fun cancelLogin() {

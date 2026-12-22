@@ -68,6 +68,39 @@ class HarnessAccountTest {
         assertEquals("/api/v1/dsh/models", next().path)
     }
 
+    @Test fun mobileReturnWorksWithoutLoopbackAndCannotExchangeTwice() = runBlocking {
+        account.restore()
+        respond("""{"enabled":true,"client_id":"dsh-desktop","contract_version":"0.5.0"}""")
+        respond("""{"auth_id":"id","authorize_url":"$base/desktop-login?auth_id=id","expires_in":30}""")
+        respond(tokens())
+        respond(catalog(model("1")))
+        val opened = CompletableDeferred<String>()
+        account.start(object : SignInBrowser {
+            override fun open(url: String) { opened.complete(url) }
+            override fun returnToApp() = Unit
+            override fun page(failure: String?) = "ok"
+        }, "failed")
+        assertTrue(withTimeout(5000) { opened.await() }.endsWith("#wandot-ios"))
+        next()
+        val request = Json.parseToJsonElement(next().body.readUtf8()).jsonObject
+        val state = request.required("state")
+        val ticket = Pkce.verifier()
+        val reply = "soyoung://login#auth_id=id&identity_ticket=$ticket&state=$state"
+        for (invalid in listOf(reply.replace("id=id", "id=old"), reply + "&state=$state", reply.replace(state, "wrong"),
+            reply.replace("login#", "login?"), reply.replace(ticket, "%zz"), reply.replace(ticket, ""), reply.replace("login#", "login/path#"))) {
+            assertFalse(account.receiveBrowserReturn(invalid))
+        }
+        assertTrue(account.receiveBrowserReturn(reply))
+        account.receiveBrowserReturn(reply)
+        val exchange = Json.parseToJsonElement(next().body.readUtf8()).jsonObject
+        assertTrue(exchange.required("identity_ticket") == ticket)
+        assertEquals(request.required("code_challenge"), Pkce.challenge(exchange.required("code_verifier")))
+        withTimeout(5000) { account.state.first { it.catalogReady } }
+        assertTrue(account.receiveBrowserReturn(reply))
+        assertEquals("/api/v1/dsh/models", next().path)
+        assertEquals(4, server.requestCount)
+    }
+
     @Test fun browserAuthorizationChecksStateAndSavesOnlyEncryptedCredentials() = runBlocking {
         account.restore()
         respond("""{"enabled":true,"client_id":"dsh-desktop","contract_version":"0.5.0"}""")
@@ -81,7 +114,7 @@ class HarnessAccountTest {
             override fun returnToApp() = Unit
             override fun page(failure: String?) = failure ?: "ok"
         }, "failed")
-        assertEquals("$base/desktop-login?auth_id=id", withTimeout(5000) { loginPage.await() })
+        assertEquals("$base/desktop-login?auth_id=id#wandot-ios", withTimeout(5000) { loginPage.await() })
         assertEquals("/api/v1/dsh/config", next().path)
         val start = Json.parseToJsonElement(next().body.readUtf8()).jsonObject
         val callback = start.required("redirect_uri")

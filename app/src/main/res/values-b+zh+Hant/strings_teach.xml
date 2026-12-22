@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="teach_title">教新氧豌豆</string>
-    <string name="teach_menu">教新氧豌豆</string>
+    <string name="teach_title">教教豌豆</string>
+    <string name="teach_menu">教教豌豆</string>
     <string name="teach_goal_label">要學的事</string>
     <string name="teach_goal_hint">比如：每天早上在考勤 App 裡打卡</string>
     <string name="teach_disclosure">點「開始示範」之後，步驟只留在這台手機上。如果已經配置了模型，生成技能時會把目標和步驟的脫敏摘要發給當前模型，不含密碼、驗證碼和支付內容。沒有配置模型時，草稿只在手機上按步驟整理，不會上傳。草稿在收下之前不會被調用，也還沒有試跑成功。</string>
@@ -20,13 +20,13 @@
     <string name="teach_draft_failed">沒能寫成草稿。步驟還在。</string>
     <string name="teach_no_steps">沒有留下步驟。</string>
     <string name="teach_blocked_task">正在跟你學習，這次任務沒有開始。</string>
-    <string name="teach_channel">教新氧豌豆</string>
+    <string name="teach_channel">教教豌豆</string>
     <string name="teach_sensitive_note">敏感輸入沒有保存。</string>
     <string name="teach_notification">新氧豌豆沒有在操作手機。</string>
     <string name="teach_no_visible">螢幕上加不上「正在學習」，所以沒有開始記錄。不需要通知權限，但無障礙浮層必須能顯示，並且能暫停或結束。</string>
     <string name="teach_watch_lost">「正在學習」的浮層不見了，示範已停下，不再記錄。</string>
-    <string name="teach_shelf_expand">展開教新氧豌豆</string>
-    <string name="teach_shelf_collapse">收起教新氧豌豆</string>
+    <string name="teach_shelf_expand">展開教教豌豆</string>
+    <string name="teach_shelf_collapse">收起教教豌豆</string>
     <string name="teach_summarizing">正在整理成技能…</string>
     <string name="teach_accept">收下這個技能</string>
     <string name="teach_retry">再整理一次</string>

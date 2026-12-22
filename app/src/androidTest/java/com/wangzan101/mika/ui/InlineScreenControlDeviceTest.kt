@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.geometry.Offset
@@ -39,7 +40,6 @@ class InlineScreenControlDeviceTest {
     private var saved = emptyList<Boolean?>()
     @get:Rule(order = 0) val setup = object : ExternalResource() {
         override fun before() {
-            assumeTrue(ctx.resources.configuration.let { it.screenWidthDp >= 640 && it.screenHeightDp >= 480 })
             assumeTrue(DeviceTaskState.runs.value.isEmpty())
             saved = prefs.map { (file, key) -> ctx.getSharedPreferences(file, Context.MODE_PRIVATE).let { if (it.contains(key)) it.getBoolean(key, false) else null } }
             prefs.forEach { (file, key) -> ctx.getSharedPreferences(file, Context.MODE_PRIVATE).edit().putBoolean(key, true).commit() }
@@ -83,7 +83,7 @@ class InlineScreenControlDeviceTest {
         }
     }
 
-    @Test fun actualTaskCanBeControlledAndResumeWithFreshObservation() {
+    private fun startTask(): com.wangzan101.mika.task.TaskRun {
         val vm = (ctx.applicationContext as IYoungApp).chat
         compose.runOnUiThread {
             vm.newConversation()
@@ -95,10 +95,57 @@ class InlineScreenControlDeviceTest {
         model.awaitCall()
         model.feed("phone_observe")
         model.awaitCall()
-        val run = DeviceTaskState.run(vm.ui.value.conversationId!!)!!
+        val run = DeviceTaskState.runs.value.single()
+        testConversation = run.conversationId
         assertNotNull(DeviceSupport.pollUntil(10_000) { run.frames.value })
         // 用真实输入框验证坐标，避免依赖某一版系统设置的语言或导航状态。
         DeviceSupport.startTestActivity(run.displayId.value, FieldsTestActivity::class.java)
+        return run
+    }
+
+    @Test fun phonePipCanTakeOverAndTapVirtualApp() = checkPipTouch(toolbar = false)
+
+    @Test fun phonePipToolbarCanTakeOverAndTapVirtualApp() = checkPipTouch(toolbar = true)
+
+    private fun checkPipTouch(toolbar: Boolean) {
+        assumeTrue(ctx.resources.configuration.screenWidthDp < 600)
+        val run = startTask()
+        compose.waitUntil(8_000) { compose.onAllNodes(hasTestTag("pip-window")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("pip-window").performTouchInput { click() }
+        val frame = compose.onNodeWithTag("pip-frame", useUnmergedTree = true)
+        compose.waitUntil(8_000) { compose.onAllNodes(hasTestTag("pip-frame"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("pip-control") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        if (toolbar) compose.onNodeWithTag("pip-control").performClick() else frame.performTouchInput { click() }
+        compose.waitUntil(12_000) { run.manualControl.state.value == ManualControl.State.Manual }
+        compose.waitForIdle()
+        val display = run.displayId.value
+        val service = DeviceSupport.service()
+        val search = DeviceSupport.pollUntil(5_000) {
+            service.windowsOn(display).mapNotNull { it.root }.flatMap {
+                it.findAccessibilityNodeInfosByText("假搜索框")
+            }.firstOrNull { it.isVisibleToUser }?.let { node -> Rect().also(node::getBoundsInScreen) }
+        } ?: error("Missing test field")
+        val screen = android.graphics.Point().also {
+            ctx.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(display).getRealSize(it)
+        }
+        // 接管会切到高清预览，等新画面到达后再按预览坐标点击。
+        compose.waitUntil(5_000) { (run.frames.value?.width ?: 0) >= minOf(720, screen.x) }
+        compose.waitForIdle()
+        frame.performTouchInput { click(Offset(width.toFloat() * search.centerX() / screen.x, height.toFloat() * search.centerY() / screen.y)) }
+        assertNotNull("virtual app did not receive pip tap", DeviceSupport.pollUntil(5_000) {
+            service.windowsOn(display).firstNotNullOfOrNull {
+                it.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { node ->
+                    node.isEditable && node.hintText?.toString() == "真正的输入框"
+                }
+            }
+        })
+        compose.onNodeWithTag("pip-control").performClick()
+        compose.waitUntil(5_000) { run.manualControl.state.value == ManualControl.State.Automatic }
+    }
+
+    @Test fun actualTaskCanBeControlledAndResumeWithFreshObservation() {
+        assumeTrue(ctx.resources.configuration.let { it.screenWidthDp >= 640 && it.screenHeightDp >= 480 })
+        val run = startTask()
         compose.onNodeWithTag("operation-screen-pane").assertExists()
         fit(run)
         val originalDisplay = run.displayId.value

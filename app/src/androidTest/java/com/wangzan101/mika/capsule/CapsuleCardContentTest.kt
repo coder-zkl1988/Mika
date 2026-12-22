@@ -345,23 +345,23 @@ class CapsuleCardContentTest {
 
     @Test fun idleTeachStaysFoldedAboveTheInput() {
         show(CardView.Chat("c1", title = "买牙膏"), thread = history(1))
-        compose.onNodeWithText("教新氧豌豆").assertDoesNotExist()
+        compose.onNodeWithText("教教豌豆").assertDoesNotExist()
         val shelf = compose.onNodeWithTag("capsule-teach-shelf").assertIsDisplayed().fetchSemanticsNode()
         val input = compose.onNodeWithTag("capsule-input").fetchSemanticsNode()
         assertTrue("箭头在输入栏上方", shelf.boundsInRoot.bottom <= input.boundsInRoot.top)
         with(compose.density) {
             assertTrue("收起时只留一条箭头", shelf.boundsInRoot.height <= 32.dp.toPx())
         }
-        assertEquals("展开教新氧豌豆", shelf.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
+        assertEquals("展开教教豌豆", shelf.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
         compose.onNodeWithTag("capsule-teach-shelf").performClick()
-        compose.onNodeWithText("教新氧豌豆").assertIsDisplayed().performClick()
+        compose.onNodeWithText("教教豌豆").assertIsDisplayed().performClick()
         assertEquals(listOf("teach"), calls)
         val opened = compose.onNodeWithTag("capsule-teach-shelf").fetchSemanticsNode()
         val inputAfter = compose.onNodeWithTag("capsule-input").fetchSemanticsNode()
-        assertEquals("收起教新氧豌豆", opened.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
+        assertEquals("收起教教豌豆", opened.config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
         assertTrue("展开后箭头仍在输入栏上方", opened.boundsInRoot.bottom <= inputAfter.boundsInRoot.top)
         compose.onNodeWithTag("capsule-teach-shelf").performClick()
-        compose.onNodeWithText("教新氧豌豆").assertDoesNotExist()
+        compose.onNodeWithText("教教豌豆").assertDoesNotExist()
     }
 
     @Test fun idleShelfOffersVoiceChat() {
@@ -376,7 +376,7 @@ class CapsuleCardContentTest {
         val r = run("a", TaskState.Running(1, "n"), CapsuleKind.Running)
         show(chat(r), thread = CapsuleThreads.build(emptyList(), CapsuleThreads.PAGE, listOf(r)))
         compose.onAllNodesWithTag("capsule-teach-shelf").assertCountEquals(0)
-        compose.onNodeWithText("教新氧豌豆").assertDoesNotExist()
+        compose.onNodeWithText("教教豌豆").assertDoesNotExist()
     }
 
     @Test fun idleCardContinuesOrStartsFresh() {

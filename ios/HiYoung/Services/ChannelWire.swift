@@ -263,7 +263,7 @@ struct ChannelWire {
                 server.fragment == nil
             else { throw HiError.invalidServer }
             base = server.appending(path: "ilink/bot").absoluteString
-            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.65"
+            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.68"
             headers["iLink-App-Id"] = "bot"
             headers["iLink-App-ClientVersion"] = String(format: "%08x", Int(version.filter(\.isNumber).prefix(8)) ?? 1)
             if !bot.token.isEmpty {

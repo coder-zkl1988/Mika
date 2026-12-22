@@ -75,13 +75,9 @@ private struct SettingsSearchItem: Identifiable {
 private struct SettingsPanel: View {
     @Environment(AppStore.self) private var app
     @Environment(\.appLanguage) private var appLanguage
-    @AppStorage("appearance") private var appearance = 0
     @AppStorage("appLanguage") private var appLanguageRaw = AppLanguage.system.rawValue
     @State private var search = ""
-
-    private var versionName: String {
-        AppBuildInfo.versionName
-    }
+    @FocusState private var searchFocused: Bool
 
     private var personaSummary: String {
         let p = app.workspace.persona
@@ -98,9 +94,9 @@ private struct SettingsPanel: View {
         [
             SettingsSearchItem(id: "devices", title: Panel.devices.title, keywords: "局域网 远程访问 连接电脑 投屏 desktop mirror", icon: "desktopcomputer", panel: .devices),
             SettingsSearchItem(id: "channels", title: Panel.channels.title, keywords: "微信 wechat telegram discord slack bot", icon: "bubble.left", panel: .channels),
-            SettingsSearchItem(id: "browser", title: Panel.web.title, keywords: "web browser 网页 網頁", icon: "globe", panel: .web),
+            SettingsSearchItem(id: "browser", title: Panel.web.title, keywords: "web browser 网页 網頁", icon: "safari", panel: .web),
             SettingsSearchItem(id: "account", title: L10n.text("企业账号", "企業帳號", "Enterprise Account"), keywords: "login enterprise harness soyoung", icon: "person.crop.circle", panel: .account),
-            SettingsSearchItem(id: "models", title: L10n.text("模型配置", "模型設定", "Model Settings"), keywords: "model api key openai deepseek reasoning effort", icon: "cpu", panel: .models),
+            SettingsSearchItem(id: "models", title: Panel.models.title, keywords: "模型配置 模型設定 model api key openai deepseek reasoning effort", icon: "sparkles", panel: .models),
             SettingsSearchItem(id: "usage", title: L10n.text("Token 用量与上下文", "Token 用量與上下文", "Token Usage"), keywords: "token usage chart stats context", icon: "chart.bar", panel: .usage),
             SettingsSearchItem(id: "mcp", title: L10n.text("MCP 服务器", "MCP 伺服器", "MCP Servers"), keywords: "mcp server tool http sse context7", icon: "link", panel: .mcp),
             SettingsSearchItem(id: "skills", title: L10n.text("技能", "技能", "Skills"), keywords: "skill markdown import teach", icon: "wrench.and.screwdriver", panel: .skills),
@@ -120,10 +116,87 @@ private struct SettingsPanel: View {
         ]
     }
 
+    private var accountRow: some View {
+        NavigationLink(value: Panel.account) {
+            HStack(spacing: 12) {
+                HiMark(size: 32, animated: false)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(app.session?.name ?? L10n.text("登录企业账号", "登入企業帳號", "Sign in with Enterprise"))
+                        .font(.body.weight(.semibold)).lineLimit(1)
+                    Text(app.session.map { $0.tenantName + " · SoYoung Harness" } ?? "SoYoung Harness")
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }.padding(.vertical, 4)
+        }.accessibilityIdentifier("settings.account")
+    }
+
+    private var searchRow: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField(L10n.text("搜索设置", "搜尋設定", "Search settings"), text: $search)
+                .focused($searchFocused).autocorrectionDisabled().submitLabel(.search)
+                .onSubmit { searchFocused = false }.accessibilityIdentifier("settings.search")
+            if !search.isEmpty {
+                Button { searchFocused = false; search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.borderless).accessibilityLabel(L10n.text("清空", "清空", "Clear"))
+            }
+        }
+    }
+
+    private func summary(_ panel: Panel) -> String {
+        switch panel {
+        case .models: return app.model?.label ?? L10n.text("未设置", "未設定", "Not set")
+        case .mcp: return "\(app.workspace.mcpServers.count)" + L10n.text(" 个", " 個", "")
+        case .skills: return "\(app.workspace.skills.count)" + L10n.text(" 个", " 個", "")
+        case .persona: return personaSummary
+        case .memory: return "\(app.workspace.memories.count)" + L10n.text(" 条", " 條", "")
+        case .language: return currentLanguage.nativeName
+        case .devices: return app.deviceLink.state
+        case .channels:
+            let count = app.channels?.connected ?? 0
+            return count == 0 ? ChannelStatus.off.title : L10n.text("已连接 \(count) 个", "已連線 \(count) 個", "\(count) connected")
+        case .about: return AppBuildInfo.versionName
+        default: return ""
+        }
+    }
+
+    private func settingsRow(_ item: SettingsSearchItem) -> some View {
+        NavigationLink(value: item.panel) {
+            HStack(spacing: 12) {
+                Group {
+                    if item.panel == .channels { ChannelGlyph() }
+                    else { Image(systemName: item.icon).font(.system(size: 18, weight: .regular)) }
+                }.frame(width: 22, height: 22).accessibilityHidden(true)
+                Text(item.title).layoutPriority(1)
+                Spacer(minLength: 0)
+                Text(summary(item.panel)).font(.subheadline).lineLimit(1).foregroundStyle(.secondary)
+            }.padding(.vertical, 3)
+        }.accessibilityIdentifier("settings." + item.id)
+    }
+
+    @ViewBuilder private func rows(_ panels: [Panel]) -> some View {
+        let entries = searchItems
+        ForEach(panels, id: \.self) { panel in
+            if let item = entries.first(where: { $0.panel == panel }) { settingsRow(item) }
+        }
+    }
+
     var body: some View {
         let q = search.trimmed
-        Form {
-            if !q.isEmpty {
+        List {
+            if q.isEmpty { Section { accountRow } }
+            Section { searchRow }
+            if q.isEmpty {
+                Section { rows([.models]) }
+                Section { rows([.web, .mcp, .skills]) }
+                Section { rows([.channels, .devices]) } header: {
+                    Text(L10n.text("连接与设备", "連線與裝置", "Connections and devices")).textCase(nil)
+                }
+                Section { rows([.persona, .memory]) }
+                Section { rows([.language]) }
+                Section { rows([.backup, .advanced]) }
+                Section { rows([.about]) }
+            } else {
                 let hits = searchItems.filter {
                     $0.title.localizedCaseInsensitiveContains(q) || $0.keywords.localizedCaseInsensitiveContains(q)
                 }
@@ -131,117 +204,14 @@ private struct SettingsPanel: View {
                     if hits.isEmpty {
                         Text(L10n.text("没有匹配的设置项", "沒有符合的設定項目", "No matching settings")).foregroundStyle(.secondary)
                     } else {
-                        ForEach(hits) { item in
-                            NavigationLink(value: item.panel) {
-                                Label(item.title, systemImage: item.icon)
-                            }
-                        }
+                        ForEach(hits) { item in settingsRow(item) }
                     }
-                }
-            } else {
-                Section {
-                    NavigationLink(value: Panel.account) {
-                        HStack(spacing: 14) {
-                            HiMark(size: 40, animated: false)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(app.session?.name ?? L10n.text("登录企业账号", "登入企業帳號", "Sign in with Enterprise")).font(.headline)
-                                Text(app.session?.tenantName ?? "SoYoung Harness").font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }.padding(.vertical, 6)
-                    }
-                    .accessibilityIdentifier("settings.account")
-                }
-                Section {
-                    NavigationLink(value: Panel.models) {
-                        LabeledContent {
-                            Text(app.model?.label ?? L10n.text("未配置", "未設定", "Not set")).lineLimit(1)
-                        } label: { Label(L10n.text("模型配置", "模型設定", "Models"), systemImage: "cpu") }
-                    }
-                    .accessibilityIdentifier("settings.models")
-                    NavigationLink(value: Panel.usage) {
-                        Label(L10n.text("Token 用量与上下文", "Token 用量與上下文", "Token Usage"), systemImage: "chart.bar")
-                    }
-                }
-                Section {
-                    NavigationLink(value: Panel.mcp) {
-                        LabeledContent {
-                            Text("\(app.workspace.mcpServers.count)").foregroundStyle(.secondary)
-                        } label: { Label(L10n.text("MCP 服务器", "MCP 伺服器", "MCP Servers"), systemImage: "link") }
-                    }
-                    NavigationLink(value: Panel.skills) {
-                        LabeledContent {
-                            Text("\(app.workspace.skills.count)").foregroundStyle(.secondary)
-                        } label: { Label(L10n.text("技能", "技能", "Skills"), systemImage: "wrench.and.screwdriver") }
-                    }
-                    NavigationLink(value: Panel.plans) {
-                        LabeledContent {
-                            Text("\(app.workspace.plans.filter(\.enabled).count)").foregroundStyle(.secondary)
-                        } label: { Label(Panel.plans.title, systemImage: "clock") }
-                    }
-                }
-                Section(L10n.text("连接与设备", "連線與裝置", "Connections and devices")) {
-                    NavigationLink(value: Panel.channels) {
-                        LabeledContent {
-                            let count = app.channels?.connected ?? 0
-                            Text(count == 0 ? ChannelStatus.off.title : L10n.text("已连接 \(count) 个", "已連線 \(count) 個", "\(count) connected"))
-                        } label: { Label { Text(Panel.channels.title) } icon: { ChannelGlyph().frame(width: 22, height: 22) } }
-                    }.accessibilityIdentifier("settings.channels")
-                    NavigationLink(value: Panel.devices) {
-                        LabeledContent { Text(app.deviceLink.state) } label: { Label(Panel.devices.title, systemImage: "desktopcomputer") }
-                    }.accessibilityIdentifier("settings.devices")
-                    NavigationLink(value: Panel.web) { Label(Panel.web.title, systemImage: "globe") }
-                        .accessibilityIdentifier("settings.browser")
-                }
-                Section {
-                    NavigationLink(value: Panel.persona) {
-                        LabeledContent {
-                            Text(personaSummary).foregroundStyle(.secondary)
-                        } label: { Label(L10n.text("人格", "人格", "Persona"), systemImage: "person") }
-                    }
-                    NavigationLink(value: Panel.memory) {
-                        LabeledContent {
-                            Text("\(app.workspace.memories.count)").foregroundStyle(.secondary)
-                        } label: { Label(L10n.text("记忆", "記憶", "Memory"), systemImage: "book") }
-                    }
-                }
-                Section {
-                    NavigationLink(Panel.history.title, value: Panel.history)
-                    NavigationLink(L10n.text("文件", "檔案", "Files"), value: Panel.files)
-                    NavigationLink(L10n.text("项目", "專案", "Projects"), value: Panel.projects)
-                    NavigationLink(Panel.saved.title, value: Panel.saved)
-                    NavigationLink(L10n.text("已归档", "已封存", "Archived"), value: Panel.archived)
-                }
-                Section {
-                    Picker(L10n.text("外观", "外觀", "Appearance"), selection: $appearance) {
-                        Text(L10n.text("跟随系统", "跟隨系統", "System")).tag(0)
-                        Text(L10n.text("浅色", "淺色", "Light")).tag(1)
-                        Text(L10n.text("深色", "深色", "Dark")).tag(2)
-                    }
-                    NavigationLink(value: Panel.language) {
-                        LabeledContent {
-                            Text(currentLanguage.nativeName).lineLimit(1).foregroundStyle(.secondary)
-                        } label: {
-                            Label(L10n.text("语言与外观", "語言與外觀", "Language & Appearance"), systemImage: "globe")
-                        }
-                    }
-                }
-                Section {
-                    NavigationLink(value: Panel.backup) {
-                        Label(L10n.text("备份与数据", "備份與資料", "Backup & Data"), systemImage: "externaldrive")
-                    }
-                    NavigationLink(value: Panel.advanced) {
-                        Label(L10n.text("高级", "進階", "Advanced"), systemImage: "slider.horizontal.3")
-                    }
-                }
-                Section {
-                    NavigationLink(value: Panel.about) {
-                        LabeledContent(L10n.text("关于\(AppName.displayName(for: appLanguage))", "關於\(AppName.displayName(for: appLanguage))", "About \(AppName.displayName(for: appLanguage))"), value: versionName)
-                    }
-                    .accessibilityIdentifier("settings.about")
                 }
             }
         }
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.text("搜索设置", "搜尋設定", "Search settings"))
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(10)
+        .scrollDismissesKeyboard(.immediately)
     }
 }
 

@@ -116,6 +116,7 @@ extension AppStore {
     }
 
     func stopReply() {
+        taskStage.agent?.finish(success: false)
         live.end("reply")
         if generatingID != nil {
             replyProgress.record(.finish(.stopped))
@@ -144,11 +145,13 @@ extension AppStore {
         let assistantNickname = customNick.isEmpty ? nil : PersonaPromptBuilder.nickname(customNick)
         let addendum = workspace.systemAddendum(fallbackAssistantName: assistantNickname ?? "WanDot")
         let tools = boundMCPTools()
+        let browser = BrowserAgent(app: self, job: job, thread: question.id, prompt: question.lines.last?.body.text ?? "")
         let providerName = session?.tenantName ?? (custom?.base.host() ?? "Personal")
 
         replyTask = Task { [weak self] in
             guard let self else { return }
             defer {
+                browser.finish(success: false)
                 if self.sendGeneration == job {
                     self.live.end("reply")
                     self.generatingID = nil
@@ -175,18 +178,19 @@ extension AppStore {
                             base: Server.api(session.origin), token: session.access, model: model, effort: effort,
                             systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
                         )
-                        return try await service.reply(to: question, target: target, vault: source, onProgress: progress, onText: stream)
+                        return try await service.reply(to: question, target: target, vault: source, browser: browser, onProgress: progress, onText: stream)
                     }
                 } else if let custom {
                     let target = ChatTarget(
                         base: custom.base, token: custom.key, model: model, effort: custom.effort.parameter,
                         systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
                     )
-                    output = try await service.reply(to: question, target: target, vault: source, onProgress: progress, onText: stream)
+                    output = try await service.reply(to: question, target: target, vault: source, browser: browser, onProgress: progress, onText: stream)
                 } else { throw HiError.missingModel }
                 try self.check(context)
                 guard self.sendGeneration == job, var latest = self.conversation(question.id),
                       latest.lines.last?.id == question.lines.last?.id else { throw CancellationError() }
+                browser.finish(success: true)
                 latest.lines.append(ChatLine(body: VisibleMessage(.assistant, output.text)))
                 latest.lastUsage = output.usage
                 if let usage = output.usage {

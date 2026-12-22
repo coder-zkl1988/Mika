@@ -209,6 +209,7 @@ final class WebTab: NSObject, Identifiable {
     let id: UUID
     weak var browser: WebBrowser?
     var link: WebLink?
+    var automating = false
     var loading = false
     var back = false
     var forward = false
@@ -252,7 +253,7 @@ final class WebTab: NSObject, Identifiable {
         guard let browser, WebEngine.safe(url) else { return }
         if web == nil {
             let config = WKWebViewConfiguration()
-            config.websiteDataStore = browser.dataStore
+            config.websiteDataStore = automating ? .nonPersistent() : browser.dataStore
             config.allowsInlineMediaPlayback = true
             let view = WKWebView(frame: .zero, configuration: config)
             view.navigationDelegate = self
@@ -346,6 +347,12 @@ extension WebTab: WKNavigationDelegate, WKUIDelegate {
             return
         }
         let scheme = url.scheme?.lowercased() ?? ""
+        if automating && (action.shouldPerformDownload || (action.targetFrame?.isMainFrame != false &&
+            (!BrowserAgent.allowed(url) || action.request.httpMethod != "GET"))) {
+            automating = false
+            decisionHandler(.cancel, preferences)
+            return
+        }
         if action.shouldPerformDownload && (WebEngine.safe(url) || scheme == "blob") {
             decisionHandler(.download, preferences)
             return
@@ -378,7 +385,7 @@ extension WebTab: WKNavigationDelegate, WKUIDelegate {
         if action.targetFrame == nil, action.navigationType == .linkActivated, let url = action.request.url,
             WebEngine.safe(url), browser?.current === self
         {
-            browser?.newTab(url)
+            if automating { load(url) } else { browser?.newTab(url) }
         }
         return nil
     }
@@ -391,7 +398,10 @@ extension WebTab: WKNavigationDelegate, WKUIDelegate {
             (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")?.lowercased().contains(
                 "attachment") == true
         if !response.canShowMIMEType || attachment {
-            if response.response.expectedContentLength > WebBrowser.maxBytes {
+            if automating {
+                automating = false
+                decisionHandler(.cancel)
+            } else if response.response.expectedContentLength > WebBrowser.maxBytes {
                 downloadError()
                 decisionHandler(.cancel)
             } else {
@@ -433,6 +443,7 @@ extension WebTab: WKNavigationDelegate, WKUIDelegate {
 
     private func failure(_ error: Error) {
         if (error as NSError).code == NSURLErrorCancelled || (error as NSError).code == 102 { return }
+        automating = false
         loading = false
         browser?.error = L10n.text(
             "网页未能载入，请检查网址或网络。", "網頁未能載入，請檢查網址或網路。", "Could not load the page. Check the address or connection.")

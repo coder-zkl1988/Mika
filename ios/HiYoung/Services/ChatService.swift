@@ -70,6 +70,13 @@ struct ReplyParser {
         }
         if type == "response.output_text.delta" || type == "response.refusal.delta" { text += event["delta"] as? String ?? "" }
         if type == "response.completed" || response["status"] as? String == "completed" { finished = true }
+        if let output = response["output"] as? [Object] {
+            for (index, item) in output.enumerated() where item["type"] as? String == "function_call" {
+                guard let id = item["call_id"] as? String, let name = item["name"] as? String,
+                      let args = item["arguments"] as? String else { throw HiError.invalidResponse }
+                toolCalls[index] = ParsedToolCall(id: id, name: name, arguments: args)
+            }
+        }
         if text.isEmpty, let output = response["output"] as? [Object] {
             let blocks = output.filter { $0["type"] as? String == "message" }.flatMap { $0["content"] as? [Object] ?? [] }
             text = blocks.compactMap { ($0["text"] ?? $0["refusal"]) as? String }.joined()
@@ -216,14 +223,14 @@ struct ChatService: Sendable {
     }
 
     private func buildPayload(_ messages: [Object], target: ChatTarget,
-                              namedTools: [(name: String, bound: MCPBoundTool)]) throws -> Data {
+                              namedTools: [(name: String, bound: MCPBoundTool)], browser: Bool = false) throws -> Data {
         let model = target.model
         var body: Object = ["model": model.id, "stream": model.streams]
         body[model.responses ? "input" : "messages"] = messages
         if model.responses { body["store"] = false }
-        if !model.responses && !namedTools.isEmpty {
-            body["tools"] = namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
-        }
+        var tools: [Object] = model.responses ? [] : namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
+        if browser { tools.append(BrowserAgent.definition(responses: model.responses)) }
+        if !tools.isEmpty { body["tools"] = tools }
         if let effort = target.effort, model.efforts.contains(effort) {
             if model.responses { body["reasoning"] = ["effort": effort] }
             else { body["reasoning_effort"] = effort }
@@ -234,6 +241,7 @@ struct ChatService: Sendable {
     }
 
     func reply(to thread: Conversation, target: ChatTarget, vault: Vault,
+               browser: BrowserAgent? = nil,
                onProgress: @MainActor @Sendable (ReplyProgress.Event) -> Void = { _ in },
                onText: @MainActor @Sendable (String) -> Void) async throws -> ChatOutput {
         let path = target.model.responses ? "responses" : "chat/completions"
@@ -250,10 +258,14 @@ struct ChatService: Sendable {
         let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
         let toolLookup = Dictionary(uniqueKeysWithValues: namedTools.map { ($0.name, $0.bound) })
 
-        for round in 0..<6 {
+        var browsing = false
+        var browserStopped = false
+        for round in 0...10 {
             try Task.checkCancellation()
             await onProgress(.start(.model))
-            let data = try buildPayload(messages, target: target, namedTools: round < 5 ? namedTools : [])
+            let limit = browsing ? 10 : 5
+            let canBrowse = browser != nil && !browserStopped && round < limit
+            let data = try buildPayload(messages, target: target, namedTools: round < 5 && !browsing ? namedTools : [], browser: canBrowse)
             try Task.checkCancellation()
             let parser = try await executeRequest(url: target.base.appending(path: path), token: target.token,
                                                   data: data, target: target, onText: onText)
@@ -264,7 +276,7 @@ struct ChatService: Sendable {
                 totalOutput += u.output
             }
             let calls = parser.orderedToolCalls
-            let final = calls.isEmpty || target.model.responses || round == 5
+            let final = calls.isEmpty || round == limit || (target.model.responses && !canBrowse)
             if final && parser.text.trimmed.isEmpty { throw HiError.noReply }
             await onProgress(.finish(.done))
             if final {
@@ -280,16 +292,22 @@ struct ChatService: Sendable {
             }
             var assistantMsg: Object = ["role": "assistant", "tool_calls": rawCalls]
             assistantMsg["content"] = parser.text.isEmpty ? NSNull() : parser.text
-            messages.append(assistantMsg)
+            if !target.model.responses { messages.append(assistantMsg) }
+            let browserTurn = calls.contains { $0.name == BrowserAgent.name }
+            if canBrowse && browserTurn { browsing = true }
 
             for (idx, call) in calls.enumerated() {
                 try Task.checkCancellation()
                 let callID = call.id.isEmpty ? "call_\(round)_\(idx)" : call.id
-                let bound = toolLookup[call.name]
-                await onProgress(.start(.tool(bound?.tool.name ?? "")))
+                let isBrowser = call.name == BrowserAgent.name
+                let bound = browsing || target.model.responses ? nil : toolLookup[call.name]
+                await onProgress(.start(.tool(isBrowser ? BrowserAgent.name : bound?.tool.name ?? "")))
                 try Task.checkCancellation()
                 let result: MCPClient.ToolResult
-                if let bound {
+                if isBrowser, canBrowse, let browser, calls.count == 1 {
+                    result = try await browser.call(call.arguments)
+                    browserStopped = result.isError
+                } else if let bound {
                     do {
                         let json = call.arguments.isEmpty ? "{}" : call.arguments
                         let args = try JSONSerialization.jsonObject(with: Data(json.utf8))
@@ -307,6 +325,11 @@ struct ChatService: Sendable {
                 }
                 try Task.checkCancellation()
                 await onProgress(.finish(result.isError ? .failed : .done))
+                if target.model.responses {
+                    messages.append(["type": "function_call", "call_id": callID, "name": call.name, "arguments": call.arguments])
+                    messages.append(["type": "function_call_output", "call_id": callID, "output": result.text])
+                    continue
+                }
                 messages.append([
                     "role": "tool",
                     "tool_call_id": callID,

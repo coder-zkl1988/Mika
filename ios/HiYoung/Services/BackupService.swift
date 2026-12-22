@@ -290,7 +290,7 @@ enum BackupService {
             }
         }
 
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.65"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.68"
         let manifest = BackupManifest(
             formatVersion: currentFormatVersion,
             appVersion: version,

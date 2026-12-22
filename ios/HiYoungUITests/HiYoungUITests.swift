@@ -85,18 +85,30 @@ final class HiYoungUITests: XCTestCase {
         app.buttons["设置"].tap()
         XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 5))
 
+        let search = app.textFields["settings.search"]
+        XCTAssertTrue(search.waitForExistence(timeout: 4))
+        XCTAssertLessThan(app.buttons["settings.account"].frame.maxY, search.frame.midY)
+        XCTAssertLessThan(search.frame.midY, app.buttons["settings.models"].frame.midY)
+        capture("SettingsTop", in: app)
+        search.tap()
+        search.typeText("teach")
+        XCTAssertTrue(app.buttons["settings.teach"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["settings.teach"].label.contains("教教豌豆"))
+        app.buttons["清空"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["settings.models"].waitForExistence(timeout: 4))
         let aboutRow = app.buttons["settings.about"].firstMatch
         let list = app.collectionViews.firstMatch
         for _ in 0..<5 where !(aboutRow.exists && aboutRow.isHittable) {
             (list.exists ? list : app).swipeUp()
         }
         XCTAssertTrue(aboutRow.waitForExistence(timeout: 5))
+        capture("SettingsBottom", in: app)
         aboutRow.tap()
 
         XCTAssertTrue(app.navigationBars["关于新氧豌豆"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["SoYoung HARNESS"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["新氧豌豆 · SoYoung Harness 手机端"].exists)
-        XCTAssertTrue(app.staticTexts["版本 0.1.65"].exists)
+        XCTAssertTrue(app.staticTexts["版本 0.1.68"].exists)
         XCTAssertTrue(app.staticTexts["Beta"].exists)
         let revision = NSPredicate(format: "label MATCHES %@", "· 构建 [0-9a-f]{7,40}")
         XCTAssertTrue(app.staticTexts.matching(revision).firstMatch.exists)
@@ -135,7 +147,7 @@ final class HiYoungUITests: XCTestCase {
         more.tap()
         XCTAssertTrue(teach.waitForExistence(timeout: 3))
         teach.tap()
-        XCTAssertTrue(app.navigationBars["教新氧豌豆"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.navigationBars["教教豌豆"].waitForExistence(timeout: 4))
     }
 
     func testDeviceConnectionRequiresOptIn() {
@@ -293,7 +305,7 @@ final class HiYoungUITests: XCTestCase {
         let teach = app.buttons["drawer.teach"]
         XCTAssertTrue(files.waitForExistence(timeout: 3))
         XCTAssertLessThan(files.frame.midY, teach.frame.midY)
-        XCTAssertTrue(teach.label.contains("教新氧豌豆"))
+        XCTAssertTrue(teach.label.contains("教教豌豆"))
         let project = app.buttons["drawer.project"]
         XCTAssertLessThan(teach.frame.midY, project.frame.midY)
         capture("DrawerMore", in: app)
@@ -355,7 +367,10 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertTrue(high.waitForExistence(timeout: 3))
         high.tap()
         capture("PersonalSettings", in: app)
-        app.buttons["保存并使用"].tap()
+        let save = app.buttons["保存并使用"]
+        if !save.exists || !save.isHittable { app.swipeUp() }
+        XCTAssertTrue(save.waitForExistence(timeout: 4))
+        save.tap()
         let field = app.descendants(matching: .any)["composer"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
@@ -399,6 +414,21 @@ final class HiYoungUITests: XCTestCase {
         capture("ExpandedSteps", in: app)
         app.buttons["完成"].firstMatch.tap()
         XCTAssertTrue(details.waitForExistence(timeout: 3))
+        try checkBrowserTask(in: app, origin: url)
+    }
+
+    private func checkBrowserTask(in app: XCUIApplication, origin: String) throws {
+        let input = app.descendants(matching: .any)["composer"].firstMatch
+        input.tap()
+        input.typeText("browser-probe orchid " + origin + "/agent-search")
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.buttons["task.assist"].waitForExistence(timeout: 10))
+        capture("AgentBrowser", in: app)
+        XCTAssertTrue(app.staticTexts["已查到兰花编号 731。"].firstMatch.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["task.restore"].waitForExistence(timeout: 5))
+        app.buttons["task.restore"].tap()
+        XCTAssertTrue(app.webViews.staticTexts["Orchid result 731"].firstMatch.waitForExistence(timeout: 6))
+        app.buttons["task.close"].tap()
     }
 
     private func checkQuotes(in app: XCUIApplication, input: XCUIElement) {

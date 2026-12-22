@@ -89,7 +89,8 @@ struct ReplyProgressView: View {
             if step.status == .running { return L10n.text("正在生成回复", "正在產生回覆", "Generating reply") }
             action = L10n.text("模型请求", "模型請求", "Model request")
         case .tool(let name):
-            action = name.isEmpty ? L10n.text("未知工具", "未知工具", "Unknown tool") : name
+            action = name == BrowserAgent.name ? L10n.text("浏览器", "瀏覽器", "Browser") :
+                name.isEmpty ? L10n.text("未知工具", "未知工具", "Unknown tool") : name
         }
         switch step.status {
         case .running: return L10n.text("正在调用 ", "正在呼叫 ", "Running ") + action

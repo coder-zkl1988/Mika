@@ -3,11 +3,11 @@ import UIKit
 
 enum AppBuildInfo {
     static var versionName: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.65"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.68"
     }
 
     static var buildNumber: String {
-        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "66"
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "69"
     }
 
     static let commitHash: String = {

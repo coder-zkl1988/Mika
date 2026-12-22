@@ -26,6 +26,7 @@ struct WebPageAction: Equatable {
 
 extension WebTab {
     private func runPageScript(_ script: String, _ arguments: [String: Any]) async throws -> String {
+        try Task.checkCancellation()
         guard let web, !web.isLoading, web.url == link?.url, browser?.current === self else { throw HiError.interrupted }
         let response: String = try await withCheckedThrowingContinuation { continuation in
             web.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .defaultClient) { result in
@@ -46,17 +47,28 @@ extension WebTab {
         const describe = (el, index) => {
             if (!el.isConnected || el.disabled || el.readOnly || !el.getClientRects().length ||
                 el.closest('[hidden],[inert],[aria-hidden="true"]') || getComputedStyle(el).visibility !== 'visible') return null;
-            const fill = el.matches('input,textarea');
+            const submit = automatic && el.matches('input[type="submit"],input[type="button"]');
+            const fill = !submit && el.matches('input,textarea');
             if (fill && !['text','search','textarea'].includes(el.type)) return null;
             if (el.closest('form')?.querySelector('input[type=password]') || (fill && el.value)) return null;
-            const label = (el.getAttribute('aria-label') || el.labels?.[0]?.textContent || el.placeholder || el.innerText || el.title || '').trim().slice(0,100);
+            const label = ((submit && el.value) || el.getAttribute('aria-label') || el.labels?.[0]?.textContent || el.placeholder || el.innerText || el.title || '').trim().slice(0,100);
             if (!label || /password|passcode|otp|one-time|credit.card|cvv|captcha|sign in|log in|payment|checkout|密码|密碼|验证码|驗證碼|银行卡|銀行卡|登录|登入|支付|付款/i.test([label,el.name,el.autocomplete].join(' '))) return null;
             if (el.matches('a') && !/^https?:$/.test(el.protocol)) return null;
+            if (automatic) {
+                if (el.hasAttribute('download') || el.hasAttribute('formaction') || el.hasAttribute('formmethod') || el.closest('[contenteditable=true]') ||
+                    /send|submit|confirm|delete|buy|order|subscribe|logout|sign.up|register|authorize|donate|transfer|发送|發送|提交|下单|下單|购买|購買|确认|確認|删除|刪除|注册|註冊|授权|授權|转账|轉帳|订阅|訂閱/i.test(label)) return null;
+                if (fill) {
+                    if (!el.matches('input') || !(el.type === 'search' || /搜索|搜尋|查找|search/i.test(label))) return null;
+                } else if (el.matches('a[href]')) {
+                    if (el.protocol !== 'https:' && el.origin !== location.origin) return null;
+                } else if (!/^(搜索|搜尋|查询|查詢|查找|百度一下|search|google search)$/i.test(label) ||
+                           (el.form && (el.form.method.toLowerCase() !== 'get' || !el.form.querySelector('input[type=search],input[type=text]')))) return null;
+            }
             return {index, label, kind:fill?'fill':'click', destination:el.matches('a') ? el.origin : ''};
         };
         """#
 
-    func controls(snapshot: String) async throws -> [WebPageAction.Control] {
+    func controls(snapshot: String, automatic: Bool = false) async throws -> [WebPageAction.Control] {
         let output = try await runPageScript(
             Self.inspectControl + #"""
                 const nodes = [], entries = [];
@@ -67,9 +79,9 @@ extension WebTab {
                     nodes.push({el, href:el.href, entry:JSON.stringify(entry)});
                     if (nodes.length >= 80) break;
                 }
-                globalThis.wandotPage = {snapshot, nodes};
+                globalThis.wandotPage = {snapshot, nodes, url:location.href, automatic};
                 return JSON.stringify(entries);
-                """#, ["snapshot": snapshot])
+                """#, ["snapshot": snapshot, "automatic": automatic])
         return try JSONDecoder().decode([WebPageAction.Control].self, from: Data(output.utf8))
     }
 
@@ -113,12 +125,37 @@ extension WebTab {
         return WebPageAction(url: url, snapshot: snapshot, control: control, value: value)
     }
 
-    func perform(_ action: WebPageAction) async throws {
+    func agentText(snapshot: String) async throws -> String {
+        let text = try await runPageScript(#"""
+            const s = globalThis.wandotPage;
+            if (!s?.automatic || s.snapshot !== snapshot || location.href !== s.url) return '';
+            if (document.querySelector('input[type=password],input[autocomplete=one-time-code],input[autocomplete^=cc-]')) return '';
+            const body = document.body?.innerText || '';
+            const fraction = window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+            const offset = Math.floor(Math.max(0, body.length - 6000) * Math.min(1, Math.max(0, fraction)));
+            return JSON.stringify(body.slice(offset, offset + 6000));
+            """#, ["snapshot": snapshot])
+        guard !text.isEmpty else { throw HiError.refused }
+        return try JSONDecoder().decode(String.self, from: Data(text.utf8))
+    }
+
+    func scrollPage(down: Bool, snapshot: String) async throws {
+        let result = try await runPageScript(#"""
+            const s = globalThis.wandotPage;
+            if (!s?.automatic || s.snapshot !== snapshot || location.href !== s.url) return 'changed';
+            delete globalThis.wandotPage;
+            window.scrollBy(0, (down ? 1 : -1) * innerHeight * 0.8);
+            return 'done';
+            """#, ["snapshot": snapshot, "down": down])
+        guard result == "done" else { throw HiError.interrupted }
+    }
+
+    func perform(_ action: WebPageAction, automatic: Bool = false) async throws {
         guard link?.url == action.url, browser?.visible == true else { throw HiError.interrupted }
         let result = try await runPageScript(
             Self.inspectControl + #"""
                 const state = globalThis.wandotPage;
-                if (state?.snapshot !== snapshot) return 'changed';
+                if (state?.snapshot !== snapshot || state.automatic !== automatic || state.url !== location.href) return 'changed';
                 delete globalThis.wandotPage;
                 const node = state.nodes[index];
                 if (!node || node.href !== node.el.href || JSON.stringify(describe(node.el, index)) !== node.entry) return 'changed';
@@ -130,7 +167,7 @@ extension WebTab {
                     el.dispatchEvent(new Event('change', {bubbles:true}));
                 } else { el.click(); }
                 return 'done';
-                """#, ["snapshot": action.snapshot, "index": action.control.index, "value": action.value])
+                """#, ["snapshot": action.snapshot, "index": action.control.index, "value": action.value, "automatic": automatic])
         guard result == "done" else { throw HiError.interrupted }
     }
 }

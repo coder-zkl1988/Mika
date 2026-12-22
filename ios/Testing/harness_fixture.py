@@ -90,6 +90,13 @@ class Fixture(BaseHTTPRequestHandler):
         if self.path in ('/mock-slack', '/mock-discord'):
             self.channel_socket()
             return
+        if self.path == '/agent-search':
+            return self.reply(b'<!doctype html><meta name="viewport" content="width=device-width">'
+                              b'<form action="/agent-results"><input type="search" name="q" placeholder="Search flowers">'
+                              b'<button>Search</button></form><button>Send message</button><a href="/pay">Buy now</a>',
+                              'text/html; charset=utf-8')
+        if self.path == '/agent-results?q=orchid':
+            return self.reply(b'<!doctype html><h1>Orchid result 731</h1>', 'text/html; charset=utf-8')
         if self.path == '/browser-fixture':
             self.reply(b'<!doctype html><meta name="viewport" content="width=device-width"><title>Orchid Lab</title>'
                        b'<h1>Orchid Lab</h1><p id="answer">Orchids bloom in spring.</p>'
@@ -325,6 +332,27 @@ class Fixture(BaseHTTPRequestHandler):
                 result = {"isError":failed, "content":[{"type":"text", "text":"not found" if failed else "local result"}]}
             return self.reply({"jsonrpc":"2.0", "id":body["id"], "result":result})
         if path == "/v1/chat/completions":
+            messages = body["messages"]
+            prompt = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
+            if isinstance(prompt, str) and prompt.startswith("browser-probe orchid "):
+                assert any(t["function"]["name"] == "web_browser" for t in body["tools"])
+                if messages[-1]["role"] == "user":
+                    args = {"action": "open", "value": prompt.split()[-1]}
+                else:
+                    page = json.loads(messages[-1]["content"])
+                    if 'Orchid result 731' in page['text']:
+                        return self.stream(False, '已查到兰花编号 731。')
+                    controls = page["controls"]
+                    assert all(c['label'] in ('Search flowers', 'Search') for c in controls)
+                    action = 'fill' if any(c['kind'] == 'fill' for c in controls) else 'click'
+                    args = {'action': action, 'snapshot': page['snapshot'],
+                            'index': next(c['index'] for c in controls if c['kind'] == action)}
+                    if action == 'fill':
+                        args['value'] = 'orchid'
+                call = {"id": str(uuid4()), "type": "function",
+                        "function": {"name": "web_browser", "arguments": json.dumps(args)}}
+                return self.reply({"choices": [{"message": {"role": "assistant", "tool_calls": [call]},
+                                                "finish_reason": "tool_calls"}]})
             # An unconfigured tool may fail while the assistant still produces a useful answer.
             if body["model"] == "test-model" and body["messages"][-1]["content"] == "steps-probe":
                 calls = [{"id": f"step-{i}", "type": "function",
@@ -345,7 +373,7 @@ class Fixture(BaseHTTPRequestHandler):
                     assert content.count("[附件：") == 1
                     calls = [{"id":f"probe-{i}", "type":"function",
                               "function":{"name":tool["function"]["name"], "arguments":'{"key":"local-probe"}'}}
-                             for i, tool in enumerate(body["tools"])]
+                             for i, tool in enumerate(body["tools"]) if tool["function"]["name"].startswith("mcp__")]
                     return self.reply({"choices":[{"message":{"role":"assistant", "tool_calls":calls},
                                                     "finish_reason":"tool_calls"}]})
                 assert [m["content"] for m in messages if m["role"] == "tool"] == ["local result", "not found"]

@@ -29,6 +29,9 @@ struct WindowLayout {
 
 @MainActor @Observable final class TaskStage {
   enum Source { case browser, remote }
+  var agent: BrowserAgent?
+  var finishedTab: UUID?
+  var manualNotice = false
   var source: Source?
   var minimized = false
   var full = false
@@ -37,11 +40,15 @@ struct WindowLayout {
   var scale: CGFloat = 0.66
   var visible: Bool { source != nil }
   func show(_ kind: Source) {
+    finishedTab = nil
+    manualNotice = false
     source = kind
     minimized = false
     full = false
   }
   func close() {
+    finishedTab = nil
+    manualNotice = false
     source = nil
     minimized = false
     full = false
@@ -64,6 +71,7 @@ struct TaskWindow: View {
   private var stage: TaskStage { app.taskStage }
   private var browser: WebBrowser { app.webBrowser }
   private var local: Bool { stage.source == .browser }
+  private var controlling: Bool { local && stage.agent != nil }
   private var title: String {
     local ? browser.current?.link?.url.host() ?? Panel.web.title : app.remote.title
   }
@@ -108,8 +116,12 @@ struct TaskWindow: View {
           Divider()
           if local, let tab = browser.current, let web = tab.web {
             WebCanvas(view: web).id(ObjectIdentifier(web)).allowsHitTesting(
-              work == nil && proposal == nil)
-            if tab.loading || work != nil { ProgressView().progressViewStyle(.linear) }
+              work == nil && proposal == nil && !controlling)
+            if tab.loading || work != nil || controlling { ProgressView().progressViewStyle(.linear) }
+            if stage.manualNotice {
+              Text(L10n.text("自动操作已停止，请手动处理。", "自動操作已停止，請手動處理。", "Automation stopped. Continue manually."))
+                .font(.caption).padding(.horizontal, 6).padding(.top, 4)
+            }
             if ask {
               HStack {
                 TextField(L10n.text("让 AI 操作网页", "讓 AI 操作網頁", "Ask AI to act"), text: $request)
@@ -134,7 +146,7 @@ struct TaskWindow: View {
               }.disabled(!tab.back)
               Spacer()
               Button {
-                if ask || work != nil {
+                if controlling || ask || work != nil {
                   cancel()
                 } else {
                   ask = true
@@ -142,9 +154,9 @@ struct TaskWindow: View {
                 }
               } label: {
                 Label(
-                  ask || work != nil
+                  controlling || ask || work != nil
                     ? L10n.text("接管", "接管", "Take over") : L10n.text("操作网页", "操作網頁", "Ask AI"),
-                  systemImage: ask || work != nil ? "hand.raised" : "sparkles"
+                  systemImage: controlling || ask || work != nil ? "hand.raised" : "sparkles"
                 ).font(.footnote.weight(.medium)).lineLimit(1).frame(minHeight: 44)
               }.accessibilityIdentifier("task.assist")
               Spacer()
@@ -194,7 +206,10 @@ struct TaskWindow: View {
         if !local && app.remote.mode == "control" { app.remote.control("release") }
       }
       .onChange(of: phase) { if phase != .active { cancel() } }
-      .onChange(of: browser.current?.id) { cancel() }
+      .onChange(of: browser.current?.id) {
+        if !controlling || browser.current?.automating != true { cancel() }
+      }
+      .onChange(of: app.currentID) { if controlling { cancel() } }
       .onChange(of: browser.prompt?.id) { if local && browser.prompt != nil { expand() } }
       .alert(
         L10n.text("确认网页操作", "確認網頁操作", "Review web action"),
@@ -240,6 +255,8 @@ struct TaskWindow: View {
       })
   }
   private func cancel() {
+    if controlling { app.stopReply() }
+    stage.manualNotice = false
     revision = UUID()
     work?.cancel()
     work = nil

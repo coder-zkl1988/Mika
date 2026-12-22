@@ -368,7 +368,7 @@ struct TeachPanel: View {
                 }
             } else {
                 Section {
-                    TextField(L10n.text("想教新氧豌豆做什么？例如：整理周报格式", "想教新氧豌豆做什麼？例如：整理週報格式", "What task do you want to teach?"), text: $goal)
+                    TextField(L10n.text("想教豌豆做什么？例如：整理周报格式", "想教豌豆做什麼？例如：整理週報格式", "What task do you want to teach?"), text: $goal)
                     TextField(L10n.text("写下步骤、格式要求或注意事项…", "寫下步驟、格式要求或注意事項…", "Describe steps, formatting rules, or constraints…"), text: $steps, axis: .vertical)
                         .lineLimit(4...10)
                     if let error {

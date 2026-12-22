@@ -289,7 +289,7 @@ extension AppStore {
     func generateSkillDraft(goal: String, demonstration: String) async throws -> SkillItem {
         let cleanGoal = goal.trimmed
         let cleanDemo = demonstration.trimmed
-        guard !cleanGoal.isEmpty else { throw HiError.detail(L10n.text("请填写想教新氧豌豆做的事。", "請填寫想教新氧豌豆做的事。", "Describe the task you want WanDot to learn.")) }
+        guard !cleanGoal.isEmpty else { throw HiError.detail(L10n.text("请填写想教豌豆做的事。", "請填寫想教豌豆做的事。", "Describe the task you want WanDot to learn.")) }
         if let model {
             let service = ChatService(http: api.http)
             let sys = """

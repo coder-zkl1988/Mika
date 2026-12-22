@@ -211,6 +211,7 @@ extension AppStore {
     }
   }
   func stopWindow(keepCloud: Bool = false) {
+    if taskStage.agent != nil { stopReply() }
     remote.stop(self, keepCloud: keepCloud)
     if taskStage.source == .browser {
       webBrowser.visible = false

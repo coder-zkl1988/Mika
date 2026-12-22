@@ -90,6 +90,7 @@ mika --url http://PHONE:8765 --token-file /path/to/private-token-file doctor --j
 | `device_selection` | More than one phone is online; find the serial with `mika devices` and add `--device SERIAL`. |
 | `connection_info` | WanDot's connection information could not be read (the phone is locked, WanDot hasn't been opened yet, and so on): unlock the phone, open WanDot once, then run `connect` again. |
 | `adb` / `adb_unavailable` | Make sure adb is on PATH and the phone shows as `device` in `adb devices`, open WanDot once on the phone, then run `connect` again. |
+| `device_frozen` | Android froze WanDot. Ask the user to wake the phone and open WanDot, then check the existing task. If it recurs with the screen off, check WanDot's background battery restrictions. |
 | The agent does not see the Skill | Check for an extra nested folder and that `scripts/` was copied too, then start a new session. |
 
 Removing the computer tools does not delete phone data or turn off computer access on the phone. To stop access, use Settings › Use from other AIs on the phone: the USB and Wi-Fi switches are under "Other ways to connect"; for remote connection, tap "Sign out of Tailscale" on the "Remote connection" page, or with a self-hosted gateway turn off "Allow remote access" on the "Self-hosted gateway" page.

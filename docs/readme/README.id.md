@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 461f0c6901e8 -->
+<!-- translated-from: README.md @ 6d26ec140d6d -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -70,7 +70,7 @@ Lalu coba ucapkan: "Pasang alarm jam 9.40 dan 10.00 besok pagi".
 - **Ekstensi**: server MCP (Notion, GitHub, dan lainnya, dengan penyiapan terpandu) dan plugin; bot Feishu ([Feishu](../feishu.en.md)).
 - **Lihat setiap langkah**: putar ulang apa yang diketuk dan diketik di setiap langkah; penggunaan token per hari dan per penyedia.
 
-WanDot hanya bertanya kepada Anda sebelum mengeluarkan uang (memesan, membayar) dan langsung mengerjakan sisanya ([apa yang WanDot tanyakan dulu](../modes.en.md)). Detail setiap fitur ada di [fitur secara rinci](../features.en.md).
+Secara bawaan WanDot berjalan dalam **mode otonom** dan langsung mengerjakan semuanya; matikan di Pengaturan › Kontrol ponsel agar WanDot bertanya dulu sebelum membayar, menelepon, atau mencopot dan mereset aplikasi ([apa yang WanDot tanyakan dulu](../modes.en.md)). Detail setiap fitur ada di [fitur secara rinci](../features.en.md).
 
 <details>
 <summary>Aplikasi dan situs web dengan pengetahuan penggunaan bawaan (yang tidak tercantum tetap bisa dipakai)</summary>

@@ -704,6 +704,7 @@ class TaskRun(
         if (resultReadyAtMs == 0L) resultReadyAtMs = SystemClock.elapsedRealtime()
         handoffUnconsumed()
         c.side.cancel()
+        c.approval?.let { (service.application as IYoungApp).approvalControl.end(it) }
         runState._frames.value = null
         runState._phoneFrames.value = null
         runState._webOpen.value = false

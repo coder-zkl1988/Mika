@@ -40,6 +40,7 @@ notification contents. A clear report does not prove delivery; test with a real 
 | `stale_connection`, `credentials` | Phone rebooted or token changed: rerun `connect`. |
 | `connection_info` | iYoung's connection information could not be read or is invalid: ask the user to unlock the phone and open iYoung once, then rerun `connect`. |
 | `incompatible_api` | The phone app is older than the option needs. The message names the missing capability and the phone's version. Update the iYoung APK on the phone, or rerun without the gated option (for example drop `--request-id` and the task still runs, without recovery). |
+| `device_frozen` | Android froze iYoung. Ask the user to wake the phone and open iYoung, then check the existing task. If it recurs, check background battery restrictions for iYoung. |
 | `adb` / `connection` errors, phone locked | Ask the user to unlock the phone and open iYoung, then rerun `connect`. |
 
 ## Delegate and follow the task

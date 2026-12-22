@@ -41,7 +41,7 @@ import com.wangzan101.mika.ui.theme.IYoungSize
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.ui.theme.IYoungType
 
-/** 聊天页右上角 ⋯:通话记录、这个对话里的事、通话设置、导出对话(对话里有消息时才有)。新对话在顶栏的笔和侧栏里,这里不重复。 */
+/** 聊天页右上角 ⋯:Skydive 实时操控、通话记录、这个对话里的事、自动朗读、通话设置、导出对话(对话里有消息时才有)。新对话在顶栏的笔和侧栏里,这里不重复。 */
 @Composable
 internal fun ChatMoreMenu(
     backdrop: GlassBackdrop?,
@@ -50,8 +50,11 @@ internal fun ChatMoreMenu(
     onCallSettings: () -> Unit,
     onExport: (() -> Unit)? = null,
     onBookmarks: (() -> Unit)? = null,
+    /** 「Skydive 实时操控」:放在最上面;为 null 时不显示。 */
+    onSkydive: (() -> Unit)? = null,
     /** 放在顶栏共用的玻璃块里:只画图标,不自带底。 */
     bare: Boolean = false,
+    onAutoRead: (() -> Unit)? = null,
 ) {
     val c = IYoungTheme.colors
     var open by remember { mutableStateOf(false) }
@@ -69,9 +72,13 @@ internal fun ChatMoreMenu(
         }
         // 菜单和顶栏按钮共用圆角。
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
+            onSkydive?.let { go -> MenuRow(R.string.skydive_title, IYoungIcons.TouchControl, "chat-menu-skydive") { open = false; go() } }
             onBookmarks?.let { show -> MenuRow(R.string.reply_marks, IYoungIcons.Bookmark, "chat-bookmarks") { open = false; show() } }
             MenuRow(R.string.voicecall_records, IYoungIcons.Clock, "chat-menu-records") { open = false; onRecords() }
             MenuRow(R.string.chat_menu_tasks, IYoungIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
+            onAutoRead?.let { select ->
+                MenuRow(R.string.chat_auto_read, IYoungIcons.Sound, "chat-menu-auto-read") { open = false; select() }
+            }
             MenuRow(R.string.voicecall_settings, IYoungIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }
             onExport?.let { export -> MenuRow(R.string.export_conversation, IYoungIcons.Share, "chat-menu-export") { open = false; export() } }
         }

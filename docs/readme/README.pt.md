@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 461f0c6901e8 -->
+<!-- translated-from: README.md @ 6d26ec140d6d -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -70,7 +70,7 @@ Depois, experimente dizer: "Coloque alarmes para 9:40 e 10:00 amanhã de manhã"
 - **Extensões**: servidores MCP (Notion, GitHub e outros, com configuração guiada) e plugins; um bot do Feishu ([Feishu](../feishu.en.md)).
 - **Veja cada passo**: reveja o que ele tocou e digitou em cada etapa; uso de tokens por dia e por provedor.
 
-O WanDot só consulta você antes de gastar dinheiro (fazer pedidos, pagar) e faz todo o resto sozinho ([o que o WanDot pergunta antes](../modes.en.md)). Para os detalhes de cada recurso, veja [recursos em detalhe](../features.en.md).
+Por padrão o WanDot fica no **modo autônomo** e faz tudo sozinho; desative-o em Configurações › Controle do celular e ele consulta você antes de pagar, ligar ou desinstalar e redefinir apps ([o que o WanDot pergunta antes](../modes.en.md)). Para os detalhes de cada recurso, veja [recursos em detalhe](../features.en.md).
 
 <details>
 <summary>Apps e sites com conhecimento de uso embutido (o que não está na lista também funciona)</summary>

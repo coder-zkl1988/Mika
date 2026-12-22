@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 461f0c6901e8 -->
+<!-- translated-from: README.md @ 6d26ec140d6d -->
 <div align="center">
 
 <img src="../media/logo.png" alt="WanDot" width="88" />
@@ -70,7 +70,7 @@ Sau đó thử nói: "Đặt báo thức lúc 9:40 và 10:00 sáng mai".
 - **Mở rộng**: máy chủ MCP (Notion, GitHub và nhiều hơn nữa, có hướng dẫn thiết lập) và plugin; bot Feishu ([Feishu](../feishu.en.md)).
 - **Xem từng bước**: xem lại nó đã chạm và gõ gì ở mỗi bước; lượng token dùng theo ngày và theo nhà cung cấp.
 
-WanDot chỉ hỏi bạn trước khi tiêu tiền (đặt hàng, thanh toán) và tự làm mọi việc còn lại ([những việc WanDot hỏi trước](../modes.en.md)). Chi tiết từng tính năng có trong [tính năng chi tiết](../features.en.md).
+Mặc định WanDot chạy ở **chế độ tự chủ** và tự làm hết; tắt nó trong Cài đặt › Điều khiển điện thoại thì WanDot sẽ hỏi bạn trước khi thanh toán, gọi điện, gỡ hoặc đặt lại ứng dụng ([những việc WanDot hỏi trước](../modes.en.md)). Chi tiết từng tính năng có trong [tính năng chi tiết](../features.en.md).
 
 <details>
 <summary>Ứng dụng và trang web có sẵn kiến thức sử dụng tích hợp (không có trong danh sách vẫn dùng được)</summary>

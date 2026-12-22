@@ -1,6 +1,11 @@
 package com.wangzan101.mika.backup
 
+import com.wangzan101.mika.cap.sandbox.SharedFile
+import com.wangzan101.mika.chat.ConversationStore
+import com.wangzan101.mika.chat.KeptFiles
 import com.wangzan101.mika.chat.ProjectEnvStore
+import com.wangzan101.mika.core.agent.Turn
+import com.wangzan101.mika.core.export.ExportPackage
 import com.wangzan101.mika.core.learn.memory.TaskMemory
 import com.wangzan101.mika.core.learn.memory.TaskMemoryStep
 import com.wangzan101.mika.memory.TaskMemoryFile
@@ -8,6 +13,12 @@ import com.wangzan101.mika.settings.AesGcmKeyCipher
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.ImageModelSettings
 import com.wangzan101.mika.settings.McpServerStore
+import com.wangzan101.mika.settings.ProviderConfig
+import com.wangzan101.mika.settings.ProviderHttpHeader
+import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.connect
+import com.wangzan101.mika.settings.providerHeaders
+import com.wangzan101.mika.settings.setProviderHeaders
 import com.wangzan101.mika.settings.VideoSettings
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -101,6 +112,66 @@ class BackupEngineTest {
         val out = ByteArrayOutputStream()
         engine(filesDir, prefsDir, exportCipher).export { out }
         return out.toByteArray()
+    }
+
+    @Test fun providerHeadersAreReencryptedForTheDestinationInstall() {
+        val source = tmp.newFolder()
+        val store = ProviderStore(File(source, "settings"), exportCipher)
+        val p = store.connect("Gateway", ProviderConfig.Kind.OpenAiCompat, "https://example.test/v1", "key", emptyList())
+        val headers = listOf(ProviderHttpHeader("X-Gateway", "private-value"), ProviderHttpHeader("X-Key", "{{apiKey}}", false))
+        store.setProviderHeaders(p.id, headers)
+        val archive = exportBytes(source, tmp.newFolder())
+        val target = tmp.newFolder()
+        val manifest = engine(target, tmp.newFolder(), importCipher).import(ByteArrayInputStream(archive), replace = true)
+        assertTrue(manifest.entries.any { it.path == "files/${BackupEngine.PROVIDER_HEADERS_PATH}" && it.encrypted })
+        val settings = File(target, "settings")
+        assertFalse(File(target, BackupEngine.PROVIDER_HEADERS_PATH).readText().contains("private-value"))
+        assertEquals(headers, ProviderStore(settings, importCipher).providerHeaders(p.id))
+        assertTrue(ProviderStore(settings, exportCipher).providerHeaders(p.id).isEmpty())
+    }
+
+    @Test fun branchingA70MiBDocumentKeepsOneBackupPayloadAndRestoresBothChats() {
+        val source = tmp.newFolder()
+        val prefs = tmp.newFolder()
+        val authority = "mika.attachfiles"
+        val path = "original/3fb01ee9-222e-4e8d-a145-5eb6e6fce2eb/report.pdf"
+        val card = SharedFile("report.pdf", 70L shl 20, uri = "content://$authority/kept/$path")
+        fun keptFiles(dir: File) = KeptFiles.History(File(dir, "conversation-files"), authority)
+        val kept = keptFiles(source)
+        val original = requireNotNull(kept.file(card.uri)).apply { parentFile!!.mkdirs() }
+        RandomAccessFile(original, "rw").use {
+            it.setLength(card.size)
+            it.seek(card.size / 2)
+            it.writeUTF("document contents")
+        }
+        val conversations = ConversationStore(File(source, "conversations"), kept)
+        conversations.append("original", Turn("Make a report", "Done", "succeeded"), listOf(card))
+        val export = engine(source, prefs, exportCipher)
+        val before = export.export { ByteArrayOutputStream() }
+        assertEquals(1, before.entries.count { it.path.startsWith("files/conversation-files/") })
+
+        assertTrue(conversations.branch("original", "branch", 0))
+        val zip = ByteArrayOutputStream()
+        val after = export.export { zip }
+        assertEquals(before.entries.filter { it.path.startsWith("files/conversation-files/") },
+            after.entries.filter { it.path.startsWith("files/conversation-files/") })
+        val restored = tmp.newFolder()
+        engine(restored, tmp.newFolder(), importCipher).import(ByteArrayInputStream(zip.toByteArray()), replace = false)
+        val restoredFiles = keptFiles(restored)
+        val restoredChats = ConversationStore(File(restored, "conversations"), restoredFiles)
+        val restoredFile = requireNotNull(restoredFiles.file(card.uri))
+        val digest = ExportPackage.sha256(original)
+        assertEquals(digest, ExportPackage.sha256(restoredFile))
+        for (chat in listOf("original", "branch")) assertEquals(listOf(card), restoredChats.records(chat).single().second)
+
+        conversations.delete("original")
+        restoredChats.delete("branch")
+        assertEquals(digest, ExportPackage.sha256(original))
+        assertEquals(digest, ExportPackage.sha256(restoredFile))
+        conversations.delete("branch")
+        restoredChats.delete("original")
+        assertFalse(original.exists())
+        assertFalse(restoredFile.exists())
     }
 
     @Test fun keptConversationFilesRoundTripWithTheirOriginalNames() {

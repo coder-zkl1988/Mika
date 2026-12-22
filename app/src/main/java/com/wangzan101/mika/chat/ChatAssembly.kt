@@ -17,14 +17,28 @@ import com.wangzan101.mika.diag.IYoungLog
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.memory.AppLearningActions
+import com.wangzan101.mika.settings.VoiceSettingsState
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.task.TaskService
+import com.wangzan101.mika.voice.model.VoiceCapability
+import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
+import com.wangzan101.mika.voice.model.VoiceModelEnvironment
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+
+/** 目录迁移后，系统朗读和云端朗读都只看目录里的选择，旧设置里可能没有模型。 */
+internal fun canReadAloud(settings: VoiceSettingsState, catalog: VoiceCatalogSnapshot): Boolean {
+    if (!settings.enabled) return false
+    if (!catalog.legacyMigrationComplete) return settings.choice != null
+    val ref = catalog.selections.tts ?: return false
+    return ref.capability == VoiceCapability.TTS && catalog.error == null && catalog.services.any { it.id == ref.serviceId } &&
+        catalog.models.any { it.serviceId == ref.serviceId && it.id == ref.modelId && it.tts != null }
+}
 
 /**
  * 对话页 [ChatViewModel] 的装配:把任务中心、对话记录、语音、附件、前台(含它的 brain 和起标题)等接上。
@@ -35,6 +49,7 @@ internal fun chatViewModel(app: IYoungApp, workspace: com.wangzan101.mika.enterp
         val memory = workspace.memory
         val workspaceResolver = workspace.resolver
         val projectDeleter = workspace.projectDeleter
+        val catalog = VoiceModelEnvironment.get(app).catalog.state
         ChatViewModel(
             chatScope,
             taskState.state,
@@ -136,11 +151,12 @@ internal fun chatViewModel(app: IYoungApp, workspace: com.wangzan101.mika.enterp
             onTeachingBlocked = {
                 android.widget.Toast.makeText(app, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
             },
-            voiceReady = voiceSettings.state.map { it.enabled && it.choice != null }
-                .stateIn(chatScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),
-            autoRead = voiceSettings.state.map { it.enabled && it.autoRead }
-                .stateIn(chatScope, SharingStarted.Eagerly, voiceSettings.state.value.let { it.enabled && it.autoRead }),
+            voiceReady = combine(voiceSettings.state, catalog, ::canReadAloud)
+                .stateIn(chatScope, SharingStarted.Eagerly, canReadAloud(voiceSettings.state.value, catalog.value)),
+            autoRead = voiceSettings.state.map { it.autoRead }
+                .stateIn(chatScope, SharingStarted.Eagerly, voiceSettings.state.value.autoRead),
             voicePlayback = voicePlayer.state,
+            reading = voicePlayer.reading,
             speakText = { text -> chatMedia.speak(text) },
             stopVoice = { voicePlayer.stop() },
             voiceFailed = voicePlayer::fail,

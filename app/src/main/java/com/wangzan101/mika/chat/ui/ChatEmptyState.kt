@@ -1,6 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +12,13 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.wangzan101.mika.ui.theme.IYoungType
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungShapes
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.wangzan101.mika.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -67,6 +75,7 @@ internal fun EmptyState(
     /** 输入框此刻有焦点:失焦的那一刻示例就回来,不等收键盘的动画放完。 */
     fieldFocused: Boolean = false,
     showSuggestions: Boolean = true,
+    onSkydive: (() -> Unit)? = null,
     onPick: (RecommendedTask) -> Unit,
 ) {
     val c = IYoungTheme.colors
@@ -118,6 +127,14 @@ internal fun EmptyState(
                         onPick(idea.task)
                     }
                 }
+                if (onSkydive != null) {
+                    val fresh = remember(conversation) { SKYDIVE_PROMO !in PromoSeen.all(context) }
+                    Spacer(Modifier.height(8.dp))
+                    SkydiveChip(fresh) {
+                        PromoSeen.mark(context, SKYDIVE_PROMO)
+                        onSkydive()
+                    }
+                }
             }
         }
     }
@@ -155,6 +172,34 @@ private fun IdeaChip(idea: Idea, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Text(idea.task.title, Modifier.weight(1f), style = EmptyIdeaText, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Icon(IYoungIcons.Arrow, null, Modifier.padding(start = 8.dp).size(16.dp), tint = c.ink3)
+    }
+}
+
+private const val SKYDIVE_PROMO = "skydive-entry"
+
+/** Skydive 入口:黑底白字的实心胶囊,左边手指图标,没点过时末尾一个小「新」字。 */
+@Composable
+private fun SkydiveChip(fresh: Boolean, onClick: () -> Unit) {
+    val c = IYoungTheme.colors
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        Modifier.widthIn(max = 340.dp).heightIn(min = 40.dp)
+            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f))
+            .clip(shape).background(c.ink)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 13.dp, end = 16.dp, top = 9.dp, bottom = 9.dp)
+            .testTag("empty-skydive"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(IYoungIcons.TouchControl, null, Modifier.size(17.dp), tint = c.bg)
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.skydive_entry), style = EmptyIdeaText.copy(fontWeight = FontWeight.Medium), color = c.bg,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        if (fresh) {
+            Spacer(Modifier.width(7.dp))
+            Text(stringResource(R.string.skydive_entry_new), style = IYoungType.Hint.copy(fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold),
+                color = c.ink, modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(c.bg).padding(horizontal = 5.dp, vertical = 1.dp))
+        }
     }
 }
 

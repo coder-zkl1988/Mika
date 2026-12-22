@@ -1,27 +1,61 @@
 import Foundation
 import Network
-import SafariServices
+import AuthenticationServices
 import SwiftUI
 
 /// Use the existing Harness loopback contract. Only the system browser presents credentials.
 struct LoginBrowser: UIViewControllerRepresentable {
-    let url: URL
-    let close: () -> Void
+    @Environment(AppStore.self) private var app
 
-    final class Coordinator: NSObject, SFSafariViewControllerDelegate {
-        let close: () -> Void
-        init(_ close: @escaping () -> Void) { self.close = close }
-        func safariViewControllerDidFinish(_ controller: SFSafariViewController) { close() }
+    final class Host: UIViewController, ASWebAuthenticationPresentationContextProviding {
+        weak var store: AppStore?
+        private var session: ASWebAuthenticationSession?
+        private var showing: String?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            update(store?.browser)
+        }
+
+        func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+            view.window ?? ASPresentationAnchor()
+        }
+
+        func update(_ request: AuthorizationRequest?) {
+            guard showing != request?.id else { return }
+            showing = nil
+            session?.cancel()
+            session = nil
+            guard let request, viewIfLoaded?.window != nil else { return }
+            // Match the existing portal's desktop launch URL only during this system auth session.
+            // Do not register the shared scheme globally or use it to switch enterprise servers.
+            let auth = ASWebAuthenticationSession(url: request.mobileURL, callbackURLScheme: "soyoung") { [weak self] url, _ in
+                Task { @MainActor in self?.returned(url, id: request.id) }
+            }
+            auth.presentationContextProvider = self
+            session = auth
+            showing = request.id
+            if !auth.start() {
+                Task { @MainActor [weak self] in self?.returned(nil, id: request.id) }
+            }
+        }
+
+        private func returned(_ url: URL?, id: String) {
+            guard showing == id, let store, store.browser?.id == id else { return }
+            showing = nil
+            session = nil
+            // Old pages only send the server origin. Keep listening for a delayed loopback
+            // callback or let the user provide the code. The launch URL is never proof of login.
+            if let url { store.login?.receive(url) }
+            store.browser = nil
+        }
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator(close) }
-    func makeUIViewController(context: Context) -> SFSafariViewController {
-        let controller = SFSafariViewController(url: url)
-        controller.delegate = context.coordinator
-        controller.dismissButtonStyle = .cancel
-        return controller
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ host: Host, context: Context) {
+        host.store = app
+        host.update(app.browser)
     }
-    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }
 
 enum CallbackResult: Equatable {
@@ -55,7 +89,28 @@ final class BrowserLogin {
               String(hosts[0].dropFirst(5)).trimmed == "127.0.0.1:\(port)",
               let request = URLComponents(string: String(parts[1])), request.scheme == nil, request.host == nil,
               request.path == "/dsh/callback", request.fragment == nil else { return nil }
-        let items = request.queryItems ?? []
+        return validate(request.queryItems ?? [], authID: authID, state: state)
+    }
+
+    nonisolated static func appCallback(_ url: URL, authID: String, state: String) -> CallbackResult? {
+        guard !authID.isEmpty, !state.isEmpty,
+              let link = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              link.scheme == "soyoung", link.host == "login", link.path.isEmpty,
+              link.user == nil, link.password == nil, link.port == nil, link.query == nil,
+              let fragment = link.percentEncodedFragment, fragment.utf8.count <= 1024,
+              let params = URLComponents(string: "?" + fragment), params.fragment == nil else { return nil }
+        return validate(params.queryItems ?? [], authID: authID, state: state)
+    }
+
+    nonisolated static func manualCode(_ text: String) -> String? {
+        let code = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard code.utf8.count == 43, code.utf8.allSatisfy({
+            (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 95
+        }) else { return nil }
+        return code
+    }
+
+    nonisolated private static func validate(_ items: [URLQueryItem], authID: String, state: String) -> CallbackResult? {
         guard Set(items.map(\.name)).count == items.count,
               items.first(where: { $0.name == "state" })?.value == state,
               items.first(where: { $0.name == "auth_id" })?.value == authID else { return nil }
@@ -65,7 +120,31 @@ final class BrowserLogin {
         return .approved(ticket)
     }
 
-    func login(origin: URL, api: HarnessAPI, present: (AuthorizationRequest) -> Void) async throws -> EnterpriseSession {
+    @discardableResult
+    func receive(_ url: URL) -> Bool {
+        guard let result = Self.appCallback(url, authID: expectedID, state: expectedState) else { return false }
+        return complete(result)
+    }
+
+    @discardableResult
+    func submit(_ text: String, authID: String) -> Bool {
+        guard authID == expectedID, let code = Self.manualCode(text) else { return false }
+        return complete(.approved(code))
+    }
+
+    private func complete(_ result: CallbackResult) -> Bool {
+        guard !closed, let continuation = ticket else { return false }
+        ticket = nil
+        listener?.cancel()
+        timeout?.cancel()
+        switch result {
+        case .approved(let value): continuation.resume(returning: value)
+        case .denied: continuation.resume(throwing: HiError.refused)
+        }
+        return true
+    }
+
+    func login(origin: URL, api: HarnessAPI, exchanging: () -> Void = {}, present: (AuthorizationRequest) -> Void) async throws -> EnterpriseSession {
         defer { cancel() }
         let verifier = try Self.nonce()
         expectedState = try Self.nonce()
@@ -108,6 +187,7 @@ final class BrowserLogin {
         }
         timeout?.cancel()
         try Task.checkCancellation()
+        exchanging()
         return try await api.exchange(origin: origin, auth: auth, ticket: value, verifier: verifier)
     }
 
@@ -168,15 +248,57 @@ final class BrowserLogin {
                     : L10n.text("请返回\(AppName.localized)查看授权结果", "請返回\(AppName.localized)查看授權結果", "Return to \(AppName.localized) to see the result.")
                 let page = "HTTP/1.1 \(status)\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: \(text.utf8.count)\r\nConnection: close\r\n\r\n\(text)"
                 connection.send(content: Data(page.utf8), completion: .contentProcessed { _ in connection.cancel() })
-                if let result, let continuation = self.ticket {
-                    self.ticket = nil
-                    self.listener?.cancel()
-                    switch result {
-                    case .approved(let value): continuation.resume(returning: value)
-                    case .denied: continuation.resume(throwing: HiError.refused)
-                    }
-                }
+                if let result { _ = self.complete(result) }
             }
         }
+    }
+}
+
+extension AuthorizationRequest {
+    // Only an updated client advertises the app return route. Fragments stay out of HTTP requests.
+    var mobileURL: URL {
+        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        parts?.fragment = "wandot-ios"
+        return parts?.url ?? url
+    }
+}
+
+struct ManualEnterpriseLogin: View {
+    @Environment(AppStore.self) private var app
+    let request: AuthorizationRequest
+    @State private var code = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(L10n.text("完成企业登录", "完成企業登入", "Finish signing in"), systemImage: "person.badge.key.fill")
+                .font(.headline)
+            Text(L10n.text(
+                "在授权页展开「未能返回客户端？」并复制授权码，返回这里粘贴。请勿发送给他人。",
+                "在授權頁展開「未能返回用戶端？」並複製授權碼，返回此處貼上。請勿傳給他人。",
+                "On the authorization page, expand the manual sign-in option and copy the code. Paste it here and keep it private."
+            )).font(.footnote).foregroundStyle(.secondary)
+            SecureField(L10n.text("一次性授权码", "一次性授權碼", "One-time authorization code"), text: $code)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("enterprise.code")
+            if !code.isEmpty && BrowserLogin.manualCode(code) == nil {
+                Text(L10n.text("请复制完整授权码，不要粘贴网址。", "請複製完整授權碼，不要貼上網址。", "Copy the full code, not the URL."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Button {
+                _ = app.login?.submit(code, authID: request.id)
+                code = ""
+            } label: {
+                Text(L10n.text("完成登录", "完成登入", "Sign in")).frame(maxWidth: .infinity, minHeight: 32)
+            }.buttonStyle(.borderedProminent).disabled(BrowserLogin.manualCode(code) == nil)
+                .accessibilityIdentifier("enterprise.redeem")
+            HStack {
+                Button(L10n.text("重新授权", "重新授權", "Restart sign-in")) {
+                    app.cancelLogin()
+                    app.signIn()
+                }
+                Spacer()
+                Button(L10n.text("取消", "取消", "Cancel")) { app.cancelLogin() }
+            }.buttonStyle(.borderless).font(.subheadline)
+        }.padding(.vertical, 8)
     }
 }

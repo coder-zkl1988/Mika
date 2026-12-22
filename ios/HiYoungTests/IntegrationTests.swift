@@ -469,3 +469,39 @@ final class IntegrationTests: XCTestCase {
         try await service.logout(account)
     }
 }
+
+extension IntegrationTests {
+    @MainActor func testEnterpriseTicketHandoff() async throws {
+        let api = HarnessAPI()
+        let origin = try Self.fixture()
+        for manual in [true, false] {
+            let flow = BrowserLogin()
+            let session = try await flow.login(origin: origin, api: api) { auth in
+                XCTAssertEqual(auth.mobileURL.fragment, "wandot-ios")
+                Task { @MainActor in
+                    do {
+                        let (_, response) = try await api.http.urlSession.data(from: auth.mobileURL)
+                        let location = try XCTUnwrap((response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Location"))
+                        let parts = try XCTUnwrap(URLComponents(string: location))
+                        let code = try XCTUnwrap(parts.queryItems?.first { $0.name == "identity_ticket" }?.value)
+                        let query = try XCTUnwrap(parts.percentEncodedQuery)
+                        let link = try XCTUnwrap(URL(string: "soyoung://login#" + query))
+                        XCTAssertFalse(flow.receive(URL(string: "soyoung://other#" + query)!))
+                        XCTAssertFalse(flow.receive(URL(string: "soyoung://login#" + query + "&state=other")!))
+                        XCTAssertFalse(flow.receive(URL(string: "soyoung://login?server=https%3A%2F%2Fexample.org")!))
+                        XCTAssertFalse(flow.submit(code, authID: "previous"))
+                        XCTAssertFalse(flow.submit(location, authID: auth.id))
+                        XCTAssertTrue(manual ? flow.submit(" " + code + " ", authID: auth.id) : flow.receive(link))
+                        XCTAssertFalse(flow.submit(code, authID: auth.id))
+                        XCTAssertFalse(flow.receive(link))
+                    } catch {
+                        XCTFail("Fixture failed")
+                        flow.cancel()
+                    }
+                }
+            }
+            XCTAssertEqual(session.name, "模拟器测试")
+            try await api.logout(session)
+        }
+    }
+}

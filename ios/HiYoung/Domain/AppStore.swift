@@ -78,6 +78,7 @@ final class AppStore {
     var personalProfiles = [PersonalProviderProfile]()
     var models = [ModelChoice]()
     var browser: AuthorizationRequest?
+    var pendingAuthorization: AuthorizationRequest?
     @ObservationIgnored var storedBrowser: WebBrowser?
     @ObservationIgnored var communicationActive = false
     let live = LiveTasks()

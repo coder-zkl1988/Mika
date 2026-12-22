@@ -18,9 +18,7 @@ struct Panels: View {
         .tint(Brand.accent(for: themeAccent, colorScheme: colorScheme))
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(app.loginBusy)
-        .fullScreenCover(item: $app.browser) { browser in
-            LoginBrowser(url: browser.url) { app.cancelLogin() }.ignoresSafeArea()
-        }
+        .background { LoginBrowser() }
         .onDisappear { if app.browser == nil && app.loginBusy { app.cancelLogin() } }
         .modifier(Feedback(inPanel: true))
     }
@@ -298,7 +296,9 @@ struct AccountPanel: View {
                 } footer: { Text(L10n.text("退出后将隐藏此账号的企业模型、会话和附件。再次登录同一账号后可继续使用。", "登出後將隱藏此帳號的企業模型、會話和附件。再次登入同一帳號後可繼續使用。", "Signing out hides this account's enterprise models, chats, and attachments.")) }
             } else {
                 Section {
-                    if app.loginBusy {
+                    if let pending = app.pendingAuthorization, app.browser == nil {
+                        ManualEnterpriseLogin(request: pending).id(pending.id)
+                    } else if app.loginBusy {
                         HStack(spacing: 10) {
                             ProgressView().controlSize(.small)
                             Text(L10n.text("正在连接企业服务…", "正在連線企業服務…", "Connecting…")).font(.subheadline)

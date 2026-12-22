@@ -13,13 +13,22 @@ extension AppStore {
             defer {
                 if self.login === flow {
                     self.browser = nil
+                    self.pendingAuthorization = nil
                     self.loginBusy = false
                     self.login = nil
                     self.loginTask = nil
                 }
             }
             do {
-                let next = try await flow.login(origin: origin, api: self.api) { auth in self.browser = auth }
+                let next = try await flow.login(origin: origin, api: self.api, exchanging: {
+                    guard self.login === flow else { return }
+                    self.pendingAuthorization = nil
+                    self.browser = nil
+                }) { auth in
+                    guard self.login === flow else { return }
+                    self.pendingAuthorization = auth
+                    self.browser = auth
+                }
                 try Task.checkCancellation()
                 self.browser = nil
                 let vault = Vault(root: self.directory, owner: next.owner)
@@ -44,6 +53,7 @@ extension AppStore {
         loginTask?.cancel()
         login?.cancel()
         login = nil
+        pendingAuthorization = nil
         browser = nil
         loginTask = nil
         loginBusy = false

@@ -273,6 +273,15 @@ class Fixture(BaseHTTPRequestHandler):
         if path == "/desktop-login":
             auth = params["auth_id"][0]
             request, ticket = flows[auth]
+            if os.getenv("WAN_MANUAL_AUTH_UI") == "link" and "Safari" in self.headers.get("User-Agent", ""):
+                reply = urlencode({"auth_id": auth, "identity_ticket": ticket, "state": request["state"]})
+                link = "soyoung://login#" + reply.replace("&", "&amp;")
+                return self.reply(f'<meta name="viewport" content="width=device-width"><a href="{link}">Return to Client</a>'.encode(),
+                                  'text/html; charset=utf-8')
+            if os.getenv("WAN_MANUAL_AUTH_UI") == "1" and "Safari" in self.headers.get("User-Agent", ""):
+                flows[auth] = (request, "a" * 43)
+                return self.reply(b'<!doctype html><meta name="viewport" content="width=device-width"><a href="soyoung://login?server=local">Return to Client</a>',
+                                  'text/html; charset=utf-8')
             target = request["redirect_uri"] + "?" + urlencode(
                 {"auth_id":auth,"identity_ticket":ticket,"state":request["state"]})
             self.send_response(302)

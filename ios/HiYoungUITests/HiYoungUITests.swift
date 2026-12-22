@@ -467,8 +467,29 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["企业服务地址"].exists)
         XCTAssertFalse(app.textFields["enterprise.address"].exists)
         app.buttons["enterprise.signin"].tap()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let consent = system.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Continue", "继续", "繼續"])).firstMatch
+        if consent.waitForExistence(timeout: 4) { consent.tap() }
+        let handoff = ProcessInfo.processInfo.environment["WAN_MANUAL_AUTH_UI"]
+        if handoff == "1" || handoff == "link" {
+            let link = app.links["Return to Client"]
+            XCTAssertTrue(link.waitForExistence(timeout: 40))
+            link.tap()
+            if handoff == "link" {
+                XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 10))
+                return
+            }
+            let input = app.secureTextFields["enterprise.code"]
+            XCTAssertTrue(input.waitForExistence(timeout: 5))
+            input.tap()
+            input.typeText(String(repeating: "a", count: 43))
+            app.buttons["enterprise.redeem"].tap()
+            XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 10))
+            return
+        }
         // A cold Safari process can take more than 20 seconds on a fresh simulator.
         XCTAssertTrue(app.staticTexts["模拟器测试"].waitForExistence(timeout: 45))
+        if ProcessInfo.processInfo.environment["WAN_LOGIN_ONLY"] == "1" { return }
         app.buttons["完成"].tap()
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.tap()

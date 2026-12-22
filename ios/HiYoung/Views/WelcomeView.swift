@@ -36,16 +36,11 @@ struct WelcomeView: View {
         let _ = appLanguage
         if embeddedInNavigationStack {
             content
-                .fullScreenCover(item: Bindable(app).browser) { browser in
-                    LoginBrowser(url: browser.url) { app.cancelLogin() }.ignoresSafeArea()
-                }
         } else {
             NavigationStack {
                 content
             }
-            .fullScreenCover(item: Bindable(app).browser) { browser in
-                LoginBrowser(url: browser.url) { app.cancelLogin() }.ignoresSafeArea()
-            }
+            .background { LoginBrowser() }
             .alert(AppName.displayName(for: appLanguage), isPresented: Binding(
                 get: { app.error != nil && app.browser == nil },
                 set: { if !$0 { app.error = nil } }
@@ -131,7 +126,9 @@ struct WelcomeView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 20)
 
-                if app.loginBusy {
+                if let pending = app.pendingAuthorization, app.browser == nil {
+                    ManualEnterpriseLogin(request: pending).id(pending.id)
+                } else if app.loginBusy {
                     HStack(spacing: 10) {
                         ProgressView()
                         Text(L10n.text("正在连接企业服务…", "正在連線企業服務…", "Connecting…"))

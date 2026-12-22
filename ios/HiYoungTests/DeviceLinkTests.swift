@@ -82,3 +82,27 @@ extension DeviceLinkTests {
         XCTAssertEqual(call("tasks/" + key)["status"] as? Int, 404)
     }
 }
+
+extension DeviceLinkTests {
+    @MainActor func testPhoneOutboxReturnsOnlySelectedTasksAndAcceptsOneResult() throws {
+        let link = DeviceLink()
+        link.taskAccess = true
+        let box = link.outbox
+        XCTAssertTrue(box.share("goal", "snapshot"))
+        XCTAssertTrue(box.share("goal", "snapshot"))
+        XCTAssertEqual(box.items.count, 1)
+        let item = try XCTUnwrap(box.items.first)
+        func frame(_ op: String, _ text: String = "") -> ChannelJSON {
+            ["id": UUID().uuidString, "path": "phone/" + item.id + "/" + op, "body": ["text": text]]
+        }
+        XCTAssertEqual(box.respond(frame("received"))["status"] as? Int, 200)
+        XCTAssertTrue(box.items[0].received)
+        XCTAssertEqual(box.respond(frame("result", "reply"))["status"] as? Int, 200)
+        XCTAssertEqual(box.respond(frame("result", "reply"))["status"] as? Int, 200)
+        XCTAssertEqual(box.respond(frame("result", "other"))["status"] as? Int, 409)
+        XCTAssertEqual(box.items[0].result, "reply")
+        link.taskAccess = false
+        XCTAssertTrue(box.items.isEmpty)
+        XCTAssertEqual(box.respond(frame("result", "late"))["status"] as? Int, 404)
+    }
+}

@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<script>
+'use strict'
+// Private app asset. No page navigation, external script, camera or microphone.
+const notify = (kind, value = '') => {
+  const encoded = JSON.stringify({kind, value})
+  if (window.webkit?.messageHandlers?.devicePeer) window.webkit.messageHandlers.devicePeer.postMessage(encoded)
+  else window.devicePeer.postMessage(encoded)
+}
+let pc, channel, partial = ''
+function closePeer() {
+  const active = pc
+  pc = channel = undefined
+  partial = ''
+  if (active) { active.close(); notify('closed') }
+}
+async function answerPeer(sdp) {
+  try {
+    const connection = new RTCPeerConnection({iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}]})
+    pc = connection
+    connection.ondatachannel = ({channel: pipe}) => {
+      if (pc !== connection || channel || pipe.label !== 'wandot.v1' || !pipe.ordered) { pipe.close(); return }
+      channel = pipe
+      pipe.onopen = () => { if (channel === pipe) notify('open') }
+      pipe.onclose = pipe.onerror = () => { if (channel === pipe) closePeer() }
+      pipe.onmessage = ({data}) => {
+        if (pipe !== channel) return
+        if (typeof data !== 'string' || data.length > 16384 || !['+','.'].includes(data[0])) return closePeer()
+        partial += data.slice(1)
+        if (partial.length > 65536) return closePeer()
+        if (data[0] === '.') { notify('data', partial); partial = '' }
+      }
+    }
+    await connection.setRemoteDescription({type:'offer',sdp})
+    await connection.setLocalDescription(await connection.createAnswer())
+    if (connection.iceGatheringState !== 'complete') await new Promise(resolve => {
+      const timer = setTimeout(resolve, 2200)
+      connection.onicegatheringstatechange = () => {
+        if (connection.iceGatheringState === 'complete') { clearTimeout(timer); resolve() }
+      }
+    })
+    if (pc === connection) notify('answer',connection.localDescription.sdp)
+  } catch { closePeer(); notify('failed') }
+}
+function sendPeer(text) {
+  if (channel?.readyState !== 'open') return
+  if (channel.bufferedAmount > 4194304 || text.length > 1048576) return closePeer()
+  try {
+    for (let i = 0; i < text.length;) {
+      let end = Math.min(i + 12000, text.length)
+      if (end < text.length && (text.charCodeAt(end-1) & 0xfc00) === 0xd800) end--
+      channel.send((end < text.length ? '+' : '.') + text.slice(i,end))
+      i = end
+    }
+  } catch { closePeer() }
+}
+notify('ready')
+</script>

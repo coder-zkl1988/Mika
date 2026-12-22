@@ -30,4 +30,27 @@
     <string name="window_readonly">Peqet körüsh</string>
     <string name="window_ended">Hembehirlesh axirlashti</string>
     <string name="window_empty">Körgüch yaki programma wezipisini bashlap, uning kéznikini bu yerde hemmibehrileng.</string>
+    <string name="device_tasks">Üzülgüche wezipe we höjjet yollashqa ruxset qiling. Bulut ulinishi karxana mulazimitidin ötidu.</string>
+    <string name="device_trust_note">Kéyinki yerlik ulinishta bu kompyutérgha ishinemsiz? Wezipe we ékrangha ayrim ruxset kérek.</string>
+    <string name="device_trust">Ishinish</string>
+    <string name="device_untrust">Kompyutérni unutush</string>
+    <string name="device_store_failed">Bixeter saqlighili bolmaydu</string>
+    <string name="device_peer">Biwasite ulinish</string>
+    <string name="device_share_task">Kompyutérgha masqedemlesh</string>
+    <string name="device_share_detail">Peqet jezmlengen tékist yollinidu. Üzüshstin burun jawabni saqlang.</string>
+    <string name="device_pick_task">Yéqinqi wezipini tallash</string>
+    <string name="device_no_tasks">Yéqinqi wezipe yoq</string>
+    <string name="device_task_goal">Kompyutérgha wezipe</string>
+    <string name="device_task_answer">Téléfon netijisi</string>
+    <string name="device_sync_now">Wezipini masqedemlesh</string>
+    <string name="device_share_limit">Eng köp 12 wezipe, her bölek 8000 herp.</string>
+    <string name="device_received_result">Kompyutér netijisi</string>
+    <string name="device_desk_received">Kompyutér tapshuruwaldi</string>
+    <string name="device_desk_wait">Tapshuruwélishni kütüwatidu</string>
+    <string name="device_stop_sync">Masqedemleshni toxtitish</string>
+    <string name="desktop_models">Ortaq modéllar · Ishlitish miqdari kompyutér hésabatigha yézilidu</string>
+    <string name="desktop_model_prompt">Soal kirgüzüp töwendiki modélni tallang</string>
+    <string name="desktop_model_failed">Iltimas üzüldi. Kompyutérdiki ijazetni tekshürüng.</string>
+    <string name="desktop_model_stop">Hasil qilishni toxtitish</string>
+    <string name="desktop_model_clear">Söhbetni tazilash</string>
 </resources>

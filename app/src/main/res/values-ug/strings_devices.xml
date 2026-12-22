@@ -30,4 +30,27 @@
     <string name="window_readonly">پەقەت كۆرۈش</string>
     <string name="window_ended">ھەمبەھىرلەش ئاخىرلاشتى</string>
     <string name="window_empty">توركۆرگۈچ ياكى ئەپ ۋەزىپىسىنى باشلاپ، ئۇنىڭ كۆزنىكىنى بۇ يەردە ھەمبەھىرلەڭ.</string>
+    <string name="device_tasks">ئۈزۈلگۈچە ۋەزىپە ۋە ھۆججەت يوللاشقا رۇخسەت قىلىڭ. بۇلۇت ئۇلىنىشى كارخانا مۇلازىمىتىدىن ئۆتىدۇ.</string>
+    <string name="device_trust_note">كېيىنكى يەرلىك ئۇلىنىشتا بۇ كومپيۇتېرغا ئىشەنەمسىز؟ ۋەزىپە ۋە ئېكرانغا ئايرىم رۇخسەت كېرەك.</string>
+    <string name="device_trust">ئىشىنىش</string>
+    <string name="device_untrust">كومپيۇتېرنى ئۇنتۇش</string>
+    <string name="device_store_failed">بىخەتەر ساقلىغىلى بولمايدۇ</string>
+    <string name="device_peer">بىۋاسىتە ئۇلىنىش</string>
+    <string name="device_share_task">كومپيۇتېرغا ماسقەدەملەش</string>
+    <string name="device_share_detail">پەقەت جەزملەنگەن تېكىست يوللىنىدۇ. ئۈزۈشتىن بۇرۇن جاۋابنى ساقلاڭ.</string>
+    <string name="device_pick_task">يېقىنقى ۋەزىپىنى تاللاش</string>
+    <string name="device_no_tasks">يېقىنقى ۋەزىپە يوق</string>
+    <string name="device_task_goal">كومپيۇتېرغا ۋەزىپە</string>
+    <string name="device_task_answer">تېلېفون نەتىجىسى</string>
+    <string name="device_sync_now">ۋەزىپىنى ماسقەدەملەش</string>
+    <string name="device_share_limit">ئەڭ كۆپ 12 ۋەزىپە، ھەر بۆلەك 8000 ھەرپ.</string>
+    <string name="device_received_result">كومپيۇتېر نەتىجىسى</string>
+    <string name="device_desk_received">كومپيۇتېر تاپشۇرۇۋالدى</string>
+    <string name="device_desk_wait">تاپشۇرۇۋېلىشنى كۈتۈۋاتىدۇ</string>
+    <string name="device_stop_sync">ماسقەدەملەشنى توختىتىش</string>
+    <string name="desktop_models">ئورتاق مودېللار · ئىشلىتىش مىقدارى كومپيۇتېر ھېساباتىغا يېزىلىدۇ</string>
+    <string name="desktop_model_prompt">سوئال كىرگۈزۈپ تۆۋەندىكى مودېلنى تاللاڭ</string>
+    <string name="desktop_model_failed">ئىلتىماس ئۈزۈلدى. كومپيۇتېردىكى ئىجازەتنى تەكشۈرۈڭ.</string>
+    <string name="desktop_model_stop">ھاسىل قىلىشنى توختىتىش</string>
+    <string name="desktop_model_clear">سۆھبەتنى تازىلاش</string>
 </resources>

@@ -30,4 +30,27 @@
     <string name="window_readonly">Solo lectura</string>
     <string name="window_ended">Fin de la transmisión</string>
     <string name="window_empty">Inicia una tarea en el navegador o en una aplicación para compartir su ventana.</string>
+    <string name="device_tasks">Permitir tareas y archivos hasta desconectar. La nube usa el servicio empresarial.</string>
+    <string name="device_trust_note">¿Confiar en este equipo en futuras conexiones locales? Las tareas y la pantalla requieren permiso aparte.</string>
+    <string name="device_trust">Confiar</string>
+    <string name="device_untrust">Olvidar equipo</string>
+    <string name="device_store_failed">Almacenamiento seguro no disponible</string>
+    <string name="device_peer">Conexión directa</string>
+    <string name="device_share_task">Sincronizar con el equipo</string>
+    <string name="device_share_detail">Solo se comparte el texto confirmado. Guarda la respuesta antes de desconectar.</string>
+    <string name="device_pick_task">Elegir tarea reciente</string>
+    <string name="device_no_tasks">Sin tareas recientes</string>
+    <string name="device_task_goal">Tarea para el equipo</string>
+    <string name="device_task_answer">Resultado del teléfono</string>
+    <string name="device_sync_now">Sincronizar tarea</string>
+    <string name="device_share_limit">Hasta 12 tareas y 8000 caracteres por campo.</string>
+    <string name="device_received_result">Resultado del equipo</string>
+    <string name="device_desk_received">Recibido por el equipo</string>
+    <string name="device_desk_wait">Esperando recepción</string>
+    <string name="device_stop_sync">Dejar de sincronizar</string>
+    <string name="desktop_models">Modelos compartidos · Uso a cargo de la cuenta del equipo</string>
+    <string name="desktop_model_prompt">Escribe una pregunta y elige un modelo</string>
+    <string name="desktop_model_failed">Solicitud interrumpida. Revisa los permisos en el equipo.</string>
+    <string name="desktop_model_stop">Detener generación</string>
+    <string name="desktop_model_clear">Borrar conversación</string>
 </resources>

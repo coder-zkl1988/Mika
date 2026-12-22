@@ -30,4 +30,27 @@
     <string name="window_readonly">僅檢視中</string>
     <string name="window_ended">分享已結束</string>
     <string name="window_empty">啟動瀏覽器或應用程式任務後，可在這裡分享任務畫面。</string>
+    <string name="device_tasks">允許這台電腦執行手機任務及傳送任務檔案。斷開即失效，雲端連接會經過企業中繼。</string>
+    <string name="device_trust_note">信任此電腦以便下次在區域網路免碼連接？任務和投影仍需另外授權。</string>
+    <string name="device_trust">信任</string>
+    <string name="device_untrust">取消信任</string>
+    <string name="device_store_failed">安全儲存不可用</string>
+    <string name="device_peer">點對點直連</string>
+    <string name="device_share_task">同步到電腦</string>
+    <string name="device_share_detail">只同步下方確認的文字，請在斷開前儲存電腦回覆。</string>
+    <string name="device_pick_task">從最近任務選擇</string>
+    <string name="device_no_tasks">尚無可同步的任務</string>
+    <string name="device_task_goal">希望電腦處理的任務</string>
+    <string name="device_task_answer">手機執行結果（可編輯）</string>
+    <string name="device_sync_now">同步任務</string>
+    <string name="device_share_limit">最多 12 項，任務與結果各限 8000 字。</string>
+    <string name="device_received_result">電腦已回傳結果</string>
+    <string name="device_desk_received">電腦已接收，等待處理</string>
+    <string name="device_desk_wait">等待電腦接收</string>
+    <string name="device_stop_sync">停止同步</string>
+    <string name="desktop_models">電腦共享模型 · 計入電腦帳號用量</string>
+    <string name="desktop_model_prompt">輸入問題後選擇下方模型</string>
+    <string name="desktop_model_failed">請求中斷，請檢查電腦端授權。</string>
+    <string name="desktop_model_stop">停止產生</string>
+    <string name="desktop_model_clear">清空對話</string>
 </resources>

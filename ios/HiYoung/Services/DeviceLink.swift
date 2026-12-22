@@ -95,6 +95,7 @@ private final class DesktopSearch: NSObject, @preconcurrency NetServiceBrowserDe
             let host = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
             if let target = LocalDesktop(host + ":" + String(service.port) + "#" + pin) {
                 link?.nearby[service.name] = target
+                link?.restoreIfTrusted(target)
                 return
             }
         }
@@ -109,10 +110,27 @@ struct DeviceLine: Identifiable, Equatable {
 
 @MainActor @Observable final class DeviceLink {
     private weak var app: AppStore?
+    private let peerChannel = DevicePeer()
     let desktopModels = DesktopModels()
     private let desk = DeviceTasks()
+    let outbox = PhoneOutbox()
     var taskAccess = false {
-        didSet { if !taskAccess { desk.reset() } }
+        didSet { if !taskAccess { desk.reset(); outbox.clear() } }
+    }
+    private var autoResume = false
+    private var trustSecret = ""
+    private var resuming = false
+    private(set) var trustRequested = false
+    private(set) var trusted = false
+    private func trustKey(_ hash: String) -> String {
+        let owner = app?.session.map { $0.origin.absoluteString + ":" + $0.tenant + ":" + $0.user } ?? "guest"
+        return "desktop." + LocalDesktop.digest(Data((owner + ":" + hash).utf8))
+    }
+    private func stored(_ target: LocalDesktop) -> String? {
+        try? app?.keychain.read(String.self, key: trustKey(target.pin))
+    }
+    func restoreIfTrusted(_ target: LocalDesktop) {
+        if autoResume && !paired && local == nil && stored(target) != nil { connect(target) }
     }
     private var device = "wdp_" + Identifier.make()
     private var ticket = ""
@@ -149,6 +167,7 @@ struct DeviceLine: Identifiable, Equatable {
     var code: String { String(LocalDesktop.digest(Data((pin + ":" + ticket).utf8)).prefix(8)).uppercased() }
     var state: String {
         if direct { return L10n.text("局域网直连", "區域網路直連", "Local network") }
+        if connected && peerChannel.active { return L10n.text("点对点直连", "點對點直連", "Peer to peer") }
         if connected && cloud { return L10n.text("云端中转", "雲端中繼", "Cloud relay") }
         if connected { return L10n.text("正在重连", "重新連線中", "Reconnecting") }
         if accepted { return L10n.text("请在电脑上批准", "請在電腦上批准", "Approve on computer") }
@@ -159,6 +178,7 @@ struct DeviceLine: Identifiable, Equatable {
     func enable(_ app: AppStore) {
         guard !active else { return }
         self.app = app
+        autoResume = true
         active = true
         error = nil
         search.link = self
@@ -271,7 +291,19 @@ struct DeviceLine: Identifiable, Equatable {
             else { continue }
             let reply: ChannelJSON
             if request["method"] as? String == "wandot.device.v1", let data = request["payload"] as? ChannelJSON {
-                reply = handle(data, target: nil)
+                if data["type"] as? String == "desk.offer", connected, remoteAccess, !direct,
+                   data["ticket"] as? String == ticket, let sdp = data["sdp"] as? String, let id = data["id"] as? String {
+                    let activeTicket = ticket
+                    let answer = await peerChannel.accept(sdp) { [weak self] message in
+                        guard let self, self.ticket == activeTicket, self.active, self.connected, !self.direct,
+                              self.remoteAccess, self.epoch == current else { return ["type": "denied"] }
+                        var payload = message; payload["ticket"] = activeTicket
+                        return self.handle(payload, target: nil)
+                    }
+                    guard self.epoch == current && self.relay === socket else { throw CancellationError() }
+                    if let answer { reply = ["type": "desk.answer", "id": id, "sdp": answer] }
+                    else { reply = ["type": "active"] }
+                } else { reply = handle(data, target: nil) }
             } else {
                 reply = ["type": "denied"]
             }
@@ -301,12 +333,14 @@ struct DeviceLine: Identifiable, Equatable {
         Task { [weak self] in
             guard let self else { return }
             do {
-                try await send(["type": "hello", "id": device, "name": "iPhone", "ticket": ticket], socket)
+                let saved = paired ? nil : stored(target)
+                resuming = saved != nil
+                try await send(["type": "hello", "id": device, "name": "iPhone", "ticket": ticket, "resume": saved ?? ""], socket)
                 while local === socket {
                     let frame = try await receive(socket)
                     guard local === socket else { return }
                     let reply = handle(frame, target: target)
-                    if let type = reply["type"] as? String, ["accepted", "message", "ack", "desk.access", "desk.result"].contains(type) {
+                    if let type = reply["type"] as? String, ["accepted", "message", "ack", "desk.access", "desk.result", "desk.forget"].contains(type) {
                         try await send(reply, socket)
                     }
                 }
@@ -340,6 +374,14 @@ struct DeviceLine: Identifiable, Equatable {
             else { return ["type": "denied"] }
             guard !paired || (key == ticket && hash == pin) else { return ["type": "busy"] }
             if !paired {
+                autoResume = false
+                trusted = target != nil && resuming && frame["resumed"] as? Bool == true
+                if let target, resuming, !trusted {
+                    do { try app?.keychain.remove(trustKey(target.pin)) }
+                    catch { self.error = HiError.message(error) }
+                }
+                accepted = trusted
+                resuming = false
                 ticket = key
                 pin = hash
                 deadline = Date().addingTimeInterval(120)
@@ -350,6 +392,7 @@ struct DeviceLine: Identifiable, Equatable {
                 if let target, !addresses.contains(target) { addresses.insert(target, at: 0) }
             }
             if target != nil {
+                peerChannel.stop()
                 lastLocal = Date()
                 direct = connected
             }
@@ -369,13 +412,38 @@ struct DeviceLine: Identifiable, Equatable {
             direct = connected
         }
         guard connected else { return ["type": "accepted"] }
+        if target != nil && kind == "desk.remember", let secret = frame["secret"] as? String,
+           secret.count == 64, secret.allSatisfy({ $0.isHexDigit }) {
+            trustSecret = secret; trustRequested = true
+            return ["type": "active"]
+        }
+        if target != nil && kind == "desk.saved", !trustRequested, !trustSecret.isEmpty, let app {
+            defer { trustSecret = "" }
+            do {
+                try app.keychain.write(trustSecret, key: trustKey(pin))
+                trusted = true
+            } catch {
+                self.error = HiError.message(error)
+                return ["type": "desk.forget"]
+            }
+            return ["type": "active"]
+        }
+        if target != nil && kind == "desk.forget" { forgetDesktop(notify: false); return ["type": "active"] }
         if kind == "desk.models", let target {
             desktopModels.update(frame, target, lanSession)
             return ["type": "active"]
         }
         if kind == "desk.request" {
             guard taskAccess, let app else { return ["type": "desk.access", "tasks": "false"] }
-            return desk.respond(frame, app: app)
+            let path = frame["path"] as? String ?? ""
+            if path.hasPrefix("phone/") { return outbox.respond(frame) }
+            var reply = desk.respond(frame, app: app)
+            if path == "tasks", frame["body"] == nil, !(frame["query"] as? String ?? "").contains("before="),
+               !outbox.items.isEmpty, var body = reply["body"] as? ChannelJSON {
+                body["from_phone"] = outbox.items.map { $0.wire }
+                reply["body"] = body
+            }
+            return reply
         }
         let id = frame["id"] as? String ?? ""
         let ack = kind == "ack" ? id : frame["ack"] as? String
@@ -391,7 +459,19 @@ struct DeviceLine: Identifiable, Equatable {
             return ["type": "ack", "id": id]
         }
         if let outbound { return ["type": "message", "id": outbound.id, "text": outbound.text] }
-        return ["type": "desk.access", "tasks": taskAccess ? "true" : "false"]
+        return ["type": "desk.access", "tasks": taskAccess ? "true" : "false", "rtc": "1"]
+    }
+    func confirmTrust(_ allow: Bool) {
+        guard let local, direct, trustRequested, !trustSecret.isEmpty else { return }
+        trustRequested = false
+        let proof = LocalDesktop.digest(Data(trustSecret.utf8))
+        if !allow { trustSecret = "" }
+        Task { try? await send(allow ? ["type": "desk.trusted", "proof": proof] : ["type": "desk.decline"], local) }
+    }
+    func forgetDesktop(notify: Bool = true) {
+        do { try app?.keychain.remove(trustKey(pin)) } catch { self.error = HiError.message(error); return }
+        trusted = false; trustRequested = false; trustSecret = ""
+        if notify, let local, direct { Task { try? await send(["type": "desk.forget"], local) } }
     }
     func approve() {
         guard paired, deadline > Date() else { return }
@@ -410,6 +490,7 @@ struct DeviceLine: Identifiable, Equatable {
         if direct, let local { Task { try? await send(["type": "message", "id": line.id, "text": line.text], local) } }
     }
     private func lostLocal() {
+        trustSecret = ""; trustRequested = false; resuming = false
         desktopModels.clear()
         direct = false
         stopSharing()
@@ -419,6 +500,8 @@ struct DeviceLine: Identifiable, Equatable {
         lanSession = nil
     }
     func disconnect() {
+        peerChannel.stop()
+        trusted = false; autoResume = false
         taskAccess = false
         if let socket = local {
             local = nil

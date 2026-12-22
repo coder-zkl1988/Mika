@@ -30,4 +30,27 @@
     <string name="window_readonly">مشاهدة فقط</string>
     <string name="window_ended">انتهت المشاركة</string>
     <string name="window_empty">ابدأ مهمة في المتصفح أو التطبيق لمشاركة نافذتها هنا.</string>
+    <string name="device_tasks">السماح بالمهام والملفات حتى قطع الاتصال. يمر الاتصال السحابي عبر خدمة المؤسسة.</string>
+    <string name="device_trust_note">الوثوق بهذا الحاسوب للاتصالات المحلية القادمة؟ تحتاج المهام والشاشة إلى إذن منفصل.</string>
+    <string name="device_trust">وثوق</string>
+    <string name="device_untrust">نسيان الحاسوب</string>
+    <string name="device_store_failed">التخزين الآمن غير متاح</string>
+    <string name="device_peer">اتصال مباشر</string>
+    <string name="device_share_task">مزامنة مع الحاسوب</string>
+    <string name="device_share_detail">يتم إرسال النص المؤكد فقط. احفظ الرد قبل قطع الاتصال.</string>
+    <string name="device_pick_task">اختيار مهمة حديثة</string>
+    <string name="device_no_tasks">لا توجد مهام حديثة</string>
+    <string name="device_task_goal">مهمة للحاسوب</string>
+    <string name="device_task_answer">نتيجة الهاتف</string>
+    <string name="device_sync_now">مزامنة المهمة</string>
+    <string name="device_share_limit">حتى 12 مهمة و8000 حرف لكل حقل.</string>
+    <string name="device_received_result">نتيجة الحاسوب</string>
+    <string name="device_desk_received">استلم الحاسوب المهمة</string>
+    <string name="device_desk_wait">بانتظار الاستلام</string>
+    <string name="device_stop_sync">إيقاف المزامنة</string>
+    <string name="desktop_models">النماذج المشتركة · يُحتسب الاستخدام على حساب الكمبيوتر</string>
+    <string name="desktop_model_prompt">اكتب سؤالك ثم اختر نموذجًا أدناه</string>
+    <string name="desktop_model_failed">انقطع الطلب. تحقق من الإذن على الكمبيوتر.</string>
+    <string name="desktop_model_stop">إيقاف التوليد</string>
+    <string name="desktop_model_clear">مسح المحادثة</string>
 </resources>

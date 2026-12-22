@@ -25,6 +25,17 @@ import okio.ByteString.Companion.toByteString
 
 internal class DeviceLink(private val context: Context, private val account: HarnessAccount) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val trust = TrustedDesktop(context)
+    private val trustScope get() = identity?.let { it.origin + ":" + it.owner } ?: "guest"
+    private var pendingTrust: JsonObject? = null
+    private var reconnect: JsonObject? = null
+    private var taskOwner = ""
+    private var autoResume = false
+    val trustRequested = MutableStateFlow(false)
+    val trusted = MutableStateFlow(false)
+    val trustFailed = MutableStateFlow(false)
+    private val peerChannel = DevicePeer(context, scope)
+    val peerDirect = peerChannel.direct
     val desktopModels = DesktopModels(scope)
     private val client = OkHttpClient.Builder().connectTimeout(4, TimeUnit.SECONDS).pingInterval(8, TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build()
@@ -45,15 +56,17 @@ internal class DeviceLink(private val context: Context, private val account: Har
     val session = MutableStateFlow<DeviceSession?>(null)
     val direct = MutableStateFlow(false)
     val cloud = MutableStateFlow(false)
+    val outbox = PhoneOutbox()
     val taskAccess = MutableStateFlow(false)
     private var grant = 0L
     private var requests = 0
     fun allowTasks(enabled: Boolean) {
         grant++
         taskAccess.value = enabled && session.value?.connected == true
+        if (!taskAccess.value) outbox.clear()
         if (direct.value) local?.send(capabilities().toString())
     }
-    private fun capabilities() = packet("desk.access", "tasks" to taskAccess.value.toString())
+    private fun capabilities() = packet("desk.access", "tasks" to taskAccess.value.toString(), "rtc" to "1")
     val sharing = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
     val signedIn = MutableStateFlow(false)
@@ -90,7 +103,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
 
     fun enable() {
         if (enabled) return
-        enabled = true; active.value = true; failed.value = false
+        autoResume = true; enabled = true; active.value = true; failed.value = false
         discover()
         if (!remoteAccess.value) return
         val login = identity ?: return
@@ -179,7 +192,10 @@ internal class DeviceLink(private val context: Context, private val account: Har
                     cloud.value = webSocket.send(packet("attach", "desktopId" to id, "attachSecret" to secret).toString())
                     failed.value = false
                 } else {
-                    webSocket.send(packet("hello", "id" to id, "name" to Build.MODEL, "ticket" to session.value?.ticket.orEmpty()).toString())
+                    val saved = if (session.value == null) trust.read(trustScope, address.pin) else null
+                    reconnect = saved
+                    webSocket.send(packet("hello", "id" to id, "name" to Build.MODEL, "ticket" to session.value?.ticket.orEmpty(),
+                        "resume" to saved?.field("secret").orEmpty()).toString())
                 }
             }
         }
@@ -221,29 +237,66 @@ internal class DeviceLink(private val context: Context, private val account: Har
         if (frame.field("type") == "offer") {
             val offer = DeviceSession.offer(frame, address) ?: return packet("denied")
             if (old != null && (offer.ticket != old.ticket || offer.pin != old.pin)) return packet("busy")
-            if (old == null) { changedAt = now(); session.value = offer }
-            if (address != null) live = true
+            if (old == null) {
+                val saved = reconnect?.takeIf { address != null && frame["resumed"] == JsonPrimitive(true) }
+                if (address != null && reconnect != null && saved == null) {
+                    trustFailed.value = !trust.forget(trustScope, address.pin)
+                }
+                reconnect = null
+                changedAt = now(); autoResume = false
+                trusted.value = saved != null
+                taskOwner = saved?.field("owner") ?: digest(offer.ticket.toByteArray())
+                session.value = offer.copy(accepted = saved != null)
+            }
+            if (address != null) { live = true; peerChannel.close() }
             lastCheck = now()
             direct.value = live && old?.connected == true
             return packet(if (old?.accepted == true) "accepted" else "waiting")
         }
         if (old == null || (address != null && !live)) return packet("denied")
         if (address == null && old.ticket != frame.field("ticket")) return packet("denied")
+        if (address == null && old.connected && !live && remoteAccess.value && frame.field("type") == "desk.offer") {
+            val answer = peerChannel.answer(frame.field("sdp")) { message ->
+                if (session.value?.ticket != old.ticket || !enabled || !remoteAccess.value || live) packet("denied")
+                else handle(JsonObject(message + ("ticket" to JsonPrimitive(old.ticket))), null)
+            } ?: return capabilities()
+            return packet("desk.answer", "id" to frame.field("id"), "sdp" to answer)
+        }
+        if (address != null && old.connected) when (frame.field("type")) {
+            "desk.remember" -> {
+                val secret = frame.field("secret")
+                if (secret.matches(Regex("[0-9a-f]{64}"))) {
+                    pendingTrust = packet("trust", "secret" to secret, "owner" to taskOwner)
+                    trustRequested.value = true; trustFailed.value = false
+                }
+                return capabilities()
+            }
+            "desk.saved" -> {
+                val stored = !trustRequested.value && pendingTrust?.let { trust.save(trustScope, old.pin, it) } == true
+                pendingTrust = null; trustRequested.value = false; trusted.value = stored; trustFailed.value = !stored
+                if (!stored) return packet("desk.forget")
+                return capabilities()
+            }
+            "desk.forget" -> { forgetDesktop(false); return capabilities() }
+        }
         if (address != null && old.connected && frame.field("type") == "desk.models") {
             desktopModels.update(frame)
             return capabilities()
         }
         if (frame.field("type") == "desk.request") {
             if (!old.connected || !taskAccess.value || requests >= 4) return capabilities()
+            if (frame.field("path").startsWith("phone/")) return outbox.respond(frame)
             val currentGrant = grant
+            val namespace = taskOwner
             requests++
             try {
                 val result = withContext(Dispatchers.IO) {
                     (context.applicationContext as com.wangzan101.mika.IYoungApp).mcp.desktopTasks
-                        .execute(frame, digest(old.ticket.toByteArray()))
+                        .execute(frame, namespace)
                 }
                 if (grant != currentGrant || session.value?.ticket != old.ticket) return packet("denied")
-                return result
+                return if (frame.field("path") == "tasks" && frame["body"] == null && !frame.field("query").contains("before="))
+                    outbox.include(result) else result
             } finally { requests-- }
         }
         val (next, reply) = old.exchange(frame, address != null)
@@ -254,6 +307,19 @@ internal class DeviceLink(private val context: Context, private val account: Har
         return reply
     }
 
+    fun confirmTrust(allow: Boolean) {
+        val request = pendingTrust ?: return
+        if (!direct.value || !trustRequested.value) return
+        trustRequested.value = false
+        if (!allow) { pendingTrust = null; local?.send(packet("desk.decline").toString()); return }
+        local?.send(packet("desk.trusted", "proof" to digest(request.field("secret").toByteArray())).toString())
+    }
+    fun forgetDesktop(notify: Boolean = true) {
+        val peer = session.value ?: return
+        if (!trust.forget(trustScope, peer.pin)) { trustFailed.value = true; return }
+        pendingTrust = null; trustRequested.value = false; trusted.value = false
+        if (notify && direct.value) local?.send(packet("desk.forget").toString())
+    }
     fun approve() {
         val old = session.value ?: return
         if (now() - changedAt > 120000) { disconnect(); return }
@@ -274,14 +340,18 @@ internal class DeviceLink(private val context: Context, private val account: Har
         if (direct.value) local?.send(packet("message", "id" to row.id, "text" to row.text).toString())
     }
     fun disconnect() {
+        peerChannel.close()
+        trusted.value = false; trustFailed.value = false; taskOwner = ""; autoResume = false
         grant++
         taskAccess.value = false
+        outbox.clear()
         val previous = local
         local = null
         previous?.close(1000, "unpair")
         lostLocal(); session.value = null
     }
     private fun lostLocal() {
+        reconnect = null; pendingTrust = null; trustRequested.value = false
         desktopModels.clear()
         live = false; direct.value = false; stopShare()
         local?.cancel(); local = null; retryAt = now() + 4000
@@ -313,7 +383,11 @@ internal class DeviceLink(private val context: Context, private val account: Har
                         val host = (service.host as? Inet4Address)?.hostAddress ?: return
                         val pin = service.attributes["pin"]?.decodeToString() ?: return
                         val address = DesktopAddress.parse(host + ":" + service.port + "#" + pin) ?: return
-                        scope.launch { if (discovery === owner) { discovered[info.serviceName] = address; desktops.value = discovered.toMap() } }
+                        scope.launch {
+                            if (discovery !== owner) return@launch
+                            discovered[info.serviceName] = address; desktops.value = discovered.toMap()
+                            if (autoResume && local == null && session.value == null && trust.read(trustScope, address.pin) != null) connect(address)
+                        }
                     }
                 })
             }

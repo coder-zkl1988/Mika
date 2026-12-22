@@ -30,4 +30,27 @@
     <string name="window_readonly">閲覧のみ</string>
     <string name="window_ended">共有終了</string>
     <string name="window_empty">ブラウザまたはアプリのタスクを開始すると、ここで画面を共有できます。</string>
+    <string name="device_tasks">切断までタスク実行とファイル転送を許可。クラウド接続は企業サービスを経由します。</string>
+    <string name="device_trust_note">次回のローカル接続でこのパソコンを信頼しますか？タスクと画面共有には別途許可が必要です。</string>
+    <string name="device_trust">信頼する</string>
+    <string name="device_untrust">信頼を解除</string>
+    <string name="device_store_failed">安全な保存領域が利用できません</string>
+    <string name="device_peer">直接接続</string>
+    <string name="device_share_task">パソコンに同期</string>
+    <string name="device_share_detail">確認したテキストのみ共有します。切断前に返信を保存してください。</string>
+    <string name="device_pick_task">最近のタスクから選択</string>
+    <string name="device_no_tasks">最近のタスクなし</string>
+    <string name="device_task_goal">パソコンへの依頼</string>
+    <string name="device_task_answer">スマホでの実行結果</string>
+    <string name="device_sync_now">タスクを同期</string>
+    <string name="device_share_limit">最大12件、タスクと結果は各8000文字まで。</string>
+    <string name="device_received_result">パソコンからの結果</string>
+    <string name="device_desk_received">パソコンで受信済み</string>
+    <string name="device_desk_wait">受信待ち</string>
+    <string name="device_stop_sync">同期を停止</string>
+    <string name="desktop_models">共有モデル · PC のアカウントに使用量を計上</string>
+    <string name="desktop_model_prompt">質問を入力して下のモデルを選択</string>
+    <string name="desktop_model_failed">リクエストが中断されました。PC 側の許可を確認してください。</string>
+    <string name="desktop_model_stop">生成を停止</string>
+    <string name="desktop_model_clear">会話を消去</string>
 </resources>

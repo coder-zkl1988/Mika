@@ -30,4 +30,27 @@
     <string name="window_readonly">보기만 가능</string>
     <string name="window_ended">공유 종료</string>
     <string name="window_empty">브라우저나 앱에서 작업을 시작하면 여기서 작업 창을 공유할 수 있습니다.</string>
+    <string name="device_tasks">연결을 끊을 때까지 작업과 파일 전송을 허용합니다. 클라우드 연결은 기업 서비스를 경유합니다.</string>
+    <string name="device_trust_note">다음 로컬 연결에서 이 컴퓨터를 신뢰할까요? 작업과 화면 공유는 별도 승인이 필요합니다.</string>
+    <string name="device_trust">신뢰</string>
+    <string name="device_untrust">신뢰 해제</string>
+    <string name="device_store_failed">보안 저장소 사용 불가</string>
+    <string name="device_peer">직접 연결</string>
+    <string name="device_share_task">컴퓨터에 동기화</string>
+    <string name="device_share_detail">확인한 텍스트만 공유합니다. 연결 해제 전에 답변을 저장하세요.</string>
+    <string name="device_pick_task">최근 작업 선택</string>
+    <string name="device_no_tasks">최근 작업 없음</string>
+    <string name="device_task_goal">컴퓨터에 맡길 작업</string>
+    <string name="device_task_answer">휴대전화 실행 결과</string>
+    <string name="device_sync_now">작업 동기화</string>
+    <string name="device_share_limit">최대 12개, 작업과 결과는 각 8000자까지입니다.</string>
+    <string name="device_received_result">컴퓨터 처리 결과</string>
+    <string name="device_desk_received">컴퓨터에서 수신함</string>
+    <string name="device_desk_wait">수신 대기 중</string>
+    <string name="device_stop_sync">동기화 중지</string>
+    <string name="desktop_models">공유 모델 · 컴퓨터 계정 사용량에 포함</string>
+    <string name="desktop_model_prompt">질문을 입력한 후 아래 모델을 선택하세요</string>
+    <string name="desktop_model_failed">요청이 중단되었습니다. 컴퓨터의 권한을 확인하세요.</string>
+    <string name="desktop_model_stop">생성 중지</string>
+    <string name="desktop_model_clear">대화 지우기</string>
 </resources>

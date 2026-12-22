@@ -4,7 +4,7 @@
     <string name="device_share">Start sharing</string>
     <string name="device_sharing">Sharing screen on the local network</string>
     <string name="device_stop">Stop sharing</string>
-    <string name="device_intro">Open My devices on your computer. Compare the codes on both devices. Screen sharing works over a local connection only.</string>
+    <string name="device_intro">Open My devices on your computer. Scan its QR code here and check the pairing code on both devices.</string>
     <string name="device_enable">Allow device connections</string>
     <string name="device_offline">Local only. Sign in for cloud access.</string>
     <string name="device_available">Cloud relay available</string>
@@ -36,4 +36,21 @@
     <string name="desktop_model_failed">Request interrupted. Check desktop access.</string>
     <string name="desktop_model_stop">Stop</string>
     <string name="desktop_model_clear">Clear conversation</string>
+    <string name="device_trust_note">Trust this computer for future local connections? Tasks and screen sharing still need separate permission.</string>
+    <string name="device_trust">Trust</string>
+    <string name="device_untrust">Forget computer</string>
+    <string name="device_store_failed">Secure storage unavailable</string>
+    <string name="device_peer">Peer-to-peer connection</string>
+    <string name="device_share_task">Sync to computer</string>
+    <string name="device_share_detail">Select a task or enter a new one. Only the text below is shared. Save desktop replies before disconnecting.</string>
+    <string name="device_pick_task">Choose a recent task</string>
+    <string name="device_no_tasks">No recent tasks</string>
+    <string name="device_task_goal">Task for the computer</string>
+    <string name="device_task_answer">Phone result (editable)</string>
+    <string name="device_sync_now">Sync task</string>
+    <string name="device_share_limit">Keep up to 12 tasks, with up to 8000 characters each for the task and phone result.</string>
+    <string name="device_received_result">Result from computer</string>
+    <string name="device_desk_received">Received by computer</string>
+    <string name="device_desk_wait">Waiting for computer</string>
+    <string name="device_stop_sync">Stop syncing</string>
 </resources>

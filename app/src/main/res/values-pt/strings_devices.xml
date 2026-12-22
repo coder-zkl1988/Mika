@@ -30,4 +30,27 @@
     <string name="window_readonly">Só leitura</string>
     <string name="window_ended">Compartilhamento encerrado</string>
     <string name="window_empty">Inicie uma tarefa no navegador ou aplicativo para compartilhar a janela.</string>
+    <string name="device_tasks">Permitir tarefas e arquivos até desconectar. A nuvem usa o serviço da empresa.</string>
+    <string name="device_trust_note">Confiar neste computador em futuras conexões locais? Tarefas e tela exigem autorização separada.</string>
+    <string name="device_trust">Confiar</string>
+    <string name="device_untrust">Esquecer computador</string>
+    <string name="device_store_failed">Armazenamento seguro indisponível</string>
+    <string name="device_peer">Conexão direta</string>
+    <string name="device_share_task">Sincronizar com o computador</string>
+    <string name="device_share_detail">Apenas o texto confirmado é compartilhado. Salve a resposta antes de desconectar.</string>
+    <string name="device_pick_task">Escolher tarefa recente</string>
+    <string name="device_no_tasks">Sem tarefas recentes</string>
+    <string name="device_task_goal">Tarefa para o computador</string>
+    <string name="device_task_answer">Resultado do celular</string>
+    <string name="device_sync_now">Sincronizar tarefa</string>
+    <string name="device_share_limit">Até 12 tarefas e 8000 caracteres por campo.</string>
+    <string name="device_received_result">Resultado do computador</string>
+    <string name="device_desk_received">Recebido pelo computador</string>
+    <string name="device_desk_wait">Aguardando recebimento</string>
+    <string name="device_stop_sync">Parar sincronização</string>
+    <string name="desktop_models">Modelos compartilhados · Uso na conta do computador</string>
+    <string name="desktop_model_prompt">Digite uma pergunta e escolha um modelo</string>
+    <string name="desktop_model_failed">Solicitação interrompida. Verifique a permissão no computador.</string>
+    <string name="desktop_model_stop">Parar geração</string>
+    <string name="desktop_model_clear">Limpar conversa</string>
 </resources>

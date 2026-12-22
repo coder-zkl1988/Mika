@@ -30,4 +30,27 @@
     <string name="window_readonly">Hanya lihat</string>
     <string name="window_ended">Berbagi berakhir</string>
     <string name="window_empty">Mulai tugas di browser atau aplikasi untuk membagikan jendelanya.</string>
+    <string name="device_tasks">Izinkan tugas dan berkas sampai terputus. Koneksi awan melalui layanan perusahaan.</string>
+    <string name="device_trust_note">Percayai komputer ini untuk koneksi lokal berikutnya? Tugas dan layar tetap memerlukan izin terpisah.</string>
+    <string name="device_trust">Percayai</string>
+    <string name="device_untrust">Lupakan komputer</string>
+    <string name="device_store_failed">Penyimpanan aman tidak tersedia</string>
+    <string name="device_peer">Koneksi langsung</string>
+    <string name="device_share_task">Sinkronkan ke komputer</string>
+    <string name="device_share_detail">Hanya teks yang dikonfirmasi yang dibagikan. Simpan balasan sebelum memutus koneksi.</string>
+    <string name="device_pick_task">Pilih tugas terbaru</string>
+    <string name="device_no_tasks">Tidak ada tugas terbaru</string>
+    <string name="device_task_goal">Tugas untuk komputer</string>
+    <string name="device_task_answer">Hasil dari ponsel</string>
+    <string name="device_sync_now">Sinkronkan tugas</string>
+    <string name="device_share_limit">Maksimal 12 tugas dan 8000 karakter per kolom.</string>
+    <string name="device_received_result">Hasil dari komputer</string>
+    <string name="device_desk_received">Diterima komputer</string>
+    <string name="device_desk_wait">Menunggu diterima</string>
+    <string name="device_stop_sync">Hentikan sinkronisasi</string>
+    <string name="desktop_models">Model bersama · Penggunaan tercatat di akun komputer</string>
+    <string name="desktop_model_prompt">Ketik pertanyaan lalu pilih model di bawah</string>
+    <string name="desktop_model_failed">Permintaan terputus. Periksa izin di komputer.</string>
+    <string name="desktop_model_stop">Hentikan pembuatan</string>
+    <string name="desktop_model_clear">Hapus percakapan</string>
 </resources>

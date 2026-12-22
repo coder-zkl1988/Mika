@@ -1,7 +1,6 @@
 package com.wangzan101.mika.device
 
 import com.wangzan101.mika.ui.components.IYoungButton
-import com.wangzan101.mika.ui.components.ButtonKind
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,7 +38,7 @@ internal fun PairScanner(choose: (DesktopAddress) -> Unit) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         scanning = granted; failed = !granted
     }
-    IYoungButton(stringResource(R.string.device_scan), { permission.launch(Manifest.permission.CAMERA) }, kind = ButtonKind.Tonal)
+    IYoungButton(stringResource(R.string.device_scan), { permission.launch(Manifest.permission.CAMERA) }, Modifier.fillMaxWidth().testTag("device-scan"))
     if (failed) Text(stringResource(R.string.attach_camera_denied), color = MaterialTheme.colorScheme.error)
     if (!scanning) return
     Dialog(onDismissRequest = { scanning = false }) {

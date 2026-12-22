@@ -30,4 +30,27 @@
     <string name="window_readonly">Chỉ xem</string>
     <string name="window_ended">Đã dừng chia sẻ</string>
     <string name="window_empty">Bắt đầu tác vụ trên trình duyệt hoặc ứng dụng để chia sẻ cửa sổ tại đây.</string>
+    <string name="device_tasks">Cho phép tác vụ và tệp đến khi ngắt kết nối. Đám mây dùng dịch vụ doanh nghiệp.</string>
+    <string name="device_trust_note">Tin cậy máy tính này cho lần kết nối nội bộ sau? Tác vụ và màn hình vẫn cần cấp quyền riêng.</string>
+    <string name="device_trust">Tin cậy</string>
+    <string name="device_untrust">Quên máy tính</string>
+    <string name="device_store_failed">Không có kho lưu trữ an toàn</string>
+    <string name="device_peer">Kết nối trực tiếp</string>
+    <string name="device_share_task">Đồng bộ với máy tính</string>
+    <string name="device_share_detail">Chỉ chia sẻ văn bản đã xác nhận. Lưu phản hồi trước khi ngắt kết nối.</string>
+    <string name="device_pick_task">Chọn tác vụ gần đây</string>
+    <string name="device_no_tasks">Không có tác vụ gần đây</string>
+    <string name="device_task_goal">Tác vụ cho máy tính</string>
+    <string name="device_task_answer">Kết quả từ điện thoại</string>
+    <string name="device_sync_now">Đồng bộ tác vụ</string>
+    <string name="device_share_limit">Tối đa 12 tác vụ và 8000 ký tự mỗi trường.</string>
+    <string name="device_received_result">Kết quả từ máy tính</string>
+    <string name="device_desk_received">Máy tính đã nhận</string>
+    <string name="device_desk_wait">Đang chờ máy tính nhận</string>
+    <string name="device_stop_sync">Dừng đồng bộ</string>
+    <string name="desktop_models">Mô hình dùng chung · Tính vào tài khoản máy tính</string>
+    <string name="desktop_model_prompt">Nhập câu hỏi rồi chọn mô hình bên dưới</string>
+    <string name="desktop_model_failed">Yêu cầu bị gián đoạn. Kiểm tra quyền trên máy tính.</string>
+    <string name="desktop_model_stop">Dừng tạo</string>
+    <string name="desktop_model_clear">Xóa cuộc trò chuyện</string>
 </resources>

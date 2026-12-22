@@ -25,6 +25,7 @@ class BackupAliasRegistryTest {
         "iyoung-harness-session" to "企业凭据放在 noBackupFilesDir，换机需要重新授权",
         "iyoung-history" to "个人同步缓存及队列位于 noBackupFilesDir，原有本地会话按原规则备份",
         "iyoung-workspace" to "企业工作区及同步版本按账号保存在 noBackupFilesDir，重新登录后从服务端同步",
+        "wandot-desktop-trust" to "电脑配对凭证与本机绑定，保存在 noBackupFilesDir，不随备份迁移",
         "mika-call-recordings" to "call-recordings/ 是排除目录（体积大，只服务本机）",
     )
 

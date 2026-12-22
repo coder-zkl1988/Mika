@@ -30,4 +30,27 @@
     <string name="window_readonly">Только просмотр</string>
     <string name="window_ended">Показ завершён</string>
     <string name="window_empty">Запустите задачу в браузере или приложении, чтобы поделиться её окном.</string>
+    <string name="device_tasks">Разрешить задачи и обмен файлами до отключения. Облачное подключение проходит через корпоративный сервис.</string>
+    <string name="device_trust_note">Доверять компьютеру в локальной сети? Для задач и экрана нужно отдельное разрешение.</string>
+    <string name="device_trust">Доверять</string>
+    <string name="device_untrust">Забыть компьютер</string>
+    <string name="device_store_failed">Защищённое хранилище недоступно</string>
+    <string name="device_peer">Прямое соединение</string>
+    <string name="device_share_task">Синхронизация с компьютером</string>
+    <string name="device_share_detail">Передаётся только подтверждённый текст. Сохраните ответ до отключения.</string>
+    <string name="device_pick_task">Выбрать недавнюю задачу</string>
+    <string name="device_no_tasks">Нет недавних задач</string>
+    <string name="device_task_goal">Задача для компьютера</string>
+    <string name="device_task_answer">Результат с телефона</string>
+    <string name="device_sync_now">Передать задачу</string>
+    <string name="device_share_limit">До 12 задач, до 8000 символов в каждом поле.</string>
+    <string name="device_received_result">Результат с компьютера</string>
+    <string name="device_desk_received">Получено компьютером</string>
+    <string name="device_desk_wait">Ожидание получения</string>
+    <string name="device_stop_sync">Остановить синхронизацию</string>
+    <string name="desktop_models">Общие модели · Расход учитывается на аккаунте компьютера</string>
+    <string name="desktop_model_prompt">Введите вопрос и выберите модель ниже</string>
+    <string name="desktop_model_failed">Запрос прерван. Проверьте разрешения на компьютере.</string>
+    <string name="desktop_model_stop">Остановить генерацию</string>
+    <string name="desktop_model_clear">Очистить чат</string>
 </resources>

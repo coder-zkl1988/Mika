@@ -35,10 +35,14 @@ internal fun DeviceScreen(onBack: () -> Unit) {
     val modelBusy by link.desktopModels.running.collectAsState()
     val modelFailed by link.desktopModels.failed.collectAsState()
     var question by remember(models) { mutableStateOf("") }
+    val trustRequest by link.trustRequested.collectAsState()
+    val trusted by link.trusted.collectAsState()
+    val trustFailed by link.trustFailed.collectAsState()
     val tasks by link.taskAccess.collectAsState()
     val session by link.session.collectAsState()
     val active by link.active.collectAsState()
     val direct by link.direct.collectAsState()
+    val p2p by link.peerDirect.collectAsState()
     val cloud by link.cloud.collectAsState()
     val sharing by link.sharing.collectAsState()
     val signedIn by link.signedIn.collectAsState()
@@ -71,6 +75,12 @@ internal fun DeviceScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (session == null) {
+                PairScanner { target ->
+                    if (!active) link.enable()
+                    link.connect(target)
+                }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.device_enable), Modifier.weight(1f))
                 Switch(
@@ -114,7 +124,6 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                         kind = ButtonKind.Tonal,
                     )
                 }
-                PairScanner(link::connect)
                 IYoungTextField(
                     address,
                     { address = it.trim() },
@@ -145,6 +154,7 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                         stringResource(
                             when {
                                 direct -> R.string.device_lan
+                                p2p -> R.string.device_peer
                                 cloud -> R.string.device_cloud
                                 else -> R.string.device_wait
                             }
@@ -154,6 +164,15 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                         Text(stringResource(R.string.device_tasks), Modifier.weight(1f))
                         Switch(tasks, link::allowTasks, Modifier.testTag("device-tasks"))
                     }
+                    if (trustRequest) {
+                        Text(stringResource(R.string.device_trust_note))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            IYoungButton(stringResource(R.string.device_trust), { link.confirmTrust(true) })
+                            IYoungButton(stringResource(android.R.string.cancel), { link.confirmTrust(false) }, kind = ButtonKind.Tonal)
+                        }
+                    }
+                    if (trusted) TextButton(onClick = { link.forgetDesktop() }) { Text(stringResource(R.string.device_untrust)) }
+                    if (trustFailed) Text(stringResource(R.string.device_store_failed), color = MaterialTheme.colorScheme.error)
                     if (direct) {
                         IYoungButton(
                             stringResource(
@@ -173,6 +192,7 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                             Modifier.testTag("device-mirror"),
                         )
                     }
+                    if (tasks) PhoneTaskSync(link, context.applicationContext as IYoungApp)
                     if (direct && models.isNotEmpty()) {
                         Text(stringResource(R.string.desktop_models), style = MaterialTheme.typography.titleMedium)
                         modelTurns.forEach { Text((if (it.role == "user") "↑ " else "↓ ") + it.content) }
@@ -221,5 +241,55 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PhoneTaskSync(link: com.wangzan101.mika.device.DeviceLink, app: IYoungApp) {
+    val items by link.outbox.items.collectAsState()
+    var draft by remember { mutableStateOf("") }
+    var response by remember { mutableStateOf("") }
+    var picking by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    Text(stringResource(R.string.device_share_task), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.device_share_detail), style = MaterialTheme.typography.bodySmall)
+    TextButton(onClick = { picking = !picking }) { Text(stringResource(R.string.device_pick_task)) }
+    if (picking) {
+        val choices by produceState<List<Pair<String, String>>?>(null, app) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                app.conversations.list().asSequence().flatMap { entry ->
+                    app.conversations.turns(entry.id).asReversed().asSequence().filterNot {
+                        com.wangzan101.mika.core.agent.NoticeTurn.isNotice(it)
+                    }.map { com.wangzan101.mika.core.miniapp.PageValues.plain(it.userText) to it.outcome }
+                }.filter { it.first.isNotBlank() }.take(30).toList()
+            }
+        }
+        if (choices == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (choices?.isEmpty() == true) Text(stringResource(R.string.device_no_tasks))
+        choices.orEmpty().forEach { (goal, answer) ->
+            TextButton(onClick = { draft = goal; response = answer; picking = false }) {
+                Text(goal, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+    }
+    IYoungTextField(draft, { draft = it }, Modifier.fillMaxWidth().testTag("phone-sync-goal"),
+        label = { Text(stringResource(R.string.device_task_goal)) })
+    if (response.isNotEmpty()) IYoungTextField(response, { response = it }, Modifier.fillMaxWidth(),
+        label = { Text(stringResource(R.string.device_task_answer)) })
+    IYoungButton(stringResource(R.string.device_sync_now), {
+        failed = !link.taskAccess.value || !link.outbox.share(draft.trim(), response.trim())
+        if (!failed) { draft = ""; response = "" }
+    }, enabled = draft.isNotBlank())
+    if (failed) Text(stringResource(R.string.device_share_limit), color = MaterialTheme.colorScheme.error)
+    items.forEach { row ->
+        HorizontalDivider()
+        Text(row.goal, maxLines = 3)
+        Text(stringResource(when {
+            row.result.isNotEmpty() -> R.string.device_received_result
+            row.received -> R.string.device_desk_received
+            else -> R.string.device_desk_wait
+        }), style = MaterialTheme.typography.labelMedium)
+        if (row.result.isNotEmpty()) androidx.compose.foundation.text.selection.SelectionContainer { Text(row.result) }
+        TextButton(onClick = { link.outbox.remove(row.id) }) { Text(stringResource(R.string.device_stop_sync)) }
     }
 }

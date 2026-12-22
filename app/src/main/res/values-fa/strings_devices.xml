@@ -30,4 +30,27 @@
     <string name="window_readonly">فقط مشاهده</string>
     <string name="window_ended">پایان اشتراک</string>
     <string name="window_empty">برای اشتراک‌گذاری پنجره، کاری را در مرورگر یا برنامه شروع کنید.</string>
+    <string name="device_tasks">اجازهٔ کار و انتقال فایل تا قطع اتصال. ارتباط ابری از سرویس سازمانی می‌گذرد.</string>
+    <string name="device_trust_note">برای اتصال محلی بعدی به رایانه اعتماد شود؟ کارها و نمایش صفحه اجازهٔ جدا می‌خواهند.</string>
+    <string name="device_trust">اعتماد</string>
+    <string name="device_untrust">فراموش کردن رایانه</string>
+    <string name="device_store_failed">ذخیره‌سازی امن در دسترس نیست</string>
+    <string name="device_peer">اتصال مستقیم</string>
+    <string name="device_share_task">همگام‌سازی با رایانه</string>
+    <string name="device_share_detail">فقط متن تأییدشده ارسال می‌شود. پاسخ را پیش از قطع اتصال ذخیره کنید.</string>
+    <string name="device_pick_task">انتخاب کار اخیر</string>
+    <string name="device_no_tasks">کاری نیست</string>
+    <string name="device_task_goal">کار برای رایانه</string>
+    <string name="device_task_answer">نتیجهٔ گوشی</string>
+    <string name="device_sync_now">همگام‌سازی کار</string>
+    <string name="device_share_limit">حداکثر ۱۲ کار و ۸۰۰۰ نویسه در هر بخش.</string>
+    <string name="device_received_result">نتیجهٔ رایانه</string>
+    <string name="device_desk_received">رایانه دریافت کرد</string>
+    <string name="device_desk_wait">در انتظار دریافت</string>
+    <string name="device_stop_sync">توقف همگام‌سازی</string>
+    <string name="desktop_models">مدل‌های مشترک · مصرف به حساب رایانه منظور می‌شود</string>
+    <string name="desktop_model_prompt">پرسش را وارد کنید و مدلی را از پایین برگزینید</string>
+    <string name="desktop_model_failed">درخواست قطع شد. مجوز رایانه را بررسی کنید.</string>
+    <string name="desktop_model_stop">توقف تولید</string>
+    <string name="desktop_model_clear">پاک کردن گفتگو</string>
 </resources>

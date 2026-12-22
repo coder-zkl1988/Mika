@@ -13,6 +13,19 @@ struct DevicesPanel: View {
         Form {
             NavigationLink(Panel.taskWindow.title, value: Panel.taskWindow).accessibilityIdentifier("devices.window")
             Section { Toggle(L10n.text("锁屏与灵动岛实时活动","鎖定畫面與動態島即時動態","Live Activities"),isOn:Binding(get:{app.live.enabled},set:{app.live.enabled=$0})) }
+            if !link.paired {
+                Section(L10n.text("连接电脑", "連接電腦", "Connect a computer")) {
+                    if DeviceScanner.available {
+                        Button(L10n.text("扫描配对二维码", "掃描配對 QR 碼", "Scan pairing code"), systemImage: "qrcode.viewfinder") {
+                            scanFailed = false
+                            scan = true
+                        }.accessibilityIdentifier("device.scan")
+                    }
+                    if scanFailed {
+                        Text(L10n.text("相机暂不可用，请手动粘贴地址。", "相機暫時無法使用，請手動貼上位址。", "Camera unavailable. Paste the address instead."))
+                    }
+                }
+            }
             Section {
                 Toggle(
                     L10n.text("允许设备连接", "允許裝置連線", "Allow device connections"),
@@ -41,9 +54,9 @@ struct DevicesPanel: View {
             } footer: {
                 Text(
                     L10n.text(
-                        "在电脑端打开「我的设备」。同一局域网优先直连，其他网络通过同账号的企业服务中转文字。投屏仅在局域网直连时可用。",
-                        "在電腦端開啟「我的裝置」。同一區域網路優先直連，其他網路透過同帳號的企業服務中繼文字。僅直連時可投影。",
-                        "Open My devices on the computer. Text prefers a direct local connection and can fall back to the same enterprise account. Screen sharing stays local."
+                        "在电脑端打开「我的设备」。配对并允许任务后，可接收电脑派发的任务，也可选择手机上的任务同步给电脑。",
+                        "在電腦端開啟「我的裝置」。配對並允許任務後，可接收電腦指派的任務，也可選擇手機上的任務同步給電腦。",
+                        "Open My devices on the computer. Pair and allow tasks to receive assignments and share selected phone tasks."
                     ))
             }
             if link.active && !link.paired {
@@ -54,14 +67,6 @@ struct DevicesPanel: View {
                     }
                 }
                 Section {
-                    if DeviceScanner.available {
-                        Button(L10n.text("扫描配对二维码", "掃描配對 QR 碼", "Scan pairing code"), systemImage: "qrcode.viewfinder") {
-                            scan = true
-                        }
-                    }
-                    if scanFailed {
-                        Text(L10n.text("相机暂不可用，请手动粘贴地址。", "相機暫時無法使用，請手動貼上位址。", "Camera unavailable. Paste the address instead."))
-                    }
                     TextField(L10n.text("粘贴电脑连接地址", "貼上電腦連線位址", "Paste desktop address"), text: $address)
                         .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("device.address")
                     Button(L10n.text("配对", "配對", "Pair")) { if let target = LocalDesktop(address.trimmed) { link.connect(target) } }
@@ -82,6 +87,14 @@ struct DevicesPanel: View {
                         Toggle(L10n.text("允许这台电脑发起任务、传送文件并使用已授权的工具", "允許此電腦發起任務、傳送檔案並使用已授權的工具", "Allow tasks, files and configured tools until disconnected"), isOn: Binding(get: { link.taskAccess }, set: { link.taskAccess = $0 }))
                         Text(L10n.text("断开后失效。云端连接时任务数据经过企业中转。", "中斷後失效。雲端連線時任務資料經企業中繼。", "Cloud connections relay task data through your enterprise service.")).font(.footnote)
                     }
+                    if link.trustRequested {
+                        Text(L10n.text("允许这台电脑下次通过局域网免配对码重连？操作权限每次单独确认。", "允許這部電腦下次透過區域網路免配對碼重連？操作權限每次單獨確認。", "Skip the code for this computer on the local network? Permissions still require approval."))
+                        Button(L10n.text("信任", "信任", "Trust")) { link.confirmTrust(true) }
+                        Button(L10n.text("取消", "取消", "Cancel")) { link.confirmTrust(false) }
+                    }
+                    if link.trusted {
+                        Button(L10n.text("解除电脑信任", "解除電腦信任", "Forget computer")) { link.forgetDesktop() }
+                    }
                     if link.direct {
                         Button(
                             link.sharing || link.sharingPending
@@ -93,6 +106,7 @@ struct DevicesPanel: View {
                     }
                     Button(L10n.text("断开连接", "中斷連線", "Disconnect"), role: .destructive) { link.disconnect() }
                 }
+                if link.connected && link.taskAccess { Section { PhoneTaskSync(outbox: link.outbox) } }
                 if link.direct && !link.desktopModels.models.isEmpty {
                     let models = link.desktopModels
                     Section(L10n.text("共享模型 · 计入电脑账号用量", "共享模型 · 計入電腦帳號用量", "Shared models · billed to the desktop account")) {
@@ -142,7 +156,10 @@ struct DevicesPanel: View {
                 DeviceScanner { target in
                     scan = false
                     scanFailed = target == nil
-                    if let target { link.connect(target) }
+                    if let target {
+                        if !link.active { link.enable(app) }
+                        link.connect(target)
+                    }
                 }
                 .navigationTitle(L10n.text("扫描配对二维码", "掃描配對 QR 碼", "Scan pairing code"))
                 .navigationBarTitleDisplayMode(.inline)
@@ -159,6 +176,68 @@ struct DevicesPanel: View {
             isPresented: $confirm, titleVisibility: .visible
         ) {
             Button(L10n.text("开始投屏", "開始投影", "Start sharing")) { link.startSharing() }
+        }
+    }
+}
+
+private struct PhoneTaskSync: View {
+    @Environment(AppStore.self) private var app
+    let outbox: PhoneOutbox
+    @State private var goal = ""
+    @State private var answer = ""
+    @State private var failed = false
+    private struct Choice: Identifiable {
+        let id: String, goal: String, answer: String
+    }
+    private var recent: [Choice] {
+        let threads = (app.session == nil ? app.guest : app.enterprise).threads
+        var choices = [Choice]()
+        for thread in threads.filter({ !$0.removing && !$0.archived }).sorted(by: { $0.updated > $1.updated }) {
+            var reply = ""
+            for line in thread.lines.reversed() {
+                if line.body.role == .assistant { reply = line.body.text; continue }
+                if !line.body.text.trimmed.isEmpty {
+                    choices.append(Choice(id: line.id, goal: line.body.text, answer: reply))
+                    if choices.count == 30 { return choices }
+                }
+                reply = ""
+            }
+        }
+        return choices
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.text("同步到电脑", "同步到電腦", "Sync to computer")).font(.headline)
+            Text(L10n.text("仅同步下方确认的文字，断开前请保存电脑回复。", "僅同步下方確認的文字，斷開前請儲存電腦回覆。", "Only the text below is shared. Save replies before disconnecting.")).font(.footnote)
+            Menu(L10n.text("从最近任务选择", "從最近任務選擇", "Choose a recent task")) {
+                ForEach(recent) { row in
+                    Button(String(row.goal.prefix(70))) { goal = row.goal; answer = row.answer }
+                }
+            }.disabled(recent.isEmpty)
+            TextField(L10n.text("希望电脑处理的任务", "希望電腦處理的任務", "Task for the computer"), text: $goal, axis: .vertical)
+                .lineLimit(2...6).textFieldStyle(.roundedBorder).accessibilityIdentifier("phone.sync.goal")
+            if !answer.isEmpty {
+                TextField(L10n.text("手机执行结果", "手機執行結果", "Phone result"), text: $answer, axis: .vertical)
+                    .lineLimit(2...6).textFieldStyle(.roundedBorder)
+            }
+            Button(L10n.text("同步任务", "同步任務", "Sync task")) {
+                failed = !app.deviceLink.taskAccess || !outbox.share(goal.trimmed, answer.trimmed)
+                if !failed { goal = ""; answer = "" }
+            }.buttonStyle(.borderedProminent).disabled(goal.trimmed.isEmpty)
+            if failed {
+                Text(L10n.text("最多 12 项，任务和结果分别最多 8000 字。", "最多 12 項，任務和結果分別最多 8000 字。", "Up to 12 tasks. Limit each field to 8000 characters.")).font(.footnote)
+            }
+            ForEach(outbox.items) { item in
+                Divider()
+                Text(item.goal).lineLimit(3)
+                if !item.result.isEmpty {
+                    Text(L10n.text("电脑已回传结果", "電腦已回傳結果", "Result from computer")).font(.caption)
+                    Text(item.result).textSelection(.enabled)
+                } else {
+                    Text(item.received ? L10n.text("电脑已接收，等待处理", "電腦已接收，等待處理", "Received by computer") : L10n.text("等待电脑接收", "等待電腦接收", "Waiting for computer")).font(.caption)
+                }
+                Button(L10n.text("停止同步", "停止同步", "Stop syncing")) { outbox.remove(item.id) }.buttonStyle(.borderless)
+            }
         }
     }
 }

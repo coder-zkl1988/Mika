@@ -59,10 +59,37 @@ class PairedDeskTest {
                     check(!link.failed.value) { "socket failed" }
                     delay(100)
                 } }
-                link.approve()
+                val stage = InstrumentationRegistry.getArguments().getString("trustStage")
+                if (stage != "second") link.approve()
                 withTimeout(15000) { while (!link.direct.value) delay(100) }
                 assertFalse(link.taskAccess.value)
+                if (stage != null) {
+                    if (stage == "first") {
+                        withTimeout(10000) { while (!link.trustRequested.value) delay(50) }
+                        link.confirmTrust(true)
+                        withTimeout(10000) { while (!link.trusted.value) delay(50) }
+                        delay(1000)
+                    } else {
+                        assertTrue(link.trusted.value)
+                        link.send("restore-verified")
+                        withTimeout(10000) { while (link.trusted.value) delay(50) }
+                    }
+                    return@runBlocking
+                }
                 link.allowTasks(true)
+                if (InstrumentationRegistry.getArguments().getString("panelFixture") == "true") {
+                    assertTrue(link.outbox.share("核对手机整理的结果", "已整理 3 条记录，请电脑复核。"))
+                    withTimeout(90000) { while (link.outbox.items.value.single().result.isEmpty()) delay(100) }
+                    val item = link.outbox.items.value.single()
+                    assertTrue(item.received)
+                    assertEquals("3 条记录已核对完成", item.result)
+                    delay(3500)
+                    link.outbox.remove(item.id)
+                    delay(5000)
+                    return@runBlocking
+                }
+                val checkSync = InstrumentationRegistry.getArguments().getString("syncFixture") == "true"
+                if (checkSync) assertTrue(link.outbox.share("Review phone task", "Phone result"))
                 link.send(thread)
                 withContext(Dispatchers.IO) {
                     model.awaitCall()
@@ -82,7 +109,13 @@ class PairedDeskTest {
                     assertFalse(link.desktopModels.failed.value)
                     assertEquals("fixture reply", link.desktopModels.turns.value.last().content)
                 }
+                if (checkSync) {
+                    val item = link.outbox.items.value.single()
+                    assertTrue(item.received)
+                    assertEquals("Desktop result", item.result)
+                }
                 link.allowTasks(false)
+                assertTrue(link.outbox.items.value.isEmpty())
                 assertFalse(link.taskAccess.value)
                 delay(500)
             } finally {

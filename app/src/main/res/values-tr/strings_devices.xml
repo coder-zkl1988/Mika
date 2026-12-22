@@ -30,4 +30,27 @@
     <string name="window_readonly">Salt görüntüleme</string>
     <string name="window_ended">Paylaşım sona erdi</string>
     <string name="window_empty">Penceresini paylaşmak için bir tarayıcı veya uygulama görevi başlatın.</string>
+    <string name="device_tasks">Bağlantı kesilene kadar görevlere ve dosya aktarımına izin ver. Bulut bağlantısı kurumsal hizmeti kullanır.</string>
+    <string name="device_trust_note">Sonraki yerel bağlantılarda bu bilgisayara güvenilsin mi? Görevler ve ekran için ayrı izin gerekir.</string>
+    <string name="device_trust">Güven</string>
+    <string name="device_untrust">Bilgisayarı unut</string>
+    <string name="device_store_failed">Güvenli depolama kullanılamıyor</string>
+    <string name="device_peer">Doğrudan bağlantı</string>
+    <string name="device_share_task">Bilgisayarla eşitle</string>
+    <string name="device_share_detail">Yalnızca onaylanan metin paylaşılır. Bağlantıyı kesmeden önce yanıtı kaydedin.</string>
+    <string name="device_pick_task">Son görevlerden seç</string>
+    <string name="device_no_tasks">Son görev yok</string>
+    <string name="device_task_goal">Bilgisayara görev</string>
+    <string name="device_task_answer">Telefon sonucu</string>
+    <string name="device_sync_now">Görevi eşitle</string>
+    <string name="device_share_limit">En fazla 12 görev, her alan için 8000 karakter.</string>
+    <string name="device_received_result">Bilgisayar sonucu</string>
+    <string name="device_desk_received">Bilgisayar aldı</string>
+    <string name="device_desk_wait">Alınması bekleniyor</string>
+    <string name="device_stop_sync">Eşitlemeyi durdur</string>
+    <string name="desktop_models">Paylaşılan modeller · Kullanım bilgisayar hesabına yazılır</string>
+    <string name="desktop_model_prompt">Sorunuzu yazıp aşağıdan bir model seçin</string>
+    <string name="desktop_model_failed">İstek kesildi. Bilgisayardaki izinleri kontrol edin.</string>
+    <string name="desktop_model_stop">Üretimi durdur</string>
+    <string name="desktop_model_clear">Sohbeti temizle</string>
 </resources>

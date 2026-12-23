@@ -50,4 +50,11 @@ class PageAskModelTest {
         assertNull(PageAskModel.follow(paused, running))
         assertEquals(true, PageAskModel.follow(null, TaskState.Held(TaskGate.userStep("选一下"))))
     }
+
+    @Test fun aDesktopClaimKeepsTheBrowserPanelClosedButLeavesTheTaskActive() {
+        val claimed = TaskState.WaitingInput("哪个颜色?", listOf("黑", "白"), desktopClaimed = true)
+        assertEquals(PageAskMode.Card, PageAskModel.mode(claimed, open = false))
+        assertFalse(PageAskModel.needsYou(claimed))
+        assertNull(PageAskModel.follow(running, claimed))
+    }
 }

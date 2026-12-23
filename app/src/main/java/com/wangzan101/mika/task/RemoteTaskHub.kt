@@ -44,8 +44,6 @@ class RemoteTaskHub(
     private val fileStartLock = Any()
     private data class PendingEnd(val state: TaskState.Terminal, val steers: List<RemoteSteer>, val runId: String?, val files: List<SharedFile>)
     private val unsaved = mutableMapOf<String, PendingEnd>()
-    private data class InteractionClaim(val owner: String?, val askId: String)
-    private val claims = mutableMapOf<String, InteractionClaim>()
 
     override val fileAccess: RemoteTaskFiles by lazy { PhoneTaskFiles(context) { receipts.files(it) } }
     override fun scope(owner: String): RemoteTasks = OwnedHub(owner)
@@ -156,10 +154,13 @@ class RemoteTaskHub(
         val run = live(id) ?: return false
         if (run.state.value !is TaskState.WaitingInput) return false
         if (askId != null) {
-            val claim = claims[id] ?: return false
-            if (claim.owner != owner || claim.askId != askId || run.activeAsk?.askId != askId) return false
+            val lease = run.desktopQuestionLease.value
+            if (lease == null || lease.owner != owner || lease.askId != askId || lease.expiresAt <= System.currentTimeMillis()) {
+                lease?.let { run.releaseDesktopQuestion(it.owner, it.askId) }
+                return false
+            }
             val accepted = runBlocking { run.answerFromChannel(PageValues.plain(text), askId) }
-            if (accepted) claims.remove(id)
+            if (accepted) run.releaseDesktopQuestion(owner.orEmpty(), askId)
             return accepted
         }
         run.answer(PageValues.plain(text)) {}
@@ -170,17 +171,12 @@ class RemoteTaskHub(
         val run = live(id) ?: return false
         val ask = run.activeAsk ?: return false
         if (run.state.value !is TaskState.WaitingInput || ask.askId != askId) return false
-        val previous = claims[id]
-        if (previous != null) return previous.owner == owner && previous.askId == askId
-        claims[id] = InteractionClaim(owner, askId)
-        return true
+        return run.claimDesktopQuestion(owner.orEmpty(), askId)
     }
 
     private fun releaseOwned(owner: String?, id: String, askId: String): Boolean {
-        val claim = claims[id] ?: return false
-        if (claim.owner != owner || claim.askId != askId) return false
-        claims.remove(id)
-        return true
+        val run = live(id) ?: return false
+        return run.releaseDesktopQuestion(owner.orEmpty(), askId)
     }
 
     override fun cancel(id: String): Boolean {

@@ -16,7 +16,7 @@ internal fun taskChip(origin: RunOrigin, state: TaskState, stage: TaskStage? = n
     if (origin != RunOrigin.Ui) return null
     val label = when (state) {
         is TaskState.WaitingConfirmation -> R.string.chat_wait_approval
-        is TaskState.WaitingInput -> R.string.chat_wait_answer
+        is TaskState.WaitingInput -> if (state.desktopClaimed) return tr(R.string.task_running) else R.string.chat_wait_answer
         is TaskState.WaitingTakeover -> R.string.chip_take_over
         is TaskState.Held -> when {
             state.reason.queued -> return null

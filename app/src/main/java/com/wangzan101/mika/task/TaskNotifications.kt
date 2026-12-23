@@ -100,7 +100,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
             if (awaitingUser(run, state) && takeoverFirst(run)) takeoverActions(run).forEach(b::addAction)
             else b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
         is TaskState.WaitingInput -> {
-            b.addAction(replyAction(run, state.options))
+            if (!state.desktopClaimed) b.addAction(replyAction(run, state.options))
             b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
         }
         else -> {
@@ -131,6 +131,7 @@ internal fun TaskService.answerTooLate() = Handler(Looper.getMainLooper()).post 
  */
 internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): Notification? {
     if (!awaitingUser(run, state)) return null
+    if (state is TaskState.WaitingInput && state.desktopClaimed) return null
     val quiet = (application as com.wangzan101.mika.IYoungApp).capsule.showing.value
     if (state is TaskState.WaitingConfirmation) {
         return ConfirmationNotifier.build(

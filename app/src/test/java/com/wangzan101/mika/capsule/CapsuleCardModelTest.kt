@@ -151,6 +151,7 @@ class CapsuleCardModelTest {
         assertEquals(CardContent.Result(CapsuleKind.Done), CapsuleCards.content(card("a", TaskState.Succeeded("下单了"))))
         assertEquals(CardContent.Result(CapsuleKind.Failed), CapsuleCards.content(card("a", TaskState.Failed("没找到", FailKind.GaveUp))))
         assertEquals(CardContent.Result(CapsuleKind.Cancelled), CapsuleCards.content(card("a", TaskState.Cancelled)))
+        assertEquals(CardContent.Working(emptyList()), CapsuleCards.content(card("a", TaskState.WaitingInput("几点?", desktopClaimed = true))))
     }
 
     @Test fun workingStepsAreCappedKeepingTheNewest() {

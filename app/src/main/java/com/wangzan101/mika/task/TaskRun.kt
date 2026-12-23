@@ -316,7 +316,7 @@ class TaskRun(
     internal val recovery = TaskRecovery.of(service)
 
     /** 本任务的界面可见状态(14 个 Mirrored 状态流 + 发布锁 + 结束标志)。 */
-    internal val runState = TaskRunState(service, conversationId, env) { service.taskState.shownRun === this }
+    internal val runState = TaskRunState(service, conversationId, env, scope) { service.taskState.shownRun === this }
 
     /** 静音等恢复记录按它分开,几个任务各记各的。 */
     override val key: String = UUID.randomUUID().toString()
@@ -398,6 +398,11 @@ class TaskRun(
     @Volatile internal var stopPressed = false
     @Volatile internal var loop: AgentLoop? = null
     val activeAsk: Delivery.Ask? get() = runControl.activeAsk
+    internal val desktopQuestionLease get() = runState.desktopQuestionLease
+    internal fun claimDesktopQuestion(owner: String, askId: String, now: Long = System.currentTimeMillis(), durationMs: Long = 10_000L): Boolean =
+        activeAsk?.takeIf { it.askId == askId && it.kind == Delivery.Ask.Kind.Input } != null &&
+            runState.claimDesktopQuestion(owner, askId, now, durationMs)
+    internal fun releaseDesktopQuestion(owner: String, askId: String): Boolean = runState.releaseDesktopQuestion(owner, askId)
     @Volatile internal var gate: TaskGate? = null
     @Volatile var takeover: Takeover? = null
         internal set

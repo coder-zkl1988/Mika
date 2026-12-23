@@ -30,7 +30,8 @@ object PageAskModel {
 
     /** iYoung 要你回话(回答、同意、接手、动一下手):从别的状态进到这里时面板自己打开。 */
     fun needsYou(state: TaskState?): Boolean = when (state) {
-        is TaskState.WaitingInput, is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> true
+        is TaskState.WaitingInput -> !state.desktopClaimed
+        is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> true
         is TaskState.Held -> state.reason.needsYou
         else -> false
     }

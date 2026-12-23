@@ -75,6 +75,7 @@ internal class TaskRunControl(
     fun answer(text: String, tooLate: () -> Unit) {
         if (loop() == null) return
         if (state._state.value is TaskState.WaitingInput) scope.launch {
+            state.desktopQuestionLease.value?.let { state.releaseDesktopQuestion(it.owner, it.askId) }
             if (inbox.send(RunInput.Answer(text)) != InputReceipt.Accepted) tooLate()
         }
         else tooLate()

@@ -667,7 +667,8 @@ class TaskService : Service() {
                 else -> tr(R.string.chat_waiting_for_you) to state.reason.why
             }
             is TaskState.WaitingTakeover -> tr(R.string.takeover_title) to state.message
-            is TaskState.WaitingInput -> tr(R.string.input_title) to state.prompt
+            is TaskState.WaitingInput -> if (state.desktopClaimed) tr(R.string.task_running) to ""
+            else tr(R.string.input_title) to state.prompt
             is TaskState.WaitingConfirmation -> ConfirmationCopy.title(state.request) to ConfirmationCopy.body(state.request, appLabel(state.request.app))
             is TaskState.Succeeded ->
                 if (!state.doubtful) tr(R.string.task_done) to state.answer

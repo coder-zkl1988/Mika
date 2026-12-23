@@ -15,6 +15,10 @@ import com.wangzan101.mika.takeover.Takeover
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * 一个任务的界面可见状态：14 个 [Mirrored] 状态流 + 发布锁 + 结束标志。
@@ -25,8 +29,10 @@ internal class TaskRunState(
     private val service: TaskService,
     private val conversationId: String,
     private val env: TaskEnvironment,
+    private val scope: CoroutineScope,
     private val shownRef: () -> Boolean,
 ) {
+    internal data class DesktopQuestionLease(val owner: String, val askId: String, val expiresAt: Long)
     internal inner class Mirrored<T>(initial: T, private val shown: MutableStateFlow<T>) {
         private val own = MutableStateFlow(initial)
         val flow: StateFlow<T> = own.asStateFlow()
@@ -67,6 +73,8 @@ internal class TaskRunState(
     internal val _appShown = Mirrored(false, env.agentAppShown)
     /** 正在用内置浏览器:画中画改显示网页画面。 */
     internal val _webOpen = Mirrored(false, env.webScreenOpen)
+    internal val _desktopQuestionLease = MutableStateFlow<DesktopQuestionLease?>(null)
+    private var desktopQuestionExpiry: Job? = null
 
     val state: StateFlow<TaskState> = _state.flow
     val runId: StateFlow<String?> = _runId.flow
@@ -92,6 +100,7 @@ internal class TaskRunState(
     val webOpen: StateFlow<Boolean> = _webOpen.flow
     /** 本任务进行中插的话和它们的去向;悬浮胶囊的对话卡片按任务取。 */
     val steers: StateFlow<List<SteerNote>> = _steers.flow
+    internal val desktopQuestionLease: StateFlow<DesktopQuestionLease?> = _desktopQuestionLease.asStateFlow()
 
     /** 带对话编号的那份先写:收不带编号的状态时读到的编号就已经是这个任务的。 */
     private val mirrored = listOf(_runId, _sharedFiles, _audios, _photos, _videos, _miniapps, _tagged, _state, _takeoverStage, _frames, _displayId, _pipInput, _pipSoundOn, _appShown, _webOpen, _activities, _steers)
@@ -104,6 +113,35 @@ internal class TaskRunState(
         _tagged.value = conversationId to s
         _state.value = s
     }
+
+    internal fun claimDesktopQuestion(owner: String, askId: String, now: Long, durationMs: Long): Boolean =
+        synchronized(service.taskState.shownLock) {
+            val current = _state.value as? TaskState.WaitingInput ?: return@synchronized false
+            val old = _desktopQuestionLease.value
+            if (old != null && old.expiresAt > now) return@synchronized old.owner == owner && old.askId == askId
+            val lease = DesktopQuestionLease(owner, askId, now + durationMs)
+            _desktopQuestionLease.value = lease
+            _state.value = current.copy(desktopClaimed = true)
+            desktopQuestionExpiry?.cancel()
+            desktopQuestionExpiry = scope.launch {
+                delay(durationMs)
+                releaseDesktopQuestion(owner, askId)
+            }
+            true
+        }
+
+    internal fun releaseDesktopQuestion(owner: String, askId: String): Boolean =
+        synchronized(service.taskState.shownLock) {
+            val lease = _desktopQuestionLease.value ?: return@synchronized false
+            if (lease.owner != owner || lease.askId != askId) return@synchronized false
+            _desktopQuestionLease.value = null
+            desktopQuestionExpiry?.cancel()
+            desktopQuestionExpiry = null
+            (_state.value as? TaskState.WaitingInput)?.takeIf { it.desktopClaimed }?.let {
+                _state.value = it.copy(desktopClaimed = false)
+            }
+            true
+        }
 
     /** 成为显示中的任务时,把自己的各项抄到服务对外的流。 */
     internal fun copyOut() = synchronized(service.taskState.shownLock) {

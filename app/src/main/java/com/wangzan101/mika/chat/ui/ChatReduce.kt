@@ -88,7 +88,8 @@ internal object ChatReduce {
         )
         is TaskState.WaitingTakeover ->
             ex.copy(status = ExchangeStatus.NeedsTakeover(s.reason, s.message, s.item, s.amount, s.address), waitingForModel = false, draft = null)
-        is TaskState.WaitingInput -> ex.copy(status = ExchangeStatus.NeedsInput(s.prompt, s.options), waitingForModel = false, draft = null)
+        is TaskState.WaitingInput -> if (s.desktopClaimed) ex.copy(status = ExchangeStatus.Working, waitingForModel = false, draft = null)
+        else ex.copy(status = ExchangeStatus.NeedsInput(s.prompt, s.options), waitingForModel = false, draft = null)
         is TaskState.WaitingConfirmation -> ex.copy(
             waitingForModel = false,
             draft = null,

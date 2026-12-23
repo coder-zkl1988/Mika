@@ -70,7 +70,7 @@ internal fun DeviceScreen(onBack: () -> Unit) {
             captureSession = null
         }
     PageScaffold(stringResource(R.string.device_title), onBack = onBack) {
-        PageIntro(stringResource(R.string.device_intro))
+        if (session == null) PageIntro(stringResource(R.string.device_intro))
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -96,26 +96,23 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                 }
             }
             if (!active) return@Column
-            TaskViewPanel(context.applicationContext as IYoungApp, signedIn && remoteAccess)
-            if (signedIn && remoteAccess)
-                TaskReceiver((context.applicationContext as IYoungApp).harness)
-            Text(
-                stringResource(
-                    when {
-                        !signedIn -> R.string.device_offline
-                        !remoteAccess -> R.string.device_lan
-                        cloud -> R.string.device_available
-                        else -> R.string.device_wait
-                    }
-                )
-            )
-            if (failed)
-                Text(
-                    stringResource(R.string.device_failed),
-                    color = MaterialTheme.colorScheme.error,
-                )
             val peer = session
             if (peer == null) {
+                Text(
+                    stringResource(
+                        when {
+                            !signedIn -> R.string.device_offline
+                            !remoteAccess -> R.string.device_lan
+                            cloud -> R.string.device_available
+                            else -> R.string.device_wait
+                        }
+                    )
+                )
+                if (failed)
+                    Text(
+                        stringResource(R.string.device_failed),
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 desktops.forEach { (name, item) ->
                     IYoungButton(
                         name,
@@ -124,20 +121,26 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                         kind = ButtonKind.Tonal,
                     )
                 }
-                IYoungTextField(
-                    address,
-                    { address = it.trim() },
-                    Modifier.fillMaxWidth().testTag("device-address"),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.device_address)) },
-                )
-                val target = DesktopAddress.parse(address)
-                IYoungButton(
-                    stringResource(R.string.device_pair),
-                    { target?.let(link::connect) },
-                    Modifier.testTag("device-connect"),
-                    enabled = target != null,
-                )
+                var manual by remember { mutableStateOf(false) }
+                TextButton(onClick = { manual = !manual }, modifier = Modifier.testTag("device-manual")) {
+                    Text(stringResource(R.string.device_address))
+                }
+                if (manual) {
+                    IYoungTextField(
+                        address,
+                        { address = it.trim() },
+                        Modifier.fillMaxWidth().testTag("device-address"),
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.device_address)) },
+                    )
+                    val target = DesktopAddress.parse(address)
+                    IYoungButton(
+                        stringResource(R.string.device_pair),
+                        { target?.let(link::connect) },
+                        Modifier.testTag("device-connect"),
+                        enabled = target != null,
+                    )
+                }
             } else {
                 Text(peer.name, style = MaterialTheme.typography.titleLarge)
                 if (!peer.connected) {
@@ -240,6 +243,9 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                     kind = ButtonKind.Tonal,
                 )
             }
+            TaskViewPanel(context.applicationContext as IYoungApp, signedIn && remoteAccess)
+            if (signedIn && remoteAccess)
+                TaskReceiver((context.applicationContext as IYoungApp).harness)
         }
     }
 }

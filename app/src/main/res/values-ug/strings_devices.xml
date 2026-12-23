@@ -4,7 +4,7 @@
     <string name="device_share">ئېكراننى ھەمبەھىرلەش</string>
     <string name="device_sharing">يەرلىك توردا ئېكران ھەمبەھىرلىنىۋاتىدۇ</string>
     <string name="device_stop">ھەمبەھىرلەشنى توختىتىش</string>
-    <string name="device_intro">كومپيۇتېردا ئۈسكۈنىلىرىمنى ئېچىپ كودلارنى سېلىشتۇرۇڭ. ئېكراننى پەقەت يەرلىك توردا ھەمبەھىرلىگىلى بولىدۇ.</string>
+    <string name="device_intro">ئوخشاش توردا كومپيۇتېر يان بالداق ئاستىدىكى تېلېفون ئۇلاشنى تاللاڭ. QR كودىنى سىكاننېرلاپ، ئىككى كودنى سېلىشتۇرۇڭ.</string>
     <string name="device_enable">ئۈسكۈنە ئۇلىنىشىغا رۇخسەت</string>
     <string name="device_offline">پەقەت يەرلىك تور. بۇلۇت ئۈچۈن كىرىڭ.</string>
     <string name="device_available">بۇلۇت ئۇلىنىشى بار</string>

@@ -34,7 +34,7 @@ struct WindowPanel: View {
       } footer: {
         Text(
           L10n.text(
-            "在安卓任务或电脑的「我的设备」开启共享。核对验证码后，由来源设备允许查看。", "在安卓任務或電腦的「我的裝置」開啟分享。核對驗證碼後，由來源裝置允許檢視。",
+            "在安卓任务或电脑的「连接手机」中开启共享。核对验证码后，由来源设备允许查看。", "在安卓任務或電腦的「連接手機」中開啟分享。核對驗證碼後，由來源裝置允許檢視。",
             "Start sharing on Android or desktop. Verify the code on both devices before approval.")
         )
       }

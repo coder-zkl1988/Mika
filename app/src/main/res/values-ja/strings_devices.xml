@@ -4,7 +4,7 @@
     <string name="device_share">画面共有を開始</string>
     <string name="device_sharing">ローカルネットワークで画面を共有中</string>
     <string name="device_stop">共有を停止</string>
-    <string name="device_intro">パソコンで「マイデバイス」を開き、両方のコードを確認してください。画面共有はローカル接続でのみ利用できます。</string>
+    <string name="device_intro">同じネットワークで、パソコンのサイドバー下部の「スマホを接続」を選びます。QR コードを読み取り、双方のコードを確認してください。</string>
     <string name="device_enable">デバイスの接続を許可</string>
     <string name="device_offline">ローカル接続のみ。クラウド接続にはログインしてください。</string>
     <string name="device_available">クラウド中継が利用可能</string>

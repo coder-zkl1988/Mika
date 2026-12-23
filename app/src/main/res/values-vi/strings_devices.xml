@@ -4,7 +4,7 @@
     <string name="device_share">Chia sẻ màn hình</string>
     <string name="device_sharing">Đang chia sẻ màn hình qua mạng nội bộ</string>
     <string name="device_stop">Dừng chia sẻ</string>
-    <string name="device_intro">Mở Thiết bị của tôi trên máy tính rồi so sánh mã. Chỉ có thể chia sẻ màn hình qua mạng nội bộ.</string>
+    <string name="device_intro">Khi dùng cùng mạng, chọn Kết nối điện thoại ở cuối thanh bên trên máy tính. Quét mã QR và đối chiếu hai mã.</string>
     <string name="device_enable">Cho phép kết nối thiết bị</string>
     <string name="device_offline">Chỉ có mạng nội bộ. Đăng nhập để dùng đám mây.</string>
     <string name="device_available">Có thể chuyển tiếp qua đám mây</string>

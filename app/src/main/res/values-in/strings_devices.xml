@@ -4,7 +4,7 @@
     <string name="device_share">Bagikan layar</string>
     <string name="device_sharing">Berbagi layar di jaringan lokal</string>
     <string name="device_stop">Berhenti berbagi</string>
-    <string name="device_intro">Buka Perangkat saya di komputer lalu cocokkan kode. Layar hanya bisa dibagikan di jaringan lokal.</string>
+    <string name="device_intro">Di jaringan yang sama, pilih Hubungkan ponsel di bagian bawah bilah sisi komputer. Pindai kode QR dan cocokkan kedua kode.</string>
     <string name="device_enable">Izinkan koneksi perangkat</string>
     <string name="device_offline">Hanya lokal. Masuk untuk akses cloud.</string>
     <string name="device_available">Relai cloud tersedia</string>

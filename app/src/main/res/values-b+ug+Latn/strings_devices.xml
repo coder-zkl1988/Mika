@@ -4,7 +4,7 @@
     <string name="device_share">Ekranni hembehirlesh</string>
     <string name="device_sharing">Yerlik torda ekran hembehirli niwatidu</string>
     <string name="device_stop">Hembehirleshni toxtitish</string>
-    <string name="device_intro">Kompyutérda üskünilirimni échip kodlarni sélishturung. Ekranni peqet yerlik torda hembéhirlige li bolidu.</string>
+    <string name="device_intro">Oxshash torda kompyutér yan baldaq astidiki téléfon ulashni tallang. QR kodini skannérlap, ikki kodni sélishturung.</string>
     <string name="device_enable">Üsküne ulinishigha ruxset</string>
     <string name="device_offline">Peqet yerlik tor. Bulut üchün kiring.</string>
     <string name="device_available">Bulut ulinishi bar</string>

@@ -4,7 +4,7 @@
     <string name="device_share">Ekran paylaşımını başlat</string>
     <string name="device_sharing">Ekran yerel ağda paylaşılıyor</string>
     <string name="device_stop">Paylaşımı durdur</string>
-    <string name="device_intro">Bilgisayarda Cihazlarım bölümünü açın ve kodları karşılaştırın. Ekran yalnızca yerel ağda paylaşılabilir.</string>
+    <string name="device_intro">Aynı ağdayken bilgisayarın kenar çubuğunun altında Telefonu bağla seçeneğini seçin. QR kodunu tarayıp iki kodu karşılaştırın.</string>
     <string name="device_enable">Cihaz bağlantılarına izin ver</string>
     <string name="device_offline">Yalnızca yerel ağ. Bulut için oturum açın.</string>
     <string name="device_available">Bulut bağlantısı kullanılabilir</string>

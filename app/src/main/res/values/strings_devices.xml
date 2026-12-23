@@ -4,7 +4,7 @@
     <string name="device_share">Start sharing</string>
     <string name="device_sharing">Sharing screen on the local network</string>
     <string name="device_stop">Stop sharing</string>
-    <string name="device_intro">Open My devices on your computer. Scan its QR code here and check the pairing code on both devices.</string>
+    <string name="device_intro">On the same network, choose Connect phone at the bottom of the computer sidebar. Scan the QR code and compare both codes.</string>
     <string name="device_enable">Allow device connections</string>
     <string name="device_offline">Local only. Sign in for cloud access.</string>
     <string name="device_available">Cloud relay available</string>

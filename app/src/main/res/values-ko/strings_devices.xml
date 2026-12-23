@@ -4,7 +4,7 @@
     <string name="device_share">화면 공유 시작</string>
     <string name="device_sharing">로컬 네트워크로 화면 공유 중</string>
     <string name="device_stop">공유 중지</string>
-    <string name="device_intro">컴퓨터에서 내 기기를 열고 두 기기의 코드를 확인하세요. 로컬 연결에서만 화면을 공유할 수 있습니다.</string>
+    <string name="device_intro">같은 네트워크에서 컴퓨터 사이드바 하단의 휴대폰 연결을 누르세요. QR 코드를 스캔한 다음 양쪽 코드를 확인하세요.</string>
     <string name="device_enable">기기 연결 허용</string>
     <string name="device_offline">로컬 연결만 가능합니다. 클라우드를 사용하려면 로그인하세요.</string>
     <string name="device_available">클라우드 중계 사용 가능</string>

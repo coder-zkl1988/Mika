@@ -4,7 +4,7 @@
     <string name="device_share">Начать показ экрана</string>
     <string name="device_sharing">Показ экрана по локальной сети</string>
     <string name="device_stop">Остановить показ</string>
-    <string name="device_intro">Откройте «Мои устройства» на компьютере и сравните коды. Показ экрана доступен только в локальной сети.</string>
+    <string name="device_intro">В одной сети нажмите «Подключить телефон» внизу боковой панели компьютера. Отсканируйте QR-код и сверьте коды.</string>
     <string name="device_enable">Разрешить подключение</string>
     <string name="device_offline">Только локальная сеть. Войдите для доступа через облако.</string>
     <string name="device_available">Доступ через облако доступен</string>

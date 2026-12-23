@@ -4,7 +4,7 @@
     <string name="device_share">Compartir pantalla</string>
     <string name="device_sharing">Compartiendo pantalla en la red local</string>
     <string name="device_stop">Dejar de compartir</string>
-    <string name="device_intro">Abre Mis dispositivos en el ordenador y compara los códigos. La pantalla solo se comparte por la red local.</string>
+    <string name="device_intro">En la misma red, elige Conectar teléfono al pie de la barra lateral del ordenador. Escanea el QR y compara los códigos.</string>
     <string name="device_enable">Permitir conexiones</string>
     <string name="device_offline">Solo red local. Inicia sesión para usar la nube.</string>
     <string name="device_available">Enlace en la nube disponible</string>

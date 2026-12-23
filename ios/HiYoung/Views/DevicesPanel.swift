@@ -11,10 +11,13 @@ struct DevicesPanel: View {
     var body: some View {
         let link = app.deviceLink
         Form {
-            NavigationLink(Panel.taskWindow.title, value: Panel.taskWindow).accessibilityIdentifier("devices.window")
-            Section { Toggle(L10n.text("锁屏与灵动岛实时活动","鎖定畫面與動態島即時動態","Live Activities"),isOn:Binding(get:{app.live.enabled},set:{app.live.enabled=$0})) }
             if !link.paired {
                 Section(L10n.text("连接电脑", "連接電腦", "Connect a computer")) {
+                    Text(L10n.text(
+                        "在电脑侧栏底部点「连接手机」。同一网络下可扫码连接，也可开启设备连接后选择附近的电脑。",
+                        "在電腦側欄底部點「連接手機」。同一網路可掃碼連線，也可開啟裝置連線後選擇附近的電腦。",
+                        "Choose Connect phone at the bottom of the computer sidebar. On the same network, scan its code or enable device connections and choose a nearby computer."
+                    )).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("device.instructions")
                     if DeviceScanner.available {
                         Button(L10n.text("扫描配对二维码", "掃描配對 QR 碼", "Scan pairing code"), systemImage: "qrcode.viewfinder") {
                             scanFailed = false
@@ -24,6 +27,19 @@ struct DevicesPanel: View {
                     if scanFailed {
                         Text(L10n.text("相机暂不可用，请手动粘贴地址。", "相機暫時無法使用，請手動貼上位址。", "Camera unavailable. Paste the address instead."))
                     }
+                }
+            }
+            if link.paired && !link.connected {
+                Section {
+                    Label(link.name, systemImage: "desktopcomputer")
+                    Text(link.code).font(.title.bold().monospaced()).accessibilityIdentifier("device.code")
+                    if link.accepted {
+                        Text(L10n.text("请在电脑上确认连接。", "請在電腦上確認連線。", "Confirm the connection on your computer."))
+                    } else {
+                        Button(L10n.text("配对码一致，允许连接", "配對碼一致，允許連線", "Codes match, allow")) { link.approve() }
+                            .accessibilityIdentifier("device.approve")
+                    }
+                    Button(L10n.text("取消配对", "取消配對", "Cancel pairing"), role: .cancel) { link.disconnect() }
                 }
             }
             Section {
@@ -51,13 +67,6 @@ struct DevicesPanel: View {
                     }
                     if let error = link.error { Text(error).foregroundStyle(.red) }
                 }
-            } footer: {
-                Text(
-                    L10n.text(
-                        "在电脑端打开「我的设备」。配对并允许任务后，可接收电脑派发的任务，也可选择手机上的任务同步给电脑。",
-                        "在電腦端開啟「我的裝置」。配對並允許任務後，可接收電腦指派的任務，也可選擇手機上的任務同步給電腦。",
-                        "Open My devices on the computer. Pair and allow tasks to receive assignments and share selected phone tasks."
-                    ))
             }
             if link.active && !link.paired {
                 Section(L10n.text("附近的电脑", "附近的電腦", "Nearby computers")) {
@@ -67,26 +76,19 @@ struct DevicesPanel: View {
                     }
                 }
                 Section {
-                    TextField(L10n.text("粘贴电脑连接地址", "貼上電腦連線位址", "Paste desktop address"), text: $address)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("device.address")
-                    Button(L10n.text("配对", "配對", "Pair")) { if let target = LocalDesktop(address.trimmed) { link.connect(target) } }
-                        .disabled(LocalDesktop(address.trimmed) == nil).accessibilityIdentifier("device.connect")
+                    DisclosureGroup(L10n.text("手动输入地址", "手動輸入位址", "Enter address manually")) {
+                        TextField(L10n.text("粘贴电脑连接地址", "貼上電腦連線位址", "Paste desktop address"), text: $address)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityIdentifier("device.address")
+                        Button(L10n.text("配对", "配對", "Pair")) { if let target = LocalDesktop(address.trimmed) { link.connect(target) } }
+                            .disabled(LocalDesktop(address.trimmed) == nil).accessibilityIdentifier("device.connect")
+                    }
                 }
             }
-            if link.paired {
+            if link.connected {
                 Section {
                     Label(link.name, systemImage: "desktopcomputer")
-                    if !link.connected {
-                        Text(link.code).font(.title.bold().monospaced()).accessibilityIdentifier("device.code")
-                        if !link.accepted {
-                            Button(L10n.text("配对码一致，允许连接", "配對碼一致，允許連線", "Codes match, allow")) { link.approve() }
-                                .accessibilityIdentifier("device.approve")
-                        }
-                    }
-                    if link.connected {
-                        Toggle(L10n.text("允许这台电脑发起任务、传送文件并使用已授权的工具", "允許此電腦發起任務、傳送檔案並使用已授權的工具", "Allow tasks, files and configured tools until disconnected"), isOn: Binding(get: { link.taskAccess }, set: { link.taskAccess = $0 }))
-                        Text(L10n.text("断开后失效。云端连接时任务数据经过企业中转。", "中斷後失效。雲端連線時任務資料經企業中繼。", "Cloud connections relay task data through your enterprise service.")).font(.footnote)
-                    }
+                    Toggle(L10n.text("允许这台电脑发起任务、传送文件并使用已授权的工具", "允許此電腦發起任務、傳送檔案並使用已授權的工具", "Allow tasks, files and configured tools until disconnected"), isOn: Binding(get: { link.taskAccess }, set: { link.taskAccess = $0 }))
+                    Text(L10n.text("断开后失效。云端连接时任务数据经过企业中转。", "中斷後失效。雲端連線時任務資料經企業中繼。", "Cloud connections relay task data through your enterprise service.")).font(.footnote)
                     if link.trustRequested {
                         Text(L10n.text("允许这台电脑下次通过局域网免配对码重连？操作权限每次单独确认。", "允許這部電腦下次透過區域網路免配對碼重連？操作權限每次單獨確認。", "Skip the code for this computer on the local network? Permissions still require approval."))
                         Button(L10n.text("信任", "信任", "Trust")) { link.confirmTrust(true) }
@@ -106,7 +108,7 @@ struct DevicesPanel: View {
                     }
                     Button(L10n.text("断开连接", "中斷連線", "Disconnect"), role: .destructive) { link.disconnect() }
                 }
-                if link.connected && link.taskAccess { Section { PhoneTaskSync(outbox: link.outbox) } }
+                if link.taskAccess { Section { PhoneTaskSync(outbox: link.outbox) } }
                 if link.direct && !link.desktopModels.models.isEmpty {
                     let models = link.desktopModels
                     Section(L10n.text("共享模型 · 计入电脑账号用量", "共享模型 · 計入電腦帳號用量", "Shared models · billed to the desktop account")) {
@@ -123,33 +125,33 @@ struct DevicesPanel: View {
                         if !models.turns.isEmpty { Button(L10n.text("清空对话", "清空對話", "Clear chat")) { models.reset() } }
                     }.onDisappear { question = "" }
                 }
-                if link.connected {
-                    Section {
-                        TextField(L10n.text("发送到电脑", "傳送至電腦", "Message computer"), text: $draft, axis: .vertical)
-                            .accessibilityIdentifier("device.text")
-                        Button(L10n.text("发送", "傳送", "Send")) {
-                            link.sendText(draft)
-                            draft = ""
-                        }.disabled(link.pending || draft.trimmed.isEmpty || draft.utf16.count > 4096).accessibilityIdentifier(
-                            "device.send")
-                        ForEach(Array(link.lines.reversed())) { row in
-                            VStack(alignment: .leading) {
-                                Text(verbatim: (row.incoming ? "↓ " : "↑ ") + row.text).textSelection(.enabled)
-                                if row.incoming {
-                                    Button(L10n.text("作为新对话草稿打开", "開啟為新對話草稿", "Open as chat draft")) {
-                                        if app.drafts[app.freshID].map({ !$0.text.isEmpty || !$0.files.isEmpty }) == true {
-                                            app.error = L10n.text("请先处理当前草稿。", "請先處理目前草稿。", "Finish the current draft first.")
-                                            return
-                                        }
-                                        app.newChat()
-                                        app.draft.text = row.text
-                                    }.font(.footnote)
-                                }
+                Section {
+                    TextField(L10n.text("发送到电脑", "傳送至電腦", "Message computer"), text: $draft, axis: .vertical)
+                        .accessibilityIdentifier("device.text")
+                    Button(L10n.text("发送", "傳送", "Send")) {
+                        link.sendText(draft)
+                        draft = ""
+                    }.disabled(link.pending || draft.trimmed.isEmpty || draft.utf16.count > 4096).accessibilityIdentifier(
+                        "device.send")
+                    ForEach(Array(link.lines.reversed())) { row in
+                        VStack(alignment: .leading) {
+                            Text(verbatim: (row.incoming ? "↓ " : "↑ ") + row.text).textSelection(.enabled)
+                            if row.incoming {
+                                Button(L10n.text("作为新对话草稿打开", "開啟為新對話草稿", "Open as chat draft")) {
+                                    if app.drafts[app.freshID].map({ !$0.text.isEmpty || !$0.files.isEmpty }) == true {
+                                        app.error = L10n.text("请先处理当前草稿。", "請先處理目前草稿。", "Finish the current draft first.")
+                                        return
+                                    }
+                                    app.newChat()
+                                    app.draft.text = row.text
+                                }.font(.footnote)
                             }
                         }
                     }
                 }
             }
+            NavigationLink(Panel.taskWindow.title, value: Panel.taskWindow).accessibilityIdentifier("devices.window")
+            Section { Toggle(L10n.text("锁屏与灵动岛实时活动","鎖定畫面與動態島即時動態","Live Activities"),isOn:Binding(get:{app.live.enabled},set:{app.live.enabled=$0})) }
         }
         .sheet(isPresented: $scan) {
             NavigationStack {

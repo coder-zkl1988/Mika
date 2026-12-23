@@ -19,7 +19,10 @@ class DeviceScreenTest {
         val link = (InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as IYoungApp).deviceLink
         compose.setContent { DeviceScreen {} }
         try {
+            compose.onNodeWithTag("device-scan").assertIsDisplayed()
             compose.onNodeWithTag("device-enable").performClick()
+            compose.onNodeWithTag("device-address").assertDoesNotExist()
+            compose.onNodeWithTag("device-manual").performScrollTo().performClick()
             compose.onNodeWithTag("device-address").performTextInput("192.168.1.9:9090")
             compose.onNodeWithTag("device-connect").assertIsNotEnabled()
             compose.onNodeWithTag("device-address").performTextInput("#" + "a".repeat(64))

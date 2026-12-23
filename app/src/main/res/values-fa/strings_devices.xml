@@ -4,7 +4,7 @@
     <string name="device_share">شروع اشتراک صفحه</string>
     <string name="device_sharing">اشتراک صفحه در شبکه محلی</string>
     <string name="device_stop">توقف اشتراک</string>
-    <string name="device_intro">دستگاه‌های من را در رایانه باز کنید و کدها را مقایسه کنید. اشتراک صفحه فقط در شبکه محلی ممکن است.</string>
+    <string name="device_intro">در یک شبکه، اتصال تلفن را در پایین نوار کناری رایانه انتخاب کنید. کد QR را اسکن و دو کد را مقایسه کنید.</string>
     <string name="device_enable">اجازه اتصال دستگاه‌ها</string>
     <string name="device_offline">فقط شبکه محلی. برای دسترسی ابری وارد شوید.</string>
     <string name="device_available">اتصال ابری در دسترس است</string>

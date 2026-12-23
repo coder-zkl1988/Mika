@@ -164,6 +164,7 @@ final class HiYoungUITests: XCTestCase {
         capture("ConnectionSettings", in: app)
         row.tap()
         XCTAssertTrue(app.navigationBars["我的设备"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["device.instructions"].label.contains("连接手机"))
         XCTAssertTrue(app.switches["device.enable"].firstMatch.exists)
         XCTAssertFalse(app.buttons["device.mirror"].exists)
         XCTAssertFalse(app.textFields["device.address"].exists)

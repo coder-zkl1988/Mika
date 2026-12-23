@@ -4,7 +4,7 @@
     <string name="device_share">开始投屏</string>
     <string name="device_sharing">正在通过局域网投屏</string>
     <string name="device_stop">停止投屏</string>
-    <string name="device_intro">在电脑端打开「我的设备」，扫描其中的二维码，再核对两端的配对码。</string>
+    <string name="device_intro">手机和电脑连接同一网络，在电脑侧栏底部点「连接手机」，扫码后核对两端的配对码。</string>
     <string name="device_enable">允许设备连接</string>
     <string name="device_offline">仅局域网可用，登录后可用云端中转</string>
     <string name="device_available">云端中转可用</string>

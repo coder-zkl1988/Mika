@@ -189,7 +189,9 @@ internal class DeviceLink(private val context: Context, private val account: Har
     }
 
     fun disable() {
-        if (identity != null) preferences.edit().remove("resume").apply()
+        // Turning off device connections revokes remembered task authority as well as the live socket.
+        preferences.edit().clear().apply()
+        rememberedTasks.value = false
         val previous = identity; val device = id
         disconnect()
         if (enabled && remoteAccess.value && previous != null && account.state.value.identity == previous) {

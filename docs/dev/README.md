@@ -10,6 +10,7 @@
 | --- | --- |
 | [architecture.md](architecture.md) | 按代码现状写的整体结构，带类名和文件路径：主循环、工具、手机操作、浏览器、沙箱、电脑连接、知识与技能 |
 | [roadmap.md](roadmap.md) | 已完成、接下来、已知问题与暂缓 |
+| [手机操作调研](../design/specs/2026-12-22-dsh-go-phone-control.md) · [实施清单](../design/plans/2026-12-22-dsh-go-phone-control.md) | Mika 与 dsh-Go 对比、iOS 移植边界、分项依赖和验收记录 |
 | [capabilities.md](capabilities.md) | 能力模块（architecture 第 6 节拆出）：手机、网页、沙箱、看图、视频、子任务、电脑连接 |
 | [ui.md](ui.md) | 界面与可见性（第 15 节拆出）：主题、导航、对话页、悬浮胶囊、诊断信息、界面语言等 |
 | [voice-input.md](voice-input.md) | 语音输入（第 16 节拆出）：语音目录、引擎选择、本机离线识别 |

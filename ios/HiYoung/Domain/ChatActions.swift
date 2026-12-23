@@ -49,7 +49,10 @@ extension AppStore {
         send(learn: false)
     }
 
-    func send(learn: Bool = true) {
+    func send(learn: Bool = true, phoneTools: Bool = false) {
+        if phoneTools {
+            guard communicationActive, panel == nil, !showDrawer, draft.files.isEmpty, draft.quotes.isEmpty else { return }
+        }
         guard canSend, generatingID == nil, !importing, !restoringBackup else { return }
         guard let model else { present(session == nil ? .account : .models); return }
         let rawQuestion = draft.text.trimmed
@@ -73,7 +76,7 @@ extension AppStore {
             drafts.removeValue(forKey: item.id)
             if item.pending { synchronize() }
             let mayLearn = learn && (session == nil || item.hasCloudCopy) && workspace.autoRemember != false
-            requestAnswer(to: item, model: model, utterance: mayLearn ? rawQuestion : nil)
+            requestAnswer(to: item, model: model, utterance: mayLearn && !phoneTools ? rawQuestion : nil, phoneTools: phoneTools)
         } catch { self.error = HiError.message(error) }
     }
 
@@ -116,6 +119,8 @@ extension AppStore {
     }
 
     func stopReply() {
+        phoneSession?.stop()
+        phoneSession = nil
         taskStage.agent?.finish(success: false)
         live.end("reply")
         if generatingID != nil {
@@ -129,7 +134,7 @@ extension AppStore {
         streaming = ""
     }
 
-    private func requestAnswer(to question: Conversation, model: ModelChoice, utterance: String? = nil) {
+    private func requestAnswer(to question: Conversation, model: ModelChoice, utterance: String? = nil, phoneTools: Bool = false) {
         let source = vault(question.id)
         let context = generation, job = UUID()
         sendGeneration = job
@@ -144,13 +149,21 @@ extension AppStore {
         let customNick = workspace.persona.nickname.trimmed
         let assistantNickname = customNick.isEmpty ? nil : PersonaPromptBuilder.nickname(customNick)
         let addendum = workspace.systemAddendum(fallbackAssistantName: assistantNickname ?? "WanDot")
-        let tools = boundMCPTools()
+        let tools = phoneTools ? [] : boundMCPTools()
+        let phone = phoneTools ? PhoneSession { [weak self] in
+            guard let self else { return false }
+            return self.generation == context && self.sendGeneration == job && self.currentID == question.id
+                && self.generatingID == question.id && self.communicationActive && self.panel == nil && !self.showDrawer
+        } : nil
+        phoneSession = phone
         let browser = BrowserAgent(app: self, job: job, thread: question.id, prompt: question.lines.last?.body.text ?? "")
         let providerName = session?.tenantName ?? (custom?.base.host() ?? "Personal")
 
         replyTask = Task { [weak self] in
             guard let self else { return }
             defer {
+                phone?.stop()
+                if self.phoneSession === phone { self.phoneSession = nil }
                 browser.finish(success: false)
                 if self.sendGeneration == job {
                     self.live.end("reply")
@@ -178,14 +191,14 @@ extension AppStore {
                             base: Server.api(session.origin), token: session.access, model: model, effort: effort,
                             systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
                         )
-                        return try await service.reply(to: question, target: target, vault: source, browser: browser, onProgress: progress, onText: stream)
+                        return try await service.reply(to: question, target: target, vault: source, browser: browser, phone: phone, onProgress: progress, onText: stream)
                     }
                 } else if let custom {
                     let target = ChatTarget(
                         base: custom.base, token: custom.key, model: model, effort: custom.effort.parameter,
                         systemAddendum: addendum, assistantNickname: assistantNickname, mcpTools: tools
                     )
-                    output = try await service.reply(to: question, target: target, vault: source, browser: browser, onProgress: progress, onText: stream)
+                    output = try await service.reply(to: question, target: target, vault: source, browser: browser, phone: phone, onProgress: progress, onText: stream)
                 } else { throw HiError.missingModel }
                 try self.check(context)
                 guard self.sendGeneration == job, var latest = self.conversation(question.id),

@@ -1,0 +1,19 @@
+// PhoneResearch Debug on physical devices only. Mac USB and standalone CoreDevice use separate builds.
+MIKA_COREDEVICE = NO
+MIKA_MAC_USB = NO
+MIKA_MAC_ENABLED = NO
+MIKA_MAC_ENABLED[sdk=iphoneos*] = $(MIKA_MAC_USB)
+MIKA_MAC_FLAG_YES = MIKA_MAC_ASSISTED
+MIKA_MAC_SUFFIX_YES = .macusb
+MIKA_PHONE_NATIVE = NO
+MIKA_PHONE_NATIVE[sdk=iphoneos*] = $(MIKA_COREDEVICE)
+MIKA_CORE_DIR = $(SRCROOT)/build/PhoneCore
+MIKA_CORE_FLAG_YES = MIKA_PHONE_CORE
+MIKA_CORE_HEADER_YES = $(MIKA_CORE_DIR)/dsh_phone_self_runner.h
+MIKA_CORE_LIBS_YES = "$(MIKA_CORE_DIR)/libdsh_phone_self_runner.a" -framework Security -framework CoreFoundation -framework SystemConfiguration -lc++ -lresolv -lz -liconv
+MIKA_INPUT_NO = $(SRCROOT)/Testing/PhoneResearchOff.xcfilelist
+MIKA_INPUT_YES = $(SRCROOT)/Testing/PhoneResearchCore.xcfilelist
+MIKA_NOTICE_INPUT = $(MIKA_INPUT_$(MIKA_PHONE_NATIVE))
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(MIKA_CORE_FLAG_$(MIKA_PHONE_NATIVE)) $(MIKA_MAC_FLAG_$(MIKA_MAC_ENABLED))
+SWIFT_OBJC_BRIDGING_HEADER = $(MIKA_CORE_HEADER_$(MIKA_PHONE_NATIVE))
+OTHER_LDFLAGS = $(inherited) $(MIKA_CORE_LIBS_$(MIKA_PHONE_NATIVE))

@@ -415,6 +415,22 @@ final class HiYoungUITests: XCTestCase {
         app.buttons["完成"].firstMatch.tap()
         XCTAssertTrue(details.waitForExistence(timeout: 3))
         try checkBrowserTask(in: app, origin: url)
+        input.tap()
+        input.typeText("phone-probe-review")
+        app.buttons["添加附件"].firstMatch.tap()
+        let tools = app.buttons["本机工具"].firstMatch
+        XCTAssertTrue(tools.waitForExistence(timeout: 4))
+        tools.tap()
+        let send = app.buttons["phone.send"]
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        capture("PhoneToolsDraft", in: app)
+        send.tap()
+        let decline = app.buttons["phone.decline"]
+        XCTAssertTrue(decline.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Local review sample"].exists)
+        capture("PhoneReview", in: app)
+        decline.tap()
+        XCTAssertTrue(app.staticTexts["已拒绝本机操作。"].firstMatch.waitForExistence(timeout: 8))
     }
 
     private func checkBrowserTask(in app: XCUIApplication, origin: String) throws {

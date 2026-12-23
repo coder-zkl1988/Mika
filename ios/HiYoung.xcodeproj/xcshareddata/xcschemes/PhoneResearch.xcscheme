@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2700" version="1.7">
+  <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+    <BuildActionEntries>
+      <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="NO" buildForAnalyzing="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="D9AA69EEC427B0EA6A110A7E" BuildableName="WanDot.app" BlueprintName="HiYoung" ReferencedContainer="container:HiYoung.xcodeproj" /></BuildActionEntry>
+    </BuildActionEntries>
+  </BuildAction>
+  <TestAction buildConfiguration="Debug" shouldUseLaunchSchemeArgsEnv="YES">
+    <Testables>
+      <TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="CF62C30DBFA4971B8A6A5FF3" BuildableName="PhoneResearch.xctest" BlueprintName="PhoneResearch" ReferencedContainer="container:HiYoung.xcodeproj" /></TestableReference>
+    </Testables>
+  </TestAction>
+</Scheme>

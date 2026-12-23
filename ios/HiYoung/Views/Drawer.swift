@@ -237,10 +237,10 @@ struct ChatDrawer: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 ViewThatFits(in: .horizontal) {
-                    Wordmark(height: 24, drawer: true)
-                    Wordmark(height: 22, drawer: true)
-                    Wordmark(height: 19, drawer: true)
-                    Wordmark(height: 16, drawer: true)
+                    Wordmark(height: 24)
+                    Wordmark(height: 22)
+                    Wordmark(height: 19)
+                    Wordmark(height: 16)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if selecting {

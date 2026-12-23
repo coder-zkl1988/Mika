@@ -19,8 +19,7 @@ const path = contours.slice(3).join('')
 const stroke = Number(glyph[3])
 const top = 7.706 - stroke / 2
 const baseline = 21.03 + stroke / 2 // Y, o, u and n all rest here. Only g descends.
-// The 674-unit mark viewport in build_icons.py places the green dot at 215 and the h baseline at 798
-// in the original artwork, translated by -167. Align ink edges including the desktop synthetic stroke.
+// Keep the original type scale and baseline independent of the icon's viewport.
 const ratio = (baseline - top) / (798 - 215)
 const capitalBox = 674 * ratio
 const height = capitalBox * 1.25 // 32dp to match the mark, plus 8dp for the g descender.
@@ -42,7 +41,31 @@ function writeLetters(file, label, brand, outline, left, width) {
   writeFileSync(join(drawable, file), android)
 }
 writeLetters('iyoung_letters.xml', 'Young', 'HiYoung', path, 95.3, 52.7)
-writeLetters('soyoung_letters.xml', 'SoYoung', 'SoYoung', glyph[1], 73.4, 74.6)
+
+// Keep desktop spacing in the two stencils flanking the native badge background.
+const badge = desktop.match(/<g id="harness-badge" transform="translate\(-18 0\)">([\s\S]*?)<\/g>/)?.[1]
+const letters = [...(badge ?? '').matchAll(/<path d="([^"]+)"/g)]
+if (letters.length !== 7 || !desktop.includes('translate(28.5 4.6) scale(1.013) translate(-73.67675 -7.42475)')) {
+  throw new Error('Recheck the mark, wordmark and badge positions in the desktop SVG.')
+}
+function writeStencil(file, width, height, scale, x, y, data, strokeWidth) {
+  const vector = [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<!-- Generated from the desktop lockup by tools/brand/import_young.mjs. -->',
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+    '    android:width="' + width + 'dp" android:height="' + height + 'dp"',
+    '    android:viewportWidth="' + (width / scale).toFixed(6) + '" android:viewportHeight="' + (height / scale).toFixed(6) + '">',
+    '    <group android:translateX="' + x.toFixed(6) + '" android:translateY="' + y.toFixed(6) + '">',
+    '        <path android:fillColor="#000000" android:strokeColor="#000000"',
+    '            android:strokeWidth="' + strokeWidth + '" android:pathData="' + data + '" />',
+    '    </group>',
+    '</vector>',
+    '',
+  ].join('\n')
+  writeFileSync(join(drawable, file), vector)
+}
+writeStencil('soyoung_letters.xml', 87.348, 24, 1.013, 4.5 / 1.013 - 73.67675, 4.6 / 1.013 - 7.42475, glyph[1], stroke)
+writeStencil('harness_letters.xml', 52, 14, 1, -129.348, -5.5, letters.map(match => match[1]).join(''), 0)
 
 // The compact toolbar title is separate from the logo. Keep the lowercase i
 // on the same 18-unit Arial Rounded MT Bold grid and baseline as Young.

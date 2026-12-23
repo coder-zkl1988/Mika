@@ -34,11 +34,15 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.theme.IYoungTheme
 
-/** Desktop renderer/wandou.css idle, headTurn, glance, eyeBlink. Times are percentages of its 30 s cycle. */
+/** The green dot drifts and hops on a 30-second cycle, breathing independently. */
 internal object WandouIdle {
     private val ease = CubicBezierEasing(.42f, 0f, .58f, 1f)
     private val lift = CubicBezierEasing(0f, 0f, .58f, 1f)
     private val land = CubicBezierEasing(.42f, 0f, 1f, 1f)
+    const val MARK_SIZE = 660f
+    const val PEA_RADIUS = 29f
+    const val PEA_X = 260f
+    const val PEA_Y = 306f
     const val CYCLE = 30_000
     const val BREATH = 3_800
 
@@ -71,26 +75,10 @@ internal object WandouIdle {
         0f,1f, 21f,1f, 21.5f,.9f, 22.2f,1.02f, 22.9f,.91f, 23.4f,1.01f, 24f,1f,
         74f,1f, 77f,.9f, 86f,.9f, 87f,1.05f, 88f,.98f, 90f,1f, jumping = true,
     )
-    private val turn = Track(
-        0f,0f, 6f,0f, 8f,-13f, 12f,-13f, 15f,0f, 38f,0f, 40f,14f, 44f,14f, 47f,0f,
-        55f,0f, 57f,-18f, 60f,-18f, 63f,0f, 74f,0f, 77f,9f, 85f,9f, 87f,0f,
-    )
-    private val lookX = Track(0f,0f, 5f,0f, 7f,-8f, 12f,-8f, 14f,0f, 37f,0f, 39f,8f, 44f,8f, 46f,0f)
-    private val lookY = Track(
-        0f,0f, 20f,0f, 21.5f,-4f, 22.2f,-4f, 24f,0f, 55f,0f, 57f,-5f, 60f,-5f, 63f,0f,
-        73f,0f, 76f,8f, 86f,8f, 87.5f,-3f, 90f,0f,
-    )
-    private val foreshorten = Track(0f,1f, 5f,1f, 7f,.86f, 12f,.86f, 14f,1f, 37f,1f, 39f,.86f, 44f,.86f, 46f,1f)
-    private val blink = Track(
-        0f,1f, 4f,1f, 4.25f,.1f, 4.5f,1f, 16f,1f, 16.25f,.1f, 16.5f,1f, 17f,1f, 17.25f,.1f,
-        17.5f,1f, 32f,1f, 32.25f,.1f, 32.5f,1f, 48f,1f, 48.25f,.1f, 48.5f,1f, 64f,1f, 64.25f,.1f,
-        64.5f,1f, 73f,1f, 75f,.2f, 86f,.2f, 86.6f,1f, 95f,1f, 95.25f,.1f, 95.5f,1f,
-    )
     private val breathing = Track(0f,0f, 50f,1f, 100f,0f)
 
     internal data class Pose(
-        val x: Float, val y: Float, val scaleX: Float, val scaleY: Float, val rotation: Float,
-        val eyeX: Float, val eyeY: Float, val eyeWidth: Float, val eyeHeight: Float,
+        val x: Float, val y: Float, val scaleX: Float, val scaleY: Float,
     )
 
     fun pose(t: Float, breathTime: Float): Pose {
@@ -98,34 +86,25 @@ internal object WandouIdle {
         return Pose(
             drift.at(t), leap.at(t) - 2f * air * height.at(t),
             width.at(t) * (1f - .01f * air), height.at(t) * (1f + .01f * air),
-            turn.at(t), lookX.at(t), lookY.at(t), foreshorten.at(t), blink.at(t),
         )
     }
 }
 
-/** The dot of the original 674-unit mark is centred at (491,144), radius 96. */
+/** The mobile animation pivots at the bottom edge of the leftmost pea. */
 private fun DrawScope.pea(pose: WandouIdle.Pose) {
-    val unit = size.minDimension / 674f
-    val px = unit * 96f / 30f
+    val unit = size.minDimension / WandouIdle.MARK_SIZE
+    val px = unit * WandouIdle.PEA_RADIUS / 30f
     withTransform({
         // Pivot the squash and stretch at the same contact point as the desktop pet.
-        translate(491f * unit + pose.x * px, 240f * unit + pose.y * px)
+        translate(WandouIdle.PEA_X * unit + pose.x * px, (WandouIdle.PEA_Y + WandouIdle.PEA_RADIUS) * unit + pose.y * px)
         scale(px * pose.scaleX, px * pose.scaleY, Offset.Zero)
         translate(0f, -30f)
     }) {
         drawCircle(HarnessLime, radius = 30f, center = Offset.Zero)
-        withTransform({
-            rotate(pose.rotation, Offset.Zero)
-            translate(pose.eyeX, pose.eyeY - 7f)
-            scale(pose.eyeWidth, pose.eyeHeight, Offset.Zero)
-        }) {
-            drawCircle(Color(0xFF171717), radius = 4f, center = Offset(-11f, 0f))
-            drawCircle(Color(0xFF171717), radius = 4f, center = Offset(11f, 0f))
-        }
     }
 }
 
-/** Same face as the home mark, at chat byline size. */
+/** The reply avatar shares the composer companion’s eyes. The brand mark stays plain. */
 @Composable
 internal fun WandouReplyAvatar() {
     Canvas(Modifier.size(22.dp)) {
@@ -159,10 +138,14 @@ internal fun WandouHomeMark(size: Dp, reduceMotion: Boolean, modifier: Modifier 
         breath = null
     }
     Box(modifier.size(size).testTag("empty-wandou")) {
-        // The dot sits wholly in this clear quadrant. Clip it out so a jump never reveals a second dot.
+        // Hide only the fixed green disc. The two companion dots and the tail stay still.
         Image(painterResource(if (IYoungTheme.colors.isDark) R.drawable.iyoung_mark_dark else R.drawable.iyoung_mark_light),
             contentDescription = null, modifier = Modifier.matchParentSize().drawWithContent {
-                clipRect(left = this.size.width * .56f, bottom = this.size.height * .38f, clipOp = ClipOp.Difference) {
+                val unit = this.size.minDimension / WandouIdle.MARK_SIZE
+                val x = WandouIdle.PEA_X * unit
+                val y = WandouIdle.PEA_Y * unit
+                val r = (WandouIdle.PEA_RADIUS + 6f) * unit
+                clipRect(x - r, y - r, x + r, y + r, ClipOp.Difference) {
                     this@drawWithContent.drawContent()
                 }
             })

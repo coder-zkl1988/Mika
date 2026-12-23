@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 桌面图标底色 -->
 <resources>
-    <color name="iyoung_launcher_background">#FBFBFB</color>
+    <color name="iyoung_launcher_background">#FCFDFA</color>
 </resources>

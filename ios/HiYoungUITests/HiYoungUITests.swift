@@ -277,6 +277,29 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertFalse(app.webViews.firstMatch.exists)
     }
 
+    func testComposerPetFollowsTheFieldAndDragsWithoutChangingDraft() {
+        let app = launch()
+        let composer = app.descendants(matching: .any)["composer"].firstMatch
+        let pet = app.buttons["composer.pet"]
+        XCTAssertTrue(pet.waitForExistence(timeout: 15))
+        XCTAssertLessThan(pet.frame.maxY, composer.frame.minY + 1)
+        XCTAssertEqual(pet.frame.midX, 14 + (app.frame.width - 28) / 4, accuracy: 2)
+        capture("PetHome", in: app)
+        let original = pet.frame
+        let target = app.coordinate(withNormalizedOffset: CGVector(dx: 0.73, dy: original.midY / app.frame.height))
+        pet.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.2, thenDragTo: target)
+        XCTAssertGreaterThan(pet.frame.midX, app.frame.width / 2)
+        composer.tap()
+        let draft = "One line of text followed by more words to wrap across multiple lines in the composer."
+        composer.typeText(draft)
+        XCTAssertLessThan(pet.frame.maxY, composer.frame.minY + 1)
+        XCTAssertLessThan(pet.frame.midY, original.midY)
+        pet.tap()
+        XCTAssertEqual(composer.value as? String, draft)
+        XCTAssertGreaterThan(pet.frame.midX, app.frame.width / 2)
+        capture("PetDraft", in: app)
+    }
+
     func testHomeDrawerAndSettings() {
         let app = launch()
         let drawer = app.buttons["drawer.open"]

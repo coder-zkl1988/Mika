@@ -448,6 +448,11 @@ struct Composer: View {
             }
             .padding(.horizontal, 6).padding(.vertical, 5)
             .background { ChatGlass(cornerRadius: 26) }
+            .padding(.top, 40)
+            .overlay(alignment: .top) {
+                ComposerPet(dialogue: dialogue, listening: voice.listening)
+                    .opacity(app.showDrawer ? 0 : 1)
+            }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .sheet(isPresented: $showPhoneTools, onDismiss: {

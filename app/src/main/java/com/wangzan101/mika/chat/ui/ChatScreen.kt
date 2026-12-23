@@ -630,6 +630,13 @@ fun ChatScreen(
             draftKey = ui.conversationId,
             onText = vm::input,
             mode = ui.composer,
+            petJob = when {
+                dialogue.prompt != null -> PetJob.Waiting
+                dialogue.busy -> PetJob.Acting
+                dialogue.failed -> PetJob.Failed
+                else -> ui.petJob()
+            },
+            reading = reading,
             hasHistory = ui.exchanges.isNotEmpty(),
             onSend = { vm.submitComposer(check, dialogue = intercept) { confirmEditSave = true } },
             onStop = vm::stopAll,

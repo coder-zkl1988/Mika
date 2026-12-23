@@ -1,11 +1,10 @@
 package com.wangzan101.mika.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -143,32 +141,33 @@ fun IYoungWordmark(modifier: Modifier = Modifier, large: Boolean = false, drawer
             modifier
                 .fitWordmarkWidth()
                 .clearAndSetSemantics { contentDescription = "$name $badge" },
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val size = if (large) 38.dp else 30.dp
+            val size = when {
+                large -> 38.dp
+                drawer -> 24.dp
+                else -> 30.dp
+            }
             if (large) {
                 Image(
                     painterResource(if (c.isDark) R.drawable.iyoung_mark_dark else R.drawable.iyoung_mark_light),
                     contentDescription = null, modifier = Modifier.size(size),
                 )
             } else IYoungMark(size)
-            // The top 32 units of the 40-unit wordmark align capital Y with the mark.
-            // Resolve the mark to pixels first, so fractional densities share one baseline.
-            val fullHeight = with(LocalDensity.current) { (size.roundToPx() * 1.25f).toDp() }
+            val unit = size / 24f
+            val ink = if (c.isDark) Color(0xFFF7F7F7) else Color(0xFF333333)
             val letters = painterResource(R.drawable.soyoung_letters)
             Image(
-                letters, contentDescription = name,
-                modifier = Modifier.height(fullHeight).aspectRatio(letters.intrinsicSize.width / letters.intrinsicSize.height),
-                contentScale = ContentScale.FillHeight,
-                colorFilter = if (c.isDark) ColorFilter.tint(Color(0xFFF7F7F7)) else null,
+                letters, contentDescription = null,
+                modifier = Modifier.height(size).aspectRatio(letters.intrinsicSize.width / letters.intrinsicSize.height),
+                colorFilter = ColorFilter.tint(ink),
             )
-            Box(Modifier.height(if (drawer) fullHeight else size).padding(start = if (large) 9.dp else 7.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    badge,
-                    Modifier.background(c.ink, RoundedCornerShape(5.dp)).padding(horizontal = 5.dp, vertical = 2.dp),
-                    style = IYoungType.Badge, color = c.surface, maxLines = 1,
-                )
-            }
+            Image(
+                painterResource(R.drawable.harness_letters), contentDescription = null,
+                modifier = Modifier.offset(y = unit * .5f).size(unit * 52f, unit * 14f)
+                    .background(ink, RoundedCornerShape(unit * 2f)),
+                colorFilter = ColorFilter.tint(c.surface),
+            )
         }
     }
 }

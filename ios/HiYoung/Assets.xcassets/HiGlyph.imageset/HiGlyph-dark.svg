@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="660" viewBox="53 26 660 660" role="img" aria-label="鲸尾与豌豆">
+  <title>鲸尾与豌豆</title>
+  <defs>
+    <linearGradient id="fluke" gradientUnits="userSpaceOnUse" x1="99" y1="157" x2="244" y2="240">
+      <stop offset="0" stop-color="#C2F1C6" />
+      <stop offset="0.5" stop-color="#7AB997" />
+      <stop offset="1" stop-color="#468B70" />
+    </linearGradient>
+    <linearGradient id="whale" gradientUnits="userSpaceOnUse" x1="471" y1="75" x2="249" y2="494">
+      <stop offset="0" stop-color="#DCF5C5" />
+      <stop offset="0.43" stop-color="#B6E6B3" />
+      <stop offset="0.74" stop-color="#62A58B" />
+      <stop offset="1" stop-color="#A1D9AE" />
+    </linearGradient>
+    <linearGradient id="pod" gradientUnits="userSpaceOnUse" x1="180" y1="366" x2="609" y2="570">
+      <stop offset="0" stop-color="#3A796C" />
+      <stop offset="0.41" stop-color="#4A9982" />
+      <stop offset="0.7" stop-color="#6ABC94" />
+      <stop offset="1" stop-color="#9ADB9B" />
+    </linearGradient>
+    <linearGradient id="veinLeft" gradientUnits="userSpaceOnUse" x1="112" y1="176" x2="236" y2="236">
+      <stop offset="0" stop-color="#2C795A" />
+      <stop offset="0.5" stop-color="#589F66" />
+      <stop offset="1" stop-color="#599C61" />
+    </linearGradient>
+    <linearGradient id="veinRight" gradientUnits="userSpaceOnUse" x1="263" y1="248" x2="490" y2="91">
+      <stop offset="0" stop-color="#2C795A" />
+      <stop offset="0.5" stop-color="#589F66" />
+      <stop offset="1" stop-color="#599C61" />
+    </linearGradient>
+  </defs>
+  <path fill="url(#fluke)" d="M226 262 C168 271 116 237 94 182 Q87 163 99 159 C126 146 235 146 256.5 217 L267 238 Z" />
+  <path fill="url(#whale)" d="M218 270     C236 252 244 239 256.5 217     C312 121 420 74 491.5 66.5     C508 64.5 514 67 512 85     C509 113 485 198 412 237.5     C351 270 254.5 246 254.5 329     C254.5 409 351 449.5 475 449.5     C525 449.5 562 441 595 441     C488 458 404 524 322 524 C215 524 107 390 218 270 Z" />
+  <path fill="url(#pod)" d="M218 270 C115 390 225 507 322 507 C406 507 502 441 595 441     C643 441 680 464 673 502     C662 562 549 645.2 372 645.2     C285 645.2 220 620 171 569     C135 529 116 488 116 443     C116 377 155 323 218 270 Z" />
+  <g fill="url(#veinLeft)">
+    <path d="M112 176 C154 210 191 186 236 236 C193 198 154 220 112 176 Z" />
+  </g>
+  <g fill="url(#veinRight)">
+    <path d="M263 248 C334 147 412 187 490 91 C417 199 340 157 263 248 Z" />
+  </g>
+  <g id="brand">
+    <circle cx="422" cy="360" r="44" fill="#F4F8F4" />
+    <circle cx="591" cy="321" r="76" fill="#F4F8F4" />
+  </g>
+</svg>

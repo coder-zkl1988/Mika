@@ -91,6 +91,8 @@ internal fun Composer(
     onStop: () -> Unit,
     /** 前台在回话或它派出的事还在跑:和 [ComposerMode.Busy] 一样,没字时右边是停止。 */
     working: Boolean = false,
+    petJob: PetJob = PetJob.Idle,
+    reading: Boolean = false,
     /** 这个对话明确排队、还没开始的下一件。 */
     queued: List<com.wangzan101.mika.task.QueuedFollowUp> = emptyList(),
     onQueueActions: (com.wangzan101.mika.task.QueuedFollowUp) -> Unit = {},
@@ -240,6 +242,16 @@ internal fun Composer(
                 else stringResource(R.string.voice_listening)
                 VoiceFloat(vh, vState, title, backdrop, reduceMotion)
             }
+            ComposerPet(
+                job = petJob,
+                mood = petJob.mood(
+                    listening = voiceHolding || vState is HoldToTalk.State.Listening || reading,
+                    preparing = importing || vState is HoldToTalk.State.Converting,
+                    typing = text.isNotBlank(),
+                ),
+                conversation = draftKey,
+                reduceMotion = reduceMotion || IYoungTheme.reduceMotion,
+            )
             Box(Modifier.fillMaxWidth()) {
             // 实底卡片:半透明玻璃在两行身后衬的底不一致会显出两个色,输入栏不走高斯模糊
             GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {

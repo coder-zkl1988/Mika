@@ -14,6 +14,16 @@ import Foundation
     private var jobs = [String: Task<Void, Never>]()
     private var queued = [String: [String]]()
     private var generation = [String: UUID]()
+    private let persistence: UserDefaults?
+    private var receipts = [String: ChannelJSON]()
+
+    init(persistence: UserDefaults? = nil) {
+        self.persistence = persistence
+        if let data = persistence?.data(forKey: "wandot.device.taskReceipts.v1"),
+           let decoded = try? JSONSerialization.jsonObject(with: data) as? [String: ChannelJSON] {
+            receipts = decoded
+        }
+    }
 
     func reset() {
         for job in jobs.values { job.cancel() }
@@ -61,6 +71,11 @@ import Foundation
             guard let request = body["request_id"] as? String, UUID(uuidString: request) != nil,
                   let goal = body["goal"] as? String, goal.utf16.count <= 4000 else { return result(400) }
             if let row = rows[request] { return result(200, row) }
+            if let row = receipts[request] {
+                rows[request] = row
+                if !order.contains(request) { order.insert(request, at: 0) }
+                return result(200, row)
+            }
             let alias = body["conversation"] as? String ?? UUID().uuidString
             guard body["conversation"] == nil || rows.values.contains(where: { $0["conversation"] as? String == alias }),
                   !jobs.keys.contains(where: { rows[$0]?["conversation"] as? String == alias }) else { return result(409) }
@@ -123,11 +138,28 @@ import Foundation
                     rows[key]?["options"] = choice.labels; rows[key]?["answer"] = surface.prose
                 } else {
                     rows[key]?["status"] = "done"; rows[key]?["answer"] = surface.plain
+                    persistTerminal(key)
                 }
             } catch {
                 guard generation[key] == stamp else { return }
                 rows[key]?["status"] = "failed"; rows[key]?["reason"] = HiError.message(error)
+                persistTerminal(key)
             }
+        }
+    }
+
+    private func persistTerminal(_ key: String) {
+        guard let row = rows[key], let status = row["status"] as? String,
+              ["done", "failed", "cancelled"].contains(status), persistence != nil else { return }
+        receipts[key] = row
+        let ordered = receipts.sorted {
+            (($0.value["started_at_ms"] as? Int64) ?? 0) > (($1.value["started_at_ms"] as? Int64) ?? 0)
+        }.prefix(32)
+        var trimmed = [String: ChannelJSON]()
+        for (key, value) in ordered { trimmed[key] = value }
+        receipts = trimmed
+        if let data = try? JSONSerialization.data(withJSONObject: receipts) {
+            persistence?.set(data, forKey: "wandot.device.taskReceipts.v1")
         }
     }
 }

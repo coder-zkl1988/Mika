@@ -112,7 +112,7 @@ struct DeviceLine: Identifiable, Equatable {
     private weak var app: AppStore?
     private let peerChannel = DevicePeer()
     let desktopModels = DesktopModels()
-    private let desk = DeviceTasks()
+    private let desk = DeviceTasks(persistence: .standard)
     let outbox = PhoneOutbox()
     var taskAccess = false {
         didSet { if !taskAccess { desk.reset(); outbox.clear() } }

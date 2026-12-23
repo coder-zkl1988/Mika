@@ -105,4 +105,35 @@ extension DeviceLinkTests {
         XCTAssertTrue(box.items.isEmpty)
         XCTAssertEqual(box.respond(frame("result", "late"))["status"] as? Int, 404)
     }
+
+    @MainActor func testTerminalPhoneReceiptCanBeReconciledByTheOriginalRequestID() async throws {
+        let origin = try IntegrationTests.fixture()
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = AppStore(directory: root, keychain: Keychain(service: UUID().uuidString))
+        try app.guestVault.prepare()
+        app.personal = PersonalModel(base: origin.appending(path: "v1"), name: "test-model", key: "", vision: false)
+        let suite = "wandot-device-task-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let request = UUID().uuidString
+        let body: ChannelJSON = ["goal": "Summarize", "request_id": request]
+        func call(_ desk: DeviceTasks, _ path: String, _ body: ChannelJSON? = nil) -> ChannelJSON {
+            var frame: ChannelJSON = ["id": UUID().uuidString, "path": path, "query": ""]
+            frame["body"] = body
+            return desk.respond(frame, app: app)
+        }
+        let first = DeviceTasks(persistence: defaults)
+        XCTAssertEqual(call(first, "tasks", body)["status"] as? Int, 201)
+        for _ in 0..<100 {
+            let row = call(first, "tasks/" + request)["body"] as? ChannelJSON
+            if row?["status"] as? String != "running" { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        XCTAssertEqual((call(first, "tasks/" + request)["body"] as? ChannelJSON)?["status"] as? String, "done")
+        first.reset()
+        let restored = DeviceTasks(persistence: defaults)
+        XCTAssertEqual(call(restored, "tasks", body)["status"] as? Int, 200)
+        XCTAssertEqual((call(restored, "tasks/" + request)["body"] as? ChannelJSON)?["status"] as? String, "done")
+    }
 }

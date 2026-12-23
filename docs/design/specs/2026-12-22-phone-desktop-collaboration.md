@@ -771,7 +771,8 @@ sequenceDiagram
 | C03-C | claim 成功后写入任务级 `desktopClaimed` 和 10 秒租期。聊天、胶囊、浏览器提问面板、回答通知和锁屏触发统一消费该字段。本机回答、桌面回答和租期到期均恢复手机入口 | Mika `75ee507`。young-harness `7b35844` | Android UI 纯逻辑测试、Android debug 编译、桌面类型检查和交互代理测试通过。尚未做 LAN、WebRTC、企业中转时延实测 |
 | C04 | WorkJournal 持久化已核验结果文件的名称和大小。文件正文仍走既有分块传输与摘要校验 | young-harness `86e81ba` | 文件摘要的所有者隔离和恢复测试通过 |
 | C05 | 复用现有 PhoneOutbox、桌面 from-phone 收件列表、用户选择后进入 WanDot 草稿以及 phone result 幂等回传。没有新建并行反向任务账本 | 既有基线，未新增提交 | 代码路径已核对。仍需按 A07、A24、A45 做两端实际往返验收 |
+| C06、C09 | 任务画面源和人工接管已有按运行实例、画面版本、设备身份和授权时限的校验。Mac USB iPhone 已有独立工具、原生授权、暂停失效和 XCTest 桥接 | 本轮无新增提交 | `task-view`、`iphone-control`、`phone-window`、`iphone-tool` 聚焦测试以及 `ios/Testing/MacControl/test_bridge.py` 通过。仍需按 A08、A46、A49、A50、A52 做真机验收 |
 
 本轮验证命令包括 `./gradlew :core:test --tests com.wangzan101.mika.core.remote.RemoteTaskApiTest --tests com.wangzan101.mika.core.remote.RemoteTaskServiceTest`、`ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./gradlew :app:compileDebugKotlin`、相关 Android JVM 测试、young-harness 的 `pnpm exec tsc -p apps/desktop/tsconfig.json --noEmit` 以及 PhoneAgent 和 WorkJournal 聚焦测试。Android 编译使用本机已安装的 SDK 路径，未修改仓库的 `local.properties`。
 
-C03-B 单步审批和修改重审仍按 P1 处理，未被普通追问实现暗中开启。C06 任务画面接管、C07 自动导入和恢复增强、C08 视觉实验以及 C09 Mac 辅助 iPhone 仍需按第 7、8 节独立实施和验收。上述提交只代表源码和聚焦测试完成，不代表正式包、真实账号、跨网链路或用户可见效果已经验收。
+C03-B 单步审批和修改重审仍按 P1 处理，未被普通追问实现暗中开启。C07 自动导入和恢复增强、C08 视觉实验仍需独立排期和安全或数据门槛。C06、C09 的代码基线已存在，但真机、正式账号和跨模式验收没有被源码测试替代。上述提交只代表源码和聚焦测试完成，不代表正式包、真实账号、跨网链路或用户可见效果已经验收。

@@ -758,3 +758,20 @@ sequenceDiagram
 | 两端新增豌豆动画 | C03-C 统一待答与恢复提示，区分子任务结束和最终交付 | A36、A48 |
 | 桌面手动带回使用活动对话草稿 | C04、C05 区分当前草稿和原会话自动续办 | A45、A47 |
 | 上游 0.1.72 增强主屏输入隔离与执行核验 | C03-C 保留保护，C03-B 另做安全验收。筛查长任务采集、输入读回与手势重试的升级影响 | A25、A42、A51 与第 8.1 节 |
+
+## 11. 分阶段落地记录
+
+本节记录实际代码落点和已执行的验证。它不把真机、跨网和正式发布验收提前标记为通过。
+
+| 阶段 | 已落地内容 | 代码提交 | 当前证据 |
+| --- | --- | --- | --- |
+| C01 | 桌面 PhoneLink 和 WebRTC 宿主脱离可见设备面板。Android 支持按可信设备显式记住任务授权，并在撤销、换号和断开时清理对应权限 | young-harness `870f8a887c9`。Mika `5c84f281b`、`c003edd4a` | 桌面类型检查和既有手机连接测试通过。仍需冷启动、面板销毁重建和真机重连验收 |
+| C02 | WorkJournal 在同一 `wandou_work` 存储域中增加手机任务表，记录原会话、请求编号、设备、状态和结果字段。PhoneAgent 对已保存设备槽位持久化任务句柄，断线保留核对能力，显式撤权清除句柄 | young-harness `3d78d9a` | WorkJournal 所有者隔离、终态单向推进、桌面重启恢复和 PhoneAgent 持久化测试通过 |
+| C03-A | 任务状态透传普通问题交互编号，新增设备通道专用 claim、answer、release 路径。回答继续进入原有 `RunInbox` 和 askId 校验 | Mika `89b22ce` | `:core:test` 的远程 API 用例、Android debug 编译和设备任务 JVM 测试通过。旧客户端仍可使用原 answer 路径 |
+| C03-C | claim 成功后写入任务级 `desktopClaimed` 和 10 秒租期。聊天、胶囊、浏览器提问面板、回答通知和锁屏触发统一消费该字段。本机回答、桌面回答和租期到期均恢复手机入口 | Mika `75ee507`。young-harness `7b35844` | Android UI 纯逻辑测试、Android debug 编译、桌面类型检查和交互代理测试通过。尚未做 LAN、WebRTC、企业中转时延实测 |
+| C04 | WorkJournal 持久化已核验结果文件的名称和大小。文件正文仍走既有分块传输与摘要校验 | young-harness `86e81ba` | 文件摘要的所有者隔离和恢复测试通过 |
+| C05 | 复用现有 PhoneOutbox、桌面 from-phone 收件列表、用户选择后进入 WanDot 草稿以及 phone result 幂等回传。没有新建并行反向任务账本 | 既有基线，未新增提交 | 代码路径已核对。仍需按 A07、A24、A45 做两端实际往返验收 |
+
+本轮验证命令包括 `./gradlew :core:test --tests com.wangzan101.mika.core.remote.RemoteTaskApiTest --tests com.wangzan101.mika.core.remote.RemoteTaskServiceTest`、`ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./gradlew :app:compileDebugKotlin`、相关 Android JVM 测试、young-harness 的 `pnpm exec tsc -p apps/desktop/tsconfig.json --noEmit` 以及 PhoneAgent 和 WorkJournal 聚焦测试。Android 编译使用本机已安装的 SDK 路径，未修改仓库的 `local.properties`。
+
+C03-B 单步审批和修改重审仍按 P1 处理，未被普通追问实现暗中开启。C06 任务画面接管、C07 自动导入和恢复增强、C08 视觉实验以及 C09 Mac 辅助 iPhone 仍需按第 7、8 节独立实施和验收。上述提交只代表源码和聚焦测试完成，不代表正式包、真实账号、跨网链路或用户可见效果已经验收。

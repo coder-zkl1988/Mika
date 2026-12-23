@@ -37,7 +37,7 @@ English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/re
 - **Web**: "See what people say about these earbuds and sum up the pros and cons", "Download this paper's PDF and translate it into Chinese" <sub>(a built-in desktop-class browser that stays signed in, downloads and uploads)</sub>
 - **Files**: "Transcribe this recording and turn it into meeting notes", "Combine the tables in these screenshots into one Excel sheet" <sub>(each conversation has a Linux sandbox that runs Python, Node and shell)</sub>
 - **Create**: send a photo, "change the background to a beach"; "make a 5-second video from this photo" <sub>(images with OpenAI or Gemini, videos with Volcengine Ark Seedance or OpenAI, all on your own key)</sub>
-- **Calls**: "Call the repairman and ask what time he can come fix the AC tomorrow"; after a call, draft a follow-up message <sub>(Standard mode: speech recognition → your chat model → speech synthesis, any models; or Realtime with OpenAI Realtime or Volcengine Ark Doubao)</sub>
+- **Calls**: "Call the repairman and ask what time he can come fix the AC tomorrow"; after a call, draft a follow-up message <sub>(Standard mode: speech recognition → your chat model → speech synthesis, any models; or Realtime with OpenAI Realtime, Volcengine Ark Doubao, or Google Gemini Live)</sub>
 - **Phone data**: "Move tomorrow's meeting to 4 and text everyone invited", "What was that verification code just now?", "Turn on Do Not Disturb and turn it off at 7 tomorrow"
 - **Automation**: "Do my daily check-ins in these shopping apps, and every day at 8 from now on", "Tell me when this drops by more than $50"
 - **Mini apps**: "Make me a water-intake tracker", "How much water did I drink this week?" <sub>(little tools WanDot builds in chat, each with its own data and screen; scheduled tasks and reminders can write into them)</sub>
@@ -93,7 +93,7 @@ The names are shown as they appear in the knowledge files.
 Presets for DeepSeek, 通义千问, 阿里云百炼 Token Plan, Kimi, 智谱, 智谱 Coding Plan, 硅基流动, 火山方舟, 火山方舟 Coding Plan, 火山方舟 Agent Plan, MiniMax, 阶跃星辰, 腾讯混元, 百度千帆, OpenRouter, OpenCode Go, Anthropic, Gemini, OpenAI, xAI, Mistral, Groq, Cloudflare Workers AI, Ollama, LM Studio and more; for any other provider pick Custom (自定义), which takes any OpenAI-compatible, Anthropic, Gemini or OpenAI Responses endpoint.
 <!-- generated:providers:end -->
 
-You can also skip the key and sign in with a ChatGPT (Plus / Pro), xAI / Grok or OpenRouter account. Steps for adding a model, and what to know about each sign-in, are in [models and sign-in](docs/models.en.md).
+You can also skip the key and sign in with a ChatGPT (Go / Plus / Pro / Business), xAI / Grok or OpenRouter account. Steps for adding a model, and what to know about each sign-in, are in [models and sign-in](docs/models.en.md).
 
 </details>
 

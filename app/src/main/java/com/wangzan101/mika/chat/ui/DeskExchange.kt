@@ -81,7 +81,7 @@ internal fun LazyListScope.deskExchange(
  * 前台回的话:等待时只显示三个点，开始显示正文或卡片后移除。
  * 说完后回话里引用的 `/workspace/...` 图和文件(画的图、做的表)排在块下面,和任务卡片的回答一样;
  * 汇报那一轮(没有用户的话)是后台任务的结果原文,文件在那个任务子会话的工作区里,按它去读。
- * 没说出话就收尾的那一轮(只派了单)整行不画。
+ * 没说出话就收尾的那一轮(只派了单)整行不画;没回成的在下面写一句,再写原因([deskFailureReason])。
  */
 @Composable
 private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduceMotion: Boolean, gapAbove: androidx.compose.ui.unit.Dp, interaction: CardInteraction) {
@@ -115,6 +115,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
         }
         if (ex.status is ExchangeStatus.Failed) {
             Text(stringResource(R.string.desk_reply_failed), Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3)
+            deskFailureReason(ex)?.let { Text(it, Modifier.padding(top = 2.dp), style = IYoungType.Caption, color = c.ink3) }
         }
     }
 }

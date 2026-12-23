@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 6d26ec140d6d -->
+<!-- translated-from: README.md @ b01ffe2f1532 -->
 
 <div align="center">
 
@@ -39,7 +39,7 @@ Eplerni meshghulat qilish, tor körüsh, kod ijra qilish, resim we sin hasil qil
 - **Tor körüsh**: «Bu tingshighuchqa köpchilikning bergen bahasini izdep, artuqchiliqi we kemchilikini yighinchaqlap ber», «Bu ilmiy maqalining PDF höjjitini chüshürüp, uyghurchigha terjime qilip ber»<sub> (ichige kompyutër nusxiliq torkörgü ornitilghan, kirgen tor bëketler kirgen pëti turidu, chüshürüsh we yollashqa bolidu)</sub>
 - **Höjjet**: «Bu ünni tëkistke aylandurup, yighin xatirisi qilip retlep ber», «Bu bir qanche ëkran kesmisidiki jedwellerni bir Excel gha yighip ber»<sub> (her bir söhbetning öz Linux qum sanduqi bar, Python, Node we shell ijra qilalaydu)</sub>
 - **Hasil qilish**: bir resim ewetip «Teglikini dëngiz boyigha almashtur» deysiz; «Bu resim bilen 5 sëkuntluq sin yasap ber»<sub> (resim sizishqa OpenAI yaki Gemini, sin yasashqa Volcengine Ark (火山方舟) ning Seedance modëli yaki OpenAI ishlitilidu, hemmisige özingizning Key ishlitilidu)</sub>
-- **Tëlëfon**: «Ustamgha tëlëfon qilip, ete sa'et qanchide këlip hawa tengshigüchni rëmont qilalaydighanliqini sorap baq»; tëlëfonni qobul qilip bolghandin këyin, ishni dawamlashturidighan bir ündidar uchurinimu teyyarlap bëridu<sub> (ölchemlik halet: awaz tonush → sizning söhbet modëlingiz → awaz biriktürüsh, herqandaq modël bolidu; heqiqiy waqitliq haletnimu ishletkili bolidu: OpenAI Realtime yaki Volcengine Ark (火山方舟) ning Doubao (豆包) modëli)</sub>
+- **Tëlëfon**: «Ustamgha tëlëfon qilip, ete sa'et qanchide këlip hawa tengshigüchni rëmont qilalaydighanliqini sorap baq»; tëlëfonni qobul qilip bolghandin këyin, ishni dawamlashturidighan bir ündidar uchurinimu teyyarlap bëridu<sub> (ölchemlik halet: awaz tonush → sizning söhbet modëlingiz → awaz biriktürüsh, herqandaq modël bolidu; heqiqiy waqitliq haletnimu ishletkili bolidu: OpenAI Realtime, Volcengine Ark (火山方舟) ning Doubao (豆包) modëli yaki Google Gemini Live)</sub>
 - **Tëlëfon sanliq melumati**: «Etiki yighinni sa'et 4 ke özgertip, qatnishidighanlargha qisqa uchur bilen uqtur», «Bayiqi delillesh kodi qanche idi», «Aware qilmasliq halitini ach, ete etigen sa'et 7 de taqa»
 - **Aptomatlashturush**: «淘宝, 京东 we 支付宝 ning kündilik yoqlimisini qilip qoy, buningdin këyin her küni sa'et 8 de aptomatik qil», «Bu malning bahasi 50 yüendin köp chüshse manga dep qoy»
 - **Kichik ep**: «Manga su ichish xatirisi yasap ber», «Bu hepte qanchilik su ichtim?»<sub> (WanDot söhbet ichide yasaydighan kichik qorallar, her birining öz sanliq melumati we körünme yüzi bar; qerellik wezipe we eskertishlermu uninggha xatiriliyeleydu)</sub>

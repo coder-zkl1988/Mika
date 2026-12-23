@@ -109,7 +109,7 @@ Accounts for voice input, reading replies aloud and voice calls are added under 
 | Tencent Cloud | Speech input (including 8k phone audio), read aloud | SecretId, SecretKey |
 | iFlytek | Speech input, read aloud | App ID, API key, APISecret |
 | OpenAI | Speech input, read aloud, realtime calls | API key |
-| Google Gemini | Speech input, read aloud | API key |
+| Google Gemini | Speech input, read aloud, realtime calls | API key |
 | Azure Speech | Speech input, read aloud | API key, region (such as eastasia) |
 | ElevenLabs | Speech input, read aloud | API key |
 | Deepgram | Speech input, read aloud | API key |
@@ -199,7 +199,7 @@ Put several models, from different providers if you like, into a group. Wherever
 
 If the browser says the app is only available to members of its workspace and shows `3p_login_workspace_scope_denied`, first check that you selected the ChatGPT account and workspace originally used to authorize it. The error means the current sign-in does not meet the app registration's workspace scope; it does not by itself establish a wrong password or exhausted plan usage.
 
-ChatGPT **Sign out** in WanDot keeps the registered `client_id` so the same account can sign in again. If you intend to switch to a different account or workspace, repeatedly signing out and back in may keep using the old binding. To create a new connection:
+ChatGPT **Sign out** in WanDot forgets the registered `client_id`, so the next sign-in registers again and can switch account or workspace. If you see this error, sign out in WanDot and sign in again with the account and workspace you want to use; if it is still denied, create a new connection:
 
 1. Return to WanDot and cancel any pending sign-in.
 2. Note your main, vision and light model selections.

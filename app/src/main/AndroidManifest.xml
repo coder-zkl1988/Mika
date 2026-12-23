@@ -264,11 +264,13 @@
             android:theme="@style/Theme.IYoung" />
 
         <!-- ChatGPT Skydive 实时操控页那块虚拟屏上的「桌面」:列出 App,点了在那块屏上打开。
-             只由内置助手(shell 身份的 am start)放到那块屏上,所以 exported;不进最近任务 -->
+             只由内置助手(shell 身份的 am start)放到那块屏上,所以 exported;不进最近任务。
+             singleTask 保证虚拟屏上始终只有一个桌面实例,再次唤起(含进搜索)复用它并走 onNewIntent -->
         <activity
             android:name=".skydive.SkydiveHomeActivity"
             android:exported="true"
             android:excludeFromRecents="true"
+            android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.skydive"
             android:resizeableActivity="true"
             android:theme="@style/Theme.IYoung" />

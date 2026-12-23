@@ -147,6 +147,13 @@ internal object GeminiLiveProtocol {
     fun functionCall(part: JsonObject?): JsonObject? =
         (part?.get("functionCall") as? JsonObject)?.takeIf { it.string("name") != null }
 
+    /** Reads the ids from a server `toolCallCancellation` frame. */
+    fun toolCallCancellation(frame: JsonObject): List<String>? {
+        val cancellation = frame["toolCallCancellation"] as? JsonObject ?: return null
+        val ids = cancellation["ids"] as? JsonArray ?: return emptyList()
+        return ids.mapNotNull { (it as? JsonPrimitive)?.takeIf { value -> value.isString }?.content }
+    }
+
     /** The client's half of a tool call: {toolResponse:{functionResponses:[{id?,name,response}]}}. */
     fun toolResponse(callId: String, name: String, result: JsonObject): String = buildJsonObject {
         putJsonObject("toolResponse") {
@@ -254,7 +261,18 @@ internal class GeminiLiveSession(
     private var audioActive = false
     /** Outstanding tool calls: call id to tool name, so [sendToolResult] can name the response. */
     private val pendingToolCalls = mutableMapOf<String, String>()
+    private val cancelledToolCalls = mutableSetOf<String>()
     private var toolCallCounter = 0
+    /** 合成的 callId 的前缀,每次连接一个新值:通话重试会新建会话,而安全闸按 callId 认重放、跨重试不重置(同 CascadeVoiceSession 的 sessionTag)。 */
+    private val callIdTag = java.util.UUID.randomUUID().toString().take(8)
+    /** 发出去、还没等到回话的提示,按先后排:协议不给文字输入编号,只能按顺序认哪一轮是它的回话。 */
+    private class PendingCue(val ended: (spoken: Boolean) -> Unit, tail: Boolean) {
+        /** 发出去时模型正在出声:文字输入不打断它,先等这一轮收尾,之后开口的才是对提示的回话。 */
+        var tail = tail
+        /** 对它的回话已经开口。 */
+        var answering = false
+    }
+    private val cues = ArrayDeque<PendingCue>()
 
     /** Single consumer; the terminal event arrives after the channel closes. */
     override val events: Flow<VolcRealtimeEvent> = flow {
@@ -314,6 +332,17 @@ internal class GeminiLiveSession(
 
     @Synchronized override fun sendUserText(text: String): Boolean = sendText(text)
 
+    /**
+     * 交给模型的提示走和打字同一条路:文字输入不打断模型正在说的话,模型读了用自己的话接着说。没有照念的通道,
+     * 所以 [sendNotice] 仍返回 false。协议不给文字输入编号,回话按先后认:发出去之后(模型手上这句收尾之后)先开口、
+     * 再说完的那一轮算说完。
+     */
+    @Synchronized override fun sendCue(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
+        if (!sendText(text)) return false
+        cues.addLast(PendingCue(ended, tail = audioActive))
+        return true
+    }
+
     private fun sendText(text: String): Boolean {
         if (phase != Phase.ACTIVE || text.isBlank() || text.length > MAX_TEXT_CHARS) return false
         userTurn.onTyped()
@@ -353,6 +382,7 @@ internal class GeminiLiveSession(
             abort(errorOf(frame))
             return
         }
+        GeminiLiveProtocol.toolCallCancellation(frame)?.let { handleToolCallCancellation(it); return }
         // Function calls can arrive as their own top-level frame too, not only inside modelTurn.
         (frame["toolCall"] as? JsonObject)?.let { handleToolCallFrame(it); return }
         val content = frame["serverContent"] as? JsonObject ?: return
@@ -366,22 +396,33 @@ internal class GeminiLiveSession(
         }
     }
 
+    /** Drops cancelled calls before their execution side can send a stale response. */
+    private fun handleToolCallCancellation(callIds: List<String>) {
+        val cancelled = callIds.toCollection(LinkedHashSet())
+        cancelledToolCalls += cancelled
+        cancelled.forEach { pendingToolCalls.remove(it) }
+        if (cancelled.isNotEmpty()) publish(VolcRealtimeEvent.ToolCallCancellation(cancelled))
+    }
+
     /** Registers one model tool call and publishes it; the id rides back with the response. */
     private fun emitFunctionCall(call: JsonObject?) {
         val name = call?.string("name") ?: return
         userTurn.onToolCall()
-        val id = call.string("id") ?: "gemini-tool-%d".format(++toolCallCounter)
+        val id = call.string("id") ?: "gemini-$callIdTag-%d".format(++toolCallCounter)
         pendingToolCalls[id] = name
         publish(VolcRealtimeEvent.FunctionCall(id, name, (call["args"] as? JsonObject) ?: JsonObject(emptyMap())))
     }
 
     /** One tool result per call id, in the Live API's toolResponse shape. */
     @Synchronized override fun sendToolResult(callId: String, result: JsonObject): Boolean {
+        if (callId in cancelledToolCalls) return false
         val name = pendingToolCalls[callId] ?: return false
         if (result.toString().length > VolcRealtimeProtocol.MAX_TOOL_RESULT_CHARS) return false
         pendingToolCalls.remove(callId)
         return send(GeminiLiveProtocol.toolResponse(callId, name, result))
     }
+
+    @Synchronized override fun isToolCallCancelled(callId: String): Boolean = callId in cancelledToolCalls
 
     private fun handleServerContent(content: JsonObject) {
         // Transcripts ride inside objects: interimInputTranscription updates while the user talks,
@@ -396,6 +437,7 @@ internal class GeminiLiveSession(
             (part["inlineData"] as? JsonObject)?.let { inline ->
                 val pcm = GeminiLiveProtocol.audio(inline) ?: return@let
                 userTurn.onModelOutput()
+                onModelSpeech()
                 if (!audioActive) {
                     audioActive = true
                     publish(VolcRealtimeEvent.AssistantAudioStarted)
@@ -406,12 +448,14 @@ internal class GeminiLiveSession(
         }
         transcriptOf(content, "outputTranscription")?.takeIf { it.isNotEmpty() }?.let {
             userTurn.onModelOutput()
+            onModelSpeech()
             publish(VolcRealtimeEvent.AssistantTranscript(it))
         }
         if ((content["interrupted"] as? JsonPrimitive)?.booleanOrNull == true) {
             audioActive = false
             publish(VolcRealtimeEvent.AssistantInterrupted)
             userTurn.onInterrupted()
+            onReplyCut()
         }
         if ((content["turnComplete"] as? JsonPrimitive)?.booleanOrNull == true) {
             userTurn.onTurnComplete()
@@ -420,7 +464,28 @@ internal class GeminiLiveSession(
                 audioActive = false
                 publish(VolcRealtimeEvent.AssistantAudioEnded)
             }
+            onTurnEnded()
         }
+    }
+
+    /** 模型出声了:已经在等回话的提示,这一轮就是它的回话。 */
+    private fun onModelSpeech() {
+        cues.forEach { if (!it.tail) it.answering = true }
+    }
+
+    /** 这一轮收尾了:在回话中的提示算说完;只是等着模型手上那句收尾的,现在等到了。 */
+    private fun onTurnEnded() {
+        cues.toList().forEach { if (it.answering) finishCue(it, true) else it.tail = false }
+    }
+
+    /** 用户插话:正在回的提示算没说完;等着上一轮收尾的现在等到了(随后那次 turnComplete 不再结算它)。 */
+    private fun onReplyCut() {
+        cues.toList().forEach { if (it.answering) finishCue(it, false) else it.tail = false }
+    }
+
+    private fun finishCue(cue: PendingCue, spoken: Boolean) {
+        if (!cues.remove(cue)) return
+        cue.ended(spoken)
     }
 
     /** Reads `{text: ...}` off a nested transcription object; null when absent or not text. */
@@ -482,6 +547,7 @@ internal class GeminiLiveSession(
         terminal = error?.let(VolcRealtimeEvent::Failed) ?: VolcRealtimeEvent.Closed
         output.close()
         ready.completeExceptionally(error ?: VolcRealtimeException(VolcRealtimeException.Kind.NETWORK))
+        while (cues.isNotEmpty()) finishCue(cues.first(), false)
     }
 
     private companion object {

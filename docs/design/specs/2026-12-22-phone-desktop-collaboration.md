@@ -767,8 +767,8 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | C01 | 桌面 PhoneLink 和 WebRTC 宿主脱离可见设备面板。Android 支持按可信设备显式记住任务授权，并在撤销、换号和断开时清理对应权限 | young-harness `870f8a887c9`。Mika `5c84f281b`、`c003edd4a` | 桌面类型检查和既有手机连接测试通过。仍需冷启动、面板销毁重建和真机重连验收 |
 | C02 | WorkJournal 在同一 `wandou_work` 存储域中增加手机任务表，记录原会话、请求编号、设备、状态和结果字段。PhoneAgent 对已保存设备槽位持久化任务句柄，断线保留核对能力，显式撤权清除句柄 | young-harness `3d78d9a` | WorkJournal 所有者隔离、终态单向推进、桌面重启恢复和 PhoneAgent 持久化测试通过 |
-| C03-A | 任务状态透传普通问题交互编号，新增设备通道专用 claim、answer、release 路径。回答继续进入原有 `RunInbox` 和 askId 校验 | Mika `89b22ce` | `:core:test` 的远程 API 用例、Android debug 编译和设备任务 JVM 测试通过。旧客户端仍可使用原 answer 路径 |
-| C03-C | claim 成功后写入任务级 `desktopClaimed` 和 10 秒租期。聊天、胶囊、浏览器提问面板、回答通知和锁屏触发统一消费该字段。本机回答、桌面回答和租期到期均恢复手机入口 | Mika `75ee507`。young-harness `7b35844` | Android UI 纯逻辑测试、Android debug 编译、桌面类型检查和交互代理测试通过。尚未做 LAN、WebRTC、企业中转时延实测 |
+| C03-A | 任务状态透传普通问题交互编号，新增设备通道专用 claim、answer、release 路径。回答继续进入原有 `RunInbox` 和 askId 校验 | Mika `65d686af5` | `:core:test` 的远程 API 用例、Android debug 编译和设备任务 JVM 测试通过。旧客户端仍可使用原 answer 路径 |
+| C03-C | claim 成功后写入任务级 `desktopClaimed` 和 10 秒租期。聊天、胶囊、浏览器提问面板、回答通知和锁屏触发统一消费该字段。本机回答、桌面回答和租期到期均恢复手机入口 | Mika `b8c3affde`。young-harness `7b35844` | Android UI 纯逻辑测试、Android debug 编译、桌面类型检查和交互代理测试通过。尚未做 LAN、WebRTC、企业中转时延实测 |
 | C04 | WorkJournal 持久化已核验结果文件的名称和大小。文件正文仍走既有分块传输与摘要校验 | young-harness `86e81ba` | 文件摘要的所有者隔离和恢复测试通过 |
 | C05 | 复用现有 PhoneOutbox、桌面 from-phone 收件列表、用户选择后进入 WanDot 草稿以及 phone result 幂等回传。没有新建并行反向任务账本 | 既有基线，未新增提交 | 代码路径已核对。仍需按 A07、A24、A45 做两端实际往返验收 |
 | C06、C09 | 任务画面源和人工接管已有按运行实例、画面版本、设备身份和授权时限的校验。Mac USB iPhone 已有独立工具、原生授权、暂停失效和 XCTest 桥接 | 本轮无新增提交 | `task-view`、`iphone-control`、`phone-window`、`iphone-tool` 聚焦测试以及 `ios/Testing/MacControl/test_bridge.py` 通过。仍需按 A08、A46、A49、A50、A52 做真机验收 |

@@ -6,6 +6,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import java.security.MessageDigest
 
 /** 电脑交来的一个任务:[state] 为空表示已经交给任务服务、还没登记上(马上就会有)。 */
@@ -18,11 +19,14 @@ data class RemoteTask(
     val steers: List<RemoteSteer> = emptyList(),
     val runId: String? = null,
     val files: List<TaskFile> = emptyList(),
+    val interaction: RemoteInteraction? = null,
     /** 归属:哪一个令牌位([RemoteOwnership.NETWORK] 或 [RemoteOwnership.USB]),不是令牌本身;从不出现在响应里。 */
     val owner: String? = null,
 )
 
 data class RemoteTaskPage(val tasks: List<RemoteTask>, val nextBefore: String? = null)
+
+data class RemoteInteraction(val id: String, val type: String = "question", val revision: Int = 1)
 
 /** 只报告电脑追加的消息;joined 表示进入当前任务上下文,不是执行成功。 */
 data class RemoteSteer(val messageId: String, val state: String)
@@ -63,6 +67,9 @@ interface RemoteTasks {
     fun page(limit: Int, before: String? = null): RemoteTaskPage = RemoteTaskPage(list(limit))
     /** 只在任务正等着回答追问时调用;交给任务时返回 true。 */
     fun answer(id: String, text: String): Boolean
+    fun answerInteraction(id: String, text: String, askId: String): Boolean = false
+    fun claim(id: String, askId: String, owner: String? = null): Boolean = false
+    fun release(id: String, askId: String, owner: String? = null): Boolean = false
     /** 原子确认消息进入当前任务的收件箱;不能转成新任务。返回消息编号,拒绝为 null。 */
     fun steer(id: String, text: String): String?
     fun cancel(id: String): Boolean
@@ -157,6 +164,13 @@ object RemoteStatus {
             }) }
         }
         put("answerable", s is TaskState.WaitingInput)
+        t.interaction?.let { interaction ->
+            putJsonObject("interaction") {
+                put("id", interaction.id)
+                put("type", interaction.type)
+                put("revision", interaction.revision)
+            }
+        }
         if (t.steers.isNotEmpty()) putJsonArray("steers") {
             t.steers.forEach { add(buildJsonObject { put("message_id", it.messageId); put("state", it.state) }) }
         }

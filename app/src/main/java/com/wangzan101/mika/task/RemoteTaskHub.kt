@@ -16,6 +16,7 @@ import com.wangzan101.mika.core.remote.RemoteTaskFiles
 import com.wangzan101.mika.core.remote.RemoteTaskPage
 import com.wangzan101.mika.core.remote.RemoteTaskService
 import com.wangzan101.mika.core.remote.RemoteTasks
+import com.wangzan101.mika.core.remote.RemoteInteraction
 import com.wangzan101.mika.core.remote.RunRecordExport
 import com.wangzan101.mika.core.remote.StartOutcome
 import com.wangzan101.mika.core.run.record.RunEvent
@@ -27,6 +28,7 @@ import com.wangzan101.mika.core.run.RunSpec
 import org.json.JSONArray
 import java.io.IOException
 import java.util.UUID
+import kotlinx.coroutines.runBlocking
 
 /** 电脑任务的唯一索引。内部视图可维护全部收件;每个外部请求必须使用 [scope] 后的令牌归属视图。 */
 class RemoteTaskHub(
@@ -42,6 +44,8 @@ class RemoteTaskHub(
     private val fileStartLock = Any()
     private data class PendingEnd(val state: TaskState.Terminal, val steers: List<RemoteSteer>, val runId: String?, val files: List<SharedFile>)
     private val unsaved = mutableMapOf<String, PendingEnd>()
+    private data class InteractionClaim(val owner: String?, val askId: String)
+    private val claims = mutableMapOf<String, InteractionClaim>()
 
     override val fileAccess: RemoteTaskFiles by lazy { PhoneTaskFiles(context) { receipts.files(it) } }
     override fun scope(owner: String): RemoteTasks = OwnedHub(owner)
@@ -55,6 +59,10 @@ class RemoteTaskHub(
         override fun list(limit: Int) = listOwned(owner, limit)
         override fun page(limit: Int, before: String?) = pageOwned(owner, limit, before)
         override fun answer(id: String, text: String) = getOwned(owner, id) != null && this@RemoteTaskHub.answer(id, text)
+        override fun answerInteraction(id: String, text: String, askId: String) =
+            getOwned(owner, id) != null && this@RemoteTaskHub.answerOwned(owner, id, text, askId)
+        override fun claim(id: String, askId: String, owner: String?) = getOwned(this.owner, id) != null && this@RemoteTaskHub.claimOwned(this.owner, id, askId)
+        override fun release(id: String, askId: String, owner: String?) = getOwned(this.owner, id) != null && this@RemoteTaskHub.releaseOwned(this.owner, id, askId)
         override fun cancel(id: String) = getOwned(owner, id) != null && this@RemoteTaskHub.cancel(id)
         override fun steer(id: String, text: String) = if (getOwned(owner, id) == null) null else this@RemoteTaskHub.steer(id, text)
         override fun task(id: String) = getOwned(owner, id)
@@ -142,10 +150,36 @@ class RemoteTaskHub(
         receipts.page(limit, before, owner).let { RemoteTaskPage(it.tasks.map(::current), it.nextBefore) }
     }
 
-    override fun answer(id: String, text: String): Boolean {
+    override fun answer(id: String, text: String): Boolean = answerOwned(null, id, text, null)
+
+    private fun answerOwned(owner: String?, id: String, text: String, askId: String?): Boolean {
         val run = live(id) ?: return false
         if (run.state.value !is TaskState.WaitingInput) return false
+        if (askId != null) {
+            val claim = claims[id] ?: return false
+            if (claim.owner != owner || claim.askId != askId || run.activeAsk?.askId != askId) return false
+            val accepted = runBlocking { run.answerFromChannel(PageValues.plain(text), askId) }
+            if (accepted) claims.remove(id)
+            return accepted
+        }
         run.answer(PageValues.plain(text)) {}
+        return true
+    }
+
+    private fun claimOwned(owner: String?, id: String, askId: String): Boolean {
+        val run = live(id) ?: return false
+        val ask = run.activeAsk ?: return false
+        if (run.state.value !is TaskState.WaitingInput || ask.askId != askId) return false
+        val previous = claims[id]
+        if (previous != null) return previous.owner == owner && previous.askId == askId
+        claims[id] = InteractionClaim(owner, askId)
+        return true
+    }
+
+    private fun releaseOwned(owner: String?, id: String, askId: String): Boolean {
+        val claim = claims[id] ?: return false
+        if (claim.owner != owner || claim.askId != askId) return false
+        claims.remove(id)
         return true
     }
 
@@ -196,6 +230,8 @@ class RemoteTaskHub(
         val withLive = task.copy(
             files = run?.sharedFiles?.value?.map { it.remoteFile() }?.takeIf { it.isNotEmpty() } ?: task.files,
             runId = task.runId ?: run?.runId?.value,
+            interaction = run?.activeAsk?.takeIf { it.kind == com.wangzan101.mika.core.run.Delivery.Ask.Kind.Input }
+                ?.let { RemoteInteraction(it.askId) },
         )
         if (task.state != null) return withLive
         if (run == null && clock() - task.createdAtMs > LOST_MS) {

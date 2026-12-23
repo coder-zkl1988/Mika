@@ -68,6 +68,18 @@ class RemoteTaskApiTest {
         assertEquals("cancelled", request("/api/v1/tasks/t1").second["status"]!!.jsonPrimitive.content)
     }
 
+    @Test fun ordinaryQuestionCarriesAnOpaqueInteractionAndFencesOldAnswers() {
+        request("/api/v1/tasks", "POST", "{\"goal\":\"a task\"}")
+        tasks.set("t1", TaskState.WaitingInput("Which account?", listOf("personal", "work")))
+        tasks.tasks["t1"] = tasks.tasks.getValue("t1").copy(interaction = RemoteInteraction("ask-1"))
+        val status = request("/api/v1/tasks/t1").second
+        assertEquals("ask-1", status["interaction"]!!.jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals(200, request("/api/v1/tasks/t1/interaction/claim", "POST", "{\"ask_id\":\"ask-1\"}").first)
+        assertEquals(409, request("/api/v1/tasks/t1/interaction/answer", "POST", "{\"ask_id\":\"old\",\"text\":\"work\"}").first)
+        assertEquals(200, request("/api/v1/tasks/t1/interaction/answer", "POST", "{\"ask_id\":\"ask-1\",\"text\":\"work\"}").first)
+        assertEquals(listOf("t1" to "work"), tasks.answers)
+    }
+
     @Test fun resultsPreserveVerificationUnknownFalseAndTrue() {
         request("/api/v1/tasks", "POST", """{"goal":"a task"}""")
         tasks.set("t1", TaskState.Succeeded("answer", reviewed = false))

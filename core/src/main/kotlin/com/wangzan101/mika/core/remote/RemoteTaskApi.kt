@@ -130,12 +130,38 @@ class RemoteTaskApi(
             }
         }
         val parts = req.path.removePrefix("$ROOT/tasks/").split('/')
-        if (!req.path.startsWith("$ROOT/tasks/") || parts.size !in 1..2 || !ID.matches(parts[0]))
+        if (!req.path.startsWith("$ROOT/tasks/") || parts.size !in 1..3 || !ID.matches(parts[0]))
             throw ApiError(404, "not_found", "No such endpoint")
         val id = parts[0]
         if (parts.size == 1) {
             method(req, "GET")
             return ok(RemoteStatus.describe(service.get(id)))
+        }
+        if (parts.size == 3 && parts[1] == "interaction") {
+            return when (parts[2]) {
+                "claim" -> {
+                    method(req, "POST")
+                    val b = body(req, setOf("ask_id"))
+                    val interaction = service.claim(id, string(b, "ask_id").orEmpty())
+                    ok(buildJsonObject {
+                        put("task_id", id); put("claimed", true)
+                        put("interaction_id", interaction.id); put("revision", interaction.revision)
+                    })
+                }
+                "answer" -> {
+                    method(req, "POST")
+                    val b = body(req, setOf("ask_id", "text"))
+                    val taskId = service.answer(id, string(b, "text").orEmpty(), string(b, "ask_id"))
+                    ok(buildJsonObject { put("task_id", taskId); put("accepted", true) })
+                }
+                "release" -> {
+                    method(req, "POST")
+                    val b = body(req, setOf("ask_id"))
+                    service.release(id, string(b, "ask_id").orEmpty())
+                    ok(buildJsonObject { put("task_id", id); put("released", true) })
+                }
+                else -> throw ApiError(404, "not_found", "No such endpoint")
+            }
         }
         return when (parts[1]) {
             "wait" -> {

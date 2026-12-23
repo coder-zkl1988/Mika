@@ -9,7 +9,7 @@ import kotlinx.serialization.json.*
 internal class DeviceTasks(private val dispatch: (HttpRequest) -> HttpResponse) {
     private val item = "[A-Za-z0-9_-]{1,160}"
     private val read = Regex("tasks(?:/$item(?:/files/$item|/export)?)?")
-    private val write = Regex("(?:tasks(?:/$item/(?:answer|steer|cancel))?|uploads(?:/$item(?:/discard)?)?)")
+    private val write = Regex("(?:tasks(?:/$item/(?:answer|steer|cancel)|/$item/interaction/(?:claim|answer|release))?|uploads(?:/$item(?:/discard)?)?)")
 
     fun execute(frame: JsonObject, owner: String): JsonObject {
         val id = frame.field("id")

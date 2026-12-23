@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">İstek kesildi. Bilgisayardaki izinleri kontrol edin.</string>
     <string name="desktop_model_stop">Üretimi durdur</string>
     <string name="desktop_model_clear">Sohbeti temizle</string>
+    <string name="device_remember_tasks">Bu güvenilen bilgisayar yerel ağda yeniden bağlandığında görev iznini geri yükle</string>
 </resources>

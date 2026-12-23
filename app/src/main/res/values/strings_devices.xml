@@ -53,4 +53,5 @@
     <string name="device_desk_received">Received by computer</string>
     <string name="device_desk_wait">Waiting for computer</string>
     <string name="device_stop_sync">Stop syncing</string>
+    <string name="device_remember_tasks">Remember task access on this trusted computer for local reconnects</string>
 </resources>

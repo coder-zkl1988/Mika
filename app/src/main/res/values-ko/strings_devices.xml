@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">요청이 중단되었습니다. 컴퓨터의 권한을 확인하세요.</string>
     <string name="desktop_model_stop">생성 중지</string>
     <string name="desktop_model_clear">대화 지우기</string>
+    <string name="device_remember_tasks">신뢰하는 이 컴퓨터가 로컬로 다시 연결될 때 작업 권한 복원</string>
 </resources>

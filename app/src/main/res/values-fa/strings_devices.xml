@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">درخواست قطع شد. مجوز رایانه را بررسی کنید.</string>
     <string name="desktop_model_stop">توقف تولید</string>
     <string name="desktop_model_clear">پاک کردن گفتگو</string>
+    <string name="device_remember_tasks">بازیابی مجوز کارها هنگام اتصال دوباره این رایانه مورد اعتماد در شبکه محلی</string>
 </resources>

@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">Solicitação interrompida. Verifique a permissão no computador.</string>
     <string name="desktop_model_stop">Parar geração</string>
     <string name="desktop_model_clear">Limpar conversa</string>
+    <string name="device_remember_tasks">Restaurar a permissão de tarefas ao reconectar este computador confiável na rede local</string>
 </resources>

@@ -39,6 +39,7 @@ internal fun DeviceScreen(onBack: () -> Unit) {
     val trusted by link.trusted.collectAsState()
     val trustFailed by link.trustFailed.collectAsState()
     val tasks by link.taskAccess.collectAsState()
+    val rememberedTasks by link.rememberedTasks.collectAsState()
     val session by link.session.collectAsState()
     val active by link.active.collectAsState()
     val direct by link.direct.collectAsState()
@@ -166,6 +167,12 @@ internal fun DeviceScreen(onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Text(stringResource(R.string.device_tasks), Modifier.weight(1f))
                         Switch(tasks, link::allowTasks, Modifier.testTag("device-tasks"))
+                    }
+                    if (trusted && signedIn && (rememberedTasks || (tasks && direct))) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(stringResource(R.string.device_remember_tasks), Modifier.weight(1f))
+                            Switch(rememberedTasks, link::rememberTasks, Modifier.testTag("device-remember-tasks"))
+                        }
                     }
                     if (trustRequest) {
                         Text(stringResource(R.string.device_trust_note))

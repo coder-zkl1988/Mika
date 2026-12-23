@@ -58,9 +58,46 @@ internal class DeviceLink(private val context: Context, private val account: Har
     val cloud = MutableStateFlow(false)
     val outbox = PhoneOutbox()
     val taskAccess = MutableStateFlow(false)
+    val rememberedTasks = MutableStateFlow(false)
+    private val preferences = context.getSharedPreferences("wandot-device-access", Context.MODE_PRIVATE)
+    private var restored = false
+    private var pendingResume = false
+    private fun grantKey(peer: DeviceSession) = DesktopTaskGrant.key(trustScope, identity?.sessionId, peer.pin, taskOwner)
+
+    fun rememberTasks(value: Boolean) {
+        val peer = session.value ?: return
+        val key = grantKey(peer)
+        if (value && (!trusted.value || !direct.value || !peer.connected || !taskAccess.value || key == null)) return
+        val update = preferences.edit().putString("tasks:" + peer.pin, if (value) key else null)
+        if (value) update.putString("resume", digest(requireNotNull(identity).sessionId.toByteArray()))
+            .putBoolean("remote", remoteAccess.value)
+        else if (preferences.all.keys.none { it.startsWith("tasks:") && it != "tasks:" + peer.pin }) update.remove("resume")
+        val saved = update.commit()
+        rememberedTasks.value = saved && value
+        if (!saved) {
+            trustFailed.value = true
+            trust.forget(trustScope, peer.pin)
+            trusted.value = false
+        }
+        if (!value || !saved) setTaskAccess(false)
+    }
+
+    private fun restoreTasks(peer: DeviceSession) {
+        if (!pendingResume || !peer.connected) return
+        pendingResume = false
+        val saved = preferences.getString("tasks:" + peer.pin, null)
+        if (!DesktopTaskGrant.restore(saved, grantKey(peer), trusted.value, direct.value, peer.connected)) return
+        setTaskAccess(true)
+        restored = true
+        rememberedTasks.value = true
+    }
     private var grant = 0L
     private var requests = 0
     fun allowTasks(enabled: Boolean) {
+        if (!enabled && rememberedTasks.value) rememberTasks(false) else setTaskAccess(enabled)
+    }
+    private fun setTaskAccess(enabled: Boolean) {
+        restored = false
         grant++
         taskAccess.value = enabled && session.value?.connected == true
         if (!taskAccess.value) outbox.clear()
@@ -79,10 +116,15 @@ internal class DeviceLink(private val context: Context, private val account: Har
         scope.launch {
             account.state.map { it.identity }.distinctUntilChanged().collect { next ->
                 if (next?.sessionId != identity?.sessionId || next?.owner != identity?.owner) {
+                    if (identity != null) preferences.edit().clear().commit()
                     disable()
                     identity = next
                     id = newId()
                     signedIn.value = next != null
+                    if (next != null && preferences.getString("resume", null) == digest(next.sessionId.toByteArray())) {
+                        remoteAccess.value = preferences.getBoolean("remote", false)
+                        enable()
+                    }
                 }
             }
         }
@@ -143,9 +185,11 @@ internal class DeviceLink(private val context: Context, private val account: Har
         if (restart) disable()
         remoteAccess.value = value
         if (restart) enable()
+        preferences.edit().putBoolean("remote", value).apply()
     }
 
     fun disable() {
+        if (identity != null) preferences.edit().remove("resume").apply()
         val previous = identity; val device = id
         disconnect()
         if (enabled && remoteAccess.value && previous != null && account.state.value.identity == previous) {
@@ -244,6 +288,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
                 }
                 reconnect = null
                 changedAt = now(); autoResume = false
+                pendingResume = saved != null
                 trusted.value = saved != null
                 taskOwner = saved?.field("owner") ?: digest(offer.ticket.toByteArray())
                 session.value = offer.copy(accepted = saved != null)
@@ -302,6 +347,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
         val (next, reply) = old.exchange(frame, address != null)
         if (next == null) disconnect() else {
             lastCheck = now(); session.value = next; direct.value = live && next.connected
+            restoreTasks(next)
         }
         if (reply.field("type") == "active" && next?.connected == true) return capabilities()
         return reply
@@ -316,6 +362,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
     }
     fun forgetDesktop(notify: Boolean = true) {
         val peer = session.value ?: return
+        rememberTasks(false)
         if (!trust.forget(trustScope, peer.pin)) { trustFailed.value = true; return }
         pendingTrust = null; trustRequested.value = false; trusted.value = false
         if (notify && direct.value) local?.send(packet("desk.forget").toString())
@@ -341,6 +388,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
     }
     fun disconnect() {
         peerChannel.close()
+        restored = false; pendingResume = false; rememberedTasks.value = false
         trusted.value = false; trustFailed.value = false; taskOwner = ""; autoResume = false
         grant++
         taskAccess.value = false
@@ -351,6 +399,8 @@ internal class DeviceLink(private val context: Context, private val account: Har
         lostLocal(); session.value = null
     }
     private fun lostLocal() {
+        pendingResume = false
+        if (restored) setTaskAccess(false)
         reconnect = null; pendingTrust = null; trustRequested.value = false
         desktopModels.clear()
         live = false; direct.value = false; stopShare()

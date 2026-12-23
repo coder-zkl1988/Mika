@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">ئىلتىماس ئۈزۈلدى. كومپيۇتېردىكى ئىجازەتنى تەكشۈرۈڭ.</string>
     <string name="desktop_model_stop">ھاسىل قىلىشنى توختىتىش</string>
     <string name="desktop_model_clear">سۆھبەتنى تازىلاش</string>
+    <string name="device_remember_tasks">بۇ ئىشەنچلىك كومپيۇتېر يەرلىك تورغا قايتا ئۇلانغاندا ۋەزىپە ئىجازىتىنى ئەسلىگە كەلتۈرۈش</string>
 </resources>

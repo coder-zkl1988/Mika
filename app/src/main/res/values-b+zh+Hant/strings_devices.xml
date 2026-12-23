@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">請求中斷，請檢查電腦端授權。</string>
     <string name="desktop_model_stop">停止產生</string>
     <string name="desktop_model_clear">清空對話</string>
+    <string name="device_remember_tasks">僅在這台受信任電腦透過區域網路重新連線時恢復任務授權</string>
 </resources>

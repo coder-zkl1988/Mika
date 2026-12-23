@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">リクエストが中断されました。PC 側の許可を確認してください。</string>
     <string name="desktop_model_stop">生成を停止</string>
     <string name="desktop_model_clear">会話を消去</string>
+    <string name="device_remember_tasks">この信頼済みパソコンのローカル再接続時にタスク権限を復元</string>
 </resources>

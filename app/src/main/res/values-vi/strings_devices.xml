@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">Yêu cầu bị gián đoạn. Kiểm tra quyền trên máy tính.</string>
     <string name="desktop_model_stop">Dừng tạo</string>
     <string name="desktop_model_clear">Xóa cuộc trò chuyện</string>
+    <string name="device_remember_tasks">Khôi phục quyền tác vụ khi máy tính tin cậy này kết nối lại qua mạng cục bộ</string>
 </resources>

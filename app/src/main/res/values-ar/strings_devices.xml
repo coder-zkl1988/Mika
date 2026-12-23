@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">انقطع الطلب. تحقق من الإذن على الكمبيوتر.</string>
     <string name="desktop_model_stop">إيقاف التوليد</string>
     <string name="desktop_model_clear">مسح المحادثة</string>
+    <string name="device_remember_tasks">استعادة إذن المهام عند إعادة اتصال هذا الكمبيوتر الموثوق عبر الشبكة المحلية</string>
 </resources>

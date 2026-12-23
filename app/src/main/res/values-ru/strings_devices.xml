@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">Запрос прерван. Проверьте разрешения на компьютере.</string>
     <string name="desktop_model_stop">Остановить генерацию</string>
     <string name="desktop_model_clear">Очистить чат</string>
+    <string name="device_remember_tasks">Возобновлять разрешение на задачи при повторном подключении этого компьютера по локальной сети</string>
 </resources>

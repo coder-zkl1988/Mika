@@ -590,6 +590,11 @@ class IYoungApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, 
             teach
         }
         registerActivityLifecycleCallbacks(foreground)
+        scope.launch {
+            if (kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    getSharedPreferences("wandot-device-access", MODE_PRIVATE).contains("resume")
+                }) deviceLink
+        }
         val flags = t.step("feature flags") { FeatureFlags.get(this) }
         // 设置 › 网络代理:iYoung 自己的连接从第一个请求起就按它走;SOCKS 代理的账号密码经全进程的认证器给
         t.step("net proxy") {

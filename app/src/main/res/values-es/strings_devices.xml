@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">Solicitud interrumpida. Revisa los permisos en el equipo.</string>
     <string name="desktop_model_stop">Detener generación</string>
     <string name="desktop_model_clear">Borrar conversación</string>
+    <string name="device_remember_tasks">Restaurar el permiso de tareas al reconectar este equipo de confianza en la red local</string>
 </resources>

@@ -53,4 +53,5 @@
     <string name="device_desk_received">电脑已接收，等待处理</string>
     <string name="device_desk_wait">等待电脑接收</string>
     <string name="device_stop_sync">停止同步</string>
+    <string name="device_remember_tasks">仅在这台可信电脑局域网重连时恢复任务授权</string>
 </resources>

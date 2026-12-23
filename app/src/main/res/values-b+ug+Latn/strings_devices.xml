@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">Iltimas üzüldi. Kompyutérdiki ijazetni tekshürüng.</string>
     <string name="desktop_model_stop">Hasil qilishni toxtitish</string>
     <string name="desktop_model_clear">Söhbetni tazilash</string>
+    <string name="device_remember_tasks">Bu ishenchlik kompyutër yerlik torgha qayta ulanghanda wezipe ijazitini eslige keltürüsh</string>
 </resources>

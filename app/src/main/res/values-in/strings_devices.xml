@@ -53,4 +53,5 @@
     <string name="desktop_model_failed">Permintaan terputus. Periksa izin di komputer.</string>
     <string name="desktop_model_stop">Hentikan pembuatan</string>
     <string name="desktop_model_clear">Hapus percakapan</string>
+    <string name="device_remember_tasks">Pulihkan izin tugas saat komputer tepercaya ini tersambung kembali di jaringan lokal</string>
 </resources>

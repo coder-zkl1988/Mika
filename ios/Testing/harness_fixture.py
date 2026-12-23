@@ -331,6 +331,42 @@ class Fixture(BaseHTTPRequestHandler):
                 failed = body["params"]["name"] == "missing"
                 result = {"isError":failed, "content":[{"type":"text", "text":"not found" if failed else "local result"}]}
             return self.reply({"jsonrpc":"2.0", "id":body["id"], "result":result})
+        if path in ("/v1/chat/completions", "/v1/responses", "/chat/completions", "/responses"):
+            responses = path.endswith("/responses")
+            turns = body["input" if responses else "messages"]
+            question = next((item.get("content") for item in reversed(turns) if item.get("role") == "user"), None)
+            if question == "phone-external-probe":
+                assert all(t.get("function", t).get("name") != "iphone_action" for t in body.get("tools", []))
+                return self.stream(responses, "external-tools-isolated")
+            if isinstance(question, str) and question.startswith("phone-probe-"):
+                outputs = [item for item in turns if item.get("role") == "tool" or item.get("type") == "function_call_output"]
+                n = len(outputs)
+                if n:
+                    assert outputs[-1].get("call_id" if responses else "tool_call_id") == f"pc-{n-1}"
+                    result = outputs[-1]["output" if responses else "content"]
+                    if question in ("phone-probe-review", "phone-probe-calendar", "phone-probe-share"):
+                        assert not body.get("tools")
+                        if question == "phone-probe-share" and "unavailable or unconfirmed" in result:
+                            return self.stream(responses, "系统未确认分享结果。")
+                        assert "Stopped by user" in result
+                        return self.stream(responses, "已拒绝本机操作。")
+                    assert "Read-only" in result
+                limit = 10 if question == "phone-probe-budget" else 7
+                if n == limit:
+                    assert bool(body.get("tools")) == (limit < 10)
+                    return self.stream(responses, f"phone-ok-{n}")
+                assert len(body["tools"]) == 1
+                definition = body["tools"][0]
+                assert (definition if responses else definition["function"])["name"] == "iphone_action"
+                args = {"action":"capabilities"}
+                if question in ("phone-probe-review", "phone-probe-share"):
+                    args = {"action":"share", "text":"Local review sample"}
+                if question == "phone-probe-calendar":
+                    args = {"action":"calendar", "text":"QA local meeting", "start":"2030-01-01T10:00:00Z", "end":"2030-01-01T11:00:00Z"}
+                call = {"name":"iphone_action", "arguments":json.dumps(args)}
+                if responses:
+                    return self.reply({"status":"completed", "output":[dict(call, type="function_call", call_id=f"pc-{n}")]})
+                return self.reply({"choices":[{"message":{"role":"assistant","tool_calls":[{"id":f"pc-{n}","type":"function","function":call}]},"finish_reason":"tool_calls"}]})
         if path == "/v1/chat/completions":
             messages = body["messages"]
             prompt = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")

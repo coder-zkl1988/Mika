@@ -74,6 +74,7 @@ final class AppStore {
     @ObservationIgnored var workspaceRefresh: Task<Void, Never>?
     let enterpriseOrigin: URL
     var session: EnterpriseSession?
+    var phoneSession: PhoneSession?
     var personal: PersonalModel?
     var personalProfiles = [PersonalProviderProfile]()
     var models = [ModelChoice]()

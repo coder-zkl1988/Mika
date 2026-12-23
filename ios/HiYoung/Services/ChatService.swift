@@ -223,13 +223,14 @@ struct ChatService: Sendable {
     }
 
     private func buildPayload(_ messages: [Object], target: ChatTarget,
-                              namedTools: [(name: String, bound: MCPBoundTool)], browser: Bool = false) throws -> Data {
+                              namedTools: [(name: String, bound: MCPBoundTool)], browser: Bool = false, phone: Bool = false) throws -> Data {
         let model = target.model
         var body: Object = ["model": model.id, "stream": model.streams]
         body[model.responses ? "input" : "messages"] = messages
         if model.responses { body["store"] = false }
         var tools: [Object] = model.responses ? [] : namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
         if browser { tools.append(BrowserAgent.definition(responses: model.responses)) }
+        if phone { tools.append(PhoneSession.definition(responses: model.responses)) }
         if !tools.isEmpty { body["tools"] = tools }
         if let effort = target.effort, model.efforts.contains(effort) {
             if model.responses { body["reasoning"] = ["effort": effort] }
@@ -241,7 +242,7 @@ struct ChatService: Sendable {
     }
 
     func reply(to thread: Conversation, target: ChatTarget, vault: Vault,
-               browser: BrowserAgent? = nil,
+               browser: BrowserAgent? = nil, phone: PhoneSession? = nil,
                onProgress: @MainActor @Sendable (ReplyProgress.Event) -> Void = { _ in },
                onText: @MainActor @Sendable (String) -> Void) async throws -> ChatOutput {
         let path = target.model.responses ? "responses" : "chat/completions"
@@ -258,14 +259,19 @@ struct ChatService: Sendable {
         let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
         let toolLookup = Dictionary(uniqueKeysWithValues: namedTools.map { ($0.name, $0.bound) })
 
+        // An enterprise token refresh must never replay a partially dispatched turn.
+        if let phone, await phone.used > 0 { throw HiError.interrupted }
         var browsing = false
         var browserStopped = false
-        for round in 0...10 {
+        for round in 0...(phone == nil ? 10 : PhoneSession.budget) {
             try Task.checkCancellation()
             await onProgress(.start(.model))
-            let limit = browsing ? 10 : 5
-            let canBrowse = browser != nil && !browserStopped && round < limit
-            let data = try buildPayload(messages, target: target, namedTools: round < 5 && !browsing ? namedTools : [], browser: canBrowse)
+            let limit = phone != nil ? PhoneSession.budget : (browsing ? 10 : 5)
+            try await phone?.check()
+            let phoneStopped = await phone?.stopped ?? false
+            let canPhone = phone != nil && !phoneStopped && round < limit
+            let canBrowse = phone == nil && browser != nil && !browserStopped && round < limit
+            let data = try buildPayload(messages, target: target, namedTools: phone == nil && round < 5 && !browsing ? namedTools : [], browser: canBrowse, phone: canPhone)
             try Task.checkCancellation()
             let parser = try await executeRequest(url: target.base.appending(path: path), token: target.token,
                                                   data: data, target: target, onText: onText)
@@ -276,7 +282,11 @@ struct ChatService: Sendable {
                 totalOutput += u.output
             }
             let calls = parser.orderedToolCalls
-            let final = calls.isEmpty || round == limit || (target.model.responses && !canBrowse)
+            try await phone?.check()
+            if phone != nil && !calls.isEmpty {
+                guard canPhone, calls.count == 1, calls[0].name == PhoneSession.name else { throw HiError.interrupted }
+            }
+            let final = calls.isEmpty || round == limit || (target.model.responses && !canBrowse && !canPhone)
             if final && parser.text.trimmed.isEmpty { throw HiError.noReply }
             await onProgress(.finish(.done))
             if final {
@@ -300,11 +310,13 @@ struct ChatService: Sendable {
                 try Task.checkCancellation()
                 let callID = call.id.isEmpty ? "call_\(round)_\(idx)" : call.id
                 let isBrowser = call.name == BrowserAgent.name
-                let bound = browsing || target.model.responses ? nil : toolLookup[call.name]
-                await onProgress(.start(.tool(isBrowser ? BrowserAgent.name : bound?.tool.name ?? "")))
+                let bound = phone != nil || browsing || target.model.responses ? nil : toolLookup[call.name]
+                await onProgress(.start(.tool(canPhone ? PhoneSession.name : isBrowser ? BrowserAgent.name : bound?.tool.name ?? "")))
                 try Task.checkCancellation()
                 let result: MCPClient.ToolResult
-                if isBrowser, canBrowse, let browser, calls.count == 1 {
+                if canPhone, let phone {
+                    result = try await phone.call(id: callID, arguments: call.arguments)
+                } else if isBrowser, canBrowse, let browser, calls.count == 1 {
                     result = try await browser.call(call.arguments)
                     browserStopped = result.isError
                 } else if let bound {

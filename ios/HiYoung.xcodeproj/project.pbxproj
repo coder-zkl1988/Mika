@@ -21,17 +21,17 @@
 		FA100000000000000000000E = { isa=PBXTargetDependency;target=FA1000000000000000000000;targetProxy=FA100000000000000000000F; };
 		FA100000000000000000000F = { isa=PBXContainerItemProxy;containerPortal=5CB3CE584E795C7A8DDCB6E0;proxyType=1;remoteGlobalIDString=FA1000000000000000000000;remoteInfo=LiveTasks; };
 
-		C2F6EFFE336011318F27339C = { isa = PBXGroup; children = (FA100000000000000000000A, 9395ABA2F7462E4D8997B764, 400B45422814E57CD76FA839, 0F6F34CD94BBD410101B36F8, CCCF5EEF3C10E6287D064DC6, ); sourceTree = "<group>"; };
+		C2F6EFFE336011318F27339C = { isa = PBXGroup; children = (FA100000000000000000000A, 9395ABA2F7462E4D8997B764, 400B45422814E57CD76FA839, 0F6F34CD94BBD410101B36F8, FAD5B0CB315E3331A922F8FF, B039AD7F863D83A3B5030955, CCCF5EEF3C10E6287D064DC6, ); sourceTree = "<group>"; };
 		9395ABA2F7462E4D8997B764 = { isa = PBXFileSystemSynchronizedRootGroup; path = HiYoung; sourceTree = "<group>"; };
 		400B45422814E57CD76FA839 = { isa = PBXFileSystemSynchronizedRootGroup; path = HiYoungTests; sourceTree = "<group>"; };
-		CCCF5EEF3C10E6287D064DC6 = { isa = PBXGroup; children = (FA1000000000000000000005, C206842628A24DBD0354173E, 3314963A37584BD75A6BECC9, 455BB1AB3D1F5CE0506EA8CC, ); name = Products; sourceTree = "<group>"; };
+		CCCF5EEF3C10E6287D064DC6 = { isa = PBXGroup; children = (FA1000000000000000000005, C206842628A24DBD0354173E, 3314963A37584BD75A6BECC9, 455BB1AB3D1F5CE0506EA8CC, BF9414B64685CC12083CECE4, ); name = Products; sourceTree = "<group>"; };
 		FF6D6E942CE86D6C812AA42D = { isa = PBXContainerItemProxy; containerPortal = 5CB3CE584E795C7A8DDCB6E0; proxyType = 1; remoteGlobalIDString = D9AA69EEC427B0EA6A110A7E; remoteInfo = HiYoung; };
 		A37C37AC275273CF584D2C77 = { isa = PBXTargetDependency; target = D9AA69EEC427B0EA6A110A7E; targetProxy = FF6D6E942CE86D6C812AA42D; };
 		5CB3CE584E795C7A8DDCB6E0 = { isa = PBXProject;
-            attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = { 03454ED937925E635BCE03DE = { CreatedOnToolsVersion = 27.3; TestTargetID = D9AA69EEC427B0EA6A110A7E; }; D9AA69EEC427B0EA6A110A7E = { CreatedOnToolsVersion = 27.3; }; B670FE72C7892E9025E1EFC9 = { CreatedOnToolsVersion = 27.3; TestTargetID = D9AA69EEC427B0EA6A110A7E; }; }; };
+            attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = { CF62C30DBFA4971B8A6A5FF3 = { CreatedOnToolsVersion = 27.3; TestTargetID = D9AA69EEC427B0EA6A110A7E; }; 03454ED937925E635BCE03DE = { CreatedOnToolsVersion = 27.3; TestTargetID = D9AA69EEC427B0EA6A110A7E; }; D9AA69EEC427B0EA6A110A7E = { CreatedOnToolsVersion = 27.3; }; B670FE72C7892E9025E1EFC9 = { CreatedOnToolsVersion = 27.3; TestTargetID = D9AA69EEC427B0EA6A110A7E; }; }; };
             buildConfigurationList = C020E04BBA0CD621304D6922; compatibilityVersion = "Xcode 16.0";
             developmentRegion = "zh-Hans"; knownRegions = ("zh-Hans", "zh-Hant", en, Base, ); mainGroup = C2F6EFFE336011318F27339C;
-            productRefGroup = CCCF5EEF3C10E6287D064DC6; projectDirPath = ""; projectRoot = ""; targets = (FA1000000000000000000000, D9AA69EEC427B0EA6A110A7E, B670FE72C7892E9025E1EFC9, 03454ED937925E635BCE03DE, ); };
+            productRefGroup = CCCF5EEF3C10E6287D064DC6; projectDirPath = ""; projectRoot = ""; targets = (FA1000000000000000000000, D9AA69EEC427B0EA6A110A7E, B670FE72C7892E9025E1EFC9, 03454ED937925E635BCE03DE, CF62C30DBFA4971B8A6A5FF3, ); };
 		372ED027730BA728D8DE0001 = { isa = PBXShellScriptBuildPhase;
             name = "Embed build revision"; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = ();
             inputPaths = ("$(SRCROOT)/build-revision.sh", );
@@ -203,6 +203,61 @@
             }; name = Release; };
 		C449E994A8EDA89C926C8746 = { isa = PBXTargetDependency; target = D9AA69EEC427B0EA6A110A7E; targetProxy = DCD87ACD39DC7CC5655DB575; };
 		DCD87ACD39DC7CC5655DB575 = { isa = PBXContainerItemProxy; containerPortal = 5CB3CE584E795C7A8DDCB6E0; proxyType = 1; remoteGlobalIDString = D9AA69EEC427B0EA6A110A7E; remoteInfo = HiYoung; };
+		FAD5B0CB315E3331A922F8FF = { isa = PBXFileSystemSynchronizedRootGroup; path = PhoneResearch; sourceTree = "<group>"; };
+		BF9414B64685CC12083CECE4 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PhoneResearch.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF62C30DBFA4971B8A6A5FF3 = { isa = PBXNativeTarget; buildConfigurationList = D5BBEAE2751F94B08D514951;
+            buildPhases = (AF2CEBC18DDEDD2681BA7CFE, 3D402022F911AC48EB582401, 4DE25F160FFFE89F3C43C795, 59ADED93663438C679BFC764, );
+            buildRules = (); dependencies = (DF183CE17F0E91EFDDCE1466,); fileSystemSynchronizedGroups = (FAD5B0CB315E3331A922F8FF, );
+            name = PhoneResearch; productName = PhoneResearch; productReference = BF9414B64685CC12083CECE4;
+            productType = "com.apple.product-type.bundle.ui-testing"; };
+		D5BBEAE2751F94B08D514951 = { isa = XCConfigurationList; buildConfigurations = (C6F3B6E6F075A6972213136E, 6DA04AD973CC8007C8E69C68, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		AF2CEBC18DDEDD2681BA7CFE = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4DE25F160FFFE89F3C43C795 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		3D402022F911AC48EB582401 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B039AD7F863D83A3B5030955 = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Testing/PhoneResearch.xcconfig; sourceTree = SOURCE_ROOT; };
+        59ADED93663438C679BFC764 = { isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = ();
+            inputPaths = ("$(SRCROOT)/Testing/embed-phone-core.sh", );
+            inputFileListPaths = ("$(MIKA_NOTICE_INPUT)", );
+            name = "Verify and embed research notices";
+            outputPaths = (
+                "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PhoneCoreNotices/manifest.json",
+                "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PhoneCoreNotices/SOURCE.json",
+                "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PhoneCoreNotices/AGPL-3.0.txt",
+                "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PhoneCoreNotices/LICENSE.idevice.txt",
+                "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PhoneCoreNotices/NOTICES.txt",
+                "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PhoneCoreNotices/THIRD_PARTY_CRATES.json",
+            );
+            runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh;
+            shellScript = "/bin/sh \"$SCRIPT_INPUT_FILE_0\"\n"; };
+        C6F3B6E6F075A6972213136E = { isa = XCBuildConfiguration; baseConfigurationReference = B039AD7F863D83A3B5030955; buildSettings = {
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                GENERATE_INFOPLIST_FILE = YES;
+                CODE_SIGN_STYLE = Automatic;
+                TARGETED_DEVICE_FAMILY = "1";
+                MARKETING_VERSION = 0.1.68;
+                CURRENT_PROJECT_VERSION = 69;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                PRODUCT_BUNDLE_IDENTIFIER = "com.hiyoung.harness.ios.research$(MIKA_MAC_SUFFIX_$(MIKA_MAC_ENABLED))";
+                SKIP_INSTALL = YES;
+                TEST_TARGET_NAME = HiYoung;
+            }; name = Debug; };
+		6DA04AD973CC8007C8E69C68 = { isa = XCBuildConfiguration; buildSettings = {
+                MIKA_NOTICE_INPUT = "$(SRCROOT)/Testing/PhoneResearchOff.xcfilelist";
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                GENERATE_INFOPLIST_FILE = YES;
+                CODE_SIGN_STYLE = Automatic;
+                TARGETED_DEVICE_FAMILY = "1";
+                MARKETING_VERSION = 0.1.68;
+                CURRENT_PROJECT_VERSION = 69;
+                SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+                SUPPORTS_MACCATALYST = NO;
+                PRODUCT_BUNDLE_IDENTIFIER = com.hiyoung.harness.ios.research;
+                SKIP_INSTALL = YES;
+                TEST_TARGET_NAME = HiYoung;
+            }; name = Release; };
+		DF183CE17F0E91EFDDCE1466 = { isa = PBXTargetDependency; target = D9AA69EEC427B0EA6A110A7E; targetProxy = 42675DE29846EF3636C4FA8F; };
+		42675DE29846EF3636C4FA8F = { isa = PBXContainerItemProxy; containerPortal = 5CB3CE584E795C7A8DDCB6E0; proxyType = 1; remoteGlobalIDString = D9AA69EEC427B0EA6A110A7E; remoteInfo = HiYoung; };
 	};
 	rootObject = 5CB3CE584E795C7A8DDCB6E0;
 }

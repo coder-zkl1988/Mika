@@ -90,6 +90,11 @@ struct MainView: View {
         }
         .foregroundStyle(Brand.ink)
         .background(Brand.paper.ignoresSafeArea())
+        .sheet(item: Binding(get: { app.phoneSession?.pending }, set: { _ in })) { proposal in
+            if let session = app.phoneSession {
+                PhoneReview(session: session, proposal: proposal)
+            }
+        }
         .sheet(isPresented: $showingBookmarks) {
             NavigationStack {
                 if let item = app.current {
@@ -154,12 +159,20 @@ struct MainView: View {
             if app.panel != nil {focus=false;voice.stop()}
             if app.panel == .web, app.taskStage.visible {app.stopWindow()}
         }
-        .onChange(of: app.currentID) { voice.stop() }
+        .onChange(of: app.currentID) {
+            voice.stop()
+            if app.phoneSession != nil, app.generatingID != app.currentID { app.stopReply() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in
+            if app.phoneSession != nil { app.stopReply() }
+        }
         .onChange(of: phase) {
             if phase == .active { app.foreground(); app.resumeChannels() }
             else if phase == .background {
                 voice.stop(); focus = false
                 app.communicationActive = false
+                // Backgrounding must never leave a confirmation usable when the phone is unlocked.
+                app.phoneSession?.stop()
                 if app.taskStage.source == .remote {app.stopWindow(keepCloud:true)}
                 if app.taskStage.source == .browser,let tab=app.storedBrowser?.current {
                     app.live.show("browser",id:tab.id.uuidString,state:"paused",app:app)

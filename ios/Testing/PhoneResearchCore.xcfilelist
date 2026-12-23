@@ -1,0 +1,9 @@
+$(MIKA_CORE_DIR)/CHECKSUMS.sha256
+$(MIKA_CORE_DIR)/AGPL-3.0.txt
+$(MIKA_CORE_DIR)/LICENSE.idevice.txt
+$(MIKA_CORE_DIR)/NOTICES.txt
+$(MIKA_CORE_DIR)/SOURCE.json
+$(MIKA_CORE_DIR)/THIRD_PARTY_CRATES.json
+$(MIKA_CORE_DIR)/dsh_phone_self_runner.h
+$(MIKA_CORE_DIR)/libdsh_phone_self_runner.a
+$(MIKA_CORE_DIR)/manifest.json

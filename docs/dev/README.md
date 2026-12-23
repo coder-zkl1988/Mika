@@ -10,6 +10,8 @@
 | --- | --- |
 | [architecture.md](architecture.md) | 按代码现状写的整体结构，带类名和文件路径：主循环、工具、手机操作、浏览器、沙箱、电脑连接、知识与技能 |
 | [roadmap.md](roadmap.md) | 已完成、接下来、已知问题与暂缓 |
+| [手机与桌面端协作方案](../design/specs/2026-12-22-phone-desktop-collaboration.md) · [方案审阅](../design/specs/2026-12-22-phone-desktop-collaboration-review.md) | 原对话派单、跨设备续办、文件交付、断线恢复、联调验收与源码审阅结论（设计稿） |
+| [Android 实时手机操控方案](../design/specs/2026-12-22-realtime-phone-control.md) | Skydive 与企业视觉模型的接入边界、中转站验证、用户接管和分期验收（设计稿） |
 | [手机操作调研](../design/specs/2026-12-22-dsh-go-phone-control.md) · [实施清单](../design/plans/2026-12-22-dsh-go-phone-control.md) | Mika 与 dsh-Go 对比、iOS 移植边界、分项依赖和验收记录 |
 | [capabilities.md](capabilities.md) | 能力模块（architecture 第 6 节拆出）：手机、网页、沙箱、看图、视频、子任务、电脑连接 |
 | [ui.md](ui.md) | 界面与可见性（第 15 节拆出）：主题、导航、对话页、悬浮胶囊、诊断信息、界面语言等 |

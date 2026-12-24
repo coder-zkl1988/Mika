@@ -431,7 +431,7 @@ enum ChannelStatus: Equatable {
         guard !event.text.trimmed.isEmpty || !event.images.isEmpty else {
             return L10n.text("请发文字或图片。", "請傳送文字或圖片。", "Send text or images.")
         }
-        if !event.images.isEmpty && app.model?.vision != true { throw HiError.unsupported }
+        if !event.images.isEmpty && app.visionModel == nil { throw HiError.unsupported }
         var images = [Data]()
         for image in event.images.prefix(6) { images.append(try await wire.image(image, bot: bot)) }
         // If the phone owner has continued or edited a channel conversation locally,

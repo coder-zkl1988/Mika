@@ -32,3 +32,5 @@ internal data class EnterpriseRoutes(val revision: String, val routes: List<Ente
         }
     }
 }
+
+internal data class HarnessCatalogResult(val entries: List<HarnessModel>, val routes: EnterpriseRoutes?)

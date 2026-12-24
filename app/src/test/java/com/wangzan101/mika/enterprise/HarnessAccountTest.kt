@@ -68,6 +68,26 @@ class HarnessAccountTest {
         assertEquals("/api/v1/dsh/models", next().path)
     }
 
+    @Test fun enterpriseVisionFollowsTheSelectedMainWithoutOverwritingAnExplicitOptOut() = runBlocking {
+        connect()
+        val id = requireNotNull(account.state.value.identity)
+        assertEquals(store.configFor(ModelRole.Main)?.id, store.configFor(ModelRole.Vision)?.id)
+        val plain = model("2").replace("\"vision\":true", "\"vision\":false")
+        respond(catalog(plain, model("3")))
+        account.refreshModels()
+        assertEquals("1", next().getHeader("X-WanDot-Workspace"))
+        assertEquals("soyoung:2", store.configFor(ModelRole.Main)?.model)
+        assertEquals("soyoung:3", store.configFor(ModelRole.Vision)?.model)
+        account.chooseMain(id, "soyoung:3").join()
+        assertEquals(store.configFor(ModelRole.Main)?.id, store.configFor(ModelRole.Vision)?.id)
+        assertTrue(store.choose(ModelRole.Vision, RoleChoice.Off))
+        respond(catalog(model("3"), plain))
+        account.refreshModels()
+        next()
+        assertNull(store.configFor(ModelRole.Vision))
+        assertEquals(false, store.roles.value.enterpriseVisionAuto)
+    }
+
     @Test fun mobileReturnWorksWithoutLoopbackAndCannotExchangeTwice() = runBlocking {
         account.restore()
         respond("""{"enabled":true,"client_id":"dsh-desktop","contract_version":"0.5.0"}""")

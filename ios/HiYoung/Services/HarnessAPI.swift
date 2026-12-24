@@ -261,9 +261,17 @@ struct HarnessAPI: Sendable {
         _ = try await http.data(request)
     }
 
+    func modelCatalog(_ session: EnterpriseSession) async throws -> EnterpriseCatalog {
+        var request = http.request(Server.api(session.origin).appending(path: "models"), token: session.access)
+        request.setValue("1", forHTTPHeaderField: "X-WanDot-Workspace")
+        let data = try await http.data(request)
+        struct Envelope: Decodable { let model_routes: EnterpriseRoutes? }
+        let routes = try? JSONDecoder().decode(Envelope.self, from: data).model_routes
+        return try EnterpriseCatalog(models: Self.decodeModels(data), routes: routes)
+    }
+
     func models(_ session: EnterpriseSession) async throws -> [ModelChoice] {
-        let request = http.request(Server.api(session.origin).appending(path: "models"), token: session.access)
-        return try Self.decodeModels(await http.data(request))
+        try await modelCatalog(session).models
     }
 
     static func decodeModels(_ data: Data) throws -> [ModelChoice] {
@@ -292,7 +300,7 @@ struct HarnessAPI: Sendable {
             let displayName = label.isEmpty || label == id ? "WanDot #\(id.dropFirst(8))" : String(label.prefix(128))
             choices.append(ModelChoice(id: id, label: displayName, streams: streaming, responses: capabilities["responses"] as? Bool == true,
                 vision: inputs?.contains("image") ?? (capabilities["vision"] as? Bool == true),
-                efforts: Array(efforts.prefix(32)), contextWindow: row["context_window"] as? Int))
+                tools: capabilities["tools"] as? Bool, efforts: Array(efforts.prefix(32)), contextWindow: row["context_window"] as? Int))
         }
         guard rows.isEmpty || !choices.isEmpty else { throw HiError.invalidResponse }
         return choices

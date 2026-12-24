@@ -211,6 +211,8 @@ data class RoleChoices(
     val lightFallbacks: List<String> = emptyList(),
     /** 按用途保存,同一个模型可在不同用途选不同档位;「用主模型」连同它的档位一起跟随。 */
     val reasoningEfforts: Map<ModelRole, String> = emptyMap(),
+    /** null means never configured. Explicitly disabling vision must survive sign-in and refresh. */
+    val enterpriseVisionAuto: Boolean? = null,
 ) {
     /** 获取指定角色的备援配置列表 */
     fun fallbacks(role: ModelRole): List<String> = when (role) {
@@ -270,7 +272,7 @@ data class RoleChoices(
             is RoleChoice.Group -> copy(main = null, mainGroup = choice.groupId)
             RoleChoice.SameAsMain, RoleChoice.Off -> null
         }
-        ModelRole.Vision -> copy(vision = choice)
+        ModelRole.Vision -> copy(vision = choice, enterpriseVisionAuto = if (choice == RoleChoice.Off) false else null)
         ModelRole.Light -> if (choice == RoleChoice.Off) null else copy(light = choice)
     })?.let { next ->
         if (get(role) == choice) next else next.copy(reasoningEfforts = reasoningEfforts - role)
@@ -296,6 +298,7 @@ data class RoleChoices(
         val mainGroupId = mainGroup?.takeIf { it in validGroups }
         return RoleChoices(
             main = mainModel,
+            enterpriseVisionAuto = enterpriseVisionAuto,
             mainGroup = if (mainModel == null) mainGroupId else null,
             vision = if (vision.gone()) RoleChoice.Off else vision,
             light = if (light.gone()) RoleChoice.SameAsMain else light,

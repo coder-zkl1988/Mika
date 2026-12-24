@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 extension AppStore {
     // Do not overwrite the current conversation, editor, or an in-flight local reply.
@@ -8,7 +9,7 @@ extension AppStore {
         trustedOwner: Bool = false, allowTools: Bool = false,
         progress: @escaping @MainActor @Sendable (String) -> Void = { _ in }
     ) async throws -> (id: String, text: String) {
-        guard let model else { throw HiError.missingModel }
+        guard let main = model else { throw HiError.missingModel }
         guard !restoringBackup, libraryWritable else { throw HiError.interrupted }
         let context = generation
         let account = session != nil
@@ -51,13 +52,18 @@ extension AppStore {
         }
         try check(context)
         thread.lines.append(ChatLine(body: VisibleMessage(.user, text, files: files)))
-        let question = thread
+        let hasImages = files.contains { $0.type.conforms(to: .image) }
+        guard let model = hasImages ? visionModel : main else { throw HiError.detail(Self.noVision) }
+        let different = model.id != main.id
+        var limited = thread
+        if different { limited.lines = Array(thread.lines.suffix(1)) }
+        let question = limited
         let output: ChatOutput
         if account {
             output = try await authorized { session in
                 let target = ChatTarget(
                     base: Server.api(session.origin), token: session.access, model: model,
-                    effort: effort, systemAddendum: instructions, mcpTools: tools)
+                    effort: different ? nil : effort, systemAddendum: different ? nil : instructions, mcpTools: different ? [] : tools)
                 return try await service.reply(to: question, target: target, vault: source, onText: progress)
             }
         } else if let custom {

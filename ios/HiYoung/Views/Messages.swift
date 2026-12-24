@@ -328,6 +328,11 @@ struct Composer: View {
         let projectName = app.projectName(for: app.current?.projectID ?? app.activeProjectID)
         VStack(alignment: .leading, spacing: 7) {
             if dialogue.visible { TaskDialogueCard(chat: dialogue) }
+            if let route = app.imageRouteNote {
+                Button { app.present(.models) } label: {
+                    Label(route, systemImage: "photo").font(.caption).multilineTextAlignment(.leading)
+                }.accessibilityIdentifier("composer.imageRoute")
+            }
             if expanded, let model = app.model {
                 HStack(spacing: 8) {
                     Button { app.present(.models) } label: {

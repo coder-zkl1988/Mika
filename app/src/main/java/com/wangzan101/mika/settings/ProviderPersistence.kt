@@ -292,7 +292,10 @@ internal fun ProviderStore.choicesOf(o: JsonObject): RoleChoices {
         o["LightFallbacks"]?.jsonArray?.mapNotNull { el -> runCatching { el.jsonPrimitive.content }.getOrNull() }
             ?.distinct()?.take(MAX_FALLBACKS)
     }.getOrNull().orEmpty()
-    r = r.copy(visionFallbacks = vf, lightFallbacks = lf)
+    val auto = (o["enterpriseVisionAuto"] as? JsonPrimitive)?.booleanOrNull
+    r = r.copy(visionFallbacks = vf, lightFallbacks = lf,
+        enterpriseVisionAuto = auto ?: if ("enterpriseVisionAuto" !in o && r.vision == RoleChoice.Off &&
+            ModelRole.Vision.name in o) false else null)
     return r.copy(reasoningEfforts = ModelRole.entries.mapNotNull { role ->
         val effort = runCatching { o[role.name]?.jsonObject?.get("reasoningEffort")?.jsonPrimitive?.content }.getOrNull()
         if ((r[role] is RoleChoice.Model || r[role] is RoleChoice.Group) && !effort.isNullOrBlank()) role to effort else null
@@ -400,6 +403,7 @@ internal fun ProviderStore.configJson(
             }
         }
         putJsonObject("uses") {
+            roles.enterpriseVisionAuto?.let { put("enterpriseVisionAuto", it) } ?: put("enterpriseVisionAuto", "unassigned")
             ModelRole.entries.forEach { role ->
                 when (val c = roles[role]) {
                     is RoleChoice.Model -> putJsonObject(role.name) {

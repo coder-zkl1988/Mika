@@ -319,6 +319,9 @@ struct Library: Codable, Sendable, Equatable {
     var cursor: Int64 = 0
     var threads = [Conversation]()
     var modelID: String?
+    var visionSelection: String?
+    var automaticVisionID: String?
+    var analyzeWithMain: Bool?
     var effort: String?
     var tasks: [SavedTask]?
     var projects: [Project]?
@@ -336,15 +339,17 @@ struct ModelChoice: Codable, Hashable, Identifiable, Sendable {
     let streams: Bool
     let responses: Bool
     let vision: Bool
+    let tools: Bool?
     let efforts: [String]
     let contextWindow: Int?
     init(id: String, label: String, streams: Bool = true, responses: Bool = false,
-         vision: Bool = false, efforts: [String] = [], contextWindow: Int? = nil) {
+         vision: Bool = false, tools: Bool? = nil, efforts: [String] = [], contextWindow: Int? = nil) {
         self.id = id
         self.label = label
         self.streams = streams
         self.responses = responses
         self.vision = vision
+        self.tools = tools
         self.efforts = efforts
         self.contextWindow = contextWindow
     }

@@ -27,6 +27,7 @@ internal data class HarnessState(
     val identity: HarnessIdentity? = null, val busy: Boolean = false,
     val waiting: Boolean = false, val issue: HarnessIssue? = null, val catalogReady: Boolean = false,
     val catalogHttpStatus: Int? = null,
+    val routes: EnterpriseRoutes? = null,
 )
 
 internal class HarnessVault(private val root: File, private val cipher: KeyCipher) {
@@ -272,9 +273,9 @@ internal class HarnessAccount(
             val result = authorized(id, api::models)
             lock.withLock {
                 matching(id)
-                models = result
-                store.applyHarnessCatalog(id, result)
-                mutableState.value = HarnessState(identity = id, catalogReady = true)
+                store.applyHarnessCatalog(id, result.entries, result.routes)
+                models = result.entries
+                mutableState.value = HarnessState(identity = id, catalogReady = true, routes = result.routes)
             }
         } catch (e: CancellationException) {
             throw e

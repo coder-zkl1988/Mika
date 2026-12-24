@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.enterprise.withEnterpriseVision
+
 import com.wangzan101.mika.enterprise.HarnessAccount
 import com.wangzan101.mika.enterprise.isHarness
 import com.wangzan101.mika.core.model.redactProviderHeaderErrors
@@ -179,6 +181,7 @@ class ProviderStore(
         val configs = if (existing == null) _configs.value + selected else _configs.value.map {
             if (it.id == existing.id) selected else it
         }
+        if (role == ModelRole.Main) roles = roles.withEnterpriseVision(configs)
         // 没有用途、组或对话引用的配置删掉(和 [prune] 一样)
         val used = roles.referenced + _groups.value.flatMap { g -> g.members.map { it.configId } } + externalConfigReferences()
         return saveRoleSelection(_providers.value, configs.filter { it.id in used || it.isHarness }, roles)

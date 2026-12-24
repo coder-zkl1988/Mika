@@ -135,6 +135,7 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
         require(path.startsWith("/") && !path.contains("..") && !path.contains('\\'))
         val builder = Request.Builder().url("$origin$HARNESS_ROOT$path")
             .header("Accept", "application/json").header("User-Agent", "WanDot/${BuildConfig.VERSION_NAME}")
+        if (path == "/models") builder.header("X-WanDot-Workspace", "1")
         token?.let { builder.header("Authorization", "Bearer $it") }
         body?.let { builder.post(it.toString().toRequestBody("application/json".toMediaType())) }
         if (body != null && idempotency != null) builder.header("Idempotency-Key", idempotency)
@@ -205,11 +206,11 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
         request(session.origin, "/logout", body = buildJsonObject { put("refresh_token", session.refresh) })
     }
 
-    suspend fun models(session: HarnessSession): List<HarnessModel> {
+    suspend fun models(session: HarnessSession): HarnessCatalogResult {
         val data = request(session.origin, "/models", session.access)
         if (data.string("object") != "list") invalid()
         val items = data["data"] as? JsonArray ?: invalid()
-        return items.mapNotNull { item ->
+        val entries = items.mapNotNull { item ->
             val entry = item as? JsonObject ?: return@mapNotNull null
             val id = entry.string("id")?.takeIf { it.matches(MODEL) && it.substringAfter(':').toLongOrNull() != null }
                 ?: return@mapNotNull null
@@ -239,6 +240,7 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
             )
             HarnessModel(listed, streaming, entry.number("max_output_tokens")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt())
         }.distinctBy { it.listed.id }.also { if (items.isNotEmpty() && it.isEmpty()) invalid() }
+        return HarnessCatalogResult(entries, data.obj("model_routes")?.let(EnterpriseRoutes::parse))
     }
 
     private companion object {

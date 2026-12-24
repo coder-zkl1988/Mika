@@ -123,7 +123,7 @@ extension DeviceLinkTests {
             frame["body"] = body
             return desk.respond(frame, app: app)
         }
-        let first = DeviceTasks(persistence: defaults)
+        let first = DeviceTasks(persistence: defaults, scope: "test-owner")
         XCTAssertEqual(call(first, "tasks", body)["status"] as? Int, 201)
         for _ in 0..<100 {
             let row = call(first, "tasks/" + request)["body"] as? ChannelJSON
@@ -132,8 +132,14 @@ extension DeviceLinkTests {
         }
         XCTAssertEqual((call(first, "tasks/" + request)["body"] as? ChannelJSON)?["status"] as? String, "done")
         first.reset()
-        let restored = DeviceTasks(persistence: defaults)
+        let restored = DeviceTasks(persistence: defaults, scope: "test-owner")
+        XCTAssertEqual((call(restored, "tasks/" + request)["body"] as? ChannelJSON)?["status"] as? String, "done")
         XCTAssertEqual(call(restored, "tasks", body)["status"] as? Int, 200)
+        let foreign = DeviceTasks(persistence: defaults, scope: "different-owner")
+        XCTAssertEqual(call(foreign, "tasks/" + request)["status"] as? Int, 404)
+        XCTAssertEqual(call(restored, "tasks", ["request_id": request, "goal": "Summarize", "conversation": UUID().uuidString])["status"] as? Int, 409)
+        XCTAssertEqual(((call(restored, "tasks")["body"] as? ChannelJSON)?["tasks"] as? [ChannelJSON])?.count, 0)
+        XCTAssertEqual(call(restored, "tasks/" + request + "/answer", ["text": "late"])["status"] as? Int, 404)
         XCTAssertEqual((call(restored, "tasks/" + request)["body"] as? ChannelJSON)?["status"] as? String, "done")
         XCTAssertEqual(call(restored, "tasks", ["goal": "Different", "request_id": request])["status"] as? Int, 409)
 
@@ -142,8 +148,52 @@ extension DeviceLinkTests {
         XCTAssertEqual(call(restored, "tasks", cancelledBody)["status"] as? Int, 201)
         XCTAssertEqual(call(restored, "tasks/" + cancelled + "/cancel", [:])["status"] as? Int, 200)
         restored.reset()
-        let restoredAgain = DeviceTasks(persistence: defaults)
+        let restoredAgain = DeviceTasks(persistence: defaults, scope: "test-owner")
         XCTAssertEqual(call(restoredAgain, "tasks", cancelledBody)["status"] as? Int, 200)
         XCTAssertEqual((call(restoredAgain, "tasks/" + cancelled)["body"] as? ChannelJSON)?["status"] as? String, "cancelled")
+    }
+}
+
+extension DeviceLinkTests {
+    @MainActor func testOnlyScopedReceiptsSupportReadOnlyRecovery() throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = AppStore(directory: root, keychain: Keychain(service: UUID().uuidString))
+        let suite = "device-receipt-isolation-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let key = UUID().uuidString
+        let request: ChannelJSON = ["goal": "Read a fixture", "request_id": key]
+        func query(_ desk: DeviceTasks, _ path: String, _ body: ChannelJSON? = nil) -> Int? {
+            var frame: ChannelJSON = ["id": UUID().uuidString, "path": path]
+            frame["body"] = body
+            return desk.respond(frame, app: app)["status"] as? Int
+        }
+        let access = DeviceTasks(persistence: defaults, scope: "test-owner|test-desktop")
+        XCTAssertEqual(query(access, "tasks", request), 201)
+        XCTAssertEqual(query(access, "tasks/" + key + "/cancel", [:]), 200)
+        access.reset()
+        XCTAssertEqual(query(access, "tasks/" + key), 404)
+        for scope in [nil, "test-owner|another-desktop", "another-owner|test-desktop"] as [String?] {
+            let other = DeviceTasks(persistence: defaults, scope: scope)
+            XCTAssertEqual(query(other, "tasks/" + key), 404)
+        }
+        let restored = DeviceTasks(persistence: defaults, scope: "test-owner|test-desktop")
+        XCTAssertEqual(query(restored, "tasks/" + key), 200)
+        XCTAssertEqual(query(restored, "tasks/" + key + "/cancel", [:]), 404)
+        var edited = request
+        edited["conversation"] = UUID().uuidString
+        XCTAssertEqual(query(restored, "tasks", edited), 409)
+        edited = request
+        edited["attachments"] = [UUID().uuidString]
+        XCTAssertEqual(query(restored, "tasks", edited), 409)
+        restored.forgetReceipts()
+        let forgotten = DeviceTasks(persistence: defaults, scope: "test-owner|test-desktop")
+        XCTAssertEqual(query(forgotten, "tasks/" + key), 404)
+        defaults.set(try JSONSerialization.data(withJSONObject: [key: ["status": "done", "goal": "Read a fixture"]]),
+                     forKey: "wandot.device.taskReceipts.v1")
+        let legacy = DeviceTasks(persistence: defaults, scope: "test-owner|test-desktop")
+        XCTAssertEqual(query(legacy, "tasks/" + key), 404)
+        XCTAssertEqual(query(legacy, "tasks", request), 409)
     }
 }

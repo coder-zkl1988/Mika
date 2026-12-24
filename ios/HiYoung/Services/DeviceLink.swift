@@ -112,10 +112,29 @@ struct DeviceLine: Identifiable, Equatable {
     private weak var app: AppStore?
     private let peerChannel = DevicePeer()
     let desktopModels = DesktopModels()
-    private let desk = DeviceTasks(persistence: .standard)
+    private var desk = DeviceTasks()
+    private var grantOwner: String?
+    private var currentOwner: String? {
+        app?.session.map { $0.owner + ":" + $0.sessionID }
+    }
+    private var receiptScope: String? {
+        guard connected, trusted, !pin.isEmpty, let currentOwner, let app,
+              let proof = try? app.keychain.read(String.self, key: trustKey(pin)), !proof.isEmpty else { return nil }
+        return [currentOwner, pin, proof].joined(separator: ":")
+    }
     let outbox = PhoneOutbox()
     var taskAccess = false {
-        didSet { if !taskAccess { desk.reset(); outbox.clear() } }
+        didSet {
+            guard taskAccess != oldValue else { return }
+            if taskAccess {
+                grantOwner = currentOwner
+                desk = DeviceTasks(persistence: .standard, scope: receiptScope)
+            } else {
+                desk.reset()
+                grantOwner = nil
+                outbox.clear()
+            }
+        }
     }
     private var autoResume = false
     private var trustSecret = ""
@@ -434,7 +453,10 @@ struct DeviceLine: Identifiable, Equatable {
             return ["type": "active"]
         }
         if kind == "desk.request" {
-            guard taskAccess, let app else { return ["type": "desk.access", "tasks": "false"] }
+            guard taskAccess, let app, grantOwner == currentOwner else {
+                taskAccess = false
+                return ["type": "desk.access", "tasks": "false"]
+            }
             let path = frame["path"] as? String ?? ""
             if path.hasPrefix("phone/") { return outbox.respond(frame) }
             var reply = desk.respond(frame, app: app)
@@ -469,6 +491,8 @@ struct DeviceLine: Identifiable, Equatable {
         Task { try? await send(allow ? ["type": "desk.trusted", "proof": proof] : ["type": "desk.decline"], local) }
     }
     func forgetDesktop(notify: Bool = true) {
+        desk.forgetReceipts()
+        taskAccess = false
         do { try app?.keychain.remove(trustKey(pin)) } catch { self.error = HiError.message(error); return }
         trusted = false; trustRequested = false; trustSecret = ""
         if notify, let local, direct { Task { try? await send(["type": "desk.forget"], local) } }

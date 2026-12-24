@@ -15,22 +15,37 @@ import Foundation
     private var queued = [String: [String]]()
     private var generation = [String: UUID]()
     private let persistence: UserDefaults?
+    private let receiptKey: String?
+    private var previousRequests = Set<String>()
     private var receipts = [String: ChannelJSON]()
 
-    init(persistence: UserDefaults? = nil) {
+    init(persistence: UserDefaults? = nil, scope: String? = nil) {
         self.persistence = persistence
+        // A pairing ticket or display name never grants access to another session's cache.
+        receiptKey = scope.flatMap { $0.isEmpty ? nil : "wandot.device.taskReceipts.v2." + LocalDesktop.digest(Data($0.utf8)) }
         if let data = persistence?.data(forKey: "wandot.device.taskReceipts.v1"),
+           let legacy = try? JSONSerialization.jsonObject(with: data) as? [String: ChannelJSON] {
+            // Older records have no owner. Block replay without exposing their contents to any grant.
+            previousRequests = Set(legacy.keys)
+        }
+        if let receiptKey, let data = persistence?.data(forKey: receiptKey),
            let decoded = try? JSONSerialization.jsonObject(with: data) as? [String: ChannelJSON] {
-            receipts = decoded.filter { row in
-                ["done", "failed", "cancelled"].contains(row.value["status"] as? String)
+            receipts = decoded.filter { key, row in
+                row["task_id"] as? String == key && UUID(uuidString: key) != nil &&
+                    row["request_signature"] is String && ["done", "failed", "cancelled"].contains(row["status"] as? String)
             }
         }
+    }
+
+    func forgetReceipts() {
+        if let receiptKey { persistence?.removeObject(forKey: receiptKey) }
+        receipts.removeAll()
     }
 
     func reset() {
         for job in jobs.values { job.cancel() }
         jobs.removeAll(); queued.removeAll(); generation.removeAll()
-        uploads.removeAll(); rows.removeAll(); order.removeAll(); threads.removeAll()
+        uploads.removeAll(); rows.removeAll(); order.removeAll(); threads.removeAll(); receipts.removeAll()
     }
 
     func respond(_ frame: ChannelJSON, app: AppStore) -> ChannelJSON {
@@ -42,6 +57,7 @@ import Foundation
         let parts = path.components(separatedBy: "/")
         let query = frame["query"] as? String ?? ""
         let body = frame["body"] as? ChannelJSON
+        guard frame["body"] == nil || body != nil else { return result(400) }
         if parts.first == "uploads", let body {
             if parts.count == 1 {
                 guard let name = body["name"] as? String, !name.isEmpty, name.utf8.count <= 255,
@@ -72,20 +88,19 @@ import Foundation
             }
             guard let request = body["request_id"] as? String, UUID(uuidString: request) != nil,
                   let goal = body["goal"] as? String, goal.utf16.count <= 4000 else { return result(400) }
+            guard Set(body.keys).isSubset(of: ["request_id", "conversation", "goal", "attachments"]),
+                  body["attachments"] == nil || body["attachments"] is [String],
+                  body["conversation"] == nil || body["conversation"] is String else { return result(400) }
             let tokens = body["attachments"] as? [String] ?? []
             guard tokens.count <= 9, Set(tokens).count == tokens.count else { return result(400) }
-            let signature = requestSignature(goal: goal, attachments: tokens)
-            if let row = rows[request] {
-                guard matches(row: row, goal: goal, signature: signature, attachments: tokens) else { return result(409) }
+            let conversation = body["conversation"] as? String
+            guard let signature = requestSignature(goal: goal, conversation: conversation, attachments: tokens) else { return result(400) }
+            if let row = rows[request] ?? receipts[request] {
+                guard row["request_signature"] as? String == signature else { return result(409) }
                 return result(200, row)
             }
-            if let row = receipts[request] {
-                guard matches(row: row, goal: goal, signature: signature, attachments: tokens) else { return result(409) }
-                rows[request] = row
-                if !order.contains(request) { order.insert(request, at: 0) }
-                return result(200, row)
-            }
-            let alias = body["conversation"] as? String ?? UUID().uuidString
+            guard !previousRequests.contains(request) else { return result(409) }
+            let alias = conversation ?? UUID().uuidString
             guard body["conversation"] == nil || rows.values.contains(where: { $0["conversation"] as? String == alias }),
                   !jobs.keys.contains(where: { rows[$0]?["conversation"] as? String == alias }) else { return result(409) }
             guard !goal.trimmed.isEmpty || !tokens.isEmpty,
@@ -99,8 +114,9 @@ import Foundation
             return result(201, row)
         }
         let key = parts[1]
+        if parts.count == 2 && body == nil, let row = rows[key] ?? receipts[key] { return result(200, row) }
+        // An archived receipt can never restore a job, become an active thread, or accept a write.
         guard let row = rows[key], let alias = row["conversation"] as? String else { return result(404) }
-        if parts.count == 2 && body == nil { return result(200, row) }
         guard parts.count == 3 else { return result(404) }
         if parts[2] == "export", body == nil, query == "offset=0", let data = try? JSONSerialization.data(withJSONObject: row) {
             return result(200, ["data": data.base64EncodedString(), "size": data.count, "offset": 0,
@@ -160,7 +176,7 @@ import Foundation
 
     private func persistTerminal(_ key: String) {
         guard let row = rows[key], let status = row["status"] as? String,
-              ["done", "failed", "cancelled"].contains(status), persistence != nil else { return }
+              ["done", "failed", "cancelled"].contains(status), let receiptKey, let persistence else { return }
         receipts[key] = row
         let ordered = receipts.sorted {
             startedMillis($0.value) > startedMillis($1.value)
@@ -169,13 +185,14 @@ import Foundation
         for (key, value) in ordered { trimmed[key] = value }
         receipts = trimmed
         if let data = try? JSONSerialization.data(withJSONObject: receipts) {
-            persistence?.set(data, forKey: "wandot.device.taskReceipts.v1")
+            persistence.set(data, forKey: receiptKey)
         }
     }
 
-    private func requestSignature(goal: String, attachments: [String]) -> String {
-        let values: [String] = [goal] + attachments
-        let data = (try? JSONSerialization.data(withJSONObject: values)) ?? Data(goal.utf8)
+    private func requestSignature(goal: String, conversation: String?, attachments: [String]) -> String? {
+        let values: [String?] = [goal, conversation] + attachments.map(Optional.some)
+        // A missing conversation means a new thread and must differ from a supplied alias.
+        guard let data = try? JSONEncoder().encode(values) else { return nil }
         return LocalDesktop.digest(data)
     }
 
@@ -185,8 +202,4 @@ import Foundation
         return 0
     }
 
-    private func matches(row: ChannelJSON, goal: String, signature: String, attachments: [String]) -> Bool {
-        if let stored = row["request_signature"] as? String { return stored == signature }
-        return attachments.isEmpty && row["goal"] as? String == goal
-    }
 }

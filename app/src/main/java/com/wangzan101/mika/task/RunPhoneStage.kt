@@ -15,6 +15,7 @@ import android.util.DisplayMetrics
 import android.os.RemoteException
 import android.util.Log
 import com.wangzan101.mika.cap.phone.a11y.AndroidScreen
+import com.wangzan101.mika.cap.phone.a11y.ForegroundScreen
 import com.wangzan101.mika.cap.phone.a11y.AppCopyReader
 import com.wangzan101.mika.cap.phone.a11y.CalendarBulkWriter
 import com.wangzan101.mika.cap.phone.a11y.LazyPhoneScreen
@@ -71,32 +72,45 @@ internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
     val shellUp = MutableStateFlow(true)
     val states = DeviceStateWatcher(service) { id -> phone?.shell?.topTaskId(id) ?: -1 }.also { watcher = it }
 
+    val foreground = phoneServices.foreground
+    val mainDisplay = foreground.preferred(phoneServices)
+    var front: ForegroundScreen? = null
     val phoneScreen = LazyPhoneScreen(metrics.widthPixels, metrics.heightPixels,
         listApps = { withContext(Dispatchers.IO) { launchableApps(service.packageManager, service.packageName) } },
         // 另一份用户里的 App 要问内置助手:助手已经连着才问,不为它去接
         appCopies = {
-            phoneServices.hub.shell.value?.let { s ->
+            phoneServices.hub.shell.value?.takeUnless { mainDisplay }?.let { s ->
                 withContext(Dispatchers.IO) { runCatching { AppCopyReader.read(s, launchableApps(service.packageManager, service.packageName)) }.getOrNull() }
             }.orEmpty()
         },
         // 音频、图片、视频的分享文件总会交给 AndroidScreen(见 connectPhone),这里直接报能分享,不为查能力去接手机
-        canShareAudio = true,
-        canShareImage = true,
-        canShareVideo = true,
+        canShareAudio = !mainDisplay,
+        canShareImage = !mainDisplay,
+        canShareVideo = !mainDisplay,
         calendarBulkWriter = { events ->
             withContext(Dispatchers.IO) { CalendarBulkWriter.insert(service, events) }
         },
         // 音量、媒体键交给系统音频服务:整机生效,不用先打开 App
         deviceKey = com.wangzan101.mika.cap.phone.DeviceKeys(service)::press,
-    ) { connectPhone(a, appAccess, metrics, pace, shellUp, states) }
+    ) {
+        if (!mainDisplay) connectPhone(a, appAccess, metrics, pace, shellUp, states)
+        else {
+            if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
+            a.resources.acquire(Dispatchers.Main.immediate, ForegroundScreen::close) {
+                if (!foreground.claim(key)) throw PhoneUnavailable(tr(R.string.workspace_in_use))
+                ForegroundScreen(service, appAccess, foreground, key, goal,
+                    { withContext(Dispatchers.IO) { launchableApps(service.packageManager, service.packageName) } }, ::cancel)
+            }.also { front = it }
+        }
+    }
     val accessedPhone = com.wangzan101.mika.core.screen.uistate.AppAccessScreenPort(
         phoneScreen, appAccess,
-        packages = { phone?.screen?.accessPackages().orEmpty() },
+        packages = { front?.packages() ?: phone?.screen?.accessPackages().orEmpty() },
         protectedUi = { appAccess.sensitiveUi }, ownPackage = service.packageName,
         windowToken = { ScreenAccessibility.windowGeneration() },
     ).also { accessGuard = it }
     afterTask = phoneScreen.afterTask
-    return RunPhone(appAccess, metrics, pace, shellUp, states, phoneScreen, accessedPhone)
+    return RunPhone(appAccess, metrics, pace, shellUp, states, phoneScreen, accessedPhone, mainDisplay)
 }
 
 /**
@@ -292,7 +306,7 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
         refreshLocked = states::refresh,
         // 没人在等它点「继续」的运行,这条暂停最多等到上限(见 TaskGate.resumeTimeoutFor)
         resumeTimeoutMs = TaskGate.resumeTimeoutFor(provenance.attendance),
-        unattendedUnlock = unlockAuthorized?.let { authorized ->
+        unattendedUnlock = unlockAuthorized?.takeUnless { ph.foreground }?.let { authorized ->
             {
                 // 回锁走无障碍的全局动作、守卫走通知;两样都不在就立不住「锁回去」的义务,不去解锁。
                 // 熄屏一夜后无障碍服务可能正断开重连或在自动修复:和接手机时同一个有界等待,等不到照旧不解锁

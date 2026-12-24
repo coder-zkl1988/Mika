@@ -29,4 +29,15 @@
     <string name="workspace_accept_tasks">Connect and allow tasks this session</string>
     <string name="workspace_decline">Decline</string>
     <string name="workspace_accept">Connect only</string>
+    <string name="workspace_front">Use the phone foreground</string>
+    <string name="workspace_scope">Allow this task to use the visible screen of %1$s? It can read, tap, scroll and type. Any other app requires a new task.\n\n%2$s</string>
+    <string name="workspace_a11y">Open accessibility settings</string>
+    <string name="workspace_once">Allow once</string>
+    <string name="workspace_stop">Stop WanDot</string>
+    <string name="workspace_in_use">Another task is using the main display.</string>
+    <string name="workspace_auto">Automatic</string>
+    <string name="workspace_enhanced">Background display</string>
+    <string name="workspace_mode">Phone operation · %1$s</string>
+    <string name="workspace_select">Choose how to use this phone</string>
+    <string name="workspace_difference">Foreground requires an unlocked phone and accessibility. Existing enhanced setups keep their independent display in Automatic.</string>
 </resources>

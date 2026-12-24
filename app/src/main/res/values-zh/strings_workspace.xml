@@ -29,4 +29,15 @@
     <string name="workspace_accept_tasks">连接并允许本次派单</string>
     <string name="workspace_decline">拒绝</string>
     <string name="workspace_accept">仅连接</string>
+    <string name="workspace_front">手机前台操作</string>
+    <string name="workspace_scope">允许本次任务在主屏操作 %1$s？可读屏、点击、滚动和输入，仅限本次指定应用，切换应用需重新发起。\n\n%2$s</string>
+    <string name="workspace_a11y">打开无障碍设置</string>
+    <string name="workspace_once">仅本次允许</string>
+    <string name="workspace_stop">停止豌豆</string>
+    <string name="workspace_in_use">已有任务正在使用主屏。</string>
+    <string name="workspace_auto">自动</string>
+    <string name="workspace_enhanced">后台独立屏</string>
+    <string name="workspace_mode">手机执行方式 · %1$s</string>
+    <string name="workspace_select">选择手机执行方式</string>
+    <string name="workspace_difference">前台需要解锁并开启无障碍，无需无线调试。自动模式下，已配置的手机助手继续使用后台独立屏。</string>
 </resources>

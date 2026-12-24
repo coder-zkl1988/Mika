@@ -101,6 +101,7 @@ internal class RunPhone(
     val states: DeviceStateWatcher,
     val phoneScreen: LazyPhoneScreen,
     val accessedPhone: com.wangzan101.mika.core.screen.uistate.AppAccessScreenPort,
+    val foreground: Boolean = false,
 )
 
 internal class RunRecord(val sink: RunSink, val trace: RunTrace?)

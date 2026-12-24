@@ -21,6 +21,7 @@ class PhoneServices(context: Context) {
 
     /** 助手交来 Binder 的落点:助手只认一个进程里的一个落点。 */
     val hub = HelperHub(app)
+    internal val foreground = com.wangzan101.mika.cap.phone.a11y.ForegroundAccess(app)
 
     /** 配对、经 adbd 起助手、看门狗。 */
     val shellManager = BuiltinShellManager(app, hub) { recoverySettings.consent.value }

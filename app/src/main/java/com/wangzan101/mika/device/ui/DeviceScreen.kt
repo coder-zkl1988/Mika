@@ -77,6 +77,7 @@ internal fun DeviceScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            com.wangzan101.mika.cap.phone.a11y.PhoneModeSelector()
             if (signedIn) {
                 val visible by link.directory.visible.collectAsState()
                 val listed by link.directory.online.collectAsState()

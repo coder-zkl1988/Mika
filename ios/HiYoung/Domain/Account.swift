@@ -71,6 +71,7 @@ extension AppStore {
         deviceLink.disable()
         generation = UUID()
         session = next
+        deviceLink.discovery.reset(next)
         switchWorkspace(to: shelf.accountWorkspace ?? WorkspaceSnapshot())
         accountVault = newVault
         enterprise = shelf
@@ -188,6 +189,7 @@ extension AppStore {
     func leave(revoke: Bool = true) {
         guard let previous = session else { return }
         deviceLink.disable()
+        deviceLink.discovery.reset(nil)
         generation = UUID()
         cancelLogin()
         stopReply()

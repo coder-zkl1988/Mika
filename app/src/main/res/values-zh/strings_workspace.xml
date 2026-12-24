@@ -22,4 +22,11 @@
     <string name="harness_expired">已过期</string>
     <string name="harness_cancelled">已取消</string>
     <string name="harness_prefs">按账号自动配置，保留原有个人服务设置。</string>
+    <string name="workspace_discovery">同账号设备可发现</string>
+    <string name="workspace_visible">同账号可见 · 在线</string>
+    <string name="workspace_invitation">%1$s 请求连接</string>
+    <string name="workspace_invitation_scope">请核对电脑上的 %1$s。本次允许中转连接，分享画面需要另行授权。</string>
+    <string name="workspace_accept_tasks">连接并允许本次派单</string>
+    <string name="workspace_decline">拒绝</string>
+    <string name="workspace_accept">仅连接</string>
 </resources>

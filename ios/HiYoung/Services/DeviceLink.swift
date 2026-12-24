@@ -151,6 +151,8 @@ struct DeviceLine: Identifiable, Equatable {
     func restoreIfTrusted(_ target: LocalDesktop) {
         if autoResume && !paired && local == nil && stored(target) != nil { connect(target) }
     }
+    let discovery = AccountDiscovery()
+    var presenceRelay: String { device }
     private var device = "wdp_" + Identifier.make()
     private var ticket = ""
     private var pin = ""
@@ -231,6 +233,7 @@ struct DeviceLine: Identifiable, Equatable {
         guard enabled != remoteAccess, !paired else { return }
         let previous = active
         if previous { disable() }
+        if !enabled { discovery.setVisible(false) }
         remoteAccess = enabled
         if previous, let app { enable(app) }
     }
@@ -399,7 +402,7 @@ struct DeviceLine: Identifiable, Equatable {
                     do { try app?.keychain.remove(trustKey(target.pin)) }
                     catch { self.error = HiError.message(error) }
                 }
-                accepted = trusted
+                accepted = trusted || (target == nil && discovery.accepted(key, hash))
                 resuming = false
                 ticket = key
                 pin = hash
@@ -424,7 +427,10 @@ struct DeviceLine: Identifiable, Equatable {
             return ["type": "disconnected"]
         }
         guard accepted else { return ["type": "waiting"] }
-        if kind == "connected" && target != nil || kind == "check" && frame["approved"] as? Bool == true { connected = true }
+        if kind == "connected" && target != nil || kind == "check" && frame["approved"] as? Bool == true {
+            if !connected && discovery.consume(ticket, pin) { taskAccess = true }
+            connected = true
+        }
         lastCheck = Date()
         if target != nil {
             lastLocal = Date()
@@ -525,6 +531,7 @@ struct DeviceLine: Identifiable, Equatable {
         lanSession = nil
     }
     func disconnect() {
+        discovery.revoke()
         peerChannel.stop()
         trusted = false; autoResume = false
         taskAccess = false

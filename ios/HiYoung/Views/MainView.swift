@@ -110,6 +110,7 @@ struct MainView: View {
                 }
             }
         }
+        .modifier(DiscoveryAlert())
         .sheet(item: $app.panel) { destination in
             Panels(start: destination)
         }

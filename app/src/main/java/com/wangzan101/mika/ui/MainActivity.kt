@@ -209,6 +209,9 @@ class MainActivity : ComponentActivity() {
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
                     val login by (application as IYoungApp).harness.state.collectAsState()
                     androidx.compose.runtime.key(login.identity?.owner, login.identity?.sessionId) {
+                    login.identity?.let { signedIn ->
+                        com.wangzan101.mika.device.AccountDiscoveryBanner((application as IYoungApp).deviceLink, signedIn)
+                    }
                     IYoungRoot(
                         store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                         requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },

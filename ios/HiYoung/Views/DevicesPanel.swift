@@ -43,9 +43,19 @@ struct DevicesPanel: View {
                 }
             }
             Section {
+                if app.session != nil {
+                    Toggle(L10n.text("同账号设备可发现", "同帳號裝置可發現", "Discoverable by my account"), isOn: Binding(
+                        get: { link.discovery.visible }, set: { link.discovery.setVisible($0) }))
+                        .accessibilityIdentifier("device.discovery")
+                    if let row = link.discovery.pending {
+                        Text(row.name + " · " + row.code)
+                        Button(L10n.text("允许本次中转连接", "允許本次中繼連線", "Allow relay connection")) { link.discovery.decide(row, 1) }
+                        Button(L10n.text("拒绝", "拒絕", "Decline")) { link.discovery.decide(row, 0) }
+                    }
+                }
                 Toggle(
                     L10n.text("允许设备连接", "允許裝置連線", "Allow device connections"),
-                    isOn: Binding(get: { link.active }, set: { if $0 { link.enable(app) } else { link.disable() } })
+                    isOn: Binding(get: { link.active }, set: { if $0 { link.enable(app) } else { link.discovery.setVisible(false); link.disable() } })
                 ).accessibilityIdentifier("device.enable")
                 if app.session != nil && !link.paired {
                     Toggle(

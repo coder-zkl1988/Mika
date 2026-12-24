@@ -22,4 +22,11 @@
     <string name="harness_expired">Expired</string>
     <string name="harness_cancelled">Cancelled</string>
     <string name="harness_prefs">Selected for your account. Personal providers stay unchanged.</string>
+    <string name="workspace_discovery">Discoverable by my account</string>
+    <string name="workspace_visible">Visible to my account</string>
+    <string name="workspace_invitation">%1$s wants to connect</string>
+    <string name="workspace_invitation_scope">Verify %1$s on the computer. This allows a relay connection. Screen sharing is separate.</string>
+    <string name="workspace_accept_tasks">Connect and allow tasks this session</string>
+    <string name="workspace_decline">Decline</string>
+    <string name="workspace_accept">Connect only</string>
 </resources>

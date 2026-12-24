@@ -120,16 +120,25 @@ internal class DeviceLink(
     }
     private fun capabilities() = buildJsonObject {
         put("type", "desk.access"); put("tasks", taskAccess.value.toString()); put("rtc", "1")
+        put("workspaceVersion", 1)
+        put("platform", "android")
+        put("localMirror", "display")
         channel?.let {
+            put("taskView", direct.value)
+            put("taskInput", direct.value)
+            put("foreground", true)
             put("taskInteractionV1", "1"); put("originBindingV1", "1"); put("grant_id", it.grant)
             put("revision", it.revision.toString())
         }
     }
+    val workspaceView = MutableStateFlow<TaskViewSource?>(null)
     val sharing = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
     val signedIn = MutableStateFlow(false)
     val active = MutableStateFlow(false)
     val remoteAccess = MutableStateFlow(true)
+    val directory = AccountDiscovery(context, account)
+    internal val relayId: String get() = id
     private fun newId() = "wdp_" + UUID.randomUUID().toString().replace("-", "")
     private fun now() = SystemClock.elapsedRealtime()
 
@@ -148,6 +157,7 @@ internal class DeviceLink(
                 if (!resume) preferences.edit().clear().commit()
                 stopConnections()
                 identity = next
+                directory.reset(next)
                 id = newId()
                 signedIn.value = next != null
                 if (resume) {
@@ -210,13 +220,15 @@ internal class DeviceLink(
     fun allowRemote(value: Boolean) {
         if (remoteAccess.value == value) return
         val restart = enabled
-        if (restart) disable()
+        if (restart) stopConnections()
+        if (!value) directory.visibility(false)
         remoteAccess.value = value
         if (restart) enable()
         preferences.edit().putBoolean("remote", value).apply()
     }
 
     fun disable() {
+        directory.visibility(false)
         // Turning off device connections revokes remembered task authority as well as the live socket.
         preferences.edit().clear().commit()
         stopConnections()
@@ -330,12 +342,13 @@ internal class DeviceLink(
                 pendingResume = saved != null
                 trusted.value = saved != null
                 taskOwner = saved?.field("owner") ?: digest(offer.ticket.toByteArray())
-                session.value = offer.copy(accepted = saved != null)
+                val invited = address == null && directory.accepted(frame)
+                session.value = offer.copy(accepted = saved != null || invited)
             }
             if (address != null) { live = true; peerChannel.close() }
             lastCheck = now()
             direct.value = live && old?.connected == true
-            return packet(if (old?.accepted == true) "accepted" else "waiting")
+            return packet(if (session.value?.accepted == true) "accepted" else "waiting")
         }
         if (old == null || (address != null && !live)) return packet("denied")
         if (address == null && old.ticket != frame.field("ticket")) return packet("denied")
@@ -380,7 +393,7 @@ internal class DeviceLink(
                     peerDirect.value -> 2000L
                     else -> 5000L
                 }
-                val result = current.request(frame, budget)
+                val result = current.request(frame, budget, address != null)
                 if (grant != currentGrant || session.value?.ticket != old.ticket) return packet("denied")
                 return if (frame.field("path") == "tasks" && frame["body"] == null && !frame.field("query").contains("before="))
                     outbox.include(result) else result
@@ -389,7 +402,7 @@ internal class DeviceLink(
         val (next, reply) = old.exchange(frame, address != null)
         if (next == null) disconnect() else {
             lastCheck = now(); session.value = next; direct.value = live && next.connected
-            restoreTasks(next)
+            if (directory.granted(next)) setTaskAccess(true) else restoreTasks(next)
         }
         if (reply.field("type") == "active" && next?.connected == true) return capabilities()
         return reply
@@ -429,6 +442,8 @@ internal class DeviceLink(
         if (direct.value) local?.send(packet("message", "id" to row.id, "text" to row.text).toString())
     }
     fun disconnect() {
+        workspaceView.value?.stop()
+        directory.clearApproval()
         peerChannel.close()
         restored = false; pendingResume = false; rememberedTasks.value = false
         trusted.value = false; trustFailed.value = false; taskOwner = ""; autoResume = false
@@ -443,6 +458,7 @@ internal class DeviceLink(
         lostLocal(); session.value = null
     }
     private fun lostLocal() {
+        workspaceView.value?.stop()
         channel?.releaseAll()
         pendingResume = false
         if (restored) setTaskAccess(false)

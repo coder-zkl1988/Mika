@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -76,6 +77,15 @@ internal fun DeviceScreen(onBack: () -> Unit) {
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            PhoneModeSelector()
+            if (signedIn) {
+                val visible by link.directory.visible.collectAsState()
+                val listed by link.directory.online.collectAsState()
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(if (listed) R.string.workspace_visible else R.string.workspace_discovery), Modifier.weight(1f))
+                    Switch(visible, link.directory::visibility, Modifier.testTag("device-discovery"))
+                }
+            }
             if (session == null) {
                 PairScanner { target ->
                     if (!active) link.enable()

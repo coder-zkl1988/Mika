@@ -209,6 +209,10 @@ class MainActivity : ComponentActivity() {
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
                     val login by (application as IYoungApp).harness.state.collectAsState()
                     androidx.compose.runtime.key(login.identity?.owner, login.identity?.sessionId) {
+                    com.wangzan101.mika.device.ui.ForegroundConsent(PhoneServices.of(this@MainActivity).foreground)
+                    login.identity?.let { signedIn ->
+                        com.wangzan101.mika.device.AccountDiscoveryBanner((application as IYoungApp).deviceLink, signedIn)
+                    }
                     IYoungRoot(
                         store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                         requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
@@ -229,6 +233,7 @@ class MainActivity : ComponentActivity() {
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
                     )
+                    com.wangzan101.mika.device.ui.TaskViewConsent((application as IYoungApp).deviceLink)
                     }
                 }
             }
@@ -701,12 +706,13 @@ private fun IYoungRoot(
             onTeachOpened()
         }
     }
-    // 第一次打开:欢迎 → 配置模型 → 手机操作;配过模型的跳过前两步,手机操作已就绪或看过引导的跳过最后一步
+    // 初次使用保留模型引导，操作手机所需的权限在真正执行时确认。
     val onboardingState = remember { OnboardingState(context) }
     fun onboardingInputs() = Onboarding.Inputs(
         hasMainModel = store.roles.value.hasMain,
         modelSetupDone = onboardingState.modelSetupDone(),
-        phoneNeeded = status.builtinShell != BuiltinShellStatus.Running && status.sdkInt >= Prerequisites.MIN_SDK,
+        // Offer setup only when the user actually asks for enhanced background operation.
+        phoneNeeded = false,
         phoneGuideSeen = phoneSetup.guideSeen(),
     )
     fun goOnboarding(step: OnboardingStep?) {

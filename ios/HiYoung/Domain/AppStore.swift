@@ -78,6 +78,9 @@ final class AppStore {
     var personal: PersonalModel?
     var personalProfiles = [PersonalProviderProfile]()
     var models = [ModelChoice]()
+    var modelRoutes: EnterpriseRoutes?
+    let enterpriseAudio = EnterpriseAudio()
+    var mediaBusy = Set<String>()
     var browser: AuthorizationRequest?
     var pendingAuthorization: AuthorizationRequest?
     @ObservationIgnored var storedBrowser: WebBrowser?
@@ -354,6 +357,9 @@ final class AppStore {
         var library = enterprise
         if library.modelID != model.id { library.effort = nil }
         library.modelID = model.id
+        if library.visionSelection == nil {
+            library.automaticVisionID = catalog.vision(main: model.id, selection: nil, previous: library.automaticVisionID)?.id
+        }
         do { try commit(library, account: true) }
         catch { self.error = HiError.message(error) }
     }

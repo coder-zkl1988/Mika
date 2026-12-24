@@ -177,6 +177,11 @@ class TaskRun(
         scope.launch { endScreenControl(session) }
     }
 
+    internal fun reclaimScreenControl(session: ManualControl.Session) {
+        session.cancel()
+        scope.launch { manualControl.reclaim(session) }
+    }
+
     internal suspend fun pipTargetReady(displayId: Int): Boolean {
         val target = manualTarget ?: return false
         val current = manualTargetNow?.invoke() ?: return false
@@ -186,6 +191,8 @@ class TaskRun(
     }
 
     private suspend fun manualInput(width: Int, height: Int, act: suspend (ManualTarget) -> com.wangzan101.mika.core.screen.uistate.ActionResult): Boolean {
+        val current = manualControl.currentSession
+        if (current?.workspace == true && !manualControl.reclaim(current)) return false
         val version = manualControl.version
         return manualControl.userInput {
             if (manualControl.version != version) return@userInput false

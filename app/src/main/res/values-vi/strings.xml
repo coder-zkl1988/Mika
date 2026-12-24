@@ -203,4 +203,5 @@
     <string name="drawer_project_new_short">Tạo mới</string>
     <string name="drawer_project_new_desc">Các cuộc trò chuyện trong dự án dùng chung tệp: tệp mà cuộc trước tải về hoặc tạo ra, cuộc sau dùng được ngay. Hợp với việc cần làm qua nhiều lần.</string>
     <string name="drawer_project_name_example">Tên dự án, ví dụ \"Sổ chi tiêu gia đình\"</string>
+    <string name="task_reclaim_question">Answer on phone</string>
 </resources>

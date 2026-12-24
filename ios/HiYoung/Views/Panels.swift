@@ -388,6 +388,26 @@ private struct ModelsPanel: View {
         Form {
             if let session = app.session {
                 Section {
+                    Picker(L10n.text("看图模型", "看圖模型", "Image understanding"), selection: Binding(
+                        get: { app.enterprise.visionSelection ?? "auto" }, set: { app.setVision($0 == "auto" ? nil : $0) })) {
+                        Text(L10n.text("自动", "自動", "Automatic")).tag("auto")
+                        ForEach(app.catalog.visionModels) { Text($0.label).tag($0.id) }
+                        Text(L10n.text("关闭", "關閉", "Off")).tag("off")
+                        if let selected = app.enterprise.visionSelection, selected != "off", app.visionModel == nil {
+                            Text(L10n.text("需重选", "需重選", "Choose again")).tag(selected)
+                        }
+                    }.accessibilityIdentifier("models.vision")
+                    if let vision = app.visionModel {
+                        if vision.id == app.model?.id {
+                            Text(L10n.text("看图使用主模型", "看圖使用主模型", "Images use the main model"))
+                        } else {
+                            Text(vision.label).font(.subheadline).foregroundStyle(.secondary)
+                            Toggle(L10n.text("看图后交给主模型分析（两次请求）", "看圖後交給主模型分析（兩次請求）", "Follow with main model analysis (two requests)"),
+                                   isOn: Binding(get: { app.enterprise.analyzeWithMain == true }, set: { app.setVision(app.enterprise.visionSelection, analyze: $0) }))
+                        }
+                    } else if app.enterprise.visionSelection != "off" { Text(AppStore.noVision).font(.footnote) }
+                } header: { Text(L10n.text("按用途配置", "依用途設定", "Model roles")) }
+                Section {
                     ForEach(app.models) { model in
                         Button { app.selectModel(model) } label: {
                             HStack(spacing: 12) {
@@ -410,9 +430,10 @@ private struct ModelsPanel: View {
                     if let reason = app.modelError { Text(reason).font(.subheadline).foregroundStyle(.secondary) }
                     Button { app.loadModels() } label: { Label(L10n.text("刷新模型", "重新整理模型", "Refresh models"), systemImage: "arrow.clockwise") }
                         .disabled(app.modelBusy)
-                } header: { Text(session.tenantName) } footer: {
+                } header: { Text(L10n.text("主模型", "主模型", "Main model") + " · " + session.tenantName) } footer: {
                     Text(L10n.text("可用模型由企业统一配置。你的选择仅应用于这台 iPhone。", "可用模型由企業統一設定。你的選擇僅套用於這台 iPhone。", "Available models are managed by your organization."))
                 }
+                EnterpriseServiceSettings()
                 if let model = app.model, !model.efforts.isEmpty {
                     Picker(L10n.text("推理强度", "推理強度", "Reasoning effort"), selection: Binding(get: { app.enterprise.effort ?? "" },
                                                          set: { app.setEffort($0.isEmpty ? nil : $0) })) {

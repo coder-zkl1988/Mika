@@ -5,6 +5,18 @@ import XCTest
 final class DeviceLinkTests: XCTestCase {
     private let pin = String(repeating: "a", count: 64)
     private let ticket = String(repeating: "b", count: 64)
+    func testAccountInvitationBindsCodePeerAndDeadline() throws {
+        let now = Date(timeIntervalSince1970: 0)
+        let data = ["name": "Desktop", "id": String(repeating: "c", count: 64), "pin": pin, "ticket": ticket]
+        let row = try XCTUnwrap(DesktopInvitation(["invitation": data, "ttl": 60], now: now))
+        XCTAssertTrue(row.matches(ticket, pin, now: now))
+        XCTAssertFalse(row.matches(ticket, ticket, now: now))
+        XCTAssertFalse(row.matches(pin, pin, now: now))
+        XCTAssertFalse(row.matches(ticket, pin, now: now.addingTimeInterval(60)))
+        XCTAssertNil(DesktopInvitation(["invitation": data, "ttl": 61], now: now))
+        XCTAssertNil(DesktopInvitation(["invitation": ["name": "Computer"], "ttl": 60], now: now))
+    }
+
     func testPrivateEndpointAndFingerprint() {
         for host in ["192.168.1.20", "10.0.0.2", "172.16.1.1"] {
             XCTAssertNotNil(LocalDesktop(host + ":4455#" + pin))

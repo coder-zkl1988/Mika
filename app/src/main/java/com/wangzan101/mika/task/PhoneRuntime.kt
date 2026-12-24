@@ -181,6 +181,13 @@ internal class PipInputImpl(
 
     private suspend fun sendInput(version: Long, send: suspend () -> Boolean): Boolean = withContext(Dispatchers.IO) {
         val session = manualControl.currentSession ?: return@withContext false
+        val remote = kotlin.coroutines.coroutineContext[ManualControl.Session]
+        if (remote != null && remote !== session) return@withContext false
+        if (session.workspace && remote == null) {
+            // Touching the local PiP immediately supersedes the desktop. A new gesture must use the new version.
+            if (controlVersion == version) manualControl.reclaim(session)
+            return@withContext false
+        }
         manualControl.userInput(session) {
             if (controlVersion != version) return@userInput false
             try {

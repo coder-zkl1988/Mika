@@ -104,6 +104,7 @@ internal fun ChatPlusSheet(
     /** 第二块第一行「换模型」:右边写当前用的模型;没配模型时这一行不出现。 */
     mainModel: MainModelUi = MainModelUi(),
     onMainModel: () -> Unit = {},
+    onEnterprise: (() -> Unit)? = null,
     /** 「换模型」下面一行「思考程度」:当前主模型有思考档位时才出现。 */
     onThinking: () -> Unit = {},
     onDismiss: () -> Unit,
@@ -177,9 +178,14 @@ internal fun ChatPlusSheet(
                         // 第二块:这一轮怎么做、存下来的拿来再用。和设置页一样的列表
                         IYoungCard {
                             var first = true
+                            if (onEnterprise != null) {
+                                PlusRow(IYoungIcons.Cloud, stringResource(R.string.harness_services), null, first = true,
+                                    onClick = onEnterprise, tag = "plus-enterprise", trailing = { RowChevron() })
+                                first = false
+                            }
                             if (mainModel.available) {
                                 PlusRow(
-                                    IYoungIcons.Spark, stringResource(R.string.chat_model_switch), null, first = true,
+                                    IYoungIcons.Spark, stringResource(R.string.chat_model_switch), null, first = first,
                                     onClick = onMainModel, tag = "plus-model",
                                     trailing = {
                                         val current = when {

@@ -110,6 +110,7 @@ struct MainView: View {
                 }
             }
         }
+        .modifier(DiscoveryAlert())
         .sheet(item: $app.panel) { destination in
             Panels(start: destination)
         }
@@ -154,13 +155,13 @@ struct MainView: View {
         .onChange(of: skinVersion) {
             skinImage = SkinStorage.loadImage()
         }
-        .onChange(of: app.showDrawer) { if app.showDrawer { focus = false; voice.stop() } }
+        .onChange(of: app.showDrawer) { if app.showDrawer { focus = false; voice.stop(); app.enterpriseAudio.stop() } }
         .onChange(of: app.panel) {
-            if app.panel != nil {focus=false;voice.stop()}
+            if app.panel != nil {focus=false;voice.stop(); app.enterpriseAudio.stop()}
             if app.panel == .web, app.taskStage.visible {app.stopWindow()}
         }
         .onChange(of: app.currentID) {
-            voice.stop()
+            voice.stop(); app.enterpriseAudio.stop()
             if app.phoneSession != nil, app.generatingID != app.currentID { app.stopReply() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in
@@ -169,7 +170,7 @@ struct MainView: View {
         .onChange(of: phase) {
             if phase == .active { app.foreground(); app.resumeChannels() }
             else if phase == .background {
-                voice.stop(); focus = false
+                voice.stop(); app.enterpriseAudio.stop(); focus = false
                 app.communicationActive = false
                 // Backgrounding must never leave a confirmation usable when the phone is unlocked.
                 app.phoneSession?.stop()

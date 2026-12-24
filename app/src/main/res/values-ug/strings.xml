@@ -186,4 +186,5 @@
     <string name="drawer_project_new_short">يېڭى قۇرۇش</string>
     <string name="drawer_project_new_desc">تۈر ئىچىدىكى سۆھبەتلەر ھۆججەتلەرنى ئورتاق ئىشلىتىدۇ: ئالدىنقى سۆھبەتتە چۈشۈرۈلگەن ياكى ھاسىل قىلىنغان ھۆججەتنى كېيىنكى سۆھبەتتە داۋاملىق ئىشلەتكىلى بولىدۇ. بىر نەچچە قېتىمغا بۆلۈپ قىلىدىغان ئىشلارغا ماس كېلىدۇ.</string>
     <string name="drawer_project_name_example">تۈر نامى، مەسىلەن «ئائىلە ھېسابات دەپتىرى»</string>
+    <string name="task_reclaim_question">Answer on phone</string>
 </resources>

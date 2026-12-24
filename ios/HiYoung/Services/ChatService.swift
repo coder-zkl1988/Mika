@@ -189,7 +189,7 @@ struct ChatService: Sendable {
     }
 
     func payload(_ thread: Conversation, target: ChatTarget, vault: Vault) throws -> Data {
-        let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
+        let namedTools = MCPBoundTool.assignUniqueNames(target.model.tools == false ? [] : target.mcpTools)
         let messages = try prepareMessages(thread, target: target, vault: vault)
         return try buildPayload(messages, target: target, namedTools: namedTools)
     }
@@ -228,9 +228,9 @@ struct ChatService: Sendable {
         var body: Object = ["model": model.id, "stream": model.streams]
         body[model.responses ? "input" : "messages"] = messages
         if model.responses { body["store"] = false }
-        var tools: [Object] = model.responses ? [] : namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
-        if browser { tools.append(BrowserAgent.definition(responses: model.responses)) }
-        if phone { tools.append(PhoneSession.definition(responses: model.responses)) }
+        var tools: [Object] = model.responses || model.tools == false ? [] : namedTools.map { $0.bound.openAIToolDefinition(named: $0.name) }
+        if browser && model.tools != false { tools.append(BrowserAgent.definition(responses: model.responses)) }
+        if phone && model.tools != false { tools.append(PhoneSession.definition(responses: model.responses)) }
         if !tools.isEmpty { body["tools"] = tools }
         if let effort = target.effort, model.efforts.contains(effort) {
             if model.responses { body["reasoning"] = ["effort": effort] }
@@ -256,7 +256,7 @@ struct ChatService: Sendable {
         var totalOutput = 0
         var hasUsage = false
         let mcpClient = MCPClient(http: http)
-        let namedTools = MCPBoundTool.assignUniqueNames(target.mcpTools)
+        let namedTools = MCPBoundTool.assignUniqueNames(target.model.tools == false ? [] : target.mcpTools)
         let toolLookup = Dictionary(uniqueKeysWithValues: namedTools.map { ($0.name, $0.bound) })
 
         // An enterprise token refresh must never replay a partially dispatched turn.
@@ -269,8 +269,8 @@ struct ChatService: Sendable {
             let limit = phone != nil ? PhoneSession.budget : (browsing ? 10 : 5)
             try await phone?.check()
             let phoneStopped = await phone?.stopped ?? false
-            let canPhone = phone != nil && !phoneStopped && round < limit
-            let canBrowse = phone == nil && browser != nil && !browserStopped && round < limit
+            let canPhone = target.model.tools != false && phone != nil && !phoneStopped && round < limit
+            let canBrowse = target.model.tools != false && phone == nil && browser != nil && !browserStopped && round < limit
             let data = try buildPayload(messages, target: target, namedTools: phone == nil && round < 5 && !browsing ? namedTools : [], browser: canBrowse, phone: canPhone)
             try Task.checkCancellation()
             let parser = try await executeRequest(url: target.base.appending(path: path), token: target.token,

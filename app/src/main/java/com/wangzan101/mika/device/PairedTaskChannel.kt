@@ -27,10 +27,23 @@ internal class PairedTaskChannel(
     private val receipts = linkedMapOf<String, Receipt>()
     @Volatile private var closed = false
 
+    private var sharing: TaskViewSource? = null
+    private val viewing = kotlinx.coroutines.sync.Mutex()
+    private var viewJob: Job? = null
+
+    private fun closeView() {
+        val old = sharing ?: return
+        sharing = null
+        if (app.deviceLink.workspaceView.value === old) app.deviceLink.workspaceView.value = null
+        old.stop()
+        viewJob?.cancel(); viewJob = null
+    }
+
     private fun run(id: String): TaskRun? = app.taskState.runs.value.firstOrNull { it.mcpExternalId == id }
 
     fun close() {
         closed = true
+        closeView()
         scope.cancel()
         releaseAll()
         bindings.clear()
@@ -81,7 +94,7 @@ internal class PairedTaskChannel(
     }
 
     /** Keep request IDs separate from answer IDs. A retry only returns the original receipt. */
-    suspend fun request(frame: JsonObject, budget: Long): JsonObject {
+    suspend fun request(frame: JsonObject, budget: Long, direct: Boolean = false): JsonObject {
         val transportId = frame.field("id")
         fun reply(status: Int, body: JsonElement = JsonNull) = buildJsonObject {
             put("type", "desk.result"); put("id", transportId); put("status", status); put("body", body)
@@ -96,6 +109,35 @@ internal class PairedTaskChannel(
         val bound = bindings[id]
         if ("binding_ref" in frame && (!UUID_TEXT.matches(ref) || frame.field("grant_id") != grant)) return reply(403)
         if (bound != null && ref.isNotEmpty() && ref != bound.ref) return reply(403)
+        if (path == "tasks/$id/view") {
+            if (!direct || !app.deviceLink.direct.value || bound == null || !bound.ready || bound.ref != ref ||
+                body == null || frame.field("query").isNotEmpty()) return reply(403)
+            if (!viewing.tryLock()) return reply(429)
+            try {
+                val active = run(id) ?: return reply(409)
+                if (active.state.value is TaskState.Terminal || active.runId.value == null) return reply(409)
+                val source = sharing ?: run {
+                    if (body.field("action") != "join" || app.deviceLink.workspaceView.value != null ||
+                        app.deviceLink.sharing.value || (!active.webOpen.value && active.displayId.value < 0) ||
+                        (if (active.webOpen.value) active.frames.value else active.phoneFrames.value) == null) return reply(409)
+                    TaskViewSource(app, active, false).also { created ->
+                        sharing = created
+                        app.deviceLink.workspaceView.value = created
+                        viewJob = scope.launch {
+                            while (isActive && created.workspaceActive()) delay(250)
+                            if (sharing === created) closeView()
+                        }
+                    }
+                }
+                if (source.run !== active) return reply(409)
+                val view = source.workspace(body)
+                if (view.field("mode") == "ended") closeView()
+                else if (closed || sharing !== source || !source.workspaceActive()) return reply(403)
+                return reply(200, view)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { closeView(); return reply(409) }
+            finally { viewing.unlock() }
+        }
         if ("/interaction/" in path) {
             val match = INTERACTION.matchEntire(path) ?: return reply(404)
             if (body == null || frame.field("query").isNotEmpty()) return reply(400)

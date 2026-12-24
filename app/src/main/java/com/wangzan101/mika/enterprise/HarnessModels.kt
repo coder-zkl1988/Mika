@@ -16,7 +16,9 @@ internal fun ProviderStore.keepHarnessAccount(activeId: String?) = synchronized(
 }
 
 /** A single account-owned, read-only provider. Custom providers are never matched by URL. */
-internal fun ProviderStore.applyHarnessCatalog(id: HarnessIdentity, catalog: List<HarnessModel>) = synchronized(this) {
+internal fun ProviderStore.applyHarnessCatalog(
+    id: HarnessIdentity, catalog: List<HarnessModel>, routes: EnterpriseRoutes? = null,
+) = synchronized(this) {
     keepHarnessAccount(id.providerId)
     val p = Provider(
         id = id.providerId, name = HARNESS_NAME, kind = ProviderConfig.Kind.OpenAiCompat,
@@ -43,7 +45,11 @@ internal fun ProviderStore.applyHarnessCatalog(id: HarnessIdentity, catalog: Lis
         selection = selection.copy(vision = RoleChoice.Off)
     // On first login use the enterprise default only when the user has no existing main model.
     if (!selection.hasMain) {
-        owned.firstOrNull { it.capabilities.toolCalls }?.let { selection = selection.copy(main = it.id) }
+        val candidates = routes?.candidates("chat", "model")?.mapNotNull { route -> owned.find { it.model == route.model } } ?: owned
+        candidates.firstOrNull { it.capabilities.toolCalls }?.let { selection = selection.copy(main = it.id) }
+    }
+    if (previous.vision == RoleChoice.Off || previous.enterpriseVisionAuto == true) {
+        selection = selection.withEnterpriseVision(combined, routes)
     }
     val updated = listOf(p) + providers.value.filterNot { it.isHarness }
     if (!saveRoleSelection(updated, combined, selection, groups)) throw HarnessFailure(HarnessIssue.Storage)
@@ -116,4 +122,22 @@ internal class HarnessChatModel(
             throw e
         }
     }
+}
+
+/** Automatic choices are evaluated only inside the active enterprise provider. */
+internal fun RoleChoices.withEnterpriseVision(
+    configs: List<ProviderConfig>, routes: EnterpriseRoutes? = null,
+): RoleChoices {
+    if (enterpriseVisionAuto == false || vision is RoleChoice.Group ||
+        (enterpriseVisionAuto == null && (vision != RoleChoice.Off || visionFallbacks.isNotEmpty()))) return this
+    val selected = configs.firstOrNull { it.id == main && it.isHarness }
+        ?: return if (enterpriseVisionAuto == true) copy(vision = RoleChoice.Off) else this
+    val available = configs.filter { it.providerId == selected.providerId && it.capabilities.vision }
+    val choices = routes?.candidates("vision", "model")?.mapNotNull { route -> available.find { it.model == route.model } } ?: available
+    val visionId = resolveConfig(ModelRole.Vision)
+    val next = when {
+        choices.any { it.id == selected.id } -> RoleChoice.SameAsMain
+        else -> (choices.firstOrNull { it.id == visionId } ?: choices.firstOrNull())?.let { RoleChoice.Model(it.id) } ?: RoleChoice.Off
+    }
+    return copy(vision = next, enterpriseVisionAuto = true)
 }

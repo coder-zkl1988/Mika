@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.enterprise.withEnterpriseVision
+
 import com.wangzan101.mika.core.model.ModelGroup
 import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.ModelRole
@@ -25,7 +27,7 @@ fun ProviderStore.choose(role: ModelRole, choice: RoleChoice): Boolean {
                 else c
             }
         }
-        _roles.value = next
+        _roles.value = if (role == ModelRole.Main) next.withEnterpriseVision(_configs.value) else next
         dropMainFromFallbacks()
         prune()
         writeConfig()

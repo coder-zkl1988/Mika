@@ -71,6 +71,7 @@ extension AppStore {
         deviceLink.disable()
         generation = UUID()
         session = next
+        deviceLink.discovery.reset(next)
         switchWorkspace(to: shelf.accountWorkspace ?? WorkspaceSnapshot())
         accountVault = newVault
         enterprise = shelf
@@ -78,6 +79,9 @@ extension AppStore {
         activeID = nil
         freshID = Identifier.make()
         drafts.removeAll()
+        enterpriseAudio.stop()
+        mediaBusy.removeAll()
+        modelRoutes = nil
         models.removeAll()
         lastReplyError = nil
         modelError = nil
@@ -98,13 +102,19 @@ extension AppStore {
             }
             do {
                 let api = self.api
-                let catalog = try await self.authorized { try await api.models($0) }
+                let result = try await self.authorized { try await api.modelCatalog($0) }
+                let catalog = result.models
                 try self.check(context)
                 self.models = catalog
+                self.modelRoutes = result.routes
                 var library = self.enterprise
-                if !catalog.contains(where: { $0.id == library.modelID }) {
-                    library.modelID = catalog.first?.id
+                let selected = result.main(previous: library.modelID)?.id
+                if library.modelID != selected {
+                    library.modelID = selected
                     library.effort = nil
+                }
+                if library.visionSelection == nil {
+                    library.automaticVisionID = result.vision(main: selected, selection: nil, previous: library.automaticVisionID)?.id
                 }
                 if let level = library.effort,
                    catalog.first(where: { $0.id == library.modelID })?.efforts.contains(level) != true {
@@ -179,6 +189,7 @@ extension AppStore {
     func leave(revoke: Bool = true) {
         guard let previous = session else { return }
         deviceLink.disable()
+        deviceLink.discovery.reset(nil)
         generation = UUID()
         cancelLogin()
         stopReply()
@@ -198,6 +209,9 @@ extension AppStore {
         syncing = false
         modelBusy = false
         importing = false
+        enterpriseAudio.stop()
+        mediaBusy.removeAll()
+        modelRoutes = nil
         models.removeAll()
         drafts.removeAll()
         clearPreview()

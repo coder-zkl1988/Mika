@@ -23,8 +23,11 @@ import kotlinx.serialization.json.*
 import okhttp3.*
 import okio.ByteString.Companion.toByteString
 
-internal class DeviceLink(private val context: Context, private val account: HarnessAccount) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+internal class DeviceLink(
+    private val context: Context,
+    private val account: HarnessAccount,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+) {
     private val trust = TrustedDesktop(context)
     private val trustScope get() = identity?.let { it.origin + ":" + it.owner } ?: "guest"
     private var pendingTrust: JsonObject? = null
@@ -94,7 +97,9 @@ internal class DeviceLink(private val context: Context, private val account: Har
     private var grant = 0L
     private var requests = 0
     fun allowTasks(enabled: Boolean) {
-        if (!enabled && rememberedTasks.value) rememberTasks(false) else setTaskAccess(enabled)
+        if (!enabled && session.value?.let { preferences.contains("tasks:" + it.pin) } == true) {
+            rememberTasks(false)
+        } else setTaskAccess(enabled)
     }
     private fun setTaskAccess(enabled: Boolean) {
         restored = false
@@ -114,17 +119,24 @@ internal class DeviceLink(private val context: Context, private val account: Har
 
     init {
         scope.launch {
-            account.state.map { it.identity }.distinctUntilChanged().collect { next ->
-                if (next?.sessionId != identity?.sessionId || next?.owner != identity?.owner) {
-                    if (identity != null) preferences.edit().clear().commit()
-                    disable()
+            // An initial busy state carries no identity until the account vault has been read.
+            account.state.filter { !it.busy || it.identity != null }.map { it.identity }.distinctUntilChanged().collect { next ->
+                val previous = identity
+                if (next?.sessionId == previous?.sessionId && next?.owner == previous?.owner && next?.origin == previous?.origin) {
+                    if (next == null && preferences.contains("resume")) preferences.edit().clear().commit()
                     identity = next
-                    id = newId()
-                    signedIn.value = next != null
-                    if (next != null && preferences.getString("resume", null) == digest(next.sessionId.toByteArray())) {
-                        remoteAccess.value = preferences.getBoolean("remote", false)
-                        enable()
-                    }
+                    return@collect
+                }
+                val resume = previous == null && next != null &&
+                    preferences.getString("resume", null) == digest(next.sessionId.toByteArray())
+                if (!resume) preferences.edit().clear().commit()
+                stopConnections()
+                identity = next
+                id = newId()
+                signedIn.value = next != null
+                if (resume) {
+                    remoteAccess.value = preferences.getBoolean("remote", false)
+                    enable()
                 }
             }
         }
@@ -190,7 +202,11 @@ internal class DeviceLink(private val context: Context, private val account: Har
 
     fun disable() {
         // Turning off device connections revokes remembered task authority as well as the live socket.
-        preferences.edit().clear().apply()
+        preferences.edit().clear().commit()
+        stopConnections()
+    }
+
+    private fun stopConnections() {
         rememberedTasks.value = false
         val previous = identity; val device = id
         disconnect()
@@ -286,6 +302,7 @@ internal class DeviceLink(private val context: Context, private val account: Har
             if (old == null) {
                 val saved = reconnect?.takeIf { address != null && frame["resumed"] == JsonPrimitive(true) }
                 if (address != null && reconnect != null && saved == null) {
+                    preferences.edit().remove("tasks:" + address.pin).commit()
                     trustFailed.value = !trust.forget(trustScope, address.pin)
                 }
                 reconnect = null

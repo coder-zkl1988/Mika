@@ -40,4 +40,8 @@
     <string name="workspace_mode">手机执行方式 · %1$s</string>
     <string name="workspace_select">选择手机执行方式</string>
     <string name="workspace_difference">前台需要解锁并开启无障碍，无需无线调试。自动模式下，已配置的手机助手继续使用后台独立屏。</string>
+    <string name="workspace_watch_title">允许查看本次任务画面？</string>
+    <string name="workspace_watch_body">%1$s · %2$s\n请核对电脑校验码。仅共享此任务，不含声音，也不允许输入。\n%3$s</string>
+    <string name="workspace_watching">正在共享本次任务画面</string>
+    <string name="workspace_stop_view">停止共享</string>
 </resources>

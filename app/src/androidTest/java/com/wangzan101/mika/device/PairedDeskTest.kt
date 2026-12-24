@@ -92,12 +92,32 @@ class PairedDeskTest {
                     delay(5000)
                     return@runBlocking
                 }
-                if (handoff == "agent") {
+                if (handoff == "agent" || handoff == "view") {
                     link.send("agent-ready")
                     withContext(Dispatchers.IO) {
                         model.awaitCall()
                         val task = app.remoteTasks.list(50).single { it.goal == "Read the sample " + address.pin.take(12) }
                         thread = task.conversation
+                        if (handoff == "view") withContext(Dispatchers.Main) {
+                            val run = requireNotNull(DeviceTaskState.run(thread))
+                            val fixture = android.graphics.Bitmap.createBitmap(96, 128, android.graphics.Bitmap.Config.ARGB_8888)
+                            fixture.eraseColor(android.graphics.Color.GREEN)
+                            run.runState._webOpen.value = true
+                            run.runState._frames.value = fixture
+                            try {
+                                val viewer = withTimeout(15000) {
+                                    while (link.workspaceView.value?.state?.code.isNullOrBlank()) delay(50)
+                                    requireNotNull(link.workspaceView.value)
+                                }
+                                assertFalse(viewer.canControl)
+                                assertEquals("waiting", viewer.state.mode)
+                                viewer.allowView()
+                                withTimeout(12000) { while (link.workspaceView.value != null) delay(50) }
+                            } finally {
+                                run.runState._webOpen.value = false
+                                run.runState._frames.value = null
+                            }
+                        }
                         val reply = model.awaitCall()
                         assertTrue(reply.messages.any { it.parts.toString().contains("Brief") })
                         repeat(2) { model.answer("Desk fixture completed") }

@@ -124,10 +124,12 @@ internal class DeviceLink(
         put("platform", "android")
         put("localMirror", "display")
         channel?.let {
+            put("taskView", direct.value)
             put("taskInteractionV1", "1"); put("originBindingV1", "1"); put("grant_id", it.grant)
             put("revision", it.revision.toString())
         }
     }
+    val workspaceView = MutableStateFlow<TaskViewSource?>(null)
     val sharing = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
     val signedIn = MutableStateFlow(false)
@@ -389,7 +391,7 @@ internal class DeviceLink(
                     peerDirect.value -> 2000L
                     else -> 5000L
                 }
-                val result = current.request(frame, budget)
+                val result = current.request(frame, budget, address != null)
                 if (grant != currentGrant || session.value?.ticket != old.ticket) return packet("denied")
                 return if (frame.field("path") == "tasks" && frame["body"] == null && !frame.field("query").contains("before="))
                     outbox.include(result) else result
@@ -438,6 +440,7 @@ internal class DeviceLink(
         if (direct.value) local?.send(packet("message", "id" to row.id, "text" to row.text).toString())
     }
     fun disconnect() {
+        workspaceView.value?.stop()
         directory.clearApproval()
         peerChannel.close()
         restored = false; pendingResume = false; rememberedTasks.value = false
@@ -453,6 +456,7 @@ internal class DeviceLink(
         lostLocal(); session.value = null
     }
     private fun lostLocal() {
+        workspaceView.value?.stop()
         channel?.releaseAll()
         pendingResume = false
         if (restored) setTaskAccess(false)

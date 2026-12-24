@@ -233,6 +233,7 @@ class MainActivity : ComponentActivity() {
                         requestedCallStandby = requestedCallStandby,
                         onCallStandbyOpened = { requestedCallStandby = false },
                     )
+                    com.wangzan101.mika.device.ui.TaskViewConsent((application as IYoungApp).deviceLink)
                     }
                 }
             }

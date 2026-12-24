@@ -136,6 +136,34 @@ internal class TaskViewSource(private val app: IYoungApp, val run: TaskRun, val 
         }
     }
 
+    /** Pull-only workspace viewer. Uses the task RPC binding instead of opening an additional server. */
+    internal val kind get() = if (web) "browser" else "virtual"
+    internal fun workspaceActive() = !cloud && valid() && gate.active() && app.deviceLink.direct.value &&
+        app.deviceLink.taskAccess.value && !app.deviceLink.sharing.value
+
+    internal suspend fun workspace(message: JsonObject): JsonObject {
+        check(workspaceActive())
+        require(message.keys == setOf("action", "key"))
+        val response = gate.handle(message)
+        if (message.field("action") == "close") { stop(); return response }
+        if (approval == "watch") {
+            check(approvedCode == gate.state().code)
+            gate.confirm(false); approval = null
+        }
+        state = gate.state()
+        if (state.mode == "watch") {
+            val encoded = encode()
+            check(workspaceActive())
+            gate.publish(encoded)
+        }
+        return buildJsonObject {
+            put("mode", state.mode); put("code", state.code); put("kind", kind)
+            val fresh = gate.handle(buildJsonObject { put("key", message.field("key")); put("action", "pull") })
+            fresh["image"]?.let { put("image", it) }
+            fresh["frame"]?.let { put("frame", it) }
+        }
+    }
+
     private suspend fun relay(message: JsonObject): JsonObject =
         app.harness.authorized(requireNotNull(user)) { s ->
             require(s.origin.startsWith("https://") || s.origin.startsWith("http://127.0.0.1:"))

@@ -31,7 +31,8 @@ class ManualControl(private val cancelManualTouch: suspend () -> Unit = {}) {
     private val defaultObserver = Observer()
 
     /** 一次接管申请。小窗退出时可取消这次申请，也可只交还由它取得的控制权。 */
-    class Session {
+    class Session(val workspace: Boolean = false) : AbstractCoroutineContextElement(Key) {
+        companion object Key : CoroutineContext.Key<Session>
         internal val cancelled = MutableStateFlow(false)
         val isCancelled: Boolean get() = cancelled.value
         fun cancel() { cancelled.value = true }
@@ -115,6 +116,16 @@ class ManualControl(private val cancelManualTouch: suspend () -> Unit = {}) {
     suspend fun <T : Any> userInput(session: Session? = null, block: suspend () -> T): T? = input.withLock {
         if (_state.value != State.Manual || (session != null && (session !== currentSession || session.isCancelled))) null
         else block()
+    }
+
+    /** 收回桌面写入能力，同时保留暂停。旧输入和延迟到达的交还均不再生效。 */
+    suspend fun reclaim(session: Session) = input.withLock {
+        if (!session.workspace || session !== currentSession || _state.value != State.Manual) return@withLock false
+        session.cancel()
+        cancelManualTouch()
+        currentSession = Session()
+        version++
+        true
     }
 
     /** 改变屏幕布局时排空自动/人工输入，不改变归属；旧模型计划和观察同时失效。 */

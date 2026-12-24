@@ -209,7 +209,7 @@ class MainActivity : ComponentActivity() {
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
                     val login by (application as IYoungApp).harness.state.collectAsState()
                     androidx.compose.runtime.key(login.identity?.owner, login.identity?.sessionId) {
-                    com.wangzan101.mika.cap.phone.a11y.ForegroundConsent(PhoneServices.of(this@MainActivity).foreground)
+                    com.wangzan101.mika.device.ui.ForegroundConsent(PhoneServices.of(this@MainActivity).foreground)
                     login.identity?.let { signedIn ->
                         com.wangzan101.mika.device.AccountDiscoveryBanner((application as IYoungApp).deviceLink, signedIn)
                     }

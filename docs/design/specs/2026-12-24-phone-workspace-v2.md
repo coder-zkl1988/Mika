@@ -119,7 +119,7 @@ Android [HarnessModels.kt](https://gitlab.sy.soyoung.com/zongkelong/iyoung/-/blo
 | 人工接手 | 「申请接管 → 电脑控制中 → 交还手机」 | 仅对声明可交互的任务画面显示。手机确认、执行器暂停并回执后才可输入。归还后重新观察，点「继续」才恢复 |
 | 结束或失败 | 卡内显示核实过的结果、文件、未完成项、失败原因 | 清屏、释放输入。结果只回原会话一次。已请求停止但未确认时显示「等待手机确认」。投屏断开不能推断任务结束 |
 
-**同一任务只有一个画面订阅者和一个输入权持有者。** 桌面保持 [PhoneHost](https://gitlab.sy.soyoung.com/fe/young-harness/-/blob/8b2c9fa7cabd520d45ce7f26fe477b383402235d/apps/desktop/src/phone-host.ts) 与窗口显示解耦。原会话 [PhoneTaskCard](https://gitlab.sy.soyoung.com/fe/young-harness/-/blob/8b2c9fa7cabd520d45ce7f26fe477b383402235d/packages/client/ui-wandou/src/client/PhoneTaskCard.tsx) 只保存展示状态，卡片和右侧栏共用一份工作区画面会话。主进程验证来源与用户操作，渲染层只拿受限帧和动作接口。避免直接把现有 `WebContentsView` 叠到可滚动消息上，以免遮挡审批、下拉菜单或聊天内容。旧连接弹层保留为兼容入口，主路径不打开它。草稿、滚动锚点、原有消息位置和音视频任务不随视图转移而重置。
+**同一任务只有一个画面订阅者和一个输入权持有者。** 桌面保持 [PhoneHost](https://gitlab.sy.soyoung.com/fe/young-harness/-/blob/8b2c9fa7cabd520d45ce7f26fe477b383402235d/apps/desktop/src/phone-host.ts) 与窗口显示解耦。原会话 [PhoneTaskCard](https://gitlab.sy.soyoung.com/fe/young-harness/-/blob/8b2c9fa7cabd520d45ce7f26fe477b383402235d/packages/client/ui-wandou/src/client/PhoneTaskCard.tsx) 只保存展示状态，卡片和右侧栏共用一份工作区画面会话。主进程验证来源与用户操作，渲染层只拿受限帧和动作接口。避免直接把现有 [Electron WebContentsView](https://www.electronjs.org/docs/latest/api/web-contents-view) 叠到可滚动消息上，以免遮挡审批、下拉菜单或聊天内容。旧连接弹层保留为兼容入口，主路径不打开它。草稿、滚动锚点、原有消息位置和音视频任务不随视图转移而重置。
 
 ### 当前能看到的范围
 

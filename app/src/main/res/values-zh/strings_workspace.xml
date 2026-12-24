@@ -44,4 +44,9 @@
     <string name="workspace_watch_body">%1$s · %2$s\n请核对电脑校验码。仅共享此任务，不含声音，也不允许输入。\n%3$s</string>
     <string name="workspace_watching">正在共享本次任务画面</string>
     <string name="workspace_stop_view">停止共享</string>
+    <string name="workspace_takeover">允许电脑接管本次任务？</string>
+    <string name="workspace_takeover_scope">%1$s · %2$s\n自动操作已暂停。仅限本次任务的点击、滑动与返回。收回控制后仍保持暂停。</string>
+    <string name="workspace_reclaim">收回控制</string>
+    <string name="workspace_controlling">电脑正在操作本任务</string>
+    <string name="workspace_paused">已暂停，请手动继续</string>
 </resources>

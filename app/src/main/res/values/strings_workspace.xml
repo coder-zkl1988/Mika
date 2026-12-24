@@ -44,4 +44,9 @@
     <string name="workspace_watch_body">%1$s · %2$s\nCheck the code on your computer. Only this task is shared, without audio or input.\n%3$s</string>
     <string name="workspace_watching">Sharing the task screen only</string>
     <string name="workspace_stop_view">Stop sharing</string>
+    <string name="workspace_takeover">Let the computer control this task?</string>
+    <string name="workspace_takeover_scope">%1$s · %2$s\nAutomation is paused. Only taps, swipes and Back on this task are allowed. Reclaim to stop input and keep the task paused.</string>
+    <string name="workspace_reclaim">Reclaim</string>
+    <string name="workspace_controlling">The computer controls this task</string>
+    <string name="workspace_paused">Paused. Resume explicitly.</string>
 </resources>

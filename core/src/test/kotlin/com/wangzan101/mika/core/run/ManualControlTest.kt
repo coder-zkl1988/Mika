@@ -12,6 +12,32 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ManualControlTest {
+    @Test fun reclaimRetainsPauseAndRejectsOldInputAndLateRelease() = runTest {
+        val control = ManualControl()
+        val remote = ManualControl.Session(workspace = true)
+        assertTrue(control.begin(session = remote))
+        val version = control.version
+        val action = async {
+            runCatching { control.automatic(observation = true) { true } }.exceptionOrNull()
+        }
+        runCurrent()
+        assertTrue(control.reclaim(remote))
+        assertTrue(remote.isCancelled)
+        assertNotEquals(version, control.version)
+        assertFalse(control.reclaim(remote))
+        assertNull(control.userInput(remote) { true })
+        control.end(remote)
+        runCurrent()
+        assertFalse(action.isCompleted)
+        assertEquals(ManualControl.State.Manual, control.state.value)
+        assertEquals(true, control.userInput(control.currentSession) { true })
+        control.end()
+        assertTrue(action.await() is ManualControl.Interrupted)
+        assertTrue(runCatching { control.automatic { true } }.exceptionOrNull() is ManualControl.Interrupted)
+        assertTrue(control.automatic(observation = true) { true })
+        assertTrue(control.automatic { true })
+    }
+
     @Test fun waitsForActionAndNestedScriptStepsBeforeGivingControl() = runTest {
         val control = ManualControl()
         val finish = CompletableDeferred<Unit>()

@@ -20,6 +20,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.ui.components.ButtonKind
+import com.wangzan101.mika.ui.components.ButtonSize
+import com.wangzan101.mika.ui.components.IYoungButton
 import com.wangzan101.mika.ui.components.IYoungSheet
 import com.wangzan101.mika.ui.theme.IYoungTheme
 import com.wangzan101.mika.voice.PcmRecorder
@@ -152,7 +155,7 @@ internal fun EnterpriseToolsPanel(
             if (work != null) CircularProgressIndicator()
             val capture = recorder
             if (capture != null) {
-                Button({
+                IYoungButton(stringResource(R.string.harness_finish), {
                     recorder = null
                     launch {
                         val bytes = withContext(Dispatchers.IO) { Wav.encode(capture.stop()) }
@@ -161,7 +164,7 @@ internal fun EnterpriseToolsPanel(
                         if (currentText != input || currentThread != thread || account.state.value.identity != id) invalid()
                         setText(input + text); show(false)
                     }
-                }) { Text(stringResource(R.string.harness_finish)) }
+                }, size = ButtonSize.Medium)
             } else if (work == null) {
                 if (job != null) {
                     Text(stringResource(roleName(job.role)) + " · " + stringResource(jobStatus(job.status)))
@@ -179,7 +182,9 @@ internal fun EnterpriseToolsPanel(
                         "tts" -> !last.isNullOrBlank()
                         else -> plain && input.isNotBlank() && input.length <= 4000 && job?.terminal != false
                     }
-                    OutlinedButton({
+                    IYoungButton(
+                        stringResource(roleName(role)) + if (!active) " · " + stringResource(R.string.harness_missing) else "",
+                        {
                         when (role) {
                             "asr" -> { pending = role; microphone.launch(Manifest.permission.RECORD_AUDIO) }
                             "tts" -> launch {
@@ -189,16 +194,16 @@ internal fun EnterpriseToolsPanel(
                             }
                             else -> pending = role
                         }
-                    }, enabled = active && canStart && pending == null, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(roleName(role)) + if (!active) " · " + stringResource(R.string.harness_missing) else "")
-                    }
+                        }, enabled = active && canStart && pending == null, modifier = Modifier.fillMaxWidth(),
+                        kind = ButtonKind.Secondary, size = ButtonSize.Medium, maxLines = 2,
+                    )
                 }
                 val role = pending
                 if (role != null && role.endsWith("_gen")) {
                     Text(input.take(220))
-                    Button({ pending = null; submit("create", MediaReceipt(role, UUID.randomUUID().toString(), "unknown")) }) {
-                        Text(stringResource(R.string.harness_submit) + " · " + stringResource(roleName(role)))
-                    }
+                    IYoungButton(stringResource(R.string.harness_submit) + " · " + stringResource(roleName(role)),
+                        { pending = null; submit("create", MediaReceipt(role, UUID.randomUUID().toString(), "unknown")) },
+                        size = ButtonSize.Medium)
                 }
             }
             TextButton({ close() }) { Text(stringResource(if (work != null || capture != null) R.string.harness_stop else R.string.cancel)) }

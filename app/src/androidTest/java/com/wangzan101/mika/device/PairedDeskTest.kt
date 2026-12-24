@@ -1,6 +1,8 @@
 package com.wangzan101.mika.device
 
 import android.net.Uri
+import com.wangzan101.mika.cap.phone.display.PipInput
+import com.wangzan101.mika.core.run.ManualControl
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import com.wangzan101.mika.core.agent.AttachmentLines
@@ -92,30 +94,57 @@ class PairedDeskTest {
                     delay(5000)
                     return@runBlocking
                 }
-                if (handoff == "agent" || handoff == "view") {
+                if (handoff in listOf("agent", "view", "control", "stale")) {
                     link.send("agent-ready")
                     withContext(Dispatchers.IO) {
                         model.awaitCall()
                         val task = app.remoteTasks.list(50).single { it.goal == "Read the sample " + address.pin.take(12) }
                         thread = task.conversation
-                        if (handoff == "view") withContext(Dispatchers.Main) {
+                        if (handoff != "agent") withContext(Dispatchers.Main) {
                             val run = requireNotNull(DeviceTaskState.run(thread))
                             val fixture = android.graphics.Bitmap.createBitmap(96, 128, android.graphics.Bitmap.Config.ARGB_8888)
                             fixture.eraseColor(android.graphics.Color.GREEN)
-                            run.runState._webOpen.value = true
-                            run.runState._frames.value = fixture
+                            val port = FixtureInput(run.manualControl, this)
+                            if (handoff == "view") {
+                                run.runState._webOpen.value = true
+                                run.runState._frames.value = fixture
+                            } else {
+                                run.runState._displayId.value = 97
+                                run.runState._phoneFrames.value = fixture
+                                run.runState._pipInput.value = port
+                            }
                             try {
                                 val viewer = withTimeout(15000) {
                                     while (link.workspaceView.value?.state?.code.isNullOrBlank()) delay(50)
                                     requireNotNull(link.workspaceView.value)
                                 }
-                                assertFalse(viewer.canControl)
+                                assertEquals(handoff != "view", viewer.canControl)
                                 assertEquals("waiting", viewer.state.mode)
                                 viewer.allowView()
+                                if (handoff != "view") {
+                                    withTimeout(10000) { while (!viewer.state.requested) delay(20) }
+                                    assertEquals(ManualControl.State.Manual, port.controlState.value)
+                                    assertEquals("watch", viewer.state.mode)
+                                    assertTrue(port.actions.isEmpty())
+                                    viewer.allowControl()
+                                }
                                 withTimeout(12000) { while (link.workspaceView.value != null) delay(50) }
+                                viewer.stop() // repeated disposal must not resume a revoked task
+                                if (handoff == "stale") {
+                                    withTimeout(2000) { while (run.manualControl.currentSession?.workspace == true) delay(20) }
+                                    assertEquals(ManualControl.State.Manual, port.controlState.value)
+                                    assertTrue(port.actions.isEmpty())
+                                    run.manualControl.end()
+                                } else if (handoff == "control") {
+                                    assertEquals(listOf("tap", "swipe", "back"), port.actions)
+                                    assertEquals(ManualControl.State.Automatic, port.controlState.value)
+                                }
                             } finally {
                                 run.runState._webOpen.value = false
                                 run.runState._frames.value = null
+                                run.runState._displayId.value = -1
+                                run.runState._phoneFrames.value = null
+                                run.runState._pipInput.value = null
                             }
                         }
                         val reply = model.awaitCall()
@@ -207,4 +236,28 @@ class PairedDeskTest {
             }
         }
     }
+}
+
+/** A non-injecting task display. Uses the run's real manual input lock and counts accepted actions. */
+private class FixtureInput(private val control: ManualControl, private val scope: CoroutineScope) : PipInput {
+    val actions = mutableListOf<String>()
+    override val controlState = control.state
+    override val controlVersion get() = control.version
+    override suspend fun beginControl(session: ManualControl.Session) = control.begin(session = session)
+    override fun endControl() = scope.async { control.end() }
+    override fun releaseControl(session: ManualControl.Session) {
+        session.cancel()
+        scope.launch { control.end(session) }
+    }
+    private suspend fun record(version: Long, op: String) {
+        val session = requireNotNull(kotlin.coroutines.coroutineContext[ManualControl.Session])
+        check(control.userInput(session) { check(version == control.version); actions.add(op) } == true)
+    }
+    override suspend fun tap(version: Long, fx: Float, fy: Float) = record(version, "tap")
+    override suspend fun swipe(version: Long, points: List<Pair<Float, Float>>, durationMs: Long) = record(version, "swipe")
+    override suspend fun back(version: Long) = record(version, "back")
+    override suspend fun injectTouch(version: Long, action: Int, downTime: Long, eventTime: Long,
+        pointerIds: IntArray, normXs: FloatArray, normYs: FloatArray) = error("stream input not permitted")
+    override suspend fun cancelTouch(version: Long, downTime: Long) = Unit
+    override fun onInteractiveChanged(interactive: Boolean) = Unit
 }

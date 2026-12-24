@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.wangzan101.mika.R
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.enterprise.HarnessAccount
 import com.wangzan101.mika.enterprise.HarnessIdentity
 import com.wangzan101.mika.enterprise.HarnessFailure
@@ -146,7 +147,7 @@ internal fun AccountDiscoveryBanner(link: DeviceLink, identity: HarnessIdentity)
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { directory.run(identity, visible, link) }
     }
     val row = invitation ?: return
-    AlertDialog(onDismissRequest = { directory.answer(row, 0) },
+    IYoungDialog(onDismissRequest = { directory.answer(row, 0) },
         title = { Text(stringResource(R.string.workspace_invitation, row.name)) },
         text = { Text(stringResource(R.string.workspace_invitation_scope, row.code)) },
         confirmButton = { TextButton({ directory.answer(row, 2) }) { Text(stringResource(R.string.workspace_accept_tasks)) } },

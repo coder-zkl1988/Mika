@@ -103,7 +103,7 @@ fun PhoneOpsScreen(
     val check = Prerequisites.check(status, hasMainModel = true)
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
-        if (modern) com.wangzan101.mika.cap.phone.a11y.PhoneModeSelector()
+        if (modern) com.wangzan101.mika.device.ui.PhoneModeSelector()
         PhoneOpsStatusCard(status, check.problems, onProblem)
         // 安卓 12 以下手机操作不可用(状态卡已说明),不列连接方式、应用访问和开屏广告
         if (modern) {

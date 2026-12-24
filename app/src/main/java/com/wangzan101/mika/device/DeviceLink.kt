@@ -125,6 +125,8 @@ internal class DeviceLink(
         put("localMirror", "display")
         channel?.let {
             put("taskView", direct.value)
+            put("taskInput", direct.value)
+            put("foreground", true)
             put("taskInteractionV1", "1"); put("originBindingV1", "1"); put("grant_id", it.grant)
             put("revision", it.revision.toString())
         }

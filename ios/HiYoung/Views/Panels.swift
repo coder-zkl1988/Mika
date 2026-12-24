@@ -433,6 +433,7 @@ private struct ModelsPanel: View {
                 } header: { Text(L10n.text("主模型", "主模型", "Main model") + " · " + session.tenantName) } footer: {
                     Text(L10n.text("可用模型由企业统一配置。你的选择仅应用于这台 iPhone。", "可用模型由企業統一設定。你的選擇僅套用於這台 iPhone。", "Available models are managed by your organization."))
                 }
+                EnterpriseServiceSettings()
                 if let model = app.model, !model.efforts.isEmpty {
                     Picker(L10n.text("推理强度", "推理強度", "Reasoning effort"), selection: Binding(get: { app.enterprise.effort ?? "" },
                                                          set: { app.setEffort($0.isEmpty ? nil : $0) })) {

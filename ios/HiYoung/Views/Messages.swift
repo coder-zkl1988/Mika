@@ -312,6 +312,9 @@ private struct MessageBubble: View {
 }
 
 struct Composer: View {
+    @State private var serviceRequest: String?
+    @State private var approvedDraft = ""
+    @State private var approvedThread = ""
     @State private var showPhoneTools = false
     @State private var phoneSubmission: (thread: String, generation: UUID, draft: ChatDraft, text: String)?
     let dialogue: TaskDialogue
@@ -328,6 +331,7 @@ struct Composer: View {
         let projectName = app.projectName(for: app.current?.projectID ?? app.activeProjectID)
         VStack(alignment: .leading, spacing: 7) {
             if dialogue.visible { TaskDialogueCard(chat: dialogue) }
+            EnterpriseServiceBar()
             if let route = app.imageRouteNote {
                 Button { app.present(.models) } label: {
                     Label(route, systemImage: "photo").font(.caption).multilineTextAlignment(.leading)
@@ -401,6 +405,16 @@ struct Composer: View {
                 }
                 HStack(spacing: 0) {
                     Menu {
+                        ForEach(["asr", "image_gen", "video_gen"], id: \.self) { role in
+                            if app.serviceEnabled(role) {
+                                Button(serviceName(role), systemImage: role == "asr" ? "waveform" : role == "image_gen" ? "photo" : "film") {
+                                    approvedDraft = app.draft.text
+                                    approvedThread = app.currentID
+                                    serviceRequest = role
+                                }.disabled(app.enterpriseAudio.active || voice.listening || app.generatingID != nil ||
+                                           (role != "asr" && (!app.draft.files.isEmpty || !app.draft.quotes.isEmpty || app.visibleMedia?.terminal == false)))
+                            }
+                        }
                         Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
                         Button(L10n.text("从文件添加", "從檔案新增", "Add from Files"), systemImage: "folder") { app.showImporter = true }
                         Button(L10n.text("从相册选择", "從相簿選擇", "Choose from Photos"), systemImage: "photo") { app.showPhotos = true }
@@ -428,7 +442,7 @@ struct Composer: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 5).accessibilityIdentifier("composer")
                     SymbolButton(symbol: voice.listening ? "stop.circle.fill" : "mic",
                                  label: voice.listening ? L10n.text("结束语音", "結束語音", "Stop dictation") : L10n.text("语音输入", "語音輸入", "Voice input"),
-                                 pointSize: 20) { voice.toggle(app: app) }
+                                 pointSize: 20) { voice.toggle(app: app) }.disabled(app.enterpriseAudio.active)
                     let busy = app.generatingID != nil
                     let ready = app.canSend && !app.importing
                     Button {
@@ -460,6 +474,19 @@ struct Composer: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
+        .confirmationDialog(serviceRequest.map(serviceName) ?? "", isPresented: Binding(
+            get: { serviceRequest != nil }, set: { if !$0 { serviceRequest = nil } }), titleVisibility: .visible,
+            presenting: serviceRequest) { role in
+            Button(role == "asr" ? L10n.text("开始录音", "開始錄音", "Start recording") : serviceName(role)) {
+                guard app.currentID == approvedThread, app.draft.text == approvedDraft else { return }
+                if role == "asr" { app.enterpriseAudio.record(app) }
+                else if approvedDraft.trimmed.isEmpty { app.error = L10n.text("请先在输入框填写生成要求。", "請先填寫產生要求。", "Enter your prompt first.") }
+                else { app.createMedia(role) }
+            }
+        } message: { role in
+            Text(role == "asr" ? L10n.text("录音结束后将音频发送到企业服务，最长 119 秒。", "錄音結束後會上傳至企業服務，最長 119 秒。", "Audio goes to your enterprise when recording ends, up to 119 seconds.") :
+                    L10n.text("只发送输入框的文字，可能产生费用。", "只傳送輸入框的文字，可能產生費用。", "Only your draft text is sent. Charges may apply."))
+        }
         .sheet(isPresented: $showPhoneTools, onDismiss: {
             // A fast local model can propose a review before the draft sheet finishes closing.
             defer { phoneSubmission = nil }

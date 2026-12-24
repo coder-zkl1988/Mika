@@ -322,6 +322,8 @@ struct Library: Codable, Sendable, Equatable {
     var visionSelection: String?
     var automaticVisionID: String?
     var analyzeWithMain: Bool?
+    var disabledServices: Set<String>?
+    var mediaJobs: [String: EnterpriseMediaJob]?
     var effort: String?
     var tasks: [SavedTask]?
     var projects: [Project]?

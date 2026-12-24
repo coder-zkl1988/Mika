@@ -113,6 +113,7 @@ private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: Harness
                 Text(id.origin, style = IYoungType.Caption, color = c.ink2)
                 HistoryEntry()
                 HarnessCatalog(app.providers, id, account)
+                EnterpriseServiceSettings(state, id)
                 IYoungButton(stringResource(R.string.chatgpt_sign_out), { confirmLogout = true },
                     Modifier.fillMaxWidth().testTag("harness-logout"), kind = ButtonKind.Text)
             }

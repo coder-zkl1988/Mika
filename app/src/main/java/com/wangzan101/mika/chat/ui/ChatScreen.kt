@@ -160,6 +160,7 @@ fun ChatScreen(
     val recommendedTasks by recommendedTasksFlow.collectAsState()
     val ui by vm.ui.collectAsState()
     val harness = (appContext as? IYoungApp)?.harness
+    var enterpriseSheet by remember(harness?.state?.value?.identity) { mutableStateOf(false) }
     val person = harness?.state?.collectAsState()?.value?.identity
     val dialogue = remember(person, ui.conversationId) { TaskDialogue() }
     val projects by vm.projects.collectAsState()
@@ -623,6 +624,13 @@ fun ChatScreen(
                 TaskDialogueCard(dialogue, person, harness, !menuOpen)
             }
         }
+        if (harness != null && person != null) {
+            com.wangzan101.mika.enterprise.EnterpriseToolsPanel(
+                harness, person, ui.conversationId, input, vm::input, vm::claimConversation,
+                (ui.exchanges.lastOrNull()?.status as? ExchangeStatus.Done)?.answer,
+                enterpriseSheet, { enterpriseSheet = it }, ui.attachments.isEmpty() && ui.quote == null && ui.editing == null,
+            )
+        }
         Composer(
             Modifier,
             backdrop = backdrop,
@@ -742,6 +750,7 @@ fun ChatScreen(
                 canAttach = ui.attachEnabled,
                 mainModel = ui.mainModel,
                 onMainModel = { showPlus = false; showMainModel = true },
+                onEnterprise = if (person != null) ({ showPlus = false; enterpriseSheet = true }) else null,
                 onThinking = { showPlus = false; showThinking = true },
                 onDismiss = { showPlus = false },
                 onPicked = { uris ->

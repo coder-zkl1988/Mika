@@ -79,6 +79,8 @@ final class AppStore {
     var personalProfiles = [PersonalProviderProfile]()
     var models = [ModelChoice]()
     var modelRoutes: EnterpriseRoutes?
+    let enterpriseAudio = EnterpriseAudio()
+    var mediaBusy = Set<String>()
     var browser: AuthorizationRequest?
     var pendingAuthorization: AuthorizationRequest?
     @ObservationIgnored var storedBrowser: WebBrowser?

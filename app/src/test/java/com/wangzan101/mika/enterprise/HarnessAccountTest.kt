@@ -88,6 +88,37 @@ class HarnessAccountTest {
         assertEquals(false, store.roles.value.enterpriseVisionAuto)
     }
 
+    @Test fun speechAndMediaUseBoundRoutesAndTheOriginalRequestId() = runBlocking {
+        connect()
+        val identity = account.state.value.identity!!
+        val extra = """"model_routes":{"version":1,"revision":"r","routes":[
+            {"role":"asr","kind":"tool","routeId":"asr","enabled":true},
+            {"role":"tts","kind":"tool","routeId":"tts","enabled":false},
+            {"role":"image_gen","kind":"job","routeId":"image_gen","enabled":true}]},"""
+        respond(catalog(model("2")).replaceFirst("{", "{" + extra))
+        account.refreshModels()
+        next()
+        assertTrue(account.state.value.offers("asr"))
+        assertFalse(account.state.value.offers("tts"))
+        respond("""{"text":"sample","duration_ms":20}""")
+        assertEquals("sample", account.transcribe(identity, byteArrayOf(1, 2, 3)))
+        val upload = next()
+        assertEquals("/api/v1/dsh/ai-tools/asr", upload.path)
+        assertEquals("application/octet-stream", upload.getHeader("Content-Type"))
+        val job = MediaReceipt("image_gen", java.util.UUID.randomUUID().toString(), "unknown")
+        assertEquals(job, MediaReceipt.read(job.encode()))
+        respond("""{"requestId":"${job.id}","status":"queued"}""")
+        val (queued, link) = account.media(identity, job, "create", "demo")
+        assertEquals("queued", queued.status)
+        assertNull(link)
+        assertEquals("/api/v1/dsh/media-jobs", next().path)
+        respond("""{"requestId":"${job.id}","status":"done"}""")
+        assertTrue(account.media(identity, job, "status").first.terminal)
+        val body = next().body.readUtf8()
+        assertFalse("prompt" in body)
+        assertTrue(job.id in body)
+    }
+
     @Test fun mobileReturnWorksWithoutLoopbackAndCannotExchangeTwice() = runBlocking {
         account.restore()
         respond("""{"enabled":true,"client_id":"dsh-desktop","contract_version":"0.5.0"}""")

@@ -78,6 +78,8 @@ extension AppStore {
         activeID = nil
         freshID = Identifier.make()
         drafts.removeAll()
+        enterpriseAudio.stop()
+        mediaBusy.removeAll()
         modelRoutes = nil
         models.removeAll()
         lastReplyError = nil
@@ -205,6 +207,8 @@ extension AppStore {
         syncing = false
         modelBusy = false
         importing = false
+        enterpriseAudio.stop()
+        mediaBusy.removeAll()
         modelRoutes = nil
         models.removeAll()
         drafts.removeAll()

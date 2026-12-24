@@ -1,0 +1,25 @@
+<resources>
+    <string name="harness_services">企业服务</string>
+    <string name="harness_asr">企业语音转写</string>
+    <string name="harness_tts">朗读上条回复</string>
+    <string name="harness_image">生成图片</string>
+    <string name="harness_video">生成视频</string>
+    <string name="harness_missing">未开放</string>
+    <string name="harness_notice">录音或文字将交给企业服务。图片、视频只发送当前输入框文字，可能产生费用。</string>
+    <string name="harness_finish">结束并上传转写</string>
+    <string name="harness_stop">停止</string>
+    <string name="harness_check">查询进度</string>
+    <string name="harness_open">查看产物</string>
+    <string name="harness_cancel">请求取消</string>
+    <string name="harness_submit">确认提交</string>
+    <string name="harness_prompt">请先在输入框填写生成要求。</string>
+    <string name="harness_issue">服务不可用或结果待核实，请查询原任务。</string>
+    <string name="harness_unknown">结果待核实</string>
+    <string name="harness_queued">排队中</string>
+    <string name="harness_running">生成中</string>
+    <string name="harness_done">已完成</string>
+    <string name="harness_failed">失败</string>
+    <string name="harness_expired">已过期</string>
+    <string name="harness_cancelled">已取消</string>
+    <string name="harness_prefs">按账号自动配置，保留原有个人服务设置。</string>
+</resources>

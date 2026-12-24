@@ -46,6 +46,24 @@ final class EnterpriseRouteTests: XCTestCase {
         XCTAssertNil(payload["tools"])
     }
 
+    func testMediaReferencesAndVoiceEnvelopeDoNotRequireLiveServices() throws {
+        let job = EnterpriseMediaJob(id: UUID().uuidString, role: "image_gen", message: "user1", status: "unknown")
+        var saved = Library()
+        saved.mediaJobs = ["thread": job]
+        saved.disabledServices = ["tts"]
+        let data = try JSONEncoder().encode(saved)
+        let restored = try JSONDecoder().decode(Library.self, from: data)
+        XCTAssertEqual(restored.mediaJobs?["thread"], job)
+        XCTAssertFalse(job.terminal)
+        XCTAssertEqual(restored.disabledServices, ["tts"])
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("https://"))
+        let raw = Data([1, 2, 3, 4])
+        let container = VoiceContainer.wav(raw, sampleRate: 16000)
+        XCTAssertEqual(container.count, 48)
+        XCTAssertEqual(container.suffix(raw.count), raw)
+        XCTAssertEqual(container[24..<28], Data([0x80, 0x3e, 0, 0]))
+    }
+
     func testOnlySupportedAvailableRoutesInPriorityOrder() throws {
         let wire = #"{"version":1,"revision":"r1","routes":[{"role":"vision","kind":"model","routeId":"second","priority":2,"enabled":true},{"role":"vision","kind":"model","routeId":"first","priority":1,"enabled":true},{"role":"asr","kind":"tool","routeId":"asr","enabled":false}]}"#
         let catalog = try JSONDecoder().decode(EnterpriseRoutes.self, from: Data(wire.utf8))

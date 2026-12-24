@@ -84,6 +84,10 @@ struct ReplyActions: View {
                         .accessibilityLabel(L10n.text("重新生成", "重新產生", "Regenerate"))
                 }
                 Menu {
+                    if app.serviceEnabled("tts"), app.inEnterprise(thread) {
+                        Button(serviceName("tts"), systemImage: "speaker.wave.2") { app.enterpriseAudio.read(plain, app: app) }
+                            .disabled(app.enterpriseAudio.active)
+                    }
                     ShareLink(item: plain) { Label(L10n.text("分享回复", "分享回覆", "Share reply"), systemImage: "square.and.arrow.up") }
                     Button(L10n.text("选择文字", "選擇文字", "Select text"), systemImage: "text.cursor", action: select)
                     if hasChecks { Button(checklistTitle, systemImage: "checklist") { sheet = .checklist } }

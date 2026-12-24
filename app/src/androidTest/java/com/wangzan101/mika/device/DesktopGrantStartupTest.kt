@@ -24,9 +24,19 @@ class DesktopGrantStartupTest {
     @Test fun identityRestoredAfterStartup() = exercise(loginFirst = false)
     @Test fun staleLoginIsDiscarded() = exercise(loginFirst = true, stale = true)
 
-    private fun exercise(loginFirst: Boolean, stale: Boolean = false) = runBlocking<Unit> {
+    @Test fun rememberOnPairedDesktop() {
+        val args = InstrumentationRegistry.getArguments()
+        val stage = args.getString("trustStage")
+        org.junit.Assume.assumeTrue(stage == "first" || stage == "second")
+        val desk = requireNotNull(DesktopAddress.parse(requireNotNull(args.getString("deskAddress"))))
+        val address = if (args.getString("deskReverse") == "true") desk.copy(host = "127.0.0.1") else desk
+        exercise(loginFirst = false, stage = stage, address = address)
+    }
+
+    private fun exercise(loginFirst: Boolean, stale: Boolean = false, stage: String? = null,
+        address: DesktopAddress? = null) = runBlocking<Unit> {
         val app = InstrumentationRegistry.getInstrumentation().targetContext
-        val tag = "grant-fixture-" + UUID.randomUUID()
+        val tag = "grant-fixture-" + (address?.pin ?: UUID.randomUUID().toString())
         val root = File(app.cacheDir, tag).also { it.mkdirs() }
         val context = object : ContextWrapper(app) {
             override fun getSharedPreferences(name: String, mode: Int) = app.getSharedPreferences(tag + name, mode)
@@ -47,12 +57,49 @@ class DesktopGrantStartupTest {
         try {
             vault.save(login)
             if (loginFirst) account.restore()
-            assertTrue(prefs.edit().putString("tasks:" + pin, key).putString("resume", digest(saved.toByteArray()))
+            if (stage == null) assertTrue(prefs.edit().putString("tasks:" + pin, key).putString("resume", digest(saved.toByteArray()))
                 .putBoolean("remote", false).commit())
             val link = withContext(Dispatchers.Main) { DeviceLink(context, account, scope) }
             try {
                 if (!loginFirst) account.restore()
                 withTimeout(6000) { link.signedIn.first { it } }
+                if (address != null) {
+                    withContext(Dispatchers.Main) {
+                        if (stage == "first") {
+                            assertFalse(link.active.value)
+                            link.allowRemote(false)
+                            link.enable()
+                        } else {
+                            assertTrue(link.active.value)
+                            assertFalse(link.remoteAccess.value)
+                        }
+                        link.connect(address)
+                        withTimeout(15000) {
+                            link.session.first { it != null }
+                            if (stage == "first") link.approve()
+                            link.direct.first { it }
+                            if (stage == "first") {
+                                link.trustRequested.first { it }
+                                link.confirmTrust(true)
+                                link.trusted.first { it }
+                                assertFalse(link.taskAccess.value)
+                                link.allowTasks(true)
+                                link.rememberTasks(true)
+                            } else {
+                                link.taskAccess.first { it }
+                            }
+                            assertTrue(link.rememberedTasks.value)
+                            assertFalse(link.sharing.value)
+                            link.send("grant-verified")
+                            if (stage == "second") {
+                                link.trusted.first { !it }
+                                assertFalse(link.taskAccess.value)
+                                assertFalse(prefs.contains("resume"))
+                            } else link.session.first { it?.outbound == null }
+                        }
+                    }
+                    return@runBlocking
+                }
                 withContext(Dispatchers.Main) {
                     assertEquals(!stale, prefs.contains("resume"))
                     assertEquals(!stale, prefs.getString("tasks:" + pin, null) == key)
@@ -61,13 +108,15 @@ class DesktopGrantStartupTest {
                     assertFalse(link.sharing.value)
                     if (!stale) assertFalse(link.remoteAccess.value)
                 }
-            } finally { withContext(Dispatchers.Main) { link.disable() } }
+            } finally { withContext(Dispatchers.Main) { if (stage == "first") link.stopConnections() else link.disable() } }
             assertFalse(prefs.contains("resume"))
             assertFalse(prefs.contains("tasks:" + pin))
         } finally {
             scope.cancel()
-            app.deleteSharedPreferences(tag + "wandot-device-access")
-            root.deleteRecursively()
+            if (stage != "first") {
+                app.deleteSharedPreferences(tag + "wandot-device-access")
+                root.deleteRecursively()
+            }
         }
     }
 }

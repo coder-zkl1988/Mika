@@ -90,6 +90,8 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     if (Build.VERSION.SDK_INT >= 36 && chip != null) {
         b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         b.setShortCriticalText(chip)
+        // Android 16.0 requires the colorized bit for promotable BigText notifications.
+        if (Build.VERSION.SDK_INT_FULL == Build.VERSION_CODES_FULL.BAKLAVA) b.setColorized(true)
         // The public EXTRA_REQUEST_PROMOTED_ONGOING constant is exposed by SDK 36.1.
         b.extras.putBoolean("android.requestPromotedOngoing", true)
     }
@@ -101,6 +103,11 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
             else b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
         is TaskState.WaitingInput -> {
             if (!state.desktopClaimed) b.addAction(replyAction(run, state.options))
+            else {
+                val reclaim = PendingIntent.getService(this, 6 + SLOT_STRIDE * run.slot,
+                    questionIntent(run, TaskService.ACTION_RECLAIM), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                b.addAction(Notification.Action.Builder(null, tr(R.string.task_reclaim_question), reclaim).build())
+            }
             b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
         }
         else -> {
@@ -215,13 +222,22 @@ internal fun TaskService.takeoverAction(run: TaskRun, title: String, action: Str
     return Notification.Action.Builder(null, title, pi).build()
 }
 
+/** Extras alone do not differentiate PendingIntents for consecutive questions in the same slot. */
+private fun TaskService.questionIntent(run: TaskRun, action: String): Intent {
+    val id = run.activeAsk?.askId.orEmpty()
+    val epoch = run.questions.snapshot(id, 0)?.epoch ?: -1L
+    return Intent(this, TaskService::class.java).setAction(action)
+        .setData(android.net.Uri.Builder().scheme("wandot-answer").authority(run.key).appendPath(id).appendPath(epoch.toString()).build())
+        .putExtra(EXTRA_RUN, run.key).putExtra(TaskService.EXTRA_QUESTION, id).putExtra(TaskService.EXTRA_EPOCH, epoch)
+}
+
 internal fun TaskService.replyAction(run: TaskRun, options: List<String>?): Notification.Action {
     val input = RemoteInput.Builder(KEY_REPLY).setLabel(getString(R.string.reply_hint))
         .apply { if (!options.isNullOrEmpty()) setChoices(options.toTypedArray()) }
         .build()
     // 回复内容要由系统填进 Intent,只能用可变的 PendingIntent(Intent 是显式的)
     val pi = PendingIntent.getService(
-        this, 6 + SLOT_STRIDE * run.slot, Intent(this, TaskService::class.java).setAction(ACTION_ANSWER).putExtra(EXTRA_RUN, run.key),
+        this, 6 + SLOT_STRIDE * run.slot, questionIntent(run, ACTION_ANSWER),
         PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     return Notification.Action.Builder(null, getString(R.string.action_reply), pi).addRemoteInput(input).build()
@@ -230,7 +246,7 @@ internal fun TaskService.replyAction(run: TaskRun, options: List<String>?): Noti
 internal fun TaskService.answerAction(run: TaskRun, option: String, index: Int): Notification.Action {
     val pi = PendingIntent.getService(
         this, 10 + index + SLOT_STRIDE * run.slot,
-        Intent(this, TaskService::class.java).setAction(ACTION_ANSWER).putExtra(EXTRA_ANSWER, option).putExtra(EXTRA_RUN, run.key),
+        questionIntent(run, ACTION_ANSWER).putExtra(EXTRA_ANSWER, option),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     return Notification.Action.Builder(null, option, pi).build()

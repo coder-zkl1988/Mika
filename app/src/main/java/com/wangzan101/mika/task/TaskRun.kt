@@ -316,7 +316,7 @@ class TaskRun(
     internal val recovery = TaskRecovery.of(service)
 
     /** 本任务的界面可见状态(14 个 Mirrored 状态流 + 发布锁 + 结束标志)。 */
-    internal val runState = TaskRunState(service, conversationId, env, scope) { service.taskState.shownRun === this }
+    internal val runState = TaskRunState(service, conversationId, env, scope, { service.refreshNotifications(this) }) { service.taskState.shownRun === this }
 
     /** 静音等恢复记录按它分开,几个任务各记各的。 */
     override val key: String = UUID.randomUUID().toString()
@@ -398,11 +398,7 @@ class TaskRun(
     @Volatile internal var stopPressed = false
     @Volatile internal var loop: AgentLoop? = null
     val activeAsk: Delivery.Ask? get() = runControl.activeAsk
-    internal val desktopQuestionLease get() = runState.desktopQuestionLease
-    internal fun claimDesktopQuestion(owner: String, askId: String, now: Long = System.currentTimeMillis(), durationMs: Long = 10_000L): Boolean =
-        activeAsk?.takeIf { it.askId == askId && it.kind == Delivery.Ask.Kind.Input } != null &&
-            runState.claimDesktopQuestion(owner, askId, now, durationMs)
-    internal fun releaseDesktopQuestion(owner: String, askId: String): Boolean = runState.releaseDesktopQuestion(owner, askId)
+    internal val questions get() = runState.questions
     @Volatile internal var gate: TaskGate? = null
     @Volatile var takeover: Takeover? = null
         internal set
@@ -455,6 +451,8 @@ class TaskRun(
 
     /** 回答提问;已经不在等(超时后才答、已答过)时调 [tooLate] 告诉用户这条回答没用上。 */
     fun answer(text: String, tooLate: () -> Unit) = runControl.answer(text, tooLate)
+    internal fun answerNotification(text: String, askId: String, epoch: Long, tooLate: () -> Unit) =
+        runControl.answer(text, tooLate, askId, epoch)
 
     /** 渠道已经核对过提问编号；仍由同一个收件箱回答，避免绕过运行生命周期。 */
     suspend fun answerFromChannel(text: String, askId: String): Boolean = runControl.answerFromChannel(text, askId)
@@ -894,7 +892,7 @@ class TaskRun(
         }
         synchronized(runState.publishLock) {
             if (runState.ended) return
-            runState.setState(shown)
+            runState.setState(shown, activeAsk?.askId)
             awake?.onState(state)
         }
         service.refreshNotifications(this)

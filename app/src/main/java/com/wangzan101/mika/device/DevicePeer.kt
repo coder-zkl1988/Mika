@@ -61,6 +61,10 @@ internal class DevicePeer(private val context: Context, private val scope: Corou
         } catch (error: CancellationException) { throw error }
         catch (_: Exception) { if (pending === result) close(); return null }
     }
+    /** Notify the current authenticated peer without passing question content into the WebView. */
+    fun hint(frame: JsonObject) {
+        if (direct.value) current?.evaluateJavascript("sendPeer(" + JsonPrimitive(frame.toString()) + ")", null)
+    }
     fun close() {
         pending?.complete(null); pending = null
         val web = current

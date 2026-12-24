@@ -94,6 +94,7 @@ internal class DeviceLink(
         restored = true
         rememberedTasks.value = true
     }
+    private var channel: PairedTaskChannel? = null
     private var grant = 0L
     private var requests = 0
     fun allowTasks(enabled: Boolean) {
@@ -104,11 +105,26 @@ internal class DeviceLink(
     private fun setTaskAccess(enabled: Boolean) {
         restored = false
         grant++
+        channel?.close()
+        channel = null
         taskAccess.value = enabled && session.value?.connected == true
-        if (!taskAccess.value) outbox.clear()
+        if (taskAccess.value) {
+            channel = PairedTaskChannel(context.applicationContext as com.wangzan101.mika.IYoungApp, taskOwner, scope) { source ->
+                if (source === channel && taskAccess.value && account.state.value.identity == identity) {
+                    val hint = packet("desk.changed", "grant_id" to source.grant, "revision" to source.revision.toString())
+                    if (direct.value) local?.send(hint.toString()) else peerChannel.hint(hint)
+                }
+            }
+        } else outbox.clear()
         if (direct.value) local?.send(capabilities().toString())
     }
-    private fun capabilities() = packet("desk.access", "tasks" to taskAccess.value.toString(), "rtc" to "1")
+    private fun capabilities() = buildJsonObject {
+        put("type", "desk.access"); put("tasks", taskAccess.value.toString()); put("rtc", "1")
+        channel?.let {
+            put("taskInteractionV1", "1"); put("originBindingV1", "1"); put("grant_id", it.grant)
+            put("revision", it.revision.toString())
+        }
+    }
     val sharing = MutableStateFlow(false)
     val failed = MutableStateFlow(false)
     val signedIn = MutableStateFlow(false)
@@ -206,7 +222,8 @@ internal class DeviceLink(
         stopConnections()
     }
 
-    private fun stopConnections() {
+    /** Stop the process-owned transport without changing the user's explicit reconnect preference. */
+    internal fun stopConnections() {
         rememberedTasks.value = false
         val previous = identity; val device = id
         disconnect()
@@ -287,7 +304,10 @@ internal class DeviceLink(
         private fun ended(ws: WebSocket) {
             scope.launch {
                 if (!current(ws)) return@launch
-                if (address == null) { relay = null; cloud.value = false; failed.value = true }
+                if (address == null) {
+                    relay = null; cloud.value = false; failed.value = true
+                    if (!direct.value && !peerDirect.value) channel?.releaseAll()
+                }
                 else { lostLocal(); if (session.value == null) failed.value = true }
             }
         }
@@ -347,17 +367,20 @@ internal class DeviceLink(
             desktopModels.update(frame)
             return capabilities()
         }
+        if (old.connected && frame.field("type") == "check") channel?.heartbeat(frame)
         if (frame.field("type") == "desk.request") {
             if (!old.connected || !taskAccess.value || requests >= 4) return capabilities()
             if (frame.field("path").startsWith("phone/")) return outbox.respond(frame)
             val currentGrant = grant
-            val namespace = taskOwner
+            val current = channel ?: return packet("denied")
             requests++
             try {
-                val result = withContext(Dispatchers.IO) {
-                    (context.applicationContext as com.wangzan101.mika.IYoungApp).mcp.desktopTasks
-                        .execute(frame, namespace)
+                val budget = when {
+                    address != null -> 1000L
+                    peerDirect.value -> 2000L
+                    else -> 5000L
                 }
+                val result = current.request(frame, budget)
                 if (grant != currentGrant || session.value?.ticket != old.ticket) return packet("denied")
                 return if (frame.field("path") == "tasks" && frame["body"] == null && !frame.field("query").contains("before="))
                     outbox.include(result) else result
@@ -410,6 +433,8 @@ internal class DeviceLink(
         restored = false; pendingResume = false; rememberedTasks.value = false
         trusted.value = false; trustFailed.value = false; taskOwner = ""; autoResume = false
         grant++
+        channel?.close()
+        channel = null
         taskAccess.value = false
         outbox.clear()
         val previous = local
@@ -418,6 +443,7 @@ internal class DeviceLink(
         lostLocal(); session.value = null
     }
     private fun lostLocal() {
+        channel?.releaseAll()
         pendingResume = false
         if (restored) setTaskAccess(false)
         reconnect = null; pendingTrust = null; trustRequested.value = false

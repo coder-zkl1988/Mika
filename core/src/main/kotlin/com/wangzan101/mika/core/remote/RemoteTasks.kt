@@ -67,9 +67,6 @@ interface RemoteTasks {
     fun page(limit: Int, before: String? = null): RemoteTaskPage = RemoteTaskPage(list(limit))
     /** 只在任务正等着回答追问时调用;交给任务时返回 true。 */
     fun answer(id: String, text: String): Boolean
-    fun answerInteraction(id: String, text: String, askId: String): Boolean = false
-    fun claim(id: String, askId: String, owner: String? = null): Boolean = false
-    fun release(id: String, askId: String, owner: String? = null): Boolean = false
     /** 原子确认消息进入当前任务的收件箱;不能转成新任务。返回消息编号,拒绝为 null。 */
     fun steer(id: String, text: String): String?
     fun cancel(id: String): Boolean

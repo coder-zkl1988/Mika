@@ -4,6 +4,9 @@ import android.net.Uri
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import com.wangzan101.mika.core.agent.AttachmentLines
+import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.task.attentionNotification
+import com.wangzan101.mika.task.progressNotification
 import org.json.JSONObject
 import androidx.activity.ComponentActivity
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -37,12 +40,13 @@ class PairedDeskTest {
             val primary = env.modelFactory
             val light = env.lightModelFactory
             val vision = env.visionModelFactory
+            val handoff = InstrumentationRegistry.getArguments().getString("handoff")
             val model = ScriptedModel().apply {
                 intent = "ACT"
                 feed("ask_user", """{"prompt":"Which format?","options":["Brief","Complete"]}""")
 
             }
-            val thread = "mcp-" + java.util.UUID.randomUUID()
+            var thread = "mcp-" + java.util.UUID.randomUUID()
             val previousRemote = link.remoteAccess.value
             delay(1000)
             assertNull(link.session.value)
@@ -88,12 +92,60 @@ class PairedDeskTest {
                     delay(5000)
                     return@runBlocking
                 }
+                if (handoff == "agent") {
+                    link.send("agent-ready")
+                    withContext(Dispatchers.IO) {
+                        model.awaitCall()
+                        val task = app.remoteTasks.list(50).single { it.goal == "Read the sample " + address.pin.take(12) }
+                        thread = task.conversation
+                        val reply = model.awaitCall()
+                        assertTrue(reply.messages.any { it.parts.toString().contains("Brief") })
+                        repeat(2) { model.answer("Desk fixture completed") }
+                    }
+                    withTimeout(30000) { while (link.session.value?.messages?.lastOrNull()?.text != "desk-test-ok") delay(100) }
+                    link.allowTasks(false)
+                    return@runBlocking
+                }
                 val checkSync = InstrumentationRegistry.getArguments().getString("syncFixture") == "true"
                 if (checkSync) assertTrue(link.outbox.share("Review phone task", "Phone result"))
                 link.send(thread)
+                if (handoff == "reclaim") {
+                    withTimeout(30000) { while (link.session.value?.messages?.lastOrNull()?.text != "verify-handoff") delay(25) }
+                    val run = requireNotNull(DeviceTaskState.run(thread))
+                    val state = run.state.value as TaskState.WaitingInput
+                    val askId = requireNotNull(run.activeAsk).askId
+                    assertTrue(state.desktopClaimed)
+                    assertEquals(state, run.runState._tagged.value?.second)
+                    assertNull(run.service.attentionNotification(run, state))
+                    val progress = run.service.progressNotification(run, state)
+                    assertTrue(progress.actions.all { it.remoteInputs.isNullOrEmpty() })
+                    assertEquals(2, progress.actions.size)
+                    // Invoke the current foreground notification's explicit reclaim, then deliver a stale answer callback.
+                    progress.actions.first().actionIntent.send()
+                    withTimeout(5000) { while ((run.state.value as? TaskState.WaitingInput)?.desktopClaimed != false) delay(25) }
+                    val returned = run.state.value as TaskState.WaitingInput
+                    assertEquals(returned, run.runState._tagged.value?.second)
+                    assertNotNull(run.service.attentionNotification(run, returned))
+                    val rejected = CompletableDeferred<Boolean>()
+                    run.answerNotification("Old callback", askId, 0) { rejected.complete(true) }
+                    assertTrue(withTimeout(3000) { rejected.await() })
+                    assertEquals(askId, run.activeAsk?.askId)
+                    link.send("reclaim-verified")
+                }
+                if (handoff == "release" || handoff == "expiry" || handoff == "reclaim") {
+                    withTimeout(40000) { while (link.session.value?.messages?.lastOrNull()?.text != "answer-on-phone") delay(25) }
+                    val run = requireNotNull(DeviceTaskState.run(thread))
+                    val question = run.state.value as TaskState.WaitingInput
+                    assertFalse(question.desktopClaimed)
+                    TaskService.answer(app, "Brief", run.key)
+                }
                 withContext(Dispatchers.IO) {
                     model.awaitCall()
                     model.awaitCall()
+                    if (handoff == "answer") {
+                        model.feed("ask_user", """{"prompt":"Which format?","options":["Brief","Complete"]}""")
+                        model.awaitCall()
+                    }
                     val task = app.remoteTasks.list(50).single { it.conversation == thread }
                     val input = AttachmentLines.parse(task.goal).files.single().first
                     model.feed("share_file", JSONObject().put("path", input).put("name", "desk-result.txt").toString())

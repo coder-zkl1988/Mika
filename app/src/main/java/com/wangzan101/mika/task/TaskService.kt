@@ -219,7 +219,16 @@ class TaskService : Service() {
             ACTION_ANSWER -> {
                 val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_REPLY)?.toString()
                     ?: intent.getStringExtra(EXTRA_ANSWER)
-                if (!text.isNullOrBlank()) run?.answer(text.trim(), ::answerTooLate)
+                val askId = intent.getStringExtra(EXTRA_QUESTION)
+                if (!text.isNullOrBlank() && askId != null) {
+                    run?.answerNotification(text.trim(), askId, intent.getLongExtra(EXTRA_EPOCH, -1), ::answerTooLate)
+                }
+            }
+            ACTION_RECLAIM -> {
+                val askId = intent.getStringExtra(EXTRA_QUESTION)
+                if (askId != null && !SelfInputWindow.main.blocksConfirmation()) {
+                    run?.questions?.reclaim(askId, intent.getLongExtra(EXTRA_EPOCH, -1))
+                }
             }
             ACTION_CLOSE_KEPT_PAGE -> keeper.close(KeptPageClose.User)
             ACTION_APPROVE, ACTION_APPROVE_TASK, ACTION_DECLINE -> {
@@ -366,6 +375,9 @@ class TaskService : Service() {
         const val ACTION_PUT_ASIDE = "com.wangzan101.mika.task.PUT_ASIDE"
         /** 接管通知按钮带的「第几次等待」,见 [Takeover.waitKey]。 */
         const val EXTRA_WAIT_KEY = "com.wangzan101.mika.task.WAIT_KEY"
+        internal const val ACTION_RECLAIM = "com.wangzan101.mika.task.RECLAIM_QUESTION"
+        internal const val EXTRA_QUESTION = "question"
+        internal const val EXTRA_EPOCH = "question_epoch"
         const val ACTION_ANSWER = "com.wangzan101.mika.task.ANSWER"
         const val ACTION_APPROVE = "com.wangzan101.mika.task.APPROVE"
         /** 这次任务内同类都同意(只有能这样选的确认才有这个按钮,见 [TaskState.WaitingConfirmation.taskWide])。 */
@@ -598,11 +610,13 @@ class TaskService : Service() {
 
         /** 回答 Agent 的提问(ask_user)。 */
         fun answer(context: Context, text: String, runKey: String? = null) {
-            if (!stateFor(context, runKey).isActive()) return
-            context.startService(
-                Intent(context, TaskService::class.java).setAction(ACTION_ANSWER).putExtra(EXTRA_ANSWER, text)
-                    .apply { if (runKey != null) putExtra(EXTRA_RUN, runKey) },
-            )
+            val state = (context.applicationContext as com.wangzan101.mika.IYoungApp).taskState
+            val run = (if (runKey == null) state.shownRun else state.runs.value.firstOrNull { it.key == runKey }) ?: return
+            val id = run.activeAsk?.askId ?: return
+            val question = run.questions.snapshot(id, 0)?.takeIf { it.remaining == 0L } ?: return
+            context.startService(Intent(context, TaskService::class.java).setAction(ACTION_ANSWER)
+                .putExtra(EXTRA_ANSWER, text).putExtra(EXTRA_RUN, run.key)
+                .putExtra(EXTRA_QUESTION, id).putExtra(EXTRA_EPOCH, question.epoch))
         }
 
         /** 同意编号为 [key] 的那次申报([ConfirmationNotifier.requestKey]);已经换成别的申报时不算数。 */

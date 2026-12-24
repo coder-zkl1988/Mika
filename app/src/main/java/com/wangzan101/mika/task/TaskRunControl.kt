@@ -72,13 +72,11 @@ internal class TaskRunControl(
     fun putAside(waitKey: Int?) { takeover()?.let { t -> scope.launch { t.putAside(waitKey) } } }
 
     /** 回答提问;已经不在等(超时后才答、已答过)时调 [tooLate] 告诉用户这条回答没用上。 */
-    fun answer(text: String, tooLate: () -> Unit) {
-        if (loop() == null) return
-        if (state._state.value is TaskState.WaitingInput) scope.launch {
-            state.desktopQuestionLease.value?.let { state.releaseDesktopQuestion(it.owner, it.askId) }
-            if (inbox.send(RunInput.Answer(text)) != InputReceipt.Accepted) tooLate()
+    fun answer(text: String, tooLate: () -> Unit, askId: String? = activeAsk?.askId, epoch: Long? = null) {
+        if (askId == null || activeAsk?.askId != askId || state._state.value !is TaskState.WaitingInput) return tooLate()
+        scope.launch {
+            if (!state.questions.take(askId, null, epoch) || !answerFromChannel(text, askId)) tooLate()
         }
-        else tooLate()
     }
 
     /** 渠道已经核对过提问编号；仍由同一个收件箱回答，避免绕过运行生命周期。 */

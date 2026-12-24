@@ -5,6 +5,8 @@ import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.run.RunProvenance
 import com.wangzan101.mika.core.safety.gate.ConfirmationRequest
 import com.wangzan101.mika.core.safety.gate.IrrevAction
+import com.wangzan101.mika.core.safety.gate.Irreversible
+import com.wangzan101.mika.core.tool.Verb
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -17,6 +19,19 @@ class ApprovalPolicyTest {
             assertEquals("$level payment", Approval.Ask, ApprovalPolicy.decide(Risk(level, payment = true)))
             assertEquals("$level ask", Approval.Ask, ApprovalPolicy.decide(Risk(level, ask = ask)))
         }
+    }
+
+    @Test fun pairedQuestionsDoNotElevateMcpActions() {
+        val remote = RunProvenance(RunOrigin.Mcp, Attendance.Reachable)
+        fun check(action: IrrevAction, expected: ActionRisk, decision: Approval) {
+            val risk = ClassifiedRisk.assess(Verb.Tap, Irreversible(action, "fixture")) { null }
+            assertEquals(expected, risk.level)
+            assertEquals(decision, ApprovalPolicy.decide(risk, remote))
+        }
+        for (action in listOf(IrrevAction.send, IrrevAction.submit)) check(action, ActionRisk.External, Approval.Allow)
+        for (action in listOf(IrrevAction.pay, IrrevAction.order, IrrevAction.delete)) check(action, ActionRisk.Irreversible, Approval.Deny)
+        check(IrrevAction.other, ActionRisk.Unknown, Approval.Allow)
+        assertEquals(Approval.Deny, ApprovalPolicy.decide(Risk(ActionRisk.Change, ask = ask), remote))
     }
 
     @Test fun everyOriginAndAttendance() {

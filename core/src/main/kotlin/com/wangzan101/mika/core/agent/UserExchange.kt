@@ -81,8 +81,11 @@ internal class UserExchange(
         if (matches(askId)) takeoverReply?.complete(result) ?: false else false
 
     /** 没有在等的问题(已超时、已答过)时返回 false。 */
-    fun answerInput(text: String, askId: String? = null): Boolean =
-        if (matches(askId)) inputReply?.complete(text) ?: false else false
+    fun answerInput(text: String, askId: String? = null): Boolean {
+        // Capture the pending reply first. A delayed answer cannot complete a replacement wait.
+        val pending = inputReply ?: return false
+        return matches(askId) && pending.complete(text)
+    }
 
     /** 渠道的新指令取代旧提问：结束这次等待，不让旧任务无限占着会话。 */
     fun cancelInput(askId: String): Boolean {

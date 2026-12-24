@@ -56,7 +56,7 @@ sealed interface TaskState {
     ) : TaskState
     data class WaitingInput(
         val prompt: String, val options: List<String>? = null,
-        /** A trusted desktop currently owns the answer card. The phone may still answer locally. */
+        /** A trusted desktop currently owns the answer card. The phone can reclaim it first. */
         val desktopClaimed: Boolean = false,
     ) : TaskState
     /**
@@ -131,4 +131,3 @@ enum class FailKind {
      */
     Interrupted,
 }
-

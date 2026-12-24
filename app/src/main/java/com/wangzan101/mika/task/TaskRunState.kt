@@ -30,9 +30,9 @@ internal class TaskRunState(
     private val conversationId: String,
     private val env: TaskEnvironment,
     private val scope: CoroutineScope,
+    private val refresh: () -> Unit,
     private val shownRef: () -> Boolean,
 ) {
-    internal data class DesktopQuestionLease(val owner: String, val askId: String, val expiresAt: Long)
     internal inner class Mirrored<T>(initial: T, private val shown: MutableStateFlow<T>) {
         private val own = MutableStateFlow(initial)
         val flow: StateFlow<T> = own.asStateFlow()
@@ -73,7 +73,6 @@ internal class TaskRunState(
     internal val _appShown = Mirrored(false, env.agentAppShown)
     /** 正在用内置浏览器:画中画改显示网页画面。 */
     internal val _webOpen = Mirrored(false, env.webScreenOpen)
-    internal val _desktopQuestionLease = MutableStateFlow<DesktopQuestionLease?>(null)
     private var desktopQuestionExpiry: Job? = null
 
     val state: StateFlow<TaskState> = _state.flow
@@ -100,7 +99,6 @@ internal class TaskRunState(
     val webOpen: StateFlow<Boolean> = _webOpen.flow
     /** 本任务进行中插的话和它们的去向;悬浮胶囊的对话卡片按任务取。 */
     val steers: StateFlow<List<SteerNote>> = _steers.flow
-    internal val desktopQuestionLease: StateFlow<DesktopQuestionLease?> = _desktopQuestionLease.asStateFlow()
 
     /** 带对话编号的那份先写:收不带编号的状态时读到的编号就已经是这个任务的。 */
     private val mirrored = listOf(_runId, _sharedFiles, _audios, _photos, _videos, _miniapps, _tagged, _state, _takeoverStage, _frames, _displayId, _pipInput, _pipSoundOn, _appShown, _webOpen, _activities, _steers)
@@ -109,39 +107,46 @@ internal class TaskRunState(
     internal val publishLock = Any()
     internal var ended = false
 
-    internal fun setState(s: TaskState) = synchronized(service.taskState.shownLock) {
+    private fun mirror(s: TaskState) {
         _tagged.value = conversationId to s
         _state.value = s
     }
 
-    internal fun claimDesktopQuestion(owner: String, askId: String, now: Long, durationMs: Long): Boolean =
-        synchronized(service.taskState.shownLock) {
-            val current = _state.value as? TaskState.WaitingInput ?: return@synchronized false
-            val old = _desktopQuestionLease.value
-            if (old != null && old.expiresAt > now) return@synchronized old.owner == owner && old.askId == askId
-            val lease = DesktopQuestionLease(owner, askId, now + durationMs)
-            _desktopQuestionLease.value = lease
-            _state.value = current.copy(desktopClaimed = true)
-            desktopQuestionExpiry?.cancel()
-            desktopQuestionExpiry = scope.launch {
-                delay(durationMs)
-                releaseDesktopQuestion(owner, askId)
-            }
-            true
+    internal val questions: QuestionHandoff = QuestionHandoff(service.taskState.shownLock, android.os.SystemClock::elapsedRealtime) { held ->
+        val waiting = _state.value as? TaskState.WaitingInput
+        desktopQuestionExpiry?.cancel()
+        desktopQuestionExpiry = null
+        if (waiting != null) {
+            mirror(waiting.copy(desktopClaimed = held))
+            // TaskService takes its own notification lock before reading shown state.
+            scope.launch(kotlinx.coroutines.Dispatchers.Main) { refresh() }
+            if (held) scheduleExpiry()
         }
+    }
 
-    internal fun releaseDesktopQuestion(owner: String, askId: String): Boolean =
-        synchronized(service.taskState.shownLock) {
-            val lease = _desktopQuestionLease.value ?: return@synchronized false
-            if (lease.owner != owner || lease.askId != askId) return@synchronized false
-            _desktopQuestionLease.value = null
+    private fun scheduleExpiry() {
+        val id = currentQuestion ?: return
+        desktopQuestionExpiry = scope.launch {
+            var remaining = QuestionHandoff.LEASE_MS
+            while (remaining > 0L) {
+                delay(remaining)
+                remaining = questions.snapshot(id, 0)?.remaining ?: break
+            }
+        }
+    }
+
+    private var currentQuestion: String? = null
+
+    internal fun setState(s: TaskState, askId: String? = null) = synchronized(service.taskState.shownLock) {
+        val next = askId.takeIf { s is TaskState.WaitingInput }
+        if (currentQuestion != next) {
             desktopQuestionExpiry?.cancel()
             desktopQuestionExpiry = null
-            (_state.value as? TaskState.WaitingInput)?.takeIf { it.desktopClaimed }?.let {
-                _state.value = it.copy(desktopClaimed = false)
-            }
-            true
+            currentQuestion = next
         }
+        val held = questions.publish(next)
+        mirror(if (s is TaskState.WaitingInput && held) s.copy(desktopClaimed = true) else s)
+    }
 
     /** 成为显示中的任务时,把自己的各项抄到服务对外的流。 */
     internal fun copyOut() = synchronized(service.taskState.shownLock) {

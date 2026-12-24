@@ -68,16 +68,16 @@ class RemoteTaskApiTest {
         assertEquals("cancelled", request("/api/v1/tasks/t1").second["status"]!!.jsonPrimitive.content)
     }
 
-    @Test fun ordinaryQuestionCarriesAnOpaqueInteractionAndFencesOldAnswers() {
-        request("/api/v1/tasks", "POST", "{\"goal\":\"a task\"}")
+    @Test fun publicTaskApiDoesNotAcceptDesktopInteractions() {
+        request("/api/v1/tasks", "POST", """{"goal":"a task"}""")
         tasks.set("t1", TaskState.WaitingInput("Which account?", listOf("personal", "work")))
-        tasks.tasks["t1"] = tasks.tasks.getValue("t1").copy(interaction = RemoteInteraction("ask-1"))
-        val status = request("/api/v1/tasks/t1").second
-        assertEquals("ask-1", status["interaction"]!!.jsonObject["id"]!!.jsonPrimitive.content)
-        assertEquals(200, request("/api/v1/tasks/t1/interaction/claim", "POST", "{\"ask_id\":\"ask-1\"}").first)
-        assertEquals(409, request("/api/v1/tasks/t1/interaction/answer", "POST", "{\"ask_id\":\"old\",\"text\":\"work\"}").first)
-        assertEquals(200, request("/api/v1/tasks/t1/interaction/answer", "POST", "{\"ask_id\":\"ask-1\",\"text\":\"work\"}").first)
-        assertEquals(listOf("t1" to "work"), tasks.answers)
+        assertNull(request("/api/v1/tasks/t1").second["interaction"])
+        for (op in listOf("claim", "answer", "release")) {
+            val result = request("/api/v1/tasks/t1/interaction/$op", "POST", """{"ask_id":"ask-1"}""",
+                headers = mapOf("x-mika-client" to "WanDot Desktop", "binding_ref" to "fixture"))
+            assertEquals(404, result.first)
+        }
+        assertTrue(tasks.answers.isEmpty())
     }
 
     @Test fun resultsPreserveVerificationUnknownFalseAndTrue() {

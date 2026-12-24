@@ -131,9 +131,7 @@ class RemoteTaskService(
         return RemoteWait(now, RemoteStatus.of(now.state) != from)
     }
 
-    fun answer(id: String, text: String): String = answer(id, text, null)
-
-    fun answer(id: String, text: String, askId: String?): String {
+    fun answer(id: String, text: String): String {
         val task = get(id)
         val clean = required(text, "text", MAX_ANSWER)
         when (RemoteStatus.of(task.state)) {
@@ -141,25 +139,8 @@ class RemoteTaskService(
             RemoteStatus.WAITING_ON_PHONE -> throw RemoteTaskError.NeedsPhone()
             else -> conflict("Task ${task.id} is not waiting for an answer (status ${RemoteStatus.of(task.state)}).")
         }
-        if (askId != null && task.interaction?.id != askId) throw RemoteTaskError.QuestionClosed()
-        if (askId != null && !tasks.claim(task.id, askId)) throw RemoteTaskError.QuestionClosed()
-        if (askId == null) {
-            if (!tasks.answer(task.id, clean)) throw RemoteTaskError.QuestionClosed()
-        } else if (!tasks.answerInteraction(task.id, clean, askId)) throw RemoteTaskError.QuestionClosed()
+        if (!tasks.answer(task.id, clean)) throw RemoteTaskError.QuestionClosed()
         return task.id
-    }
-
-    fun claim(id: String, askId: String): RemoteInteraction {
-        val task = get(id)
-        val interaction = task.interaction?.takeIf { it.id == askId } ?: throw RemoteTaskError.QuestionClosed()
-        if (!tasks.claim(task.id, askId)) throw RemoteTaskError.QuestionClosed()
-        return interaction
-    }
-
-    fun release(id: String, askId: String): Boolean {
-        val task = get(id)
-        if (task.interaction?.id != askId || !tasks.release(task.id, askId)) throw RemoteTaskError.QuestionClosed()
-        return true
     }
 
     fun steer(id: String, text: String): RemoteSteerReceipt {

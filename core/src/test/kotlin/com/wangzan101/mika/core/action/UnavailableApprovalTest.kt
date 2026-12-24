@@ -6,6 +6,8 @@ import com.wangzan101.mika.core.agent.FakeModel
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.assembly.toolDispatcher
 import com.wangzan101.mika.core.safety.gate.ConfirmationGate
+import com.wangzan101.mika.core.safety.gate.ConfirmationRequest
+import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.safety.guard.OperationGuards
 import com.wangzan101.mika.core.model.ModelReply
 import com.wangzan101.mika.core.model.Part
@@ -49,6 +51,30 @@ class UnavailableApprovalTest {
     private val provenance = RunProvenance(RunOrigin.Mcp, Attendance.Unattended)
     private fun reply(id: String, name: String, args: String = "{}") =
         ModelReply(listOf(Part.ToolCall(id, name, args)), StopReason.ToolUse, null)
+
+    @Test fun pairedTaskRefusalsNeverOfferApprovalAndOrdinaryButtonsRunOnce() = runTest {
+        val taps = mapOf("确认支付" to 0, "删除" to 0, "下单" to 0, "发送" to 1, "提交" to 1, "下一页" to 1)
+        for (attendance in listOf(Attendance.Reachable, Attendance.Unattended)) for ((label, count) in taps) {
+            val screen = DeniedPaymentScreen(label)
+            val tools = toolDispatcher(screen)
+            tools.execute(Part.ToolCall("observe", "phone_observe", "{}"))
+            val audit = mutableListOf<String>()
+            val sink = object : RunSink {
+                override fun event(e: RunEvent) { if (e is RunEvent.Approval) audit += e.decision }
+            }
+            val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {},
+                recorder = ActionRecorder(sink), provenance = RunProvenance(RunOrigin.Mcp, attendance))
+            val result = executor.run(Part.ToolCall("tap", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""),
+                Origin.Model(1), object : FollowUp {
+                    override suspend fun approve(request: ConfirmationRequest, taskWide: Boolean): ToolExecution? =
+                        error("No approval should be offered for $label")
+                })
+            assertEquals(label, count, screen.taps)
+            assertEquals(count == 1, result is ActionOutcome.Ran)
+            assertTrue("required" !in audit)
+            if (count == 0) assertEquals(listOf("denied"), audit)
+        }
+    }
 
     @Test fun remoteDenialPreservesTargetAndReportsTheUnexecutedCall() = runTest {
         val screen = DeniedPaymentScreen("确认支付")

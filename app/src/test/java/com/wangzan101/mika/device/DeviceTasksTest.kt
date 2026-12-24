@@ -18,6 +18,7 @@ class DeviceTasksTest {
         for (path in listOf("history", "device", "tasks/../device", "tasks/abc/cancel", "mcp", "tasks/abc/export"))
             assertTrue(send(path) >= 400)
         assertTrue(send("tasks/abc/files/x", true) >= 400)
+        for (op in listOf("claim", "answer", "release")) assertEquals(403, send("tasks/a/interaction/$op", true))
         assertTrue(send("tasks", query = "limit=2&owner=foreign") >= 400)
         assertTrue(send("tasks", owner = "") >= 400)
         assertTrue(requests.isEmpty())

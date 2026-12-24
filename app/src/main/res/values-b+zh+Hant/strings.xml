@@ -186,4 +186,5 @@
     <string name="drawer_project_new_short">新增</string>
     <string name="drawer_project_new_desc">專案裡的對話共用一份檔案：前一個對話下載、產生的檔案，後一個對話接著就能用。適合要分幾次做完的事。</string>
     <string name="drawer_project_name_example">專案名稱，例如「家裡的帳本」</string>
+    <string name="task_reclaim_question">在手機上回答</string>
 </resources>

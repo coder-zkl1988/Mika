@@ -28,12 +28,6 @@ class FakeRemoteTasks : RemoteTasks {
             return RemoteTaskPage(page, if (from + limit < rows.size) (from + limit).toString() else null)
         }
         override fun answer(id: String, text: String) = owned(owner, id) != null && this@FakeRemoteTasks.answer(id, text)
-        override fun answerInteraction(id: String, text: String, askId: String) =
-            owned(owner, id) != null && this@FakeRemoteTasks.answerInteraction(id, text, askId)
-        override fun claim(id: String, askId: String, requestOwner: String?) =
-            owned(owner, id) != null && this@FakeRemoteTasks.claim(id, askId, requestOwner)
-        override fun release(id: String, askId: String, requestOwner: String?) =
-            owned(owner, id) != null && this@FakeRemoteTasks.release(id, askId, requestOwner)
         override fun cancel(id: String) = owned(owner, id) != null && this@FakeRemoteTasks.cancel(id)
         override fun steer(id: String, text: String) = if (owned(owner, id) == null) null else this@FakeRemoteTasks.steer(id, text)
     }
@@ -73,16 +67,6 @@ class FakeRemoteTasks : RemoteTasks {
         answers += id to text
         return true
     }
-
-    override fun answerInteraction(id: String, text: String, askId: String): Boolean {
-        if (tasks[id]?.interaction?.id != askId) return false
-        answers += id to text
-        return true
-    }
-
-    override fun claim(id: String, askId: String, owner: String?): Boolean = tasks[id]?.interaction?.id == askId
-
-    override fun release(id: String, askId: String, owner: String?): Boolean = tasks[id]?.interaction?.id == askId
 
     override fun cancel(id: String): Boolean {
         cancelled += id

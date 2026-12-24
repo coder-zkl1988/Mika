@@ -772,7 +772,7 @@ sequenceDiagram
 | C04 | WorkJournal 持久化已核验结果文件的名称和大小。文件正文仍走既有分块传输与摘要校验 | young-harness `86e81ba` | 文件摘要的所有者隔离和恢复测试通过 |
 | C05 | 复用现有 PhoneOutbox、桌面 from-phone 收件列表、用户选择后进入 WanDot 草稿以及 phone result 幂等回传。没有新建并行反向任务账本 | 既有基线，未新增提交 | 代码路径已核对。仍需按 A07、A24、A45 做两端实际往返验收 |
 | C06、C09 | 任务画面源和人工接管已有按运行实例、画面版本、设备身份和授权时限的校验。Mac USB iPhone 已有独立工具、原生授权、暂停失效和 XCTest 桥接 | 本轮无新增提交 | `task-view`、`iphone-control`、`phone-window`、`iphone-tool` 聚焦测试以及 `ios/Testing/MacControl/test_bridge.py` 通过。仍需按 A08、A46、A49、A50、A52 做真机验收 |
-| C07 | iOS 普通配对增加终态回执缓存。重启后只在桌面带原始 `request_id` 重新提交时恢复已完成、失败或取消的只读回执，不自动重跑任务，不把历史任务加入默认列表 | Mika `ff25adf38` | `DeviceLinkTests` 模拟器专项通过。等待中的 iOS 任务和带附件写入仍不自动恢复，需后续补充版本和内容一致性校验 |
+| C07 | iOS 普通配对增加终态回执缓存。重启后只在桌面带原始 `request_id` 重新提交时恢复已完成、失败或取消的只读回执，并校验原始目标和附件签名。不自动重跑任务，不把历史任务加入默认列表 | Mika `5011b1ada` | `DeviceLinkTests` 模拟器专项完成编译并执行。等待中的 iOS 任务和带附件写入仍不自动恢复 |
 
 本轮验证命令包括 `./gradlew :core:test --tests com.wangzan101.mika.core.remote.RemoteTaskApiTest --tests com.wangzan101.mika.core.remote.RemoteTaskServiceTest`、`ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./gradlew :app:compileDebugKotlin`、相关 Android JVM 测试、young-harness 的 `pnpm exec tsc -p apps/desktop/tsconfig.json --noEmit` 以及 PhoneAgent 和 WorkJournal 聚焦测试。Android 编译使用本机已安装的 SDK 路径，未修改仓库的 `local.properties`。
 

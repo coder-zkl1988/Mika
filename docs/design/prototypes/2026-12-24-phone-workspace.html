@@ -1,0 +1,2457 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>豌豆 · 手机协作交互原型</title>
+    <style>
+      html {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        background: light-dark(#e9edea, #161817);
+        padding: clamp(0px, 2vw, 32px);
+      }
+      main {
+        max-width: 1120px;
+        margin: auto;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      @media (max-width: 710px) {
+        body {
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- phone-workspace:start -->
+      <div id="wd-phone-v2" lang="zh-CN" aria-label="豌豆 · 手机协作交互原型">
+        <style>
+          #wd-phone-v2 {
+            --ink: light-dark(#202722, #edf2ee);
+            --pale: light-dark(#f4f6f4, #202421);
+            --paper: light-dark(#fff, #191c1a);
+            --bar: light-dark(#fafbfa, #1f2320);
+            --br: light-dark(#dfe5df, #373e38);
+            --meta: light-dark(#56635c, #b4c0b8);
+            --soft: light-dark(#e7f4e9, #233d32);
+            --fir: light-dark(#1f6649, #9ae6bc);
+            --deep: light-dark(#1f503c, #adf0ca);
+            --accent: light-dark(#163e2e, #a9ea6a);
+            --on: light-dark(#fff, #142b1e);
+            --pea: light-dark(#a9ea6a, #a9ea6a);
+            --warn: light-dark(#9a4b10, #ffcf91);
+            --tint: light-dark(#fef4e3, #352b1e);
+            --bad: light-dark(#a53935, #ffaca4);
+            --wash: light-dark(#fff1ef, #3b2222);
+            --track: light-dark(#e6ebe7, #313a34);
+            --phone: light-dark(#28312e, #76837d);
+            --glass: light-dark(#fff, #212624);
+            --forest: light-dark(#0d5445, #165744);
+            --mist: light-dark(#e8f3ed, #233e37);
+            --face: light-dark(#1c3929, #1c3929);
+            --slope: light-dark(#bceab9, #bceab9);
+            --shine: light-dark(#ffffff, #f7fcf9);
+            font:
+              14px/1.55 -apple-system,
+              BlinkMacSystemFont,
+              'SF Pro Text',
+              'PingFang SC',
+              'Microsoft YaHei',
+              sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            border: 1px solid var(--br);
+            border-radius: 17px;
+            container: wd / inline-size;
+            isolation: isolate;
+            text-align: left;
+            overflow-wrap: anywhere;
+          }
+          #wd-phone-v2 * {
+            box-sizing: border-box;
+            min-width: 0;
+          }
+          #wd-phone-v2 [hidden] {
+            display: none !important;
+          }
+          #wd-phone-v2 :is(h2, h3, h4, p, ol, ul, fieldset) {
+            margin: 0;
+            padding: 0;
+          }
+          #wd-phone-v2 :is(h2, h3, h4) {
+            color: var(--ink);
+            font-family: inherit;
+            letter-spacing: -0.015em;
+          }
+          #wd-phone-v2 h2 {
+            font-size: 16px;
+            font-weight: 650;
+            line-height: 1.45;
+          }
+          #wd-phone-v2 h3 {
+            font-size: 15px;
+            font-weight: 620;
+            line-height: 1.5;
+          }
+          #wd-phone-v2 h4 {
+            font-size: 13px;
+            font-weight: 620;
+          }
+          #wd-phone-v2 :is(button, select, textarea) {
+            font: inherit;
+            color: inherit;
+            margin: 0;
+          }
+          #wd-phone-v2 button,
+          #wd-phone-v2 select {
+            appearance: auto;
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            justify-content: center;
+            background: var(--paper);
+            border: 1px solid var(--br);
+            padding: 6px 11px;
+            border-radius: 9px;
+            min-height: 32px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            transition: background 0.14s;
+            text-decoration: none;
+            white-space: normal;
+            text-align: center;
+            box-shadow: none;
+          }
+          #wd-phone-v2 button:not(:disabled):hover {
+            background: var(--track);
+          }
+          #wd-phone-v2 button:disabled {
+            opacity: 0.52;
+            cursor: not-allowed;
+          }
+          #wd-phone-v2 button.main {
+            color: var(--on);
+            background: var(--accent);
+            border-color: var(--accent);
+          }
+          #wd-phone-v2 button.main:not(:disabled):hover {
+            background: color-mix(in srgb, var(--accent) 86%, var(--paper));
+          }
+          #wd-phone-v2 button.subtle {
+            background: none;
+            border-color: transparent;
+            color: var(--meta);
+            padding: 4px 6px;
+          }
+          #wd-phone-v2 button.subtle:hover {
+            background: var(--track);
+          }
+          #wd-phone-v2 button.danger {
+            color: var(--bad);
+          }
+          #wd-phone-v2 button.danger:hover {
+            background: var(--wash);
+          }
+          #wd-phone-v2 svg {
+            display: block;
+            flex: none;
+          }
+          #wd-phone-v2 .ic {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+          }
+          #wd-phone-v2 small,
+          #wd-phone-v2 .mut {
+            color: var(--meta);
+            font-size: 12px;
+            line-height: 1.5;
+          }
+          #wd-phone-v2 .line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+          #wd-phone-v2 .apart {
+            justify-content: space-between;
+          }
+          #wd-phone-v2 .fill {
+            flex: 1;
+          }
+          #wd-phone-v2 .quiet {
+            color: var(--meta);
+          }
+          #wd-phone-v2 .gr {
+            color: var(--fir);
+          }
+          #wd-phone-v2 .dot {
+            display: inline-block;
+            border-radius: 50%;
+            background: currentColor;
+            width: 7px;
+            height: 7px;
+            flex: none;
+          }
+          #wd-phone-v2 .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            border-radius: 12px;
+            background: var(--soft);
+            color: var(--fir);
+            padding: 3px 8px;
+            font-weight: 550;
+          }
+          #wd-phone-v2 .tag.idle {
+            background: var(--pale);
+            color: var(--meta);
+          }
+          #wd-phone-v2 .tag.busy {
+            background: var(--tint);
+            color: var(--warn);
+          }
+          #wd-phone-v2 .layout {
+            display: grid;
+            grid-template-columns: 169px minmax(0, 1fr);
+            min-height: 608px;
+          }
+          #wd-phone-v2 .rail {
+            padding: 17px 11px 13px;
+            background: var(--pale);
+            border-radius: 16px 0 0 16px;
+            border-right: 1px solid var(--br);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+          }
+          #wd-phone-v2 .logo {
+            display: flex;
+            gap: 9px;
+            align-items: center;
+            font-size: 17px;
+            font-weight: 710;
+            letter-spacing: -0.5px;
+            padding: 0 8px 18px;
+          }
+          #wd-phone-v2 .logo svg {
+            width: 30px;
+            height: 30px;
+          }
+          #wd-phone-v2 .rail .group {
+            font-size: 11px;
+            color: var(--meta);
+            padding: 18px 9px 4px;
+            font-weight: 560;
+          }
+          #wd-phone-v2 .rail button {
+            justify-content: flex-start;
+            padding: 9px;
+            gap: 9px;
+            background: none;
+            border-color: transparent;
+            text-align: left;
+            width: 100%;
+            font-weight: 500;
+          }
+          #wd-phone-v2 .rail button:hover {
+            background: var(--track);
+          }
+          #wd-phone-v2 .rail button[aria-pressed='true'] {
+            background: var(--paper);
+            border-color: var(--br);
+            font-weight: 620;
+          }
+          #wd-phone-v2 .rail .new {
+            font-size: 11px;
+            line-height: 1.5;
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--on);
+            margin-left: auto;
+          }
+          #wd-phone-v2 .rail .person {
+            padding: 13px 8px 2px;
+            display: flex;
+            gap: 9px;
+            align-items: center;
+            border-top: 1px solid var(--br);
+            margin-top: 9px;
+          }
+          #wd-phone-v2 .person b {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--soft);
+            color: var(--fir);
+            display: grid;
+            place-items: center;
+          }
+          #wd-phone-v2 .rail .phone-row {
+            padding: 7px 8px 8px 12px;
+            align-items: baseline;
+          }
+          #wd-phone-v2 .phone-row small {
+            display: block;
+            margin-top: 3px;
+            font-size: 11.5px;
+            font-weight: 400;
+          }
+          #wd-phone-v2 .work {
+            display: flex;
+            flex-direction: column;
+          }
+          #wd-phone-v2 .head {
+            border-bottom: 1px solid var(--br);
+            min-height: 56px;
+            padding: 13px 18px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+          }
+          #wd-phone-v2 .eyebrow {
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            font-size: 11px;
+            color: var(--meta);
+            font-weight: 450;
+          }
+          #wd-phone-v2 .workspace {
+            display: grid;
+            flex: 1;
+            grid-template-columns: minmax(0, 1fr);
+          }
+          #wd-phone-v2[data-panel]:not([data-panel='']) .workspace {
+            grid-template-columns: minmax(0, 1fr) minmax(268px, 35%);
+          }
+          #wd-phone-v2 .conversation {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 17px clamp(14px, 3cqw, 33px) 16px;
+          }
+          #wd-phone-v2 .conversation > * {
+            width: 100%;
+            max-width: 710px;
+            align-self: center;
+          }
+          #wd-phone-v2 .notice {
+            background: var(--soft);
+            border-radius: 12px;
+            padding: 10px 13px;
+            display: flex;
+            align-items: center;
+            gap: 9px 11px;
+            flex-wrap: wrap;
+            color: var(--deep);
+            font-size: 13px;
+          }
+          #wd-phone-v2 .notice .lead {
+            flex: 1 1 156px;
+          }
+          #wd-phone-v2 .notice .ic {
+            width: 19px;
+            height: 19px;
+          }
+          #wd-phone-v2 .notice small {
+            display: block;
+            color: var(--fir);
+            margin-top: 1px;
+          }
+          #wd-phone-v2 .notice button {
+            min-height: 29px;
+            padding: 4px 10px;
+            font-size: 12px;
+          }
+          #wd-phone-v2 .notice button.subtle {
+            color: var(--fir);
+          }
+          #wd-phone-v2 .question {
+            display: flex;
+            justify-content: flex-end;
+          }
+          #wd-phone-v2 .bubble {
+            background: var(--pale);
+            border-radius: 16px 16px 4px 16px;
+            padding: 10px 14px;
+            max-width: 94%;
+            margin-left: auto;
+            font-size: 14px;
+          }
+          #wd-phone-v2 .bubble b {
+            font-weight: 550;
+            color: var(--fir);
+          }
+          #wd-phone-v2 .assistant {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 9px;
+            font-size: 13px;
+          }
+          #wd-phone-v2 .pea {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 23px;
+            height: 23px;
+            gap: 4px;
+            background: var(--pea);
+            border-radius: 50%;
+            flex: none;
+          }
+          #wd-phone-v2 .pea:before,
+          #wd-phone-v2 .pea:after {
+            content: '';
+            width: 3.4px;
+            height: 4px;
+            background: var(--face);
+            border-radius: 10px;
+          }
+          #wd-phone-v2 .task {
+            border: 1px solid var(--br);
+            border-radius: 15px;
+            background: var(--bar);
+          }
+          #wd-phone-v2 .tasktop {
+            padding: 11px 14px;
+            gap: 9px;
+            border-bottom: 1px solid var(--br);
+          }
+          #wd-phone-v2 .tasktop b {
+            font-size: 13px;
+            font-weight: 620;
+          }
+          #wd-phone-v2 .source {
+            font-size: 12px;
+            color: var(--meta);
+          }
+          #wd-phone-v2 .middle {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px 24px;
+            padding: 16px;
+            justify-content: center;
+          }
+          #wd-phone-v2 .detail {
+            flex: 1 1 193px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+          }
+          #wd-phone-v2 .detail p {
+            font-size: 13px;
+          }
+          #wd-phone-v2 .steps {
+            display: grid;
+            list-style: none;
+            gap: 0;
+          }
+          #wd-phone-v2 .steps li {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--meta);
+            padding-bottom: 14px;
+          }
+          #wd-phone-v2 .steps li:last-child {
+            padding-bottom: 0;
+          }
+          #wd-phone-v2 .steps li:before {
+            content: '';
+            position: absolute;
+            width: 1px;
+            top: 17px;
+            bottom: -2px;
+            left: 7.5px;
+            background: var(--br);
+          }
+          #wd-phone-v2 .steps li:last-child:before {
+            display: none;
+          }
+          #wd-phone-v2 .steps i {
+            display: grid;
+            place-items: center;
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--br);
+            background: var(--bar);
+            border-radius: 50%;
+            margin-top: 2px;
+            font-size: 11px;
+            flex: none;
+            font-style: normal;
+          }
+          #wd-phone-v2 .steps .past i {
+            font-size: 11px;
+            background: var(--soft);
+            color: var(--fir);
+            border-color: transparent;
+            font-weight: 700;
+          }
+          #wd-phone-v2 .steps .now {
+            color: var(--ink);
+            font-weight: 620;
+          }
+          #wd-phone-v2 .steps .now i {
+            background: var(--fir);
+            border: 4px solid var(--soft);
+          }
+          #wd-phone-v2 .prompt {
+            background: var(--soft);
+            padding: 11px;
+            border-radius: 10px;
+            display: grid;
+            gap: 8px;
+            font-size: 13px;
+          }
+          #wd-phone-v2 .prompt.wait {
+            background: var(--tint);
+          }
+          #wd-phone-v2 .prompt p {
+            color: var(--meta);
+            font-size: 12px;
+          }
+          #wd-phone-v2 .actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+          }
+          #wd-phone-v2 .actions button {
+            font-size: 12px;
+            min-height: 31px;
+            padding: 5px 9px;
+          }
+          #wd-phone-v2 .bar {
+            border-top: 1px solid var(--br);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+          #wd-phone-v2 .demo {
+            font-size: 11px;
+            color: var(--meta);
+            padding: 0 2px;
+          }
+          #wd-phone-v2 .demo button {
+            color: var(--fir);
+            font-size: 12px;
+          }
+          #wd-phone-v2 .compose {
+            margin-top: auto;
+            padding: 11px 12px;
+            border-radius: 16px;
+            background: var(--paper);
+            border: 1px solid var(--br);
+            box-shadow: 0 3px 12px color-mix(in srgb, var(--ink) 4%, transparent);
+          }
+          #wd-phone-v2 .compose textarea {
+            padding: 0 2px;
+            width: 100%;
+            min-height: 32px;
+            field-sizing: content;
+            resize: vertical;
+            display: block;
+            font-size: 14px;
+            border: 0;
+            background: transparent;
+          }
+          #wd-phone-v2 textarea::placeholder {
+            color: var(--meta);
+            opacity: 1;
+          }
+          #wd-phone-v2 .compose .target {
+            color: var(--fir);
+            padding: 4px 8px;
+            background: var(--soft);
+            border-color: transparent;
+            border-radius: 12px;
+            font-size: 12px;
+          }
+          #wd-phone-v2 .compose .send {
+            padding: 6px;
+            width: 33px;
+            border-radius: 12px;
+          }
+          #wd-phone-v2 .compose .subtle {
+            font-size: 12px;
+          }
+          #wd-phone-v2 .preview {
+            flex: 0 1 160px;
+            margin: 0;
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: 7px;
+          }
+          #wd-phone-v2 .screen {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            width: min(100%, 167px);
+            border: 4px solid var(--phone);
+            background: var(--glass);
+            border-radius: 22px;
+            min-height: 286px;
+            overflow: hidden;
+            container: device / inline-size;
+            box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 9%, transparent);
+          }
+          #wd-phone-v2 .statusbar {
+            font-size: clamp(9px, 5cqw, 12px);
+            height: 12cqw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--forest);
+            color: var(--shine);
+            padding: 0 8cqw;
+            font-weight: 600;
+          }
+          #wd-phone-v2 .route {
+            position: relative;
+            background: var(--forest);
+            padding: 4cqw 7cqw 0;
+            color: var(--shine);
+            display: grid;
+            gap: 2px;
+          }
+          #wd-phone-v2 .route svg {
+            width: 100%;
+            height: auto;
+          }
+          #wd-phone-v2 .route strong {
+            font-size: clamp(12px, 8.6cqw, 19px);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          }
+          #wd-phone-v2 .route span {
+            font-size: clamp(10px, 5.6cqw, 14px);
+            color: var(--slope);
+          }
+          #wd-phone-v2 .fltrs {
+            font-size: clamp(10px, 6cqw, 14px);
+            color: var(--fir);
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            justify-content: center;
+            padding: 5cqw 2cqw;
+            background: var(--mist);
+          }
+          #wd-phone-v2 .train {
+            width: 100%;
+            display: block;
+            position: relative;
+            padding: 7cqw 6cqw 6cqw;
+            background: var(--glass);
+            border: 0;
+            border-bottom: 1px solid var(--br);
+            border-radius: 0;
+            font-size: clamp(12px, 8cqw, 19px);
+            line-height: 1.45;
+            font-weight: 650;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            text-align: left;
+          }
+          #wd-phone-v2 button.train:hover,
+          #wd-phone-v2 .train[data-on='true'] {
+            background: var(--soft);
+            color: var(--fir);
+          }
+          #wd-phone-v2 .train div {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            justify-content: space-between;
+          }
+          #wd-phone-v2 .train em {
+            font-size: clamp(9px, 5.3cqw, 13px);
+            font-style: normal;
+            color: var(--meta);
+            font-weight: 500;
+          }
+          #wd-phone-v2 .train span {
+            font-size: clamp(10px, 5.9cqw, 14px);
+            font-weight: 450;
+          }
+          #wd-phone-v2 .indicator {
+            background: var(--ink);
+            height: 3px;
+            width: 36%;
+            margin: auto auto 6px;
+            border-radius: 3px;
+          }
+          #wd-phone-v2 .preview figcaption {
+            font-size: 11.5px;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            color: var(--meta);
+          }
+          #wd-phone-v2 .side {
+            border-left: 1px solid var(--br);
+            background: var(--bar);
+            padding: 15px;
+            border-bottom-right-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+          }
+          #wd-phone-v2 .side .preview {
+            flex-basis: auto;
+          }
+          #wd-phone-v2 .side .screen {
+            width: min(237px, 100%);
+            min-height: 404px;
+            border-radius: 27px;
+            border-width: 5px;
+          }
+          #wd-phone-v2 .side .item {
+            padding: 12px;
+            background: var(--paper);
+            border-radius: 13px;
+            border: 1px solid var(--br);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+          }
+          #wd-phone-v2 .side .row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px 10px;
+            font-size: 13px;
+          }
+          #wd-phone-v2 .side .row select {
+            font-size: 12px;
+            max-width: 100%;
+            padding: 5px 6px;
+            appearance: auto;
+            background: var(--paper);
+          }
+          #wd-phone-v2 .side .row small {
+            flex: 1 1 100%;
+          }
+          #wd-phone-v2 .side .setting + .setting {
+            padding-top: 10px;
+            border-top: 1px solid var(--br);
+          }
+          #wd-phone-v2 .side .device-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+          }
+          #wd-phone-v2 .side .device-top b {
+            font-size: 14px;
+          }
+          #wd-phone-v2 .side .back {
+            align-self: flex-start;
+          }
+          #wd-phone-v2 .result {
+            display: grid;
+            gap: 6px;
+          }
+          #wd-phone-v2 .result div {
+            display: flex;
+            gap: 6px;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 8px;
+            background: var(--soft);
+            border-radius: 7px;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+          }
+          #wd-phone-v2 .switch {
+            padding: 8px 10px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            cursor: default;
+            font-size: 13px;
+          }
+          #wd-phone-v2 .switch input {
+            accent-color: var(--fir);
+            margin: 4px 0 0;
+          }
+          #wd-phone-v2 .system {
+            font-size: 12px;
+            color: var(--fir);
+          }
+          #wd-phone-v2 .hidewide {
+            display: none;
+          }
+          @container wd (max-width:930px) {
+            #wd-phone-v2 .layout {
+              grid-template-columns: 146px minmax(0, 1fr);
+            }
+            #wd-phone-v2 .rail {
+              padding-inline: 8px;
+            }
+            #wd-phone-v2 .conversation {
+              padding: 14px;
+              gap: 13px;
+            }
+            #wd-phone-v2 .middle {
+              gap: 12px 16px;
+              padding: 13px;
+            }
+            #wd-phone-v2 .rail button {
+              padding: 8px 6px;
+              gap: 7px;
+            }
+            #wd-phone-v2 .rail .phone-row {
+              padding-left: 9px;
+            }
+            #wd-phone-v2 .side {
+              padding: 12px;
+            }
+            #wd-phone-v2 .side .item {
+              padding: 10px;
+            }
+          }
+          @container wd (max-width:785px) {
+            #wd-phone-v2 .layout {
+              grid-template-columns: 1fr;
+              min-height: 0;
+            }
+            #wd-phone-v2 .rail {
+              border-radius: 16px 16px 0 0;
+              flex-direction: row;
+              align-items: center;
+              gap: 3px;
+              flex-wrap: wrap;
+              padding: 9px 10px;
+              border-right: none;
+              border-bottom: 1px solid var(--br);
+            }
+            #wd-phone-v2 .logo {
+              font-size: 15px;
+              padding: 0 4px;
+              margin-right: auto;
+              gap: 6px;
+            }
+            #wd-phone-v2 .logo svg {
+              width: 25px;
+              height: 25px;
+            }
+            #wd-phone-v2 .rail button {
+              width: auto;
+              padding: 6px 8px;
+              font-size: 13px;
+            }
+            #wd-phone-v2 .rail :is(.phone-row, .group, .person, .fill, .hidemini) {
+              display: none;
+            }
+            #wd-phone-v2 .hidewide {
+              display: inline;
+            }
+            #wd-phone-v2 .head {
+              padding: 10px 14px;
+              min-height: 45px;
+            }
+            #wd-phone-v2 .head h2 {
+              font-size: 14px;
+            }
+            #wd-phone-v2 .rail .new {
+              padding: 1px 5px;
+            }
+            #wd-phone-v2[data-panel]:not([data-panel='']) .workspace {
+              grid-template-columns: minmax(0, 1fr) 266px;
+            }
+          }
+          @container wd (max-width:643px) {
+            #wd-phone-v2[data-panel]:not([data-panel='']) .workspace {
+              grid-template-columns: 1fr;
+            }
+            #wd-phone-v2[data-panel]:not([data-panel='']) .conversation {
+              display: none;
+            }
+            #wd-phone-v2 .side {
+              border: 0;
+              border-radius: 0 0 16px 16px;
+              padding: 13px;
+              gap: 12px;
+            }
+            #wd-phone-v2 .side .item {
+              padding: 13px;
+            }
+            #wd-phone-v2 .side .screen {
+              width: min(222px, 100%);
+              min-height: 398px;
+            }
+            #wd-phone-v2 .side .back {
+              align-self: stretch;
+            }
+            #wd-phone-v2 .notice {
+              gap: 8px;
+              padding: 10px;
+            }
+            #wd-phone-v2 .notice .lead {
+              flex-basis: 130px;
+            }
+            #wd-phone-v2 .bubble {
+              max-width: 100%;
+            }
+            #wd-phone-v2 .tasktop {
+              padding: 10px 12px;
+            }
+            #wd-phone-v2 .conversation {
+              padding: 12px;
+            }
+            #wd-phone-v2 .middle {
+              gap: 15px;
+            }
+            #wd-phone-v2 .detail {
+              flex-basis: 168px;
+            }
+            #wd-phone-v2 .rail {
+              gap: 5px;
+            }
+            #wd-phone-v2 .rail button {
+              padding: 6px;
+              font-size: 12px;
+            }
+            #wd-phone-v2 .rail .ic {
+              display: none;
+            }
+            #wd-phone-v2 .rail .logo {
+              font-size: 14px;
+              gap: 4px;
+              padding: 0;
+            }
+            #wd-phone-v2 .head {
+              flex-wrap: wrap;
+              gap: 4px;
+            }
+            #wd-phone-v2 .preview {
+              flex-basis: 155px;
+            }
+          }
+          @container wd (max-width:453px) {
+            #wd-phone-v2 .notice .lead {
+              flex-basis: calc(100% - 38px);
+            }
+            #wd-phone-v2 .detail {
+              flex-basis: 100%;
+            }
+            #wd-phone-v2 .middle {
+              padding: 12px;
+            }
+            #wd-phone-v2 .detail h3 {
+              font-size: 14px;
+            }
+            #wd-phone-v2 .steps li {
+              padding-bottom: 8px;
+            }
+            #wd-phone-v2 .logo span {
+              display: none;
+            }
+            #wd-phone-v2 .rail .logo svg {
+              width: 22px;
+            }
+            #wd-phone-v2 .compose {
+              padding: 8px;
+            }
+            #wd-phone-v2 .tasktop .tag {
+              margin-left: auto;
+            }
+            #wd-phone-v2 .tasktop .source {
+              order: 4;
+              width: 100%;
+            }
+            #wd-phone-v2 .eyebrow {
+              font-size: 10.5px;
+            }
+            #wd-phone-v2 .head h2 {
+              font-size: 13px;
+            }
+            #wd-phone-v2 .rail {
+              padding: 8px;
+              gap: 1px;
+            }
+          }
+          @media (pointer: coarse) {
+            #wd-phone-v2
+              :is(.rail, .notice, .actions, .work, .demo, .compose, .side, .line)
+              :is(button, select) {
+              min-height: 44px;
+            }
+            #wd-phone-v2 .compose textarea {
+              font-size: 16px;
+            }
+            #wd-phone-v2 .compose .send {
+              width: 44px;
+            }
+          }
+          #wd-phone-v2 .narrow-only {
+            display: none;
+          }
+          #wd-phone-v2 .wide-only {
+            display: block;
+          }
+          #wd-phone-v2 .preview > .preview {
+            width: 100%;
+          }
+          #wd-phone-v2 .side .narrow-only > .actions {
+            justify-content: center;
+          }
+          #wd-phone-v2 .side .wide-only .actions {
+            justify-content: center;
+          }
+          #wd-phone-v2 .side .narrow-only p {
+            margin-bottom: 8px;
+            text-align: center;
+          }
+          #wd-phone-v2 .side .setting > strong {
+            font-weight: 500;
+          }
+          #wd-phone-v2 .side .setting > select {
+            flex: 0 1 auto;
+          }
+          #wd-phone-v2 .tasktop .source {
+            font-weight: 400;
+          }
+          #wd-phone-v2 .rail .phone-row > .dot {
+            align-self: flex-start;
+            margin-top: 6px;
+          }
+          #wd-phone-v2 .preview .train span {
+            font-variant-numeric: tabular-nums;
+          }
+          #wd-phone-v2 .preview .train[aria-pressed='true'] {
+            box-shadow: inset 3px 0 var(--fir);
+          }
+          #wd-phone-v2 .task .bar .actions:empty {
+            display: none;
+          }
+          @container wd (max-width:643px) {
+            #wd-phone-v2 .narrow-only {
+              display: block;
+            }
+            #wd-phone-v2 .wide-only {
+              display: none;
+            }
+          }
+          #wd-phone-v2 .pastlist {
+            font-size: 12px;
+            color: var(--meta);
+          }
+          #wd-phone-v2 .pastlist p {
+            padding: 6px;
+            background: var(--pale);
+            margin-top: 5px;
+            border-radius: 9px;
+          }
+          #wd-phone-v2 .mirror-title {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+          }
+          #wd-phone-v2 .mock-ios {
+            padding: 5px 12px;
+            font-size: 12px;
+          }
+          #wd-phone-v2 .mock-ios p {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--br);
+          }
+          #wd-phone-v2 .mock-ios b {
+            font-weight: 500;
+            color: var(--fir);
+          }
+          #wd-phone-v2 .mock-home {
+            background: linear-gradient(150deg, var(--forest), var(--face));
+            color: var(--shine);
+            display: flex;
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 22px 13px 14px;
+            gap: 6px;
+            font-size: 12px;
+          }
+          #wd-phone-v2 .mock-home > div:first-child {
+            font-weight: 360;
+            font-size: 32px;
+            letter-spacing: -1px;
+          }
+          #wd-phone-v2 .mock-home section {
+            background: var(--glass);
+            color: var(--ink);
+            margin: 16px 0 32px;
+            width: 100%;
+            border-radius: 13px;
+            padding: 14px;
+            line-height: 1.9;
+          }
+          #wd-phone-v2 .launchers {
+            display: flex;
+            gap: 10px;
+          }
+          #wd-phone-v2 .launchers i {
+            font-style: normal;
+            background: var(--slope);
+            display: grid;
+            place-items: center;
+            color: var(--face);
+            width: 31px;
+            height: 31px;
+            border-radius: 9px;
+          }
+          #wd-phone-v2 .side .mock-home + .indicator {
+            margin-block: 6px;
+          }
+          #wd-phone-v2 .wide-only.mut {
+            font-size: 12px;
+            text-align: center;
+          }
+          #wd-phone-v2 .conversation {
+            gap: 12px;
+            padding-block: 13px;
+          }
+          #wd-phone-v2 .notice {
+            padding-block: 8px;
+          }
+          #wd-phone-v2 .assistant {
+            margin-bottom: 7px;
+          }
+          #wd-phone-v2 .head {
+            min-height: 49px;
+            padding-block: 11px;
+          }
+          #wd-phone-v2 .middle {
+            padding-block: 13px;
+          }
+          #wd-phone-v2 .bar {
+            padding-block: 8px;
+          }
+          #wd-phone-v2 .compose {
+            padding-block: 9px;
+          }
+          #wd-phone-v2 .question .bubble {
+            padding-block: 8px;
+          }
+          #wd-phone-v2 .compose textarea {
+            min-height: 28px;
+          }
+          #wd-phone-v2 .tasktop {
+            padding-block: 9px;
+          }
+          #wd-phone-v2 .mentions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            margin: 0 0 8px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid var(--br);
+          }
+          #wd-phone-v2 .mentions button {
+            font-size: 12px;
+          }
+          #wd-phone-v2 .mentions small {
+            flex: 1 1 100%;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            #wd-phone-v2 * {
+              transition: none !important;
+            }
+          }
+        </style>
+        <div class="layout">
+          <nav class="rail" aria-label="豌豆侧栏">
+            <div class="logo">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path
+                  fill="var(--fir)"
+                  d="M16 10C14 4 10 2 5 3Q6 10 16 10M15 10C16 4 22 1 28 1Q27 9 15 10M13 9C-1 11-2 29 14 30C25 31 30 23 31 19C21 22 14 19 13 9Z"
+                />
+                <circle cx="16.2" cy="14.1" r="2" fill="var(--pea)" />
+                <circle cx="22" cy="15" r="2.3" fill="var(--ink)" />
+                <circle cx="28.2" cy="13" r="3.2" fill="var(--ink)" />
+              </svg>
+              <span>豌豆</span>
+            </div>
+            <div class="group">当前会话</div>
+            <button type="button" data-do="chat" aria-pressed="true">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 17a9 9 0 1 1 4 3L3 21z" />
+              </svg>
+              <span class="hidemini">周五去杭州</span>
+              <span class="hidewide">会话</span>
+            </button>
+            <div class="group">我的设备</div>
+            <button type="button" data-do="devices" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="3" />
+                <path d="M10 18h4" />
+              </svg>
+              手机
+              <span class="new" data-ui="count">新</span>
+            </button>
+            <button type="button" class="phone-row" data-do="pixel">
+              <i class="dot gr" data-ui="pixel-dot"></i>
+              <span>
+                Pixel 9
+                <small data-ui="pixel-state">任务执行中</small>
+              </span>
+            </button>
+            <button type="button" class="phone-row" data-do="iphone">
+              <i class="dot quiet" data-ui="iphone-dot"></i>
+              <span>
+                我的 iPhone
+                <small data-ui="iphone-state">同账号 · 待连接</small>
+              </span>
+            </button>
+            <div class="fill"></div>
+            <button type="button" data-do="models" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7h5m4 0h9M3 17h9m4 0h5" />
+                <circle cx="10" cy="7" r="2.2" />
+                <circle cx="14" cy="17" r="2.2" />
+              </svg>
+              模型与服务
+            </button>
+            <div class="person">
+              <b>企</b>
+              <span>
+                企业账号
+                <small style="display: block">同账号可见</small>
+              </span>
+            </div>
+          </nav>
+          <div class="work">
+            <header class="head">
+              <h2 data-ui="title">周五去杭州</h2>
+              <span class="eyebrow">交互原型 · 模拟数据</span>
+            </header>
+            <div class="workspace">
+              <section class="conversation" aria-label="原会话">
+                <div class="notice" data-ui="notice">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5.5" y="2" width="13" height="20" rx="3" />
+                    <path d="M10.2 5h3.6M11 18.5h2" />
+                  </svg>
+                  <div class="lead">
+                    <b>发现新手机 · 我的 iPhone</b>
+                    <small>同一企业账号，尚未授权</small>
+                  </div>
+                  <div class="actions">
+                    <button type="button" data-do="later" class="subtle">稍后</button>
+                    <button type="button" data-do="invite" class="main">连接</button>
+                  </div>
+                </div>
+                <details data-ui="past" class="pastlist" hidden>
+                  <summary>之前的手机任务</summary>
+                  <div data-ui="history"></div>
+                </details>
+                <div class="question">
+                  <div class="bubble">
+                    <b data-ui="sender">@Pixel 9</b>
+                    <span data-ui="goal">帮我找两班周五上午从上海去杭州的高铁，只查询。</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="assistant">
+                    <i aria-hidden="true" class="pea"></i>
+                    <strong>豌豆</strong>
+                    <span class="mut" data-ui="lead">正在手机上查询，结果会回到这里。</span>
+                  </div>
+                  <article class="task" aria-label="手机任务卡">
+                    <div class="tasktop line">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="2" width="14" height="20" rx="3" />
+                        <path d="M11 18h2" />
+                      </svg>
+                      <b data-ui="device">Pixel 9</b>
+                      <span class="source" data-ui="source">后台独立屏</span>
+                      <span class="fill"></span>
+                      <span class="tag" data-ui="status" role="status" aria-live="polite">执行中</span>
+                    </div>
+                    <div class="middle">
+                      <div data-ui="slot" class="preview"></div>
+                      <div data-ui="summary" class="detail"></div>
+                    </div>
+                    <div class="bar" data-ui="bar"></div>
+                  </article>
+                  <div class="line apart demo" data-ui="sim"></div>
+                </div>
+                <div class="compose">
+                  <div class="mentions" data-ui="mentions" aria-label="选择这次使用的手机" hidden></div>
+                  <textarea
+                    rows="1"
+                    data-ui="draft"
+                    placeholder="补充要求，或输入 @ 选择手机…"
+                    aria-label="保留在当前会话的草稿"
+                  ></textarea>
+                  <div class="line">
+                    <button type="button" class="target" data-do="devices" data-ui="target">@Pixel 9</button>
+                    <button type="button" class="subtle" data-do="models" data-ui="chatmodel">企业通用</button>
+                    <span class="fill"></span>
+                    <button
+                      type="button"
+                      class="send main"
+                      data-do="send"
+                      aria-label="提交模拟任务"
+                      data-ui="send"
+                    >
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20V4m-7 7 7-7 7 7" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="system" data-ui="feedback" aria-live="polite" hidden></div>
+                </div>
+              </section>
+              <aside data-ui="panel" class="side" aria-label="当前工作区侧栏" hidden></aside>
+            </div>
+          </div>
+        </div>
+        <script>
+          ;(function () {
+            'use strict'
+            const root = document.getElementById('wd-phone-v2')
+            const ui = (k) => root.querySelector('[data-ui="' + k + '"]')
+            const put = (k, v) => {
+              ui(k).textContent = v
+            }
+            const esc = (v) =>
+              String(v)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+            const btn = (op, text, cl = '') =>
+              '<button type="button" data-do="' + op + '" class="' + cl + '">' + esc(text) + '</button>'
+            const row = (html) => '<div class="actions">' + html + '</div>'
+            const label = (line, style = '') => '<span class="tag ' + style + '">' + esc(line) + '</span>'
+            const prompt = (title, tip, buttons = '', kind = '') =>
+              '<div class="prompt ' +
+              kind +
+              '"><b>' +
+              esc(title) +
+              '</b>' +
+              (tip ? '<p>' + esc(tip) + '</p>' : '') +
+              (buttons ? row(buttons) : '') +
+              '</div>'
+            const modelOptions = {
+              chat: ['企业通用', '企业图文'],
+              vision: ['自动', '企业视觉', '关闭'],
+              image: ['自动', '关闭'],
+              asr: ['自动', '系统听写', '关闭'],
+              tts: ['自动', '关闭'],
+            }
+            const model = { chat: '企业通用', vision: '自动', image: '自动', asr: '自动', tts: '自动' }
+            const design = { autoShow: true, media: false }
+            const goal = '帮我找两班周五上午从上海去杭州的高铁，只查询。'
+            const iosGoal = '用豌豆把这两班车整理成行程摘要。'
+            const scene = () => ({
+              device: 'pixel',
+              phase: 'search',
+              grant: true,
+              show: true,
+              ask: '',
+              mode: 'enhanced',
+              station: '',
+              selected: '',
+              paused: false,
+              control: false,
+              offline: false,
+              saved: '',
+              custom: '',
+              tip: '',
+            })
+            let sharing = '',
+              past = []
+            let q = scene(),
+              panel = '',
+              selected = 'pixel',
+              target = 'pixel',
+              link = 'seen',
+              notice = true,
+              grantTask = false,
+              feedback = '',
+              nextMode = 'enhanced'
+            const title = (k) => (k === 'ios' ? '我的 iPhone' : 'Pixel 9')
+            const done = () => ['done', 'stopped'].includes(q.phase)
+            const isBasic = () => q.mode === 'foreground'
+            const ios = () => q.device === 'ios'
+            const screenEligible = () =>
+              !done() &&
+              !ios() &&
+              !isBasic() &&
+              !q.offline &&
+              !q.custom &&
+              !['ready', 'stopping'].includes(q.phase)
+            const visible = () => screenEligible() && q.grant && q.show && (!panel || panel === 'screen')
+            const stateText = () =>
+              q.offline
+                ? '状态待核实'
+                : q.control
+                  ? '你正在接管'
+                  : q.ask === 'control'
+                    ? '等待手机确认'
+                    : q.paused
+                      ? '已暂停'
+                      : {
+                          ready: '待确认',
+                          search: '执行中',
+                          question: '需要回答',
+                          review: '正在整理',
+                          done: '已完成',
+                          stopping: '正在停止',
+                          stopped: '已停止',
+                        }[q.phase]
+            const hideControl = () => {
+              if (q.control || q.ask === 'control') q.paused = true
+              q.control = false
+              if (q.ask === 'control') q.ask = ''
+            }
+            const open = (name) => {
+              if (name !== 'mirror') sharing = ''
+              else q.show = false
+              if (name !== 'screen' && name !== '') hideControl()
+              panel = name
+            }
+            const trains = () =>
+              q.station === '上海站'
+                ? [
+                    ['G 603', '08:18', '09:31', '1时13分'],
+                    ['G 307', '10:05', '11:17', '1时12分'],
+                  ]
+                : [
+                    ['G 731', '08:06', '08:58', '52分钟'],
+                    ['G 805', '09:32', '10:29', '57分钟'],
+                  ]
+            const preview = document.createElement('figure')
+            preview.className = 'preview'
+            preview.setAttribute('aria-label', '手机任务画面模拟')
+            function drawScreen() {
+              const station = q.station || '上海'
+              const trainList = trains()
+                .map(([code, start, end, duration], i) => {
+                  const on = code === q.selected
+                  const content =
+                    '<div>' +
+                    start +
+                    '<em>' +
+                    code +
+                    '</em>' +
+                    end +
+                    '</div><div><span>' +
+                    duration +
+                    '</span><span class="gr">' +
+                    (on ? '已标记' : '有票') +
+                    '</span></div>'
+                  return q.control
+                    ? '<button type="button" class="train" data-do="train' +
+                        i +
+                        '" data-on="' +
+                        on +
+                        '" aria-label="标记 ' +
+                        code +
+                        ' 车次" aria-pressed="' +
+                        on +
+                        '">' +
+                        content +
+                        '</button>'
+                    : '<div class="train" data-on="' + on + '">' + content + '</div>'
+                })
+                .join('')
+              preview.innerHTML =
+                '<div class="screen"><div class="statusbar"><span>9:41</span><span>5G ▰</span></div><div class="route"><span>周五 · 高铁查询</span><strong>' +
+                station +
+                ' <span>→</span> 杭州东</strong><svg viewBox="0 0 160 43" aria-hidden="true"><path d="M0 37L20 19L32 29L55 7L83 32L110 18L130 30L160 10V43H0Z" fill="var(--slope)" opacity=".28"/><circle cx="126" cy="8" r="6" fill="var(--slope)"/><path d="M0 37H160M14 40H158" stroke="var(--slope)" opacity=".65"/><path d="M9 20H98Q118 20 140 30Q145 35 135 35H9Z" fill="var(--shine)"/><path d="M11 25H99L103 29H11ZM110 24Q123 25 130 29H116Z" fill="var(--forest)"/><path d="M10 32H139" stroke="var(--fir)" stroke-width="1.4"/><path d="M28 25V29M44 25V29M60 25V29M76 25V29M92 25V29" stroke="var(--shine)" stroke-width="2"/></svg></div><div class="fltrs">上午出发　·　直达</div>' +
+                trainList +
+                '<div style="height:12px"></div><div class="indicator"></div></div><figcaption><i class="dot gr"></i>' +
+                (q.control ? '手动控制 · 仅本任务' : '任务画面 · 只读') +
+                '</figcaption>'
+            }
+            function steps(items, active) {
+              return (
+                '<ol class="steps">' +
+                items
+                  .map(
+                    (v, i) =>
+                      '<li class="' +
+                      (i < active ? 'past' : i === active ? 'now' : '') +
+                      '"><i aria-hidden="true">' +
+                      (i < active ? '✓' : '') +
+                      '</i><span>' +
+                      esc(v) +
+                      '</span></li>',
+                  )
+                  .join('') +
+                '</ol>'
+              )
+            }
+            function detail() {
+              const s = q.station || '上海虹桥'
+              if (q.offline)
+                return prompt(
+                  '手机连接已中断',
+                  '已清除画面并释放输入权。重新连接后，只查询原任务的结果。',
+                  btn('recover', '模拟重连并核对', 'main'),
+                  'wait',
+                )
+              if (q.phase === 'stopping')
+                return prompt(
+                  '已请求停止',
+                  '等待手机回执，暂不派发其他操作。',
+                  btn('stopped', '模拟收到停止回执', 'main'),
+                )
+              if (q.phase === 'stopped' && q.tip) return '<h3>' + esc(q.tip) + '</h3>'
+              if (q.phase === 'stopped')
+                return '<h3>手机已确认停止</h3><p>已结束任务，画面和输入权限已释放。</p>'
+              if (q.phase === 'done') {
+                if (q.custom)
+                  return '<h3>演示任务已结束</h3><p>已收回本轮权限。你的文字仅用于本地交互演示，没有发送给真实设备。</p>'
+                return (
+                  '<h3>' +
+                  (ios() ? '行程摘要已整理' : '周五上午有两班合适的车') +
+                  '</h3><div class="result">' +
+                  trains()
+                    .map(
+                      (x) =>
+                        '<div><strong>' +
+                        x[0] +
+                        (x[0] === q.selected ? ' · 已标记' : '') +
+                        '</strong><span>' +
+                        x[1] +
+                        ' → ' +
+                        x[2] +
+                        '</span><span>' +
+                        x[3] +
+                        '</span></div>',
+                    )
+                    .join('') +
+                  '</div><p class="quiet">' +
+                  s +
+                  ' → 杭州东 · 示例车次，未下单</p>'
+                )
+              }
+              if (q.phase === 'ready') {
+                if (q.ask === 'front')
+                  return prompt(
+                    '手机端确认 · 允许前台执行？',
+                    '会占用手机主屏。请先解锁并在手机开启无障碍服务。电脑只会收到步骤。',
+                    btn('front-ok', '本次允许', 'main') + btn('front-no', '拒绝'),
+                    'wait',
+                  )
+                return prompt(
+                  '允许在' + title(q.device) + '执行这次任务？',
+                  ios()
+                    ? '仅使用豌豆应用内能力，不会操作其他 App。'
+                    : isBasic()
+                      ? '前台模式需要在手机确认，不要求无线调试。'
+                      : '此设备已配置后台独立屏。本次仅查询，观看需另行同意。',
+                  btn('run', '允许一次', 'main') + btn('cancel', '取消'),
+                )
+              }
+              if (q.ask === 'watch')
+                return prompt(
+                  '手机端确认 · 仅共享本次任务？',
+                  '只分享这次查询的任务屏，不分享整机或声音。',
+                  btn('watch-ok', '允许查看', 'main') + btn('watch-no', '仅发步骤'),
+                  'wait',
+                )
+              if (q.ask === 'control')
+                return prompt(
+                  '手机端确认 · 允许电脑接管？',
+                  '自动化已暂停。仅允许操作当前任务，手机可随时收回。',
+                  btn('take-ok', '允许本次接管', 'main') + btn('take-no', '拒绝'),
+                  'wait',
+                )
+              if (q.control)
+                return prompt(
+                  q.selected ? '已标记 ' + q.selected : '已接管 · 自动化已暂停',
+                  '点手机画面里的车次即可标记。交还后由你决定何时继续。',
+                  btn('return', '交还手机', 'main') + btn('reclaim', '模拟手机收回'),
+                )
+              if (q.paused)
+                return prompt(
+                  '任务已暂停',
+                  q.tip || '手机已暂停自动操作。继续时会重新读取当前页面。',
+                  btn('resume', '继续执行', 'main'),
+                  'wait',
+                )
+              if (q.custom) return steps(['手机已受理', '模拟跟踪执行步骤', '结果回到原会话'], 1)
+              if (ios())
+                return (
+                  '<h3>手机正在整理行程</h3>' +
+                  steps(['收到本次行程文字', '在豌豆内提取要点', '返回摘要'], 1) +
+                  '<p class="mut">仅显示任务进度。普通 iPhone 不提供跨 App 控制。</p>'
+                )
+              if (q.phase === 'question')
+                return prompt(
+                  '你想从哪个车站出发？',
+                  '本次追问由当前会话回答。',
+                  btn('hq', '上海虹桥', 'main') + btn('sh', '上海站'),
+                )
+              const viewing = visible() ? '' : q.grant ? '当前仅跟踪步骤，任务继续执行。' : '本次只同步步骤。'
+              return (
+                '<h3>' +
+                (q.phase === 'review' ? '正在核对两班直达车' : '正在筛选上午的高铁') +
+                '</h3>' +
+                steps(
+                  [
+                    '已打开车次查询',
+                    q.phase === 'review' ? '已选 ' + s + ' 出发' : '筛选周五上午直达车次',
+                    '整理两班可选车次',
+                  ],
+                  q.phase === 'review' ? 2 : 1,
+                ) +
+                '<p class="mut">' +
+                (isBasic()
+                  ? '前台执行会占用手机。请在手机上操作或停止。'
+                  : q.tip || viewing || '仅查询车次，不会代你下单。') +
+                '</p>'
+              )
+            }
+            function controls() {
+              if (done())
+                return row(
+                  btn('repeat', ios() ? '再试一次' : '重新派单') + (!ios() ? btn('basic', '试用前台模式') : ''),
+                )
+              if (q.offline || ['stopping', 'ready'].includes(q.phase)) return ''
+              let left = '',
+                right = ''
+              if (screenEligible() && !q.ask) {
+                if (visible()) {
+                  if (!q.control) left += btn('hide', '收起画面')
+                  left += btn(panel === 'screen' ? 'small' : 'large', panel === 'screen' ? '放回会话' : '放大')
+                } else left += btn('show', q.grant ? '展开画面' : '申请查看')
+              }
+              if (!q.control && !q.ask && !q.paused && !ios() && q.phase !== 'question')
+                right += btn('pause', '暂停')
+              if (visible() && !q.control && !q.ask && !q.paused && q.phase !== 'question')
+                right += btn('take', '申请接管', 'main')
+              if (!q.control && !q.ask && !q.paused && q.phase === 'search' && ios())
+                right += btn('advance', '查看摘要', 'main')
+              right += btn('stop', '停止', 'danger')
+              return (left ? row(left) : '') + row(right)
+            }
+            function simulator() {
+              if (q.offline) return '<span>未重新派单 · 等待原请求</span>'
+              if (done())
+                return '<span>本次执行已结束 · 已释放权限</span>' + btn('example', '体验默认示例', 'subtle')
+              if (q.ask || q.control || q.paused || ['stopping', 'ready'].includes(q.phase))
+                return '<span>交互模拟 · 不会向真实手机发送指令</span>'
+              return (
+                (q.phase === 'question' || ios()
+                  ? '<span>手机任务演示</span>'
+                  : btn(
+                      'advance',
+                      q.phase === 'search' && !q.custom ? '演示下一步 · 手机追问 →' : '演示完成 · 接收结果 →',
+                      'subtle',
+                    )) + btn('lose', '模拟断线', 'subtle')
+              )
+            }
+            function setting(key, name, description) {
+              return (
+                '<label class="row setting"><strong>' +
+                esc(name) +
+                '</strong><select data-choice="' +
+                key +
+                '" aria-label="' +
+                esc(name) +
+                '">' +
+                modelOptions[key]
+                  .map((v) => '<option' + (v === model[key] ? ' selected' : '') + '>' + esc(v) + '</option>')
+                  .join('') +
+                '</select><small>' +
+                esc(description) +
+                '</small></label>'
+              )
+            }
+            function modelsPane() {
+              const sees = model.chat === '企业图文'
+              const desc =
+                model.vision === '自动'
+                  ? sees
+                    ? '跟随主模型 · 一次图文请求'
+                    : '企业视觉 · 主模型仅支持文本'
+                  : model.vision === '关闭'
+                    ? '发送图片前需要重新选择'
+                    : '已手选企业视觉'
+              return (
+                '<div class="item">' +
+                label('企业账号 · 自动配置') +
+                setting('chat', '主模型', sees ? '图文 · 支持工具' : '纯文本 · 支持工具') +
+                setting('vision', '看图', desc) +
+                '<small>屏幕定位另行校验，图文能力只表明可以理解图片。</small></div><div class="item">' +
+                setting('image', '生图', model.image === '关闭' ? '已关闭' : '企业绘图 · 按次使用') +
+                '<div class="row setting"><strong>生视频</strong>' +
+                label(design.media ? '企业视频 · 自动' : '企业未提供', design.media ? '' : 'idle') +
+                '</div>' +
+                setting('asr', '语音识别', model.asr === '自动' ? '企业转写 · 文件识别' : model.asr) +
+                setting('tts', '朗读', model.tts === '自动' ? '企业语音 · 手动播放' : '已关闭') +
+                '</div><small>变更在下一轮生效。这里的企业服务均为模拟配置。</small>' +
+                row(btn('video-demo', design.media ? '模拟下架视频服务' : '模拟企业开通视频', 'subtle'))
+              )
+            }
+            function pixelPane() {
+              const owns = !ios() && !done()
+              const mode = nextMode === 'enhanced' ? '后台独立屏' : '前台操作'
+              return (
+                '<div class="item"><div class="device-top"><b>Pixel 9</b>' +
+                label(
+                  q.offline && owns ? '连接中断' : owns ? stateText() : '可派单',
+                  q.offline && owns ? 'busy' : '',
+                ) +
+                '</div><small>Android · 已授权派单</small>' +
+                (owns && screenEligible() && !q.ask
+                  ? row(
+                      btn(q.grant ? 'large' : 'show', q.grant ? '查看任务屏' : '申请查看', 'main') +
+                        btn('chat', '回到任务'),
+                    )
+                  : owns
+                    ? row(btn('chat', '回到任务', 'main'))
+                    : '') +
+                '<label class="row setting"><strong>下次执行</strong><select data-choice="mode" aria-label="Android 执行方式"><option' +
+                (nextMode === 'enhanced' ? ' selected' : '') +
+                '>后台独立屏</option><option' +
+                (nextMode === 'foreground' ? ' selected' : '') +
+                '>前台操作</option></select></label><small>' +
+                (mode === '后台独立屏'
+                  ? '助手已就绪，可单独分享任务画面。'
+                  : '需解锁和无障碍，无需无线调试。') +
+                '</small>' +
+                row(
+                  (!ios() && q.offline ? '' : btn('mirror-pixel', '手机镜像')) +
+                    btn('pick-pixel', '带入对话') +
+                    (done() ? btn('start-pixel', '派发查票示例', 'main') : ''),
+                ) +
+                '</div>'
+              )
+            }
+            function iphonePane() {
+              let content = ''
+              if (link === 'invite')
+                content = prompt(
+                  '手机端确认 · 来自我的 Mac',
+                  '同一企业账号。仅连接时无法派单，看屏需另行允许。',
+                  btn('accept', '仅连接') +
+                    btn('authorize', '连接并允许本次派单', 'main') +
+                    btn('reject', '拒绝', 'subtle'),
+                  'wait',
+                )
+              else if (link === 'request')
+                content = prompt(
+                  '手机端确认 · 允许本次派单？',
+                  '本次仅可在豌豆应用内处理任务。',
+                  btn('authorize', '允许一次', 'main') + btn('no-task', '拒绝'),
+                  'wait',
+                )
+              else if (link === 'connected')
+                content =
+                  (grantTask
+                    ? row(
+                        btn('pick-ios', '带入对话') + (done() ? btn('start-ios', '整理行程示例', 'main') : ''),
+                      )
+                    : row(btn('task-request', '申请派单权限', 'main'))) +
+                  (ios() && !done() ? row(btn('chat', '回到任务')) : row(btn('unbind', '断开并撤销', 'subtle')))
+              else
+                content =
+                  '<small>' +
+                  (link === 'rejected' ? '手机已拒绝，未授予权限。' : '登录同一企业账号后发现，无需扫码。') +
+                  '</small>' +
+                  row(btn('invite', '连接 iPhone', 'main'))
+              return (
+                '<div class="item"><div class="device-top"><b>我的 iPhone</b>' +
+                label(
+                  link === 'connected'
+                    ? grantTask
+                      ? '可派单'
+                      : '仅连接'
+                    : link === 'invite' || link === 'request'
+                      ? '待确认'
+                      : '待连接',
+                  link === 'connected' ? '' : 'idle',
+                ) +
+                '</div><small>iOS · 仅豌豆内，不能跨 App 操作</small>' +
+                content +
+                (link === 'connected' && !(ios() && q.offline) ? row(btn('mirror-ios', '镜像豌豆应用')) : '') +
+                '</div>'
+              )
+            }
+            function mirrorPane() {
+              const apple = selected === 'ios'
+              const name = apple ? '豌豆应用内' : '手机主屏'
+              const desc = apple
+                ? '只共享豌豆当前页面，退出到后台即停止。'
+                : '会显示手机主屏，可能包含通知。需在手机确认系统录屏。'
+              if (sharing !== 'view')
+                return (
+                  '<div class="item"><h3>' +
+                  title(selected) +
+                  '</h3>' +
+                  label('独立镜像 · 仅限局域网') +
+                  prompt(
+                    '手机端确认 · 分享' + name + '？',
+                    desc,
+                    btn('mirror-yes', '允许观看', 'main') + btn('mirror-no', '拒绝'),
+                    'wait',
+                  ) +
+                  '<small>本次只读、无声音。不会授予操作权限，原任务仍可继续。</small></div>'
+                )
+              const screen = apple
+                ? '<div class="mirror-title"><i class="pea"></i> 豌豆</div><div class="mock-ios"><h3>模型与服务</h3><small>企业账号</small><p>主模型<b>' +
+                  model.chat +
+                  '</b></p><p>看图<b>' +
+                  (model.vision === '自动'
+                    ? model.chat === '企业图文'
+                      ? '跟随主模型'
+                      : '企业视觉'
+                    : model.vision) +
+                  '</b></p><p>生图<b>' +
+                  (model.image === '自动' ? '企业绘图' : '关闭') +
+                  '</b></p><p>生视频<b>' +
+                  (design.media ? '企业视频' : '未提供') +
+                  '</b></p><p>语音识别<b>' +
+                  (model.asr === '自动' ? '企业转写' : model.asr) +
+                  '</b></p><p>朗读<b>' +
+                  (model.tts === '自动' ? '企业语音' : '关闭') +
+                  '</b></p></div>'
+                : '<div class="mock-home"><div>09:41</div><span>星期五 · 晴</span><section><b>今日安排</b><p>10:00　项目例会</p><p>14:30　产品评审</p></section><div class="launchers"><i>豌</i><i>历</i><i>图</i><i>记</i></div></div>'
+              return (
+                '<div class="item">' +
+                label(apple ? '仅豌豆 · 只读' : '主屏镜像 · 只读') +
+                '<b>' +
+                title(selected) +
+                '</b></div><figure class="preview"><div class="screen"><div class="statusbar"><span>9:41</span><span>5G ▰</span></div>' +
+                screen +
+                '<div class="indicator"></div></div><figcaption>局域网 · ' +
+                name +
+                '示例 · 无音频</figcaption></figure>' +
+                row(
+                  btn('mirror-end', '结束镜像', 'main') +
+                    btn('mirror-lock', apple ? '模拟切到后台' : '模拟锁屏'),
+                ) +
+                '<small>镜像独立于任务。退出后会停止共享，自动化任务保持原有状态。</small>'
+              )
+            }
+            function sideContent() {
+              const title =
+                panel === 'mirror'
+                  ? '手机镜像'
+                  : panel === 'models'
+                    ? '模型与服务'
+                    : panel === 'screen'
+                      ? 'Pixel 9 · 任务屏'
+                      : '我的手机'
+              const body =
+                panel === 'mirror'
+                  ? mirrorPane()
+                  : panel === 'models'
+                    ? modelsPane()
+                    : panel === 'screen'
+                      ? '<div data-ui="big" class="preview"></div><div data-ui="remote"></div>'
+                      : (selected === 'ios' ? iphonePane() + pixelPane() : pixelPane() + iphonePane()) +
+                        '<small>此处为同账号设备。未登录或只使用局域网时仍可扫码连接。</small>'
+              return (
+                '<div class="line apart"><h3>' +
+                title +
+                '</h3>' +
+                btn('chat', '返回会话', 'subtle') +
+                '</div>' +
+                body
+              )
+            }
+            function mentionStart() {
+              return /^\s*[@＠]/u.test(ui('draft').value)
+            }
+            function showMentions() {
+              const m = ui('mentions')
+              m.hidden = !mentionStart()
+              const iosReady = link === 'connected' && grantTask
+              const appleText = iosReady
+                ? '我的 iPhone'
+                : link === 'connected'
+                  ? '我的 iPhone · 申请权限'
+                  : '我的 iPhone · 连接'
+              const androidOffline = !ios() && q.offline
+              m.innerHTML = m.hidden
+                ? ''
+                : '<small>选择设备 · 只影响下一次派单</small>' +
+                  (androidOffline ? label('Pixel 9 · 待核实', 'idle') : btn('mention-pixel', 'Pixel 9')) +
+                  btn('mention-ios', appleText)
+              ui('send').disabled = !ui('draft').value.trim() || !m.hidden
+            }
+            function render() {
+              if (panel === 'screen' && !visible()) panel = ''
+              root.dataset.panel = panel
+              ui('panel').hidden = !panel
+              if (panel) ui('panel').innerHTML = sideContent()
+              else ui('panel').replaceChildren()
+              ui('past').hidden = !past.length
+              ui('history').innerHTML = past.map((entry) => '<p>' + esc(entry) + '</p>').join('')
+              root
+                .querySelectorAll('.rail button')
+                .forEach((el) =>
+                  el.setAttribute(
+                    'aria-pressed',
+                    String(
+                      (el.dataset.do === 'chat' && !panel) ||
+                        (el.dataset.do === 'models' && panel === 'models') ||
+                        (el.dataset.do === 'devices' && panel === 'devices') ||
+                        (panel === 'screen' && el.dataset.do === 'pixel'),
+                    ),
+                  ),
+                )
+              ui('notice').hidden = !notice || link !== 'seen'
+              ui('count').hidden = link !== 'seen'
+              put('pixel-state', !ios() && !done() ? stateText() : '已连接 · 可派单')
+              put(
+                'iphone-state',
+                link === 'connected'
+                  ? ios() && !done()
+                    ? stateText()
+                    : grantTask
+                      ? '已授权派单'
+                      : '已连接'
+                  : link === 'invite' || link === 'request'
+                    ? '等待手机确认'
+                    : '同账号 · 待连接',
+              )
+              ui('iphone-dot').className = 'dot ' + (link === 'connected' ? 'gr' : 'quiet')
+              ui('pixel-dot').className = 'dot ' + (q.offline && !ios() ? 'quiet' : 'gr')
+              put('target', '@' + title(target))
+              put('chatmodel', model.chat)
+              put('sender', '@' + title(q.device))
+              put('goal', q.custom || (ios() ? iosGoal : goal))
+              put('device', title(q.device))
+              put('source', ios() ? '仅豌豆内' : isBasic() ? '前台操作' : '后台独立屏')
+              put('status', stateText())
+              ui('status').className =
+                'tag ' +
+                (q.offline || q.ask === 'control' || q.phase === 'question' || q.paused
+                  ? 'busy'
+                  : q.phase === 'stopped'
+                    ? 'idle'
+                    : '')
+              put(
+                'lead',
+                q.offline
+                  ? '正在等手机恢复连接。'
+                  : q.phase === 'ready'
+                    ? '请核对本次任务和授权范围。'
+                    : q.phase === 'done'
+                      ? '结果已回到当前会话。'
+                      : q.phase === 'stopped'
+                        ? q.tip
+                          ? '本次未派单。'
+                          : '已停止，没有继续操作。'
+                        : q.phase === 'stopping'
+                          ? '正在等待手机确认停止。'
+                          : q.control
+                            ? '你已接手，我会等你交还。'
+                            : q.paused
+                              ? '已暂停，等你继续。'
+                              : q.phase === 'question'
+                                ? '手机有一个问题需要你回答。'
+                                : ios()
+                                  ? '正在 iPhone 上整理行程。'
+                                  : q.custom
+                                    ? '正在演示手机任务流程。'
+                                    : '正在手机上查询，结果会回到这里。',
+              )
+              ui('summary').innerHTML = detail()
+              ui('bar').innerHTML = controls()
+              ui('bar').hidden = !ui('bar').innerHTML
+              ui('sim').innerHTML = simulator()
+              ui('feedback').hidden = !feedback
+              put('feedback', feedback)
+              ui('slot').hidden = !visible() || !!panel
+              ui('slot').replaceChildren()
+              if (visible() && (!panel || panel === 'screen')) {
+                drawScreen()
+                const host = panel === 'screen' ? ui('big') : ui('slot')
+                host.appendChild(preview)
+                if (panel === 'screen') {
+                  const needAction = q.ask || q.control || q.paused || q.phase === 'question'
+                  ui('remote').innerHTML =
+                    '<div class="narrow-only">' +
+                    (needAction ? detail() : '<p class="mut">' + esc(stateText()) + '</p>') +
+                    '<div class="actions" style="margin-top:10px">' +
+                    controls() +
+                    '</div></div><p class="wide-only mut">' +
+                    (q.control ? '可在右侧画面中标记车次。' : '返回会话时，任务画面将移回原卡片。') +
+                    '</p>'
+                }
+              } else preview.replaceChildren()
+              showMentions()
+              root.querySelectorAll('button').forEach((el) => el.classList.add('cursor-interaction'))
+            }
+            let lastWritten = ''
+            function save() {
+              const w = window.openai
+              if (!w || !w.setWidgetState) return
+              const values = {
+                device: q.device,
+                mode: q.mode,
+                phase: q.phase,
+                station: q.station,
+                selected: q.selected,
+                show: q.show,
+                grant: q.grant,
+                offline: q.offline,
+                paused: q.paused || q.control || q.ask === 'control',
+              }
+              if (q.custom) return
+              lastWritten = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
+              try {
+                Promise.resolve(
+                  w.setWidgetState({
+                    modelContent: { phoneWorkspace: 'demo', target: title(target), view: panel || 'chat' },
+                    privateContent: {
+                      schema: 1,
+                      change: lastWritten,
+                      values,
+                      panel,
+                      selected,
+                      target,
+                      link,
+                      grantTask,
+                      notice,
+                      nextMode,
+                      model: { ...model },
+                    },
+                  }),
+                ).catch(() => {})
+              } catch (e) {}
+            }
+            function restore(snapshot) {
+              const state = snapshot && snapshot.privateContent
+              if (!state || state.schema !== 1 || !state.values) return
+              const choice = (v, values, base) => (values.includes(v) ? v : base)
+              const a = state.values
+              q = scene()
+              q.device = choice(a.device, ['pixel', 'ios'], 'pixel')
+              q.mode = choice(a.mode, ['foreground', 'enhanced', 'ios'], 'enhanced')
+              q.phase = choice(
+                a.phase,
+                ['ready', 'search', 'question', 'review', 'done', 'stopped', 'stopping'],
+                'search',
+              )
+              q.station = choice(a.station, ['上海虹桥', '上海站'], '')
+              q.selected = choice(
+                a.selected,
+                trains().map((x) => x[0]),
+                '',
+              )
+              for (const k of ['grant', 'show', 'offline', 'paused']) q[k] = a[k] === true
+              panel = choice(state.panel, ['', 'devices', 'models', 'screen'], '')
+              selected = choice(state.selected, ['ios', 'pixel'], 'pixel')
+              target = choice(state.target, ['ios', 'pixel'], 'pixel')
+              link = choice(state.link, ['seen', 'invite', 'request', 'connected', 'rejected'], 'seen')
+              grantTask = state.grantTask === true
+              notice = state.notice === true
+              nextMode = choice(state.nextMode, ['foreground', 'enhanced'], 'enhanced')
+              for (const k of Object.keys(model))
+                model[k] = choice(state.model && state.model[k], modelOptions[k], model[k])
+              if (link !== 'connected' || !grantTask) target = 'pixel'
+              if (q.offline || q.paused || done()) q.show = false
+            }
+            function start(device, mode, text = '') {
+              if (!done()) return
+              if (device === 'ios' && (!grantTask || link !== 'connected')) {
+                selected = 'ios'
+                open('devices')
+                return
+              }
+              const prior =
+                q.phase === 'done' && !q.custom
+                  ? ' · ' +
+                    (q.station || '上海虹桥') +
+                    ' → 杭州东 · ' +
+                    trains()
+                      .map((x) => x[0] + ' ' + x[1])
+                      .join(' / ')
+                  : ''
+              past = [...past, title(q.device) + ' · ' + stateText() + prior].slice(-3)
+              const station = q.station
+              q = scene()
+              q.phase = 'ready'
+              q.device = device
+              q.mode = device === 'ios' ? 'ios' : mode
+              q.show = false
+              q.grant = false
+              q.custom = text
+              if (ios()) q.station = station || '上海虹桥'
+              target = device
+              open('')
+            }
+            function end(phase) {
+              hideControl()
+              q.ask = ''
+              q.paused = false
+              q.show = false
+              q.grant = false
+              q.phase = phase
+              q.tip = ''
+              if (panel === 'screen') panel = ''
+              if (ios() && phase !== 'stopping') {
+                grantTask = false
+                target = 'pixel'
+              }
+            }
+            function act(op) {
+              feedback = ''
+              switch (op) {
+                case 'chat':
+                case 'small':
+                  open('')
+                  break
+                case 'devices':
+                case 'pixel':
+                case 'iphone':
+                  selected = op === 'iphone' ? 'ios' : op === 'pixel' ? 'pixel' : target
+                  open('devices')
+                  break
+                case 'models':
+                  open('models')
+                  break
+                case 'video-demo':
+                  design.media = !design.media
+                  break
+                case 'later':
+                  notice = false
+                  break
+                case 'mirror-pixel':
+                case 'mirror-ios':
+                  selected = op === 'mirror-ios' ? 'ios' : 'pixel'
+                  if (selected === 'ios' && link !== 'connected') return
+                  open('mirror')
+                  sharing = 'requested'
+                  break
+                case 'mirror-yes':
+                  if (panel === 'mirror' && sharing === 'requested') sharing = 'view'
+                  break
+                case 'mirror-no':
+                case 'mirror-end':
+                case 'mirror-lock':
+                  feedback = op === 'mirror-no' ? '未共享手机画面。' : '镜像已结束。'
+                  if (op === 'mirror-lock' && selected === q.device && !done()) {
+                    hideControl()
+                    q.grant = false
+                    q.show = false
+                    q.offline = true
+                  }
+                  open('')
+                  break
+                case 'invite':
+                  selected = 'ios'
+                  link = 'invite'
+                  notice = false
+                  open('devices')
+                  break
+                case 'accept':
+                  link = 'connected'
+                  grantTask = false
+                  break
+                case 'task-request':
+                  if (link === 'connected') link = 'request'
+                  break
+                case 'authorize':
+                  link = 'connected'
+                  grantTask = true
+                  break
+                case 'reject':
+                  link = 'rejected'
+                  grantTask = false
+                  break
+                case 'no-task':
+                  link = 'connected'
+                  grantTask = false
+                  break
+                case 'unbind':
+                  if (!ios() || done()) {
+                    link = 'seen'
+                    grantTask = false
+                    target = 'pixel'
+                    notice = false
+                  }
+                  break
+                case 'mention-pixel':
+                case 'mention-ios':
+                case 'pick-pixel':
+                case 'pick-ios':
+                  if (op === 'mention-ios' && (link !== 'connected' || !grantTask)) {
+                    selected = 'ios'
+                    notice = false
+                    link = link === 'connected' || link === 'request' ? 'request' : 'invite'
+                    open('devices')
+                    break
+                  }
+                  target = op.endsWith('-ios') ? 'ios' : 'pixel'
+                  if (mentionStart())
+                    ui('draft').value = ui('draft')
+                      .value.replace(/^\s*[@＠]/u, '')
+                      .replace(target === 'ios' ? /^(我的\s*)?iphone\s*/i : /^pixel\s*9\s*/i, '')
+                  feedback = '下一次派单将使用' + title(target) + '。当前任务不受影响。'
+                  open('')
+                  break
+                case 'lose':
+                  if (!done()) {
+                    hideControl()
+                    q.ask = ''
+                    q.offline = true
+                    q.grant = false
+                    q.show = false
+                    open('')
+                  }
+                  break
+                case 'recover':
+                  q.offline = false
+                  q.tip = '已按原任务编号恢复进度，未重复派单。'
+                  break
+                case 'hide':
+                  q.show = false
+                  open('')
+                  break
+                case 'show':
+                  if (screenEligible()) {
+                    open('')
+                    if (q.grant) {
+                      q.show = true
+                      q.tip = ''
+                    } else q.ask = 'watch'
+                  }
+                  break
+                case 'watch-ok':
+                  q.ask = ''
+                  q.grant = true
+                  q.show = true
+                  q.tip = ''
+                  break
+                case 'watch-no':
+                  q.ask = ''
+                  q.grant = false
+                  q.show = false
+                  q.tip = '仅同步步骤，未共享画面。'
+                  break
+                case 'large':
+                  if (screenEligible() && q.grant) {
+                    q.show = true
+                    panel = 'screen'
+                  }
+                  break
+                case 'pause':
+                  q.paused = true
+                  q.tip = ''
+                  break
+                case 'resume':
+                  q.paused = false
+                  q.tip = '已重新核对手机当前页面。'
+                  break
+                case 'take':
+                  if (visible() && !q.paused) {
+                    q.ask = 'control'
+                    q.paused = true
+                  }
+                  break
+                case 'take-ok':
+                  if (q.ask === 'control' && visible()) {
+                    q.control = true
+                    q.ask = ''
+                    q.paused = true
+                  }
+                  break
+                case 'take-no':
+                  q.ask = ''
+                  q.paused = true
+                  q.tip = '手机拒绝了接管，未传送任何输入。'
+                  break
+                case 'train0':
+                case 'train1':
+                  if (visible() && q.control) q.selected = trains()[op === 'train0' ? 0 : 1][0]
+                  break
+                case 'return':
+                case 'reclaim':
+                  hideControl()
+                  q.paused = true
+                  q.tip =
+                    op === 'return'
+                      ? '控制已交还，继续前会重新读取手机当前页面。'
+                      : '手机已收回控制，电脑无法继续输入。'
+                  break
+                case 'stop':
+                  end('stopping')
+                  break
+                case 'stopped':
+                  end('stopped')
+                  break
+                case 'advance':
+                  if (q.phase === 'search' && !ios() && !q.custom) {
+                    q.phase = 'question'
+                    if (panel === 'screen') open('')
+                  } else if (q.phase === 'review' || ios() || q.custom) end('done')
+                  break
+                case 'hq':
+                case 'sh':
+                  if (q.phase === 'question') {
+                    q.station = op === 'hq' ? '上海虹桥' : '上海站'
+                    q.phase = 'review'
+                    if (op === 'sh') q.selected = ''
+                    q.tip = '已回答一次，手机继续执行。'
+                  }
+                  break
+                case 'basic':
+                  start('pixel', 'foreground')
+                  break
+                case 'start-pixel':
+                  start('pixel', nextMode)
+                  break
+                case 'start-ios':
+                  start('ios', 'ios')
+                  break
+                case 'repeat':
+                  start(q.device, q.mode)
+                  break
+                case 'run':
+                  if (isBasic()) q.ask = 'front'
+                  else {
+                    q.phase = 'search'
+                    if (q.custom && q.custom === ui('draft').value.trim()) ui('draft').value = ''
+                    if (design.autoShow && screenEligible()) q.ask = 'watch'
+                  }
+                  break
+                case 'front-ok':
+                  q.phase = 'search'
+                  q.ask = ''
+                  if (q.custom && q.custom === ui('draft').value.trim()) ui('draft').value = ''
+                  break
+                case 'front-no':
+                case 'cancel':
+                  end('stopped')
+                  q.tip = '已取消，未向手机提交任务。'
+                  break
+                case 'example':
+                  past = []
+                  q = scene()
+                  target = 'pixel'
+                  q.show = design.autoShow
+                  open('')
+                  break
+                case 'send': {
+                  const text = ui('draft').value.trim()
+                  if (!text) break
+                  // These are example interactions only. A real dispatch also requires a bound target and authorization.
+                  if (/(不要|不用|无需|禁止|别|不需要)(用|在|让|通过|交给)?(我的|这台|已配对的)?(手机|iPhone|Pixel)|do not use (the |my )?phone/iu.test(text)) {
+                    feedback = '本轮不使用手机。草稿已保留，未发起派单。'
+                    break
+                  }
+                  if ((target === 'pixel' && /iPhone/i.test(text)) || (target === 'ios' && /Pixel/i.test(text))) {
+                    feedback = '文字中的手机和所选设备不同，请先用 @ 确认目标。'
+                    break
+                  }
+                  if (done()) start(target, nextMode, text)
+                  else feedback = '当前任务尚未结束。已保留草稿，未发起第二个任务。'
+                  break
+                }
+                default:
+                  return
+              }
+              render()
+              save()
+            }
+            root.addEventListener('click', (e) => {
+              const b = e.target.closest('button[data-do]')
+              if (!b || !root.contains(b) || b.disabled) return
+              const k = b.dataset.do
+              const key = e.detail === 0
+              act(k)
+              if (k.startsWith('mention-') && panel === '') {
+                ui('draft').focus({ preventScroll: true })
+                return
+              }
+              if (key && !b.isConnected) {
+                const host = panel ? ui('panel') : ui('summary')
+                const same = host.querySelector('[data-do="' + k + '"]')
+                const next =
+                  same || host.querySelector('button') || ui('bar').querySelector('button') || ui('draft')
+                next.focus({ preventScroll: true })
+              }
+            })
+            root.addEventListener('change', (e) => {
+              const k = e.target.dataset.choice
+              if (!k) return
+              if (k === 'mode') nextMode = e.target.value === '前台操作' ? 'foreground' : 'enhanced'
+              else if (modelOptions[k] && modelOptions[k].includes(e.target.value)) model[k] = e.target.value
+              render()
+              save()
+              const el = root.querySelector('[data-choice="' + k + '"]')
+              if (el) el.focus({ preventScroll: true })
+            })
+            ui('draft').addEventListener('input', () => {
+              showMentions()
+              ui('feedback').hidden = true
+              feedback = ''
+            })
+            restore(window.openai && window.openai.widgetState)
+            render()
+            window.addEventListener('openai:set_globals', (e) => {
+              const snapshot = e.detail && e.detail.globals && e.detail.globals.widgetState
+              if (snapshot && snapshot.privateContent && snapshot.privateContent.change !== lastWritten) {
+                restore(snapshot)
+                render()
+              }
+            })
+            if (globalThis.Tweak) {
+              const tw = new globalThis.Tweak({
+                container: root,
+                onChange: () => {
+                  if (screenEligible() && q.grant && !q.control && !q.ask) {
+                    q.show = design.autoShow
+                  }
+                  render()
+                },
+              })
+              tw.addToggle(design, 'autoShow', { label: '授权后自动展开任务屏' })
+              tw.addToggle(design, 'media', { label: '企业已接通视频服务' })
+            }
+          })()
+        </script>
+      </div>
+      <!-- phone-workspace:end -->
+    </main>
+  </body>
+</html>

@@ -135,5 +135,15 @@ extension DeviceLinkTests {
         let restored = DeviceTasks(persistence: defaults)
         XCTAssertEqual(call(restored, "tasks", body)["status"] as? Int, 200)
         XCTAssertEqual((call(restored, "tasks/" + request)["body"] as? ChannelJSON)?["status"] as? String, "done")
+        XCTAssertEqual(call(restored, "tasks", ["goal": "Different", "request_id": request])["status"] as? Int, 409)
+
+        let cancelled = UUID().uuidString
+        let cancelledBody: ChannelJSON = ["goal": "Cancel me", "request_id": cancelled]
+        XCTAssertEqual(call(restored, "tasks", cancelledBody)["status"] as? Int, 201)
+        XCTAssertEqual(call(restored, "tasks/" + cancelled + "/cancel", [:])["status"] as? Int, 200)
+        restored.reset()
+        let restoredAgain = DeviceTasks(persistence: defaults)
+        XCTAssertEqual(call(restoredAgain, "tasks", cancelledBody)["status"] as? Int, 200)
+        XCTAssertEqual((call(restoredAgain, "tasks/" + cancelled)["body"] as? ChannelJSON)?["status"] as? String, "cancelled")
     }
 }

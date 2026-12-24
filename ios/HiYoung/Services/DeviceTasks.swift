@@ -21,7 +21,9 @@ import Foundation
         self.persistence = persistence
         if let data = persistence?.data(forKey: "wandot.device.taskReceipts.v1"),
            let decoded = try? JSONSerialization.jsonObject(with: data) as? [String: ChannelJSON] {
-            receipts = decoded
+            receipts = decoded.filter { row in
+                ["done", "failed", "cancelled"].contains(row.value["status"] as? String)
+            }
         }
     }
 
@@ -70,8 +72,15 @@ import Foundation
             }
             guard let request = body["request_id"] as? String, UUID(uuidString: request) != nil,
                   let goal = body["goal"] as? String, goal.utf16.count <= 4000 else { return result(400) }
-            if let row = rows[request] { return result(200, row) }
+            let tokens = body["attachments"] as? [String] ?? []
+            guard tokens.count <= 9, Set(tokens).count == tokens.count else { return result(400) }
+            let signature = requestSignature(goal: goal, attachments: tokens)
+            if let row = rows[request] {
+                guard matches(row: row, goal: goal, signature: signature, attachments: tokens) else { return result(409) }
+                return result(200, row)
+            }
             if let row = receipts[request] {
+                guard matches(row: row, goal: goal, signature: signature, attachments: tokens) else { return result(409) }
                 rows[request] = row
                 if !order.contains(request) { order.insert(request, at: 0) }
                 return result(200, row)
@@ -79,12 +88,12 @@ import Foundation
             let alias = body["conversation"] as? String ?? UUID().uuidString
             guard body["conversation"] == nil || rows.values.contains(where: { $0["conversation"] as? String == alias }),
                   !jobs.keys.contains(where: { rows[$0]?["conversation"] as? String == alias }) else { return result(409) }
-            let tokens = body["attachments"] as? [String] ?? []
-            guard tokens.count <= 9, Set(tokens).count == tokens.count, !goal.trimmed.isEmpty || !tokens.isEmpty,
+            guard !goal.trimmed.isEmpty || !tokens.isEmpty,
                   tokens.allSatisfy({ uploads[$0] != nil && uploads[$0]?.data.count == uploads[$0]?.size }) else { return result(400) }
             let files = tokens.compactMap { uploads.removeValue(forKey: $0) }
             let row: ChannelJSON = ["task_id": request, "goal": goal, "conversation": alias, "status": "running",
-                                    "started_at_ms": Int64(Date().timeIntervalSince1970 * 1000)]
+                                    "started_at_ms": Int64(Date().timeIntervalSince1970 * 1000),
+                                    "request_signature": signature]
             rows[request] = row; order.insert(request, at: 0)
             launch(request, alias, goal, files, app)
             return result(201, row)
@@ -102,6 +111,7 @@ import Foundation
         if parts[2] == "cancel", jobs[key] != nil || waiting {
             generation[key] = nil; jobs.removeValue(forKey: key)?.cancel(); queued[key] = nil
             rows[key]?["status"] = "cancelled"; rows[key]?["question"] = nil; rows[key]?["options"] = nil
+            persistTerminal(key)
             return result(200)
         }
         guard let text = body["text"] as? String, !text.trimmed.isEmpty, text.utf16.count <= 4000 else { return result(400) }
@@ -153,7 +163,7 @@ import Foundation
               ["done", "failed", "cancelled"].contains(status), persistence != nil else { return }
         receipts[key] = row
         let ordered = receipts.sorted {
-            (($0.value["started_at_ms"] as? Int64) ?? 0) > (($1.value["started_at_ms"] as? Int64) ?? 0)
+            startedMillis($0.value) > startedMillis($1.value)
         }.prefix(32)
         var trimmed = [String: ChannelJSON]()
         for (key, value) in ordered { trimmed[key] = value }
@@ -161,5 +171,22 @@ import Foundation
         if let data = try? JSONSerialization.data(withJSONObject: receipts) {
             persistence?.set(data, forKey: "wandot.device.taskReceipts.v1")
         }
+    }
+
+    private func requestSignature(goal: String, attachments: [String]) -> String {
+        let values: [String] = [goal] + attachments
+        let data = (try? JSONSerialization.data(withJSONObject: values)) ?? Data(goal.utf8)
+        return LocalDesktop.digest(data)
+    }
+
+    private func startedMillis(_ row: ChannelJSON) -> Int64 {
+        if let value = row["started_at_ms"] as? Int64 { return value }
+        if let value = row["started_at_ms"] as? NSNumber { return value.int64Value }
+        return 0
+    }
+
+    private func matches(row: ChannelJSON, goal: String, signature: String, attachments: [String]) -> Bool {
+        if let stored = row["request_signature"] as? String { return stored == signature }
+        return attachments.isEmpty && row["goal"] as? String == goal
     }
 }

@@ -48,6 +48,8 @@ final class ProbePage: UIViewController, UIScrollViewDelegate {
         button.configuration?.baseBackgroundColor = UIColor(red: 0.12, green: 0.31, blue: 0.83, alpha: 1)
         button.addTarget(self, action: #selector(tapped), for: .touchUpInside)
         field.borderStyle = .roundedRect
+        // Commit the fixture's focus state after UIKit finishes processing the editing event.
+        field.addTarget(self, action: #selector(didBeginEditing), for: .editingDidBegin)
         let secure = ProcessInfo.processInfo.environment["MIKA_QA_SECURE"] == "1"
         field.isSecureTextEntry = secure
         field.placeholder = secure ? "Protected field" : "Test input"
@@ -55,7 +57,7 @@ final class ProbePage: UIViewController, UIScrollViewDelegate {
         field.autocapitalizationType = .none
         field.spellCheckingType = .no
         field.font = .systemFont(ofSize: 23, weight: .medium)
-        field.addTarget(self, action: #selector(refresh), for: [.editingChanged, .editingDidBegin, .editingDidEnd])
+        field.addTarget(self, action: #selector(refresh), for: [.editingChanged, .editingDidEnd])
         table.delegate = self
         table.alwaysBounceVertical = true
         table.layer.cornerRadius = 14
@@ -100,6 +102,10 @@ final class ProbePage: UIViewController, UIScrollViewDelegate {
         field.text = nil
         field.resignFirstResponder()
         refresh()
+    }
+
+    @objc private func didBeginEditing() {
+        DispatchQueue.main.async { [weak self] in self?.refresh() }
     }
 
     @objc private func tapped() { hits += 1; refresh() }

@@ -6,6 +6,12 @@ import UIKit
 /// One authorized USB session. File exchange stays in this runner's private tmp container.
 /// No network listener, executable requests, credentials, raw images or screen coordinates.
 @MainActor final class MacPhoneControlTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        // The default XCTest interruption handler can approve an unrelated system permission.
+        addUIInterruptionMonitor(withDescription: "Leave system dialogs to the device owner") { _ in true }
+    }
+
     private enum Target: String, Codable {
         case board, calculator, safari, notes, xiaohongshu, douyin
         var bundle: String {
@@ -162,7 +168,9 @@ import UIKit
     private func requireActive(_ app: XCUIApplication, _ current: Target) throws {
         guard app.state == .runningForeground, UIApplication.shared.isProtectedDataAvailable,
               ContinuousClock.now < lifetime else { throw Blocked.targetChanged }
-        guard !app.alerts.firstMatch.exists, !app.secureTextFields.firstMatch.exists else { throw Blocked.privateScreen }
+        guard !app.alerts.firstMatch.exists, !app.secureTextFields.firstMatch.exists,
+              !XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists
+        else { throw Blocked.privateScreen }
         if current == .board && !app.staticTexts["MIKA  " + nonce].firstMatch.exists { throw Blocked.targetChanged }
     }
 
@@ -240,6 +248,17 @@ import UIKit
         return Page(items: items, bounds: bounds, orientation: XCUIDevice.shared.orientation.rawValue)
     }
 
+    // Read only the fixture's explicit state while UIKit settles. Never repeat the gesture.
+    private func waitForBoard(_ app: XCUIApplication, _ cmd: Command, state: String) throws {
+        try deadline(cmd)
+        let timeout = min(3, cmd.expires - Date().timeIntervalSince1970)
+        guard timeout > 0, app.staticTexts[state].firstMatch.waitForExistence(timeout: timeout) else {
+            throw Blocked.uncertain
+        }
+        try deadline(cmd)
+        try requireActive(app, .board)
+    }
+
     private func perform(_ cmd: Command) throws -> Reply {
         if cmd.op == "start", let requested = cmd.target { try bind(requested, command: cmd) }
         guard let target, let app = application else { throw Blocked.invalid }
@@ -256,7 +275,7 @@ import UIKit
             let control: XCUIElement
             switch item.role {
             case "button": control = app.buttons["Test tap"].firstMatch
-            case "field": control = app.textFields.firstMatch
+            case "field": control = app.textFields["Test input"].firstMatch
             case "list": control = app.scrollViews.firstMatch
             default: throw Blocked.invalid
             }
@@ -268,16 +287,19 @@ import UIKit
                 if item.role == "button" && !fresh.items.contains(where: { $0.label.hasPrefix("TAP 0 ") }) { throw Blocked.stale }
                 acted = true
                 control.tap()
+                try waitForBoard(app, cmd, state: item.role == "button" ? "TAP 1   LIST 0   IDLE" : "TAP 1   LIST 1   EDIT")
             case "scroll":
                 guard let direction = cmd.text, direction == "up" || direction == "down" else { throw Blocked.invalid }
                 acted = true
                 if direction == "up" { control.swipeUp() } else { control.swipeDown() }
+                if direction == "up" { try waitForBoard(app, cmd, state: "TAP 1   LIST 1   IDLE") }
             case "type":
                 guard !typed, let text = cmd.text, !text.isEmpty, text.utf8.count <= 160,
                       text.rangeOfCharacter(from: .controlCharacters) == nil,
                       fresh.items.contains(where: { $0.label.hasSuffix("   EDIT") }) else { throw Blocked.invalid }
                 acted = true
                 control.typeText(text)
+                if text == "你好" { try waitForBoard(app, cmd, state: "TAP 1   LIST 1   MATCH") }
                 matched = app.textFields.firstMatch.value as? String == text
                 guard matched == true else { throw Blocked.uncertain }
                 typed = true

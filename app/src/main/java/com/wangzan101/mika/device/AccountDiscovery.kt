@@ -10,6 +10,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.wangzan101.mika.R
+import com.wangzan101.mika.cap.phone.a11y.SelfInputWindow
 import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.enterprise.HarnessAccount
 import com.wangzan101.mika.enterprise.HarnessIdentity
@@ -42,6 +43,7 @@ internal class AccountDiscovery(private val context: Context, private val accoun
     private val prefs = context.getSharedPreferences("wandot-discovery-v1", Context.MODE_PRIVATE)
     private var identity: HarnessIdentity? = null
     private var lease = ""
+    private var foregroundEpoch = 0L
     private var device = ""
     private var approval: Pair<DesktopInvitation, Boolean>? = null
     private val decision = MutableStateFlow<Pair<String, Int>?>(null)
@@ -82,6 +84,7 @@ internal class AccountDiscovery(private val context: Context, private val accoun
     suspend fun run(id: HarnessIdentity, discoverable: Boolean, link: DeviceLink) {
         if (identity != id) return
         val current = lease
+        val epoch = ++foregroundEpoch
         val instance = device
         suspend fun send(action: String, invite: DesktopInvitation? = null): JsonObject {
             val body = buildJsonObject {
@@ -91,7 +94,11 @@ internal class AccountDiscovery(private val context: Context, private val accoun
                 if (invite != null) put("invitation", invite.id)
                 if (action == "accept") put("relay", link.relayId)
             }
-            return account.authorized(id) { s -> account.api.request(s.origin, "/mobile/presence", s.access, body) }
+            check(current == lease && epoch == foregroundEpoch && identity == id)
+            val result = account.authorized(id) { s -> account.api.request(s.origin, "/mobile/presence", s.access, body) }
+            currentCoroutineContext().ensureActive()
+            check(current == lease && epoch == foregroundEpoch && identity == id)
+            return result
         }
         if (!discoverable) {
             try { send("hide") } catch (e: CancellationException) { throw e } catch (_: Exception) { /* TTL clears lost connections. */ }
@@ -100,9 +107,13 @@ internal class AccountDiscovery(private val context: Context, private val accoun
         var register = true
         var backoff = 4000L
         try {
-            while (currentCoroutineContext().isActive && identity == id && visible.value) {
+            while (currentCoroutineContext().isActive && identity == id && epoch == foregroundEpoch && visible.value) {
                 try {
                     val response = send(if (register) "register" else "beat")
+                    if (!register && response.field("state") == "missing") {
+                        register = true
+                        continue
+                    }
                     register = false
                     if (response.field("state") !in listOf("online", "pending")) return
                     online.value = true; backoff = 4000L
@@ -122,7 +133,19 @@ internal class AccountDiscovery(private val context: Context, private val accoun
                             send("decline", invite); continue
                         }
                         approval = invite to (action == 2)
-                        if (send("accept", invite).field("state") != "accepted") approval = null
+                        // Socket.send acknowledges a local enqueue. Registration at the service may still be in flight.
+                        val deadline = minOf(invite.expires, SystemClock.elapsedRealtime() + 4500L)
+                        while (true) {
+                            if (!visible.value || identity != id || epoch != foregroundEpoch || !link.cloud.value ||
+                                SystemClock.elapsedRealtime() >= deadline) { approval = null; break }
+                            try {
+                                if (send("accept", invite).field("state") != "accepted") approval = null
+                                break
+                            } catch (e: HarnessFailure) {
+                                if (e.status != 409) throw e
+                                delay(250)
+                            }
+                        }
                     } else { pending.value = null; delay(12000) }
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
@@ -131,7 +154,14 @@ internal class AccountDiscovery(private val context: Context, private val accoun
                     delay(backoff); backoff = minOf(60000, backoff * 2)
                 }
             }
-        } finally { if (current == lease) { online.value = false; pending.value = null } }
+        } finally {
+            if (current == lease && epoch == foregroundEpoch) {
+                online.value = false
+                pending.value = null
+                decision.value = null
+                approval = null
+            }
+        }
     }
 }
 
@@ -150,9 +180,15 @@ internal fun AccountDiscoveryBanner(link: DeviceLink, identity: HarnessIdentity)
     IYoungDialog(onDismissRequest = { directory.answer(row, 0) },
         title = { Text(stringResource(R.string.workspace_invitation, row.name)) },
         text = { Text(stringResource(R.string.workspace_invitation_scope, row.code)) },
-        confirmButton = { TextButton({ directory.answer(row, 2) }) { Text(stringResource(R.string.workspace_accept_tasks)) } },
-        dismissButton = {
-            TextButton({ directory.answer(row, 0) }) { Text(stringResource(R.string.workspace_decline)) }
-            TextButton({ directory.answer(row, 1) }) { Text(stringResource(R.string.workspace_accept)) }
+        actions = {
+            androidx.compose.foundation.layout.Column {
+                TextButton({ if (!SelfInputWindow.main.blocksConfirmation()) directory.answer(row, 2) }) {
+                    Text(stringResource(R.string.workspace_accept_tasks))
+                }
+                TextButton({ if (!SelfInputWindow.main.blocksConfirmation()) directory.answer(row, 1) }) {
+                    Text(stringResource(R.string.workspace_accept))
+                }
+                TextButton({ directory.answer(row, 0) }) { Text(stringResource(R.string.workspace_decline)) }
+            }
         })
 }

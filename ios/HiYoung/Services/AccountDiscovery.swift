@@ -25,6 +25,7 @@ struct DesktopInvitation: Identifiable, Equatable, Sendable {
     private var scope = ""
     private var instance = ""
     private var lease = ""
+    private var foregroundEpoch = 0
     private var decision: (DesktopInvitation, Int)?
     private var consent: (DesktopInvitation, Bool)?
     private(set) var pending: DesktopInvitation?
@@ -76,15 +77,23 @@ struct DesktopInvitation: Identifiable, Equatable, Sendable {
     func run(_ app: AppStore) async {
         guard let user = app.session else { return }
         if scope != LocalDesktop.digest(Data(user.owner.utf8)) { reset(user) }
+        foregroundEpoch += 1
+        let epoch = foregroundEpoch
         let current = lease
         guard visible else { _ = try? await send(app, "hide"); return }
         var first = true, backoff = 4
-        defer { if lease == current { pending = nil; online = false; decision = nil } }
-        while !Task.isCancelled && visible && current == lease {
+        defer {
+            if lease == current && foregroundEpoch == epoch {
+                pending = nil; online = false; decision = nil; consent = nil
+            }
+        }
+        while !Task.isCancelled && visible && current == lease && foregroundEpoch == epoch {
             do {
                 let response = try await send(app, first ? "register" : "beat")
-                guard lease == current, !Task.isCancelled, let state = response["state"] as? String,
-                      ["pending", "online"].contains(state) else { return }
+                guard lease == current, foregroundEpoch == epoch, !Task.isCancelled,
+                      let state = response["state"] as? String else { return }
+                if !first && state == "missing" { first = true; continue }
+                guard ["pending", "online"].contains(state) else { return }
                 first = false; online = true; backoff = 4
                 let link = app.deviceLink
                 guard !link.paired, let invitation = DesktopInvitation(response) else {
@@ -95,7 +104,7 @@ struct DesktopInvitation: Identifiable, Equatable, Sendable {
                     if decision != nil || link.paired || Date() >= invitation.expires { break }
                     try await Task.sleep(for: .milliseconds(250))
                 }
-                guard current == lease && visible else { return }
+                guard !Task.isCancelled, foregroundEpoch == epoch, current == lease, visible else { return }
                 guard let choice = decision, choice.0.id == invitation.id else { continue }
                 decision = nil
                 if choice.1 == 0 || link.paired { _ = try await send(app, "decline", invitation); continue }
@@ -105,16 +114,28 @@ struct DesktopInvitation: Identifiable, Equatable, Sendable {
                     if link.cloud || link.paired { break }
                     try await Task.sleep(for: .milliseconds(250))
                 }
-                guard current == lease, visible else { return }
+                guard !Task.isCancelled, foregroundEpoch == epoch, current == lease, visible else { return }
                 guard link.cloud, !link.paired, Date() < invitation.expires else {
                     _ = try await send(app, "decline", invitation); continue
                 }
                 consent = (invitation, choice.1 == 2)
-                let result = try await send(app, "accept", invitation)
-                if result["state"] as? String != "accepted" { consent = nil }
+                let deadline = min(invitation.expires, Date().addingTimeInterval(4.5))
+                // The WebSocket may still be attaching. Retry only the explicit not-attached response.
+                while true {
+                    guard !Task.isCancelled, foregroundEpoch == epoch, current == lease, visible else { return }
+                    guard link.cloud, Date() < deadline else { consent = nil; break }
+                    do {
+                        let result = try await send(app, "accept", invitation)
+                        guard current == lease, foregroundEpoch == epoch else { return }
+                        if result["state"] as? String != "accepted" { consent = nil }
+                        break
+                    } catch HiError.server(409) {
+                        try await Task.sleep(for: .milliseconds(250))
+                    }
+                }
             } catch HiError.server(404) { return }
             catch {
-                guard !Task.isCancelled, current == lease else { return }
+                guard !Task.isCancelled, current == lease, foregroundEpoch == epoch else { return }
                 online = false; pending = nil; decision = nil; consent = nil
                 try? await Task.sleep(for: .seconds(backoff)); backoff = min(backoff * 2, 60)
             }

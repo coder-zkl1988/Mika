@@ -1,6 +1,6 @@
 # 手机协作 V2 实施顺序与验收
 
-2026-12-24 · 待评审，以下为新增工作的清单。当前状态以 [P0 回归报告](https://gitlab.sy.soyoung.com/zongkelong/iyoung/-/blob/7d7bcfa552a5f16ab2c5b9aff9279c515fe44943/docs/design/acceptance/2026-12-24-phone-desktop-p0-regression.md) 为准。[产品设计](../specs/2026-12-24-phone-workspace-v2.md) · [nanoMuse 依据](../specs/2026-12-24-nanomuse-research.md) · [交互原型](../prototypes/2026-12-24-phone-workspace.html)
+2026-12-24 · V2-01 至 V2-09 已完成本地实现，V2-09 保留真实网络和正式分发待测，以下为新增工作的清单。当前状态以 [P0 回归报告](https://gitlab.sy.soyoung.com/zongkelong/iyoung/-/blob/7d7bcfa552a5f16ab2c5b9aff9279c515fe44943/docs/design/acceptance/2026-12-24-phone-desktop-p0-regression.md) 为准。[产品设计](../specs/2026-12-24-phone-workspace-v2.md) · [nanoMuse 依据](../specs/2026-12-24-nanomuse-research.md) · [交互原型](../prototypes/2026-12-24-phone-workspace.html)
 
 **首个可交付场景**为全新安装、同账号、无历史信任的 Android 和桌面。不开无线调试、不扫码，用户在手机登录，桌面收到提示，手机批准本次派单。电脑原会话发出一个无需跨 App 的查询，看到步骤、回答一次普通追问并拿到结果。随后用同一交互覆盖前台跨 App 和增强虚拟屏。先把发现与原会话做通，避免把通信问题、执行器问题和画面问题混在一次排障里。
 

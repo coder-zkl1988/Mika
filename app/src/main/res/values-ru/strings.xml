@@ -186,4 +186,5 @@
     <string name="drawer_project_new_short">Создать</string>
     <string name="drawer_project_new_desc">Чаты в проекте используют общие файлы: то, что скачал или создал один чат, сразу доступно в следующем. Удобно для дел, которые делаются в несколько заходов.</string>
     <string name="drawer_project_name_example">Название проекта, например «Домашний бюджет»</string>
+    <string name="task_reclaim_question">Answer on phone</string>
 </resources>

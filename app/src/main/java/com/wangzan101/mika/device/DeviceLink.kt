@@ -120,6 +120,9 @@ internal class DeviceLink(
     }
     private fun capabilities() = buildJsonObject {
         put("type", "desk.access"); put("tasks", taskAccess.value.toString()); put("rtc", "1")
+        put("workspaceVersion", 1)
+        put("platform", "android")
+        put("localMirror", "display")
         channel?.let {
             put("taskInteractionV1", "1"); put("originBindingV1", "1"); put("grant_id", it.grant)
             put("revision", it.revision.toString())

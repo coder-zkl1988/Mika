@@ -481,7 +481,8 @@ struct DeviceLine: Identifiable, Equatable {
             return ["type": "ack", "id": id]
         }
         if let outbound { return ["type": "message", "id": outbound.id, "text": outbound.text] }
-        return ["type": "desk.access", "tasks": taskAccess ? "true" : "false", "rtc": "1"]
+        return ["type": "desk.access", "tasks": taskAccess ? "true" : "false", "rtc": "1",
+                "workspaceVersion": 1, "platform": "ios", "localMirror": "application"]
     }
     func confirmTrust(_ allow: Bool) {
         guard let local, direct, trustRequested, !trustSecret.isEmpty else { return }

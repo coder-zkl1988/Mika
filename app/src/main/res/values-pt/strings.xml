@@ -186,5 +186,5 @@
     <string name="drawer_project_new_short">Novo</string>
     <string name="drawer_project_new_desc">As conversas de um projeto compartilham os mesmos arquivos: o que uma conversa baixa ou cria, a próxima já pode usar. Bom para tarefas feitas em várias etapas.</string>
     <string name="drawer_project_name_example">Nome do projeto, por ex. \"Orçamento de casa\"</string>
-    <string name="task_reclaim_question">Answer on phone</string>
+    <string name="task_reclaim_question">Responder no telefone</string>
 </resources>

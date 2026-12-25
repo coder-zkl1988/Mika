@@ -277,6 +277,17 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertFalse(app.webViews.firstMatch.exists)
     }
 
+    private func openModelActions(in app: XCUIApplication, model: String) {
+        XCTAssertFalse(app.buttons["composer.model"].exists)
+        XCTAssertFalse(app.buttons["composer.effort"].exists)
+        XCTAssertFalse(app.buttons["chat.sync"].exists)
+        XCTAssertTrue(app.buttons["composer.pet"].isHittable)
+        app.buttons["添加附件"].firstMatch.tap()
+        let choice = app.buttons["composer.model"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 4))
+        XCTAssertTrue(choice.label.contains(model) || (choice.value as? String)?.contains(model) == true, choice.debugDescription)
+    }
+
     func testComposerPetFollowsTheFieldAndDragsWithoutChangingDraft() {
         let app = launch()
         let composer = app.descendants(matching: .any)["composer"].firstMatch
@@ -399,23 +410,27 @@ final class HiYoungUITests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         let shortcut = app.buttons["composer.effort"]
-        XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
-        XCTAssertEqual(shortcut.value as? String, "高")
         capture("PersonalComposer", in: app)
+        func checkEffort(_ label: String) {
+            openModelActions(in: app, model: "test-model")
+            XCTAssertTrue(shortcut.label.contains(label) || (shortcut.value as? String) == label, shortcut.debugDescription)
+        }
+        checkEffort("高")
         shortcut.tap()
         XCTAssertTrue(app.buttons["极高"].firstMatch.waitForExistence(timeout: 3))
         capture("EffortMenu", in: app)
         app.buttons["极高"].firstMatch.tap()
-        XCTAssertEqual(shortcut.value as? String, "极高")
         app.terminate()
         app.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        XCTAssertTrue(shortcut.waitForExistence(timeout: 10))
-        XCTAssertEqual(shortcut.value as? String, "极高")
+        checkEffort("极高")
         shortcut.tap()
         app.buttons["默认"].firstMatch.tap()
-        XCTAssertEqual(shortcut.value as? String, "默认")
+        checkEffort("默认")
+        app.buttons["composer.model"].tap()
+        XCTAssertTrue(app.textFields["personal.model"].waitForExistence(timeout: 5))
+        app.buttons["完成"].firstMatch.tap()
         let input = app.descendants(matching: .any)["composer"].firstMatch
         input.tap()
         input.typeText("steps-probe")
@@ -642,7 +657,20 @@ final class HiYoungUITests: XCTestCase {
         let composer = app.descendants(matching: .any)["composer"].firstMatch
         XCTAssertTrue(composer.waitForExistence(timeout: 6))
         composer.tap()
-        XCTAssertTrue(secondModel.waitForExistence(timeout: 6))
+        capture("EnterpriseComposer", in: app)
+        openModelActions(in: app, model: "测试推理")
+        capture("EnterpriseModelMenu", in: app)
+        app.buttons["composer.effort"].tap()
+        XCTAssertTrue(app.buttons["高"].firstMatch.waitForExistence(timeout: 4))
+        app.buttons["默认"].firstMatch.tap()
+        app.buttons["更多"].firstMatch.tap()
+        let sync = app.buttons["chat.sync"]
+        XCTAssertTrue(sync.waitForExistence(timeout: 4))
+        XCTAssertTrue(sync.label.contains("企业同步"))
+        capture("EnterpriseSyncMenu", in: app)
+        sync.tap()
+        XCTAssertTrue(app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "草稿不会同步")).firstMatch.waitForExistence(timeout: 4))
+        app.alerts.buttons["知道了"].tap()
         button.tap()
         XCTAssertTrue(desktop.waitForExistence(timeout: 4))
         desktop.tap()

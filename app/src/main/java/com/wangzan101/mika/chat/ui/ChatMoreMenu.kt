@@ -19,6 +19,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.enterprise.ChatSyncMode
+import com.wangzan101.mika.ui.components.IYoungDialog
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
 import com.wangzan101.mika.ui.components.GlassBackdrop
 import com.wangzan101.mika.ui.components.GlassSurface
@@ -55,10 +58,34 @@ internal fun ChatMoreMenu(
     /** 放在顶栏共用的玻璃块里:只画图标,不自带底。 */
     bare: Boolean = false,
     onAutoRead: (() -> Unit)? = null,
+    syncMode: @Composable () -> ChatSyncMode? = { null },
 ) {
     val c = IYoungTheme.colors
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.more)
+    var showSync by remember { mutableStateOf(false) }
+    val mode = if (open || showSync) syncMode() else null
+    val syncTitle = when (mode) {
+        ChatSyncMode.Enterprise -> R.string.chat_sync_enterprise
+        ChatSyncMode.Local -> R.string.chat_sync_local
+        ChatSyncMode.Pending -> R.string.harness_pending
+        ChatSyncMode.Unavailable -> R.string.chat_sync_enterprise
+        null -> null
+    }
+    if (showSync && mode == null) androidx.compose.runtime.LaunchedEffect(Unit) { showSync = false }
+    if (showSync && syncTitle != null) {
+        val notice = when (mode) {
+            ChatSyncMode.Local -> R.string.chat_sync_local_notice
+            ChatSyncMode.Unavailable -> R.string.harness_history_disabled
+            else -> R.string.chat_sync_enterprise_notice
+        }
+        IYoungDialog(
+            onDismissRequest = { showSync = false },
+            title = { Text(stringResource(syncTitle)) },
+            text = { Text(stringResource(notice)) },
+            confirmButton = { TextButton({ showSync = false }) { Text(stringResource(R.string.ok_got_it)) } },
+        )
+    }
     Box {
         if (bare) {
             TopBarIcon(IYoungIcons.More, label, "chat-more") { open = true }
@@ -72,6 +99,12 @@ internal fun ChatMoreMenu(
         }
         // 菜单和顶栏按钮共用圆角。
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
+            if (syncTitle != null) {
+                MenuRow(syncTitle, if (mode == ChatSyncMode.Local) IYoungIcons.Phone else IYoungIcons.Cloud, "chat-menu-sync") {
+                    open = false
+                    showSync = true
+                }
+            }
             onSkydive?.let { go -> MenuRow(R.string.skydive_title, IYoungIcons.TouchControl, "chat-menu-skydive") { open = false; go() } }
             onBookmarks?.let { show -> MenuRow(R.string.reply_marks, IYoungIcons.Bookmark, "chat-bookmarks") { open = false; show() } }
             MenuRow(R.string.voicecall_records, IYoungIcons.Clock, "chat-menu-records") { open = false; onRecords() }

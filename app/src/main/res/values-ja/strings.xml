@@ -186,5 +186,5 @@
     <string name="drawer_project_new_short">新規</string>
     <string name="drawer_project_new_desc">プロジェクト内の会話は同じファイルを共有します。前の会話でダウンロード・作成したファイルを、次の会話ですぐ使えます。何回かに分けて進める作業に向いています。</string>
     <string name="drawer_project_name_example">プロジェクト名（例：「家計簿」）</string>
-    <string name="task_reclaim_question">Answer on phone</string>
+    <string name="task_reclaim_question">電話で回答</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
 import com.wangzan101.mika.export.ExportConversationDialog
+import com.wangzan101.mika.settings.mainProviderId
 import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.ui.components.GlassSurface
 import com.wangzan101.mika.voicecall.ui.CallRecordsSheet
@@ -159,7 +160,8 @@ fun ChatScreen(
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()
     val ui by vm.ui.collectAsState()
-    val harness = (appContext as? IYoungApp)?.harness
+    val application = appContext as? IYoungApp
+    val harness = application?.harness
     var enterpriseSheet by remember(harness?.state?.value?.identity) { mutableStateOf(false) }
     val person = harness?.state?.collectAsState()?.value?.identity
     val dialogue = remember(person, ui.conversationId) { TaskDialogue() }
@@ -574,6 +576,15 @@ fun ChatScreen(
                             }
                             ChatMoreMenu(
                                 backdrop,
+                                syncMode = {
+                                    if (application == null || person == null) null else {
+                                        val history = application.history
+                                        val state by history.state.collectAsState()
+                                        val choice = ui.mainModel.override.takeUnless { ui.mainModel.fallback }
+                                        history.chatSyncMode(state, person, ui.conversationId, ui.exchanges.isEmpty(),
+                                            application.providers.mainProviderId(choice))
+                                    }
+                                },
                                 onRecords = { showRecords = true },
                                 onTasks = { showTasks = true },
                                 onBookmarks = { showBookmarks = true }.takeIf { ui.conversationId != null },
@@ -677,10 +688,6 @@ fun ChatScreen(
             onNoteQuote = vm::updateNote,
             editing = ui.editing,
             onCancelEdit = { confirmEditSave = false; vm.cancelEditMessage() },
-            mainModel = ui.mainModel,
-            onMainModel = { showMainModel = true },
-            onResetMainModel = { vm.chooseMainModel(null) },
-            onThinking = { showThinking = true },
             voice = voice,
             // 说的话接在已有的字后面;任务在跑时先作为补充消息排队
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },

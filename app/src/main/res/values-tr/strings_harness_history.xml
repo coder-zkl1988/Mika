@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">Bu sunucu henüz çalışma alanı eşitlemesini desteklemiyor. Değişiklikler yalnızca bu cihazda saklanır.</string>
     <string name="harness_workspace_error">Çalışma alanı eşitlenemedi. Değişiklikleriniz bu cihazda kayıtlı. Tekrar denemek için yenileyin.</string>
     <string name="harness_workspace_scope">Sunucu destekliyorsa aynı kurumsal hesapla iOS ve Android arasında kişilik, anılar, projeler, kayıtlı görevler, metin tabanlı beceriler ve bulut sohbetlerinin sabitleme, arşivleme ve proje atama bilgileri eşitlenir. Anahtarlar ve zamanlanmış planlar bu cihazda kalır.</string>
+    <string name="chat_sync_enterprise">Kurumsal eşitleme</string>
+    <string name="chat_sync_local">Yalnızca bu cihazda</string>
+    <string name="chat_sync_enterprise_notice">Gönderilen mesajlar ve eklerin asılları aynı kurumsal hesaptaki cihazlar arasında eşitlenir. Taslaklar eşitlenmez.</string>
+    <string name="chat_sync_local_notice">Bu sohbet otomatik olarak eşitlenmez. Mesaj gönderdiğinizde seçili model sohbet bağlamını alır.</string>
 </resources>

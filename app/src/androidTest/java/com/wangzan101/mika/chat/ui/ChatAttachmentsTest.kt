@@ -74,28 +74,44 @@ class ChatAttachmentsTest {
     private val images = AttachImages { _, _ -> ImageBitmap(40, 30) }
 
     @Test fun composerEffortSelectsAvailableLevelsAndCanFollowSettingsAgain() {
-        var model by mutableStateOf(MainModelUi(available = true, label = "A", globalEffort = "low", efforts = listOf("low", "high")))
+        RecentPhotos.markAsked(compose.activity)
+        var model by mutableStateOf(MainModelUi(available = true, label = "SOYOUNG / deepseek-flash",
+            override = com.wangzan101.mika.settings.ModelChoice.Model("cfg-1"), globalEffort = "low", efforts = listOf("low", "high")))
         compose.setContent {
             IYoungTheme {
+                var plus by remember { mutableStateOf(false) }
                 var open by remember { mutableStateOf(false) }
                 Composer(
                     Modifier.width(320.dp), "保留草稿", {}, ComposerMode.Idle, hasHistory = true,
                     onSend = { error("Selecting an effort must not send") }, onStop = {},
-                    mainModel = model, onThinking = { open = true },
+                    onPlus = { plus = true }, reduceMotion = true,
+                )
+                if (plus) ChatPlusSheet(
+                    selected = emptyList(), mainModel = model, onThinking = { plus = false; open = true },
+                    onDismiss = { plus = false }, onPicked = {}, onToggle = { false }, onFull = {}, onDeviceFiles = null,
+                    onPaste = {}, onTeach = null, tasks = emptyList(), onPickTask = {}, onPickSkill = {},
                 )
                 if (open) ThinkingLevelDialog(model, { model = model.copy(effort = it) }, { open = false })
             }
         }
-        val shortcut = compose.onNodeWithTag("composer-thinking")
+        val plus = compose.onNodeWithContentDescription(AttachCopy.ADD)
+        compose.onNodeWithTag("composer-pet").assertIsDisplayed()
+        compose.onNodeWithTag("composer-thinking").assertDoesNotExist()
+        compose.onNodeWithTag("main-model-chip").assertDoesNotExist()
+        plus.performClick()
+        compose.onNodeWithText("SOYOUNG / deepseek-flash").assertExists()
+        val shortcut = compose.onNodeWithTag("plus-thinking")
         shortcut.assertIsDisplayed().assertTextContains("低", substring = true).performClick()
         compose.onAllNodesWithTag("thinking-option-max").assertCountEquals(0)
         compose.onNodeWithTag("thinking-option-high").performClick()
-        shortcut.assertTextContains("高", substring = true)
         compose.onNodeWithText("保留草稿").assertIsDisplayed()
+        plus.performClick()
+        shortcut.assertTextContains("高", substring = true)
         compose.runOnIdle { model = model.copy(efforts = emptyList()) }
         shortcut.performClick()
         compose.onNodeWithTag("thinking-option-default").performClick()
-        compose.onAllNodesWithTag("composer-thinking").assertCountEquals(0)
+        plus.performClick()
+        shortcut.assertDoesNotExist()
         compose.runOnIdle { assertEquals(null, model.effort) }
     }
 
@@ -470,7 +486,7 @@ class ChatAttachmentsTest {
                 )
             }
         }
-        compose.onNodeWithText("换模型").assertExists()
+        compose.onNodeWithText("选择模型").assertExists()
         compose.onNodeWithText("默认 · DeepSeek V3").assertExists()
         compose.onNodeWithTag("plus-model").performClick()
         compose.runOnIdle { org.junit.Assert.assertEquals(1, opened) }

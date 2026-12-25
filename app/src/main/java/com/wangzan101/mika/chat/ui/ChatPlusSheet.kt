@@ -205,7 +205,8 @@ internal fun ChatPlusSheet(
                                         onClick = onThinking, tag = "plus-thinking",
                                         trailing = {
                                             Text(thinkingLevelText(mainModel), Modifier.widthIn(max = 160.dp), style = IYoungType.Caption,
-                                                color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                                color = if (mainModel.effort != null && mainModel.effort !in mainModel.efforts) c.warn else c.ink3,
+                                                maxLines = 1, overflow = TextOverflow.Ellipsis)
                                             RowChevron()
                                         },
                                     )

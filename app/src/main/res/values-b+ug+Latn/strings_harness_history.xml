@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">Bu mulazimëtir xizmet boshluqini mas qedemleshni tëxi qollimaydu. Özgertishler peqet mushu üskünide saqlinidu.</string>
     <string name="harness_workspace_error">Xizmet boshluqini mas qedemlesh meghlup boldi. Özgertishler yenila mushu üskünide saqlaqliq. Yëngilap qayta sinang.</string>
     <string name="harness_workspace_scope">Mulazimëtir qollisa, oxshash karxana hësabatida iOS bilen Android arisida xaraktër, eslime, tür, saqlanghan wezipe, sap tëkistlik maharet hemde buluttiki söhbetlerni choqqilash, arxiplash we türge tewe qilish uchurliri mas qedemlinidu. Achquchlar we waqit belgilengen pilanlar mushu üskünide qalidu.</string>
+    <string name="chat_sync_enterprise">Karxana masqedemlesh</string>
+    <string name="chat_sync_local">Peqet bu üskünide</string>
+    <string name="chat_sync_enterprise_notice">Ewetilgen uchur we qoshumche höjjetlerning esli nusxisi oxshash karxana hésabatidiki üskünilerde masqedemlinidu. Deslepki nusxilar masqedemlenmeydu.</string>
+    <string name="chat_sync_local_notice">Bu söhbet özlükidin masqedemlenmeydu. Uchur yollighanda tallanghan modél söhbet mezmunini tapshuruwalidu.</string>
 </resources>

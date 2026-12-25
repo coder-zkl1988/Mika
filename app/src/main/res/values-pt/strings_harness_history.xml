@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">Este servidor ainda não permite sincronizar o espaço de trabalho. As alterações ficam apenas neste dispositivo.</string>
     <string name="harness_workspace_error">Falha ao sincronizar o espaço de trabalho. As alterações continuam neste dispositivo. Atualize para tentar novamente.</string>
     <string name="harness_workspace_scope">Se o servidor permitir, a mesma conta empresarial sincroniza entre iOS e Android a personalidade, as memórias, os projetos, as tarefas salvas, as habilidades de texto e as opções de fixar, arquivar e atribuir conversas na nuvem a projetos. As chaves e os planos agendados ficam neste dispositivo.</string>
+    <string name="chat_sync_enterprise">Sincronização empresarial</string>
+    <string name="chat_sync_local">Somente neste dispositivo</string>
+    <string name="chat_sync_enterprise_notice">As mensagens enviadas e os anexos originais são sincronizados entre dispositivos desta conta empresarial. Os rascunhos não são sincronizados.</string>
+    <string name="chat_sync_local_notice">Esta conversa não é sincronizada automaticamente. Ao enviar uma mensagem, o modelo selecionado recebe o contexto da conversa.</string>
 </resources>

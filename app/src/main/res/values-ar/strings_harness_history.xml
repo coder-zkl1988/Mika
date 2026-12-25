@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">لا يدعم هذا الخادم مزامنة مساحة العمل بعد. تُحفظ التغييرات على هذا الجهاز فقط.</string>
     <string name="harness_workspace_error">تعذرت مزامنة مساحة العمل. ما زالت التغييرات محفوظة على هذا الجهاز. حدّث الصفحة للمحاولة مجددًا.</string>
     <string name="harness_workspace_scope">إذا كان الخادم يدعم ذلك، تتم مزامنة الشخصية والذكريات والمشاريع والمهام المحفوظة والمهارات النصية وتثبيت المحادثات السحابية وأرشفتها وربطها بالمشاريع بين iOS وAndroid عند استخدام حساب العمل نفسه. تبقى المفاتيح والخطط المجدولة على هذا الجهاز.</string>
+    <string name="chat_sync_enterprise">مزامنة المؤسسة</string>
+    <string name="chat_sync_local">على هذا الجهاز فقط</string>
+    <string name="chat_sync_enterprise_notice">تتم مزامنة الرسائل المرسلة والمرفقات الأصلية بين أجهزة حساب المؤسسة نفسه. لا تتم مزامنة المسودات.</string>
+    <string name="chat_sync_local_notice">لا تتم مزامنة هذه المحادثة تلقائيًا. عند إرسال رسالة، يتلقى النموذج المحدد سياق المحادثة.</string>
 </resources>

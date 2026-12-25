@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">企業伺服器尚未支援工作區同步。變更只會儲存在這台裝置上。</string>
     <string name="harness_workspace_error">工作區同步失敗。變更仍保留在這台裝置上，請重新整理後再試。</string>
     <string name="harness_workspace_scope">伺服器支援時，使用同一企業帳號的 iOS 和 Android 還會同步人格、記憶、專案、常用任務、純文字技能，以及雲端對話的置頂、封存和專案歸屬。金鑰和排程計畫保留在本機。</string>
+    <string name="chat_sync_enterprise">企業同步</string>
+    <string name="chat_sync_local">僅本機</string>
+    <string name="chat_sync_enterprise_notice">傳送後，對話和附件原件會同步到同一企業帳號的其他裝置。草稿不會同步。</string>
+    <string name="chat_sync_local_notice">這條對話不會自動同步。傳送時，所選模型會收到對話上下文。</string>
 </resources>

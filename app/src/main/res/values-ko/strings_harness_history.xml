@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">이 서버는 아직 작업 공간 동기화를 지원하지 않습니다. 변경 사항은 이 기기에만 저장됩니다.</string>
     <string name="harness_workspace_error">작업 공간을 동기화하지 못했습니다. 변경 사항은 이 기기에 저장되어 있습니다. 새로고침하여 다시 시도하세요.</string>
     <string name="harness_workspace_scope">서버에서 지원하면 같은 기업 계정으로 iOS와 Android 간에 페르소나, 기억, 프로젝트, 저장한 작업, 텍스트 전용 스킬과 클라우드 대화의 고정, 보관 및 프로젝트 할당 상태를 동기화합니다. 키와 예약된 계획은 이 기기에만 남습니다.</string>
+    <string name="chat_sync_enterprise">기업 동기화</string>
+    <string name="chat_sync_local">이 기기에만 저장</string>
+    <string name="chat_sync_enterprise_notice">보낸 메시지와 첨부 파일 원본은 동일한 기업 계정의 기기 간에 동기화됩니다. 초안은 동기화되지 않습니다.</string>
+    <string name="chat_sync_local_notice">이 대화는 자동으로 동기화되지 않습니다. 메시지를 보내면 선택한 모델에 대화 맥락이 전달됩니다.</string>
 </resources>

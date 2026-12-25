@@ -1,17 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.text.style.TextOverflow
-import com.wangzan101.mika.ui.theme.IYoungIcons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,29 +27,6 @@ import com.wangzan101.mika.ui.theme.IYoungType
 internal fun thinkingLevelText(ui: MainModelUi): String = when (val effort = ui.effort) {
     null -> stringResource(R.string.chat_model_chip_follow) + (ui.globalEffort?.let { " · " + reasoningLabel(it) } ?: "")
     else -> reasoningLabel(effort)
-}
-
-@Composable
-internal fun ThinkingLevelShortcut(ui: MainModelUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val c = IYoungTheme.colors
-    val stale = ui.effort != null && ui.effort !in ui.efforts
-    val tint = if (stale) c.warn else c.ink2
-    Row(
-        modifier.testTag("composer-thinking").heightIn(min = 44.dp)
-            .clickable(onClickLabel = stringResource(R.string.chat_thinking_title), onClick = onClick)
-            .padding(vertical = 7.dp).clip(CircleShape).background(c.neutralSoft)
-            .padding(horizontal = 11.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(IYoungIcons.Sliders, null, Modifier.size(14.dp), tint = tint)
-        Text(
-            stringResource(R.string.models_advanced_reasoning) + " · " + thinkingLevelText(ui),
-            Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = IYoungType.Caption, color = tint,
-        )
-        Icon(IYoungIcons.Chevron, null, Modifier.size(12.dp).rotate(90f), tint = tint)
-    }
 }
 
 /** 这个对话的思考档位：「默认」跟随设置里主模型的档位，其余是当前主模型能选的档位。 */

@@ -33,6 +33,23 @@ class HistoryReplicaTest {
         return id
     }
 
+    @Test fun syncMenuFollowsCurrentAccountAndLocalBinding() {
+        val state = HistoryState(owner, listOf(HistorySummary("remote"), HistorySummary("paired", local = "old"),
+            HistorySummary("queued", local = "next", pending = true)))
+        fun mode(local: String?, provider: String = owner.providerId, approved: Boolean = false, privateChat: Boolean = false) =
+            state.chatSyncMode(owner, local, local == null, provider, approved, privateChat)
+        assertEquals(ChatSyncMode.Enterprise, mode(null))
+        assertEquals(ChatSyncMode.Local, mode(null, "personal"))
+        assertEquals(ChatSyncMode.Local, mode("unbound"))
+        assertEquals(ChatSyncMode.Enterprise, mode("old"))
+        assertEquals(ChatSyncMode.Local, mode("old", privateChat = true))
+        assertEquals(ChatSyncMode.Pending, mode("next"))
+        assertEquals(ChatSyncMode.Pending, mode("approved", approved = true))
+        assertNull(state.chatSyncMode(owner.copy(sessionId = "other"), "old", false, owner.providerId, false, false))
+        assertEquals(ChatSyncMode.Unavailable, state.copy(issue = HarnessIssue.Disabled)
+            .chatSyncMode(owner, "old", false, owner.providerId, false, false))
+    }
+
     @Test fun twoDevicesReplayAnOfflineQueueValidateOriginalsAndOnlyRemoveSyncedCopies() = runBlocking {
         val phoneDir = tmp.newFolder()
         val desktopDir = tmp.newFolder()

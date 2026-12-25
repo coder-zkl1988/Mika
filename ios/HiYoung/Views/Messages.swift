@@ -329,53 +329,13 @@ struct Composer: View {
         let expanded = focus.wrappedValue || !app.draft.text.isEmpty || !app.draft.quotes.isEmpty || !app.draft.files.isEmpty || voice.listening
         let mcpToolCount = app.boundMCPTools().count
         let projectName = app.projectName(for: app.current?.projectID ?? app.activeProjectID)
-        VStack(alignment: .leading, spacing: 7) {
-            if dialogue.visible { TaskDialogueCard(chat: dialogue) }
+        VStack(alignment: .leading, spacing: 0) {
+            if dialogue.visible { TaskDialogueCard(chat: dialogue).padding(.bottom, 7) }
             EnterpriseServiceBar()
             if let route = app.imageRouteNote {
                 Button { app.present(.models) } label: {
                     Label(route, systemImage: "photo").font(.caption).multilineTextAlignment(.leading)
-                }.accessibilityIdentifier("composer.imageRoute")
-            }
-            if expanded, let model = app.model {
-                HStack(spacing: 8) {
-                    Button { app.present(.models) } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: app.session == nil ? "cpu" : "building.2")
-                            Text(model.label).lineLimit(1).truncationMode(.middle)
-                            Image(systemName: "chevron.down").font(.system(size: 10))
-                            Spacer(minLength: 0)
-                            if app.session != nil {
-                                let cloud = app.current?.hasCloudCopy ?? true
-                                Label(cloud ? L10n.text("企业同步", "企業同步", "Enterprise sync") : L10n.text("仅本机", "僅本機", "Local only"), systemImage: cloud ? "icloud" : "iphone")
-                            }
-                        }
-                        .frame(minHeight: app.session == nil ? 36 : 0).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    if app.session == nil, let config = app.personal {
-                        Menu {
-                            PersonalEffortPicker(selection: Binding(get: { config.effort }, set: { app.setPersonalEffort($0) }))
-                                .pickerStyle(.inline)
-                                .labelsHidden()
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "slider.horizontal.3")
-                                Text(L10n.text("推理 · \(config.effort.label)", "推理 · \(config.effort.label)", "Reasoning · \(config.effort.label)"))
-                                Image(systemName: "chevron.down").font(.caption2)
-                            }
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Brand.fill, in: Capsule()).frame(minHeight: 36)
-                        }
-                        .fixedSize().accessibilityLabel(L10n.text("推理强度", "推理強度", "Reasoning effort")).accessibilityValue(config.effort.label)
-                        .accessibilityIdentifier("composer.effort")
-                    }
-                }
-                .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 6)
-                if app.session != nil, let current = app.current, !current.hasCloudCopy {
-                    Text(L10n.text("记录只保存在本机。发送时，企业模型会收到对话上下文。", "記錄只保存在本機。傳送時，企業模型會收到對話上下文。", "This chat stays on this device. When you send, the enterprise model receives the conversation context."))
-                        .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 6)
-                }
+                }.accessibilityIdentifier("composer.imageRoute").padding(.bottom, 7)
             }
             if expanded && (projectName != nil || mcpToolCount > 0) {
                 HStack(spacing: 8) {
@@ -394,8 +354,10 @@ struct Composer: View {
                         }.buttonStyle(.plain)
                     }
                 }
-                .foregroundStyle(.secondary).padding(.horizontal, 6)
+                .foregroundStyle(.secondary).padding(.horizontal, 6).padding(.bottom, 7)
             }
+            ComposerPet(dialogue: dialogue, listening: voice.listening)
+                .opacity(app.showDrawer ? 0 : 1)
             VStack(spacing: 8) {
                 if !app.draft.quotes.isEmpty {
                     QuoteDraftView(quotes: $app.draft.quotes).id(app.currentID)
@@ -415,7 +377,7 @@ struct Composer: View {
                                            (role != "asr" && (!app.draft.files.isEmpty || !app.draft.quotes.isEmpty || app.visibleMedia?.terminal == false)))
                             }
                         }
-                        Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
+                        modelActions
                         Button(L10n.text("从文件添加", "從檔案新增", "Add from Files"), systemImage: "folder") { app.showImporter = true }
                         Button(L10n.text("从相册选择", "從相簿選擇", "Choose from Photos"), systemImage: "photo") { app.showPhotos = true }
                         Button(L10n.text("本机工具", "本機工具", "iPhone tools"), systemImage: "iphone.gen3") {
@@ -467,11 +429,6 @@ struct Composer: View {
             }
             .padding(.horizontal, 6).padding(.vertical, 5)
             .background { ChatGlass(cornerRadius: 26) }
-            .padding(.top, 40)
-            .overlay(alignment: .top) {
-                ComposerPet(dialogue: dialogue, listening: voice.listening)
-                    .opacity(app.showDrawer ? 0 : 1)
-            }
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .confirmationDialog(serviceRequest.map(serviceName) ?? "", isPresented: Binding(
@@ -499,6 +456,36 @@ struct Composer: View {
             PhoneToolsDraft(app: app) { text in
                 phoneSubmission = (app.currentID, app.generation, app.draft, text)
             }
+        }
+    }
+
+    @ViewBuilder private var modelActions: some View {
+        Button { app.present(.models) } label: {
+            Label(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu")
+            if let model = app.model { Text(model.label) }
+        }
+        .accessibilityIdentifier("composer.model")
+        if let model = app.model, !model.efforts.isEmpty {
+            let title = L10n.text("推理强度", "推理強度", "Reasoning effort")
+            let level = app.session == nil ? app.personal?.effort.label : app.enterprise.effort.map { PersonalEffort(rawValue: $0)?.label ?? $0 }
+            Menu {
+                if app.session == nil, let config = app.personal {
+                    PersonalEffortPicker(selection: Binding(get: { config.effort }, set: { app.setPersonalEffort($0) }))
+                        .pickerStyle(.inline).labelsHidden()
+                } else {
+                    Picker(title, selection: Binding(get: { app.enterprise.effort ?? "" }, set: { app.setEffort($0.isEmpty ? nil : $0) })) {
+                        Text(PersonalEffort.automatic.label).tag("")
+                        ForEach(model.efforts, id: \.self) { effort in
+                            Text(PersonalEffort(rawValue: effort)?.label ?? effort).tag(effort)
+                        }
+                    }
+                    .pickerStyle(.inline).labelsHidden()
+                }
+            } label: {
+                Label(title, systemImage: "slider.horizontal.3")
+                Text(level ?? PersonalEffort.automatic.label)
+            }
+            .accessibilityIdentifier("composer.effort")
         }
     }
 

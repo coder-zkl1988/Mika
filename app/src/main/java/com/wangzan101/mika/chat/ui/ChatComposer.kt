@@ -109,7 +109,6 @@ internal fun Composer(
     overLimit: Int = 0,
     onRemove: (String) -> Unit = {},
     onDismissRejected: () -> Unit = {},
-    /** 输入框上方的本对话主模型入口。 */
     /** 输入框上方的待发引用列表;每条一张小条,× 去掉,下面一行写批注。 */
     quote: QuoteMessage.Quotes? = null,
     onRemoveQuote: (Int) -> Unit = {},
@@ -117,11 +116,6 @@ internal fun Composer(
     /** Active in-place message edit session, if any. */
     editing: EditingMessage? = null,
     onCancelEdit: () -> Unit = {},
-    /** 这个对话单独选了模型时「＋」旁的小标签;用默认模型时不显示。 */
-    mainModel: MainModelUi = MainModelUi(),
-    onMainModel: () -> Unit = {},
-    onResetMainModel: () -> Unit = {},
-    onThinking: () -> Unit = {},
     editRequest: Int = 0,
     /** 输入栏后面那层内容的画面;为 null 时输入栏不做模糊、用不透明底。 */
     backdrop: GlassBackdrop? = null,
@@ -234,9 +228,6 @@ internal fun Composer(
                 }
             }
             val expanded = fieldFocused || text.isNotEmpty() || attachments.isNotEmpty() || quote != null || editing != null
-            if (expanded && mainModel.canChooseEffort && editing == null && !voiceHolding) {
-                ThinkingLevelShortcut(mainModel, onThinking, Modifier.align(Alignment.End))
-            }
             if (vh != null) {
                 val title = if (busy && !steerTarget.isNullOrBlank()) stringResource(R.string.voice_steer_to, steerTarget)
                 else stringResource(R.string.voice_listening)
@@ -304,7 +295,6 @@ internal fun Composer(
                                 Icon(IYoungIcons.Plus, label, Modifier.size(20.dp), tint = c.ink)
                             }
                         }
-                        if (expanded) MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // 话筒常驻:按住才听,点一下提示按住(引擎不可用则直接弹说明页);键盘出来以后长按输入框留给系统选字

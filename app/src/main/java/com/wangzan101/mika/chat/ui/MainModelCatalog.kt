@@ -22,7 +22,7 @@ data class MainModelOption(
     val memberCount: Int = 0,
 )
 
-/** chip 的显示状态；失效的 [override] 保留用于恢复/审计，[label] 显示实际回退。 */
+/** 「＋」菜单的模型状态；失效的 [override] 保留用于恢复/审计，[label] 显示实际回退。 */
 data class MainModelUi(
     val available: Boolean = false,
     val override: ModelChoice? = null,

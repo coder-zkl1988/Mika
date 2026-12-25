@@ -34,6 +34,7 @@ struct MainView: View {
     @State private var dialogue = TaskDialogue()
     @State private var showWelcome = false
     @State private var showingBookmarks = false
+    @State private var showingChatSync = false
     @State private var skinImage: UIImage?
 
     var body: some View {
@@ -280,6 +281,22 @@ struct MainView: View {
         ChatGlass(cornerRadius: 12).padding(4).allowsHitTesting(false)
     }
 
+    private var syncsChat: Bool { app.current?.hasCloudCopy ?? (app.session != nil) }
+
+    private var syncTitle: String {
+        if app.current?.removing == true { return L10n.text("正在移除云端副本", "正在移除雲端副本", "Removing cloud copy") }
+        if !syncsChat { return L10n.text("仅本机", "僅本機", "Local only") }
+        if app.current?.pending == true { return L10n.text("等待同步", "等待同步", "Waiting to sync") }
+        return L10n.text("企业同步", "企業同步", "Enterprise sync")
+    }
+
+    private var syncNotice: String {
+        if syncsChat {
+            return L10n.text("发送后，对话和附件原件会同步到同一企业账号的其他设备。草稿不会同步。", "傳送後，對話和附件原件會同步到同一企業帳號的其他裝置。草稿不會同步。", "Sent messages and original attachments sync across devices on this enterprise account. Drafts stay on this device.")
+        }
+        return L10n.text("这条对话不会自动同步。发送时，企业模型会收到对话上下文。", "這條對話不會自動同步。傳送時，企業模型會收到對話上下文。", "This chat does not sync automatically. When you send a message, the enterprise model receives the chat context.")
+    }
+
     private var header: some View {
         HStack(spacing: 0) {
             HStack(spacing: 0) {
@@ -299,7 +316,10 @@ struct MainView: View {
             HStack(spacing: 0) {
                 SymbolButton(symbol: voice.listening ? "stop.circle" : "waveform", label: L10n.text("语音输入", "語音輸入", "Voice input")) { voice.toggle(app: app) }
                 Menu {
-                    Button(L10n.text("选择模型", "選擇模型", "Choose model"), systemImage: "cpu") { app.present(.models) }
+                    if app.session != nil {
+                        Button(syncTitle, systemImage: syncsChat ? "icloud" : "iphone") { showingChatSync = true }
+                            .accessibilityIdentifier("chat.sync")
+                    }
                     Button(L10n.text("企业账号", "企業帳號", "Enterprise account"), systemImage: "person.crop.circle") { app.present(.account) }
                     Button(Panel.history.title, systemImage: "icloud") { app.present(.history) }
                     Button(L10n.text("对话用量", "對話用量", "Usage"), systemImage: "chart.bar") { app.present(.usage) }
@@ -330,6 +350,9 @@ struct MainView: View {
                     Image(systemName: "ellipsis").font(.system(size: 19, weight: .semibold))
                         .frame(width: 44, height: 44).contentShape(Rectangle())
                 }.accessibilityLabel(L10n.text("更多", "更多", "More"))
+                .alert(syncTitle, isPresented: $showingChatSync) {
+                    Button(L10n.text("知道了", "知道了", "OK"), role: .cancel) {}
+                } message: { Text(syncNotice) }
             }
             .background { headerGlass }
         }

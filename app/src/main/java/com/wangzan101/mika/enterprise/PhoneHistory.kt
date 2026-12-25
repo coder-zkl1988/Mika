@@ -51,11 +51,30 @@ internal data class WorkspaceState(
     val owner: HarnessIdentity? = null, val issue: HarnessIssue? = null,
     val rows: Map<String, WorkspaceThread> = emptyMap(), val projects: Map<String, String> = emptyMap(),
 )
+internal enum class ChatSyncMode { Enterprise, Local, Pending, Unavailable }
+
 internal data class HistoryState(
     val owner: HarnessIdentity? = null, val rows: List<HistorySummary> = emptyList(),
     val pending: Int = 0, val working: Boolean = false, val issue: HarnessIssue? = null,
     val revision: Long = 0L, val removing: Boolean = false,
 )
+
+/** Only new enterprise chats opt in automatically. A saved local chat needs explicit approval. */
+internal fun HistoryState.chatSyncMode(
+    identity: HarnessIdentity, local: String?, empty: Boolean, provider: String?, approved: Boolean, privateChat: Boolean,
+): ChatSyncMode? {
+    if (identity != owner) return null
+    if (issue == HarnessIssue.Disabled) return ChatSyncMode.Unavailable
+    if (privateChat) return ChatSyncMode.Local
+    val row = if (local == null) null else rows.firstOrNull { it.local == local }
+    return when {
+        row?.pending == true -> ChatSyncMode.Pending
+        row != null -> ChatSyncMode.Enterprise
+        approved -> ChatSyncMode.Pending
+        empty && provider == identity.providerId -> ChatSyncMode.Enterprise
+        else -> ChatSyncMode.Local
+    }
+}
 
 /** All replica I/O is serialized off the UI thread. Identity changes cancel network work and detach the old view. */
 internal class PhoneHistory(
@@ -206,6 +225,13 @@ internal class PhoneHistory(
                 }
             }
         }
+    }
+
+    fun chatSyncMode(state: HistoryState, owner: HarnessIdentity, local: String?, empty: Boolean, provider: String?): ChatSyncMode? {
+        if (account.state.value.identity != owner) return null
+        val disk = replica?.takeIf { it.id == owner } ?: return null
+        val approved = local != null && (accepted[local] == owner || disk.approved(local) != null)
+        return state.chatSyncMode(owner, local, empty, provider, approved, local != null && local in privateChats)
     }
 
     /** Called only after the chat UI accepts a send. An existing local conversation cannot opt itself in. */

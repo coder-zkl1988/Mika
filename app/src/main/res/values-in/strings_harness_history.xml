@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">Server ini belum mendukung sinkronisasi ruang kerja. Perubahan hanya disimpan di perangkat ini.</string>
     <string name="harness_workspace_error">Sinkronisasi ruang kerja gagal. Perubahan masih tersimpan di perangkat ini. Muat ulang untuk mencoba lagi.</string>
     <string name="harness_workspace_scope">Jika server mendukungnya, akun perusahaan yang sama menyinkronkan persona, memori, proyek, tugas tersimpan, keterampilan teks, serta status pin, arsip, dan penetapan proyek obrolan cloud di iOS dan Android. Kunci dan rencana terjadwal tetap di perangkat ini.</string>
+    <string name="chat_sync_enterprise">Sinkronisasi perusahaan</string>
+    <string name="chat_sync_local">Hanya di perangkat ini</string>
+    <string name="chat_sync_enterprise_notice">Pesan terkirim dan lampiran asli disinkronkan antarperangkat di akun perusahaan ini. Draf tidak disinkronkan.</string>
+    <string name="chat_sync_local_notice">Obrolan ini tidak disinkronkan otomatis. Saat Anda mengirim pesan, model yang dipilih menerima konteks obrolan.</string>
 </resources>

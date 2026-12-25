@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">This server does not support workspace sync yet. Changes stay on this device.</string>
     <string name="harness_workspace_error">Workspace sync failed. Your changes are still on this device. Refresh to retry.</string>
     <string name="harness_workspace_scope">On supported servers, the same work account syncs your persona, memories, projects, saved tasks, text skills and cloud chat pins, archives and project assignments across iOS and Android. Keys and scheduled plans stay on this device.</string>
+    <string name="chat_sync_enterprise">Enterprise sync</string>
+    <string name="chat_sync_local">Local only</string>
+    <string name="chat_sync_enterprise_notice">Sent messages and original attachments sync across devices on this enterprise account. Drafts stay on this device.</string>
+    <string name="chat_sync_local_notice">This chat does not sync automatically. When you send a message, the selected model receives the chat context.</string>
 </resources>

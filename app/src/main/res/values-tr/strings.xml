@@ -203,5 +203,5 @@
     <string name="drawer_project_new_short">Yeni</string>
     <string name="drawer_project_new_desc">Bir projedeki sohbetler aynı dosyaları paylaşır: bir sohbetin indirdiği veya oluşturduğu dosyayı sonraki sohbet hemen kullanabilir. Birkaç seferde bitirilen işler için uygundur.</string>
     <string name="drawer_project_name_example">Proje adı, örn. \"Ev bütçesi\"</string>
-    <string name="task_reclaim_question">Answer on phone</string>
+    <string name="task_reclaim_question">Telefonda yanıtla</string>
 </resources>

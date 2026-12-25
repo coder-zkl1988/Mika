@@ -17,4 +17,8 @@
     <string name="harness_workspace_disabled">このサーバーはまだワークスペースの同期に対応していません。変更はこの端末にのみ保存されます。</string>
     <string name="harness_workspace_error">ワークスペースを同期できませんでした。変更はこの端末に保存されています。更新してもう一度お試しください。</string>
     <string name="harness_workspace_scope">対応するサーバーでは、同じ企業アカウントで iOS と Android の間でペルソナ、メモリ、プロジェクト、保存したタスク、テキストのみのスキル、クラウドチャットのピン留め・アーカイブ・プロジェクトへの割り当てを同期します。キーとスケジュール済みのプランはこの端末に残ります。</string>
+    <string name="chat_sync_enterprise">企業同期</string>
+    <string name="chat_sync_local">この端末のみ</string>
+    <string name="chat_sync_enterprise_notice">送信したメッセージと添付ファイルの原本は同じ企業アカウントの端末間で同期されます。下書きは同期されません。</string>
+    <string name="chat_sync_local_notice">このチャットは自動同期されません。送信時に選択したモデルに会話の文脈が渡されます。</string>
 </resources>

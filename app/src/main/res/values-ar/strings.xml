@@ -186,5 +186,5 @@
     <string name="drawer_project_new_short">جديد</string>
     <string name="drawer_project_new_desc">المحادثات داخل المشروع تتشارك الملفات نفسها: ما تنزّله محادثة أو تنشئه يمكن للمحادثة التالية استخدامه مباشرة. مناسب للأعمال التي تُنجز على عدة مرات.</string>
     <string name="drawer_project_name_example">اسم المشروع، مثل «ميزانية البيت»</string>
-    <string name="task_reclaim_question">Answer on phone</string>
+    <string name="task_reclaim_question">الإجابة على الهاتف</string>
 </resources>

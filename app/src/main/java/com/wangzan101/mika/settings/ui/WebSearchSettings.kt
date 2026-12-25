@@ -93,7 +93,7 @@ internal object WebSearchCopy {
 
     /** 设置首页那一行右边:开着时写用的哪一家,关着写「关闭」。 */
     fun value(config: WebSearchConfig): String = when {
-        !config.enabled -> tr(R.string.state_off)
+        !config.enabled -> tr(R.string.app_state_off)
         config.provider == WebSearchProvider.Google && !config.grounding.available ->
             tr(R.string.web_search_google_unavailable_value)
         else -> name(config.provider)

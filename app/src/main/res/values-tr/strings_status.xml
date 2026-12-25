@@ -9,8 +9,8 @@
     <string name="payment_item">Öğe: %1$s</string>
     <string name="payment_amount">Tutar: %1$s</string>
     <string name="payment_address">Adres: %1$s</string>
-    <string name="state_on">Açık</string>
-    <string name="state_off">Kapalı</string>
+    <string name="app_state_on">Açık</string>
+    <string name="app_state_off">Kapalı</string>
     <string name="stop_summarizing">Yapılanlar toparlanıyor…</string>
     <string name="channel_progress">Görev ilerlemesi</string>
     <string name="channel_computer">Bilgisayar bağlantısı</string>

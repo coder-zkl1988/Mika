@@ -5,7 +5,7 @@
     <string name="skydive_signin_title">Let ChatGPT do it for you</string>
     <string name="skydive_signin_body">Say a sentence and Skydive taps, swipes and types on this screen</string>
     <string name="skydive_signin_button">Sign in with ChatGPT</string>
-    <string name="skydive_signin_running">Signing in in the browser…</string>
+    <string name="skydive_signin_running">Signing in via the browser…</string>
     <string name="skydive_signin_note">Not an official OpenAI API for third parties; it may stop working anytime</string>
     <string name="skydive_signin_failed">Sign-in didn’t finish</string>
     <string name="skydive_noplan_title">This account can\'t use Skydive</string>

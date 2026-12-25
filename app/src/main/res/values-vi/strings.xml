@@ -47,8 +47,8 @@
     <string name="ui_locale">vi</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">Ngày %3$d tháng %1$d</string>
-    <string name="date_year_month_day">Ngày %4$d tháng %2$d năm %1$d</string>
+    <string name="date_month_day">Ngày %2$d tháng %1$s</string>
+    <string name="date_year_month_day">Ngày %3$d tháng %2$s năm %1$d</string>
     <string name="ok_got_it">Đã hiểu</string>
     <string name="cancel">Hủy</string>
     <string name="model_reasoning_title">Mức độ suy luận · %1$s</string>

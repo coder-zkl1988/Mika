@@ -129,7 +129,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
         val anyFallback = ModelRole.entries.any { ui.roles.fallbacks(it).isNotEmpty() }
         ListRow(ModelsCopy.FALLBACK_ICON, stringResource(R.string.models_fallbacks), first = true, onClick = actions.openFallbacks,
             modifier = Modifier.testTag("models-fallbacks")) {
-            RowValue(if (anyFallback) stringResource(R.string.state_on) else ModelsCopy.UNSET)
+            RowValue(if (anyFallback) stringResource(R.string.app_state_on) else ModelsCopy.UNSET)
             RowChevron()
         }
         ListRow(IYoungIcons.Copy, ModelsCopy.GROUPS, onClick = actions.openGroups) { RowChevron() }
@@ -141,7 +141,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
             val decision by remember { com.wangzan101.mika.settings.DecisionSettings.get(context) }.state.collectAsState()
             ListRow(IYoungIcons.Route, stringResource(R.string.models_decision), first = true, onClick = openDecision,
                 modifier = Modifier.testTag("models-decision")) {
-                RowValue(stringResource(if (decision.enabled) R.string.state_on else R.string.state_turned_off))
+                RowValue(stringResource(if (decision.enabled) R.string.app_state_on else R.string.state_turned_off))
                 RowChevron()
             }
         }

@@ -30,8 +30,8 @@
     <string name="ui_locale">ug-Latn</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%1$d-ayning %3$d-küni</string>
-    <string name="date_year_month_day">%1$d-yili %2$d-ayning %4$d-küni</string>
+    <string name="date_month_day">%1$s-ayning %2$d-küni</string>
+    <string name="date_year_month_day">%1$d-yili %2$s-ayning %3$d-küni</string>
     <string name="ok_got_it">Bildim</string>
     <string name="cancel">Bikar qilish</string>
     <string name="model_reasoning_title">Oylinish küchi · %1$s</string>

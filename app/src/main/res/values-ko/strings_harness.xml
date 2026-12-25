@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">기업 계정 로그인</string>
     <string name="harness_scope">브라우저로 로그인해 기업 모델을 사용하세요. 새 기업 대화의 메시지와 첨부 원본(각 200 MB 이하)이 동기화됩니다. 이전 대화는 개별 선택하세요.</string>
-    <string name="harness_server">기업 서버</string>
     <string name="harness_models">기업 모델</string>
     <string name="harness_no_models">사용 가능한 모델이 없습니다.</string>
     <string name="harness_vision">이미지</string>

@@ -93,6 +93,8 @@ private class TerminalWebView(
     context: Context,
     private val modifiers: TerminalModifierController,
 ) : WebView(context) {
+    constructor(context: Context) : this(context, TerminalModifierController())
+
     @Volatile
     var onDirectBytes: ((ByteArray) -> Unit)? = null
 

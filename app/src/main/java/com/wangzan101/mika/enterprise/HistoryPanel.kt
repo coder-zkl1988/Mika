@@ -260,7 +260,7 @@ private fun Transcript(sync: PhoneHistory, owner: HarnessIdentity, row: HistoryS
                 }
                 if (surface != null) {
                     val next = lines.getOrNull(index + 1)?.takeIf { it.role == "user" }?.text
-                    MobileCardList(surface, CardInteraction(next), line.files.isNotEmpty())
+                    MobileCardList(surface, interaction = CardInteraction(next), hasFiles = line.files.isNotEmpty())
                 }
                 val attachments: @Composable () -> Unit = {
                     for (file in line.files) ListRow(IYoungIcons.Doc, file.name, AttachmentLines.sizeLabel(file.size), first = true,

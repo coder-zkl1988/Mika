@@ -610,7 +610,7 @@ internal fun SettingsContent(
                 }
             }
             ListRow(IYoungIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
-                RowValue(stringResource(if (readNotices) R.string.state_on else R.string.state_off)); RowChevron()
+                RowValue(stringResource(if (readNotices) R.string.app_state_on else R.string.app_state_off)); RowChevron()
             }
             mcpServersCount?.let { count ->
                 ListRow(IYoungIcons.Link, stringResource(R.string.mcp_servers_title), onClick = onOpenMcpServers) {
@@ -635,7 +635,7 @@ internal fun SettingsContent(
             }
             computerAccess?.let { on ->
                 ListRow(IYoungIcons.Link, stringResource(R.string.device_title), onClick = onOpenComputerAccess, modifier = Modifier.testTag("settings-devices")) {
-                    RowValue(stringResource(if (on) R.string.state_on else R.string.state_off))
+                    RowValue(stringResource(if (on) R.string.app_state_on else R.string.app_state_off))
                     RowChevron()
                 }
             }

@@ -2,6 +2,8 @@ package com.wangzan101.mika.i18n
 
 import android.content.res.Resources
 import com.wangzan101.mika.R
+import java.time.LocalDate
+import java.time.format.TextStyle
 import java.util.Locale
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -40,3 +42,14 @@ class ResourceTexts(private val resources: () -> Resources) : UiTexts {
 
 /** 界面语言对应的 Locale:星期、月份的名字按它写。 */
 fun uiLocale(): Locale = Locale.forLanguageTag(tr(R.string.ui_locale))
+
+/** 月份后面本来就带单位的译文只填数字,其余语言用当地的月份缩写。 */
+internal fun shortDate(day: LocalDate, today: LocalDate): String {
+    val locale = uiLocale()
+    val month = when (locale.language) {
+        "zh", "ja", "ko", "ug", "vi" -> day.monthValue.toString()
+        else -> day.month.getDisplayName(TextStyle.SHORT, locale)
+    }
+    return if (day.year == today.year) tr(R.string.date_month_day, month, day.dayOfMonth)
+    else tr(R.string.date_year_month_day, day.year, month, day.dayOfMonth)
+}

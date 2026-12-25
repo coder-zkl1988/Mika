@@ -30,8 +30,8 @@
     <string name="ui_locale">ja</string>
     <string name="list_sep">"、"</string>
     <string name="sentence_sep">""</string>
-    <string name="date_month_day">%1$d月%3$d日</string>
-    <string name="date_year_month_day">%1$d年%2$d月%4$d日</string>
+    <string name="date_month_day">%1$s月%2$d日</string>
+    <string name="date_year_month_day">%1$d年%2$s月%3$d日</string>
     <string name="ok_got_it">OK</string>
     <string name="cancel">キャンセル</string>
     <string name="model_reasoning_title">思考の深さ · %1$s</string>

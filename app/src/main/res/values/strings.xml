@@ -49,8 +49,8 @@
     <string name="ui_locale">en</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%2$s %3$d</string>
-    <string name="date_year_month_day">%3$s %4$d, %1$d</string>
+    <string name="date_month_day">%1$s %2$d</string>
+    <string name="date_year_month_day">%2$s %3$d, %1$d</string>
     <string name="ok_got_it">Got it</string>
     <string name="cancel">Cancel</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>

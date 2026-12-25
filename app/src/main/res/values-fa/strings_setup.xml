@@ -67,11 +67,7 @@
     <string name="model_save_untested_confirm">با این حال ذخیره کن</string>
     <string name="model_saved_untested">%1$s بدون آزمون ذخیره شد. می‌توانید فهرست مدل‌ها را در صفحهٔ ارائه‌دهنده تازه‌سازی کنید.</string>
     <string name="cap_typed">دستی واردشده</string>
-    <string name="model_example_gemini">مثلاً gemini-flash-latest</string>
-    <string name="model_example_anthropic">مثلاً claude-sonnet-4-5</string>
-    <string name="model_example_openai">مثلاً gpt-5-mini</string>
-    <string name="model_example_compat">مثلاً deepseek-chat</string>
-    <string name="model_example_grok">مثلاً grok-4</string>
+    <string name="model_example">مثلاً %1$s</string>
     <string name="model_probe_not_found">مدل «%1$s» وجود ندارد. شناسهٔ کامل مدل را از مستندات ارائه‌دهنده وارد کنید (%2$s).</string>
     <string name="model_probe_no_tools_pick">%1$s ابزار را فراخوانی نکرد. WanDot برای انجام کارها به مدلی نیاز دارد که بتواند ابزارها را فراخوانی کند؛ مدل اصلی دیگری انتخاب کنید.</string>
     <string name="model_preset_match">این نشانی رسمی %1$s است. تنظیم آمادهٔ آن، نشانی و نوع رابط را برای شما وارد می‌کند.</string>

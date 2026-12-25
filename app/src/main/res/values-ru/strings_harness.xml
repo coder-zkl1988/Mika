@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Войти с рабочим аккаунтом</string>
     <string name="harness_scope">Войдите через браузер для доступа к моделям компании. В новых рабочих чатах синхронизируются сообщения и оригиналы вложений до 200 МБ каждый. Старые чаты выбирайте по одному.</string>
-    <string name="harness_server">Сервер компании</string>
     <string name="harness_models">Модели компании</string>
     <string name="harness_no_models">Доступных моделей нет.</string>
     <string name="harness_vision">Изображения</string>

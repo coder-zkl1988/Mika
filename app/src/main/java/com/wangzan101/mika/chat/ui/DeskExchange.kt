@@ -105,7 +105,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             text.isNotBlank() -> AnswerArea(key, surface.plain, Modifier.answerSurface()) { MarkdownText(text, AnswerText.copy(color = c.ink)) }
             working && surface.cards.isEmpty() -> Thinking(reduceMotion)
         }
-        MobileCardList(surface, interaction, ex.files.isNotEmpty())
+        MobileCardList(surface, interaction = interaction, hasFiles = ex.files.isNotEmpty())
         if (!working && remember(text) { outputRefsParsed(text).hasAttachments }) Box(Modifier.padding(top = 6.dp)) {
             val owner = ex.deskRef ?: conversationId
             OutputRefs(text, owner) { item ->

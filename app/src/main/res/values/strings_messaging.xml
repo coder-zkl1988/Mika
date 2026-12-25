@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="messaging_channels_title">Messaging channels</string>
-    <string name="messaging_channels_intro">Connect WeChat, Telegram, Discord, or Slack to message WanDot and run tasks remotely from any device.</string>
-    <string name="messaging_channels_section">Platforms</string>
     <string name="messaging_channels_connected_count">%1$d connected</string>
     <string name="messaging_channels_none_connected">Not connected</string>
     <string name="messaging_wechat_subtitle">Control WanDot from your private WeChat chat</string>

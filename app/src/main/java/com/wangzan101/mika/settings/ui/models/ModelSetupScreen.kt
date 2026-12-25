@@ -715,12 +715,13 @@ object ModelSetupCopy {
 
     /** 手填模型名时举的例子,按接口类型(各家模型名的样子不同)。 */
     fun modelExample(kind: ProviderConfig.Kind): String = tr(
+        R.string.model_example,
         when (kind) {
-            ProviderConfig.Kind.Gemini -> R.string.model_example_gemini
-            ProviderConfig.Kind.Anthropic -> R.string.model_example_anthropic
-            ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt -> R.string.model_example_openai
-            ProviderConfig.Kind.Xai -> R.string.model_example_grok
-            ProviderConfig.Kind.OpenAiCompat -> R.string.model_example_compat
+            ProviderConfig.Kind.Gemini -> "gemini-flash-latest"
+            ProviderConfig.Kind.Anthropic -> "claude-sonnet-4-5"
+            ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt -> "gpt-5-mini"
+            ProviderConfig.Kind.Xai -> "grok-4"
+            ProviderConfig.Kind.OpenAiCompat -> "deepseek-chat"
         },
     )
 

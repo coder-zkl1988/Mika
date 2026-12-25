@@ -99,6 +99,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
+import com.wangzan101.mika.i18n.shortDate
 import com.wangzan101.mika.i18n.uiLocale
 import kotlin.math.roundToInt
 import com.wangzan101.mika.settings.ui.models.pick
@@ -205,9 +206,7 @@ object UsageCopy {
     }
 
     /** 本地日期:今年的不写年份。 */
-    fun date(d: LocalDate, today: LocalDate): String =
-        if (d.year == today.year) tr(R.string.date_month_day, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
-        else tr(R.string.date_year_month_day, d.year, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
+    fun date(d: LocalDate, today: LocalDate): String = shortDate(d, today)
 
     /** 范围选择下面那一行,写出实际是哪几天。 */
     fun rangeText(range: UsageRange, today: LocalDate): String = when (range) {

@@ -67,11 +67,7 @@
     <string name="model_save_untested_confirm">Yenila saqlash</string>
     <string name="model_saved_untested">%1$s biwasite saqlandi. Mulazimet teminligüchi tepsilat bëtidin modël tizimlikini yëngilisingiz bolidu.</string>
     <string name="cap_typed">Qolda toldurulghan</string>
-    <string name="model_example_gemini">Mesilen gemini-flash-latest</string>
-    <string name="model_example_anthropic">Mesilen claude-sonnet-4-5</string>
-    <string name="model_example_openai">Mesilen gpt-5-mini</string>
-    <string name="model_example_compat">Mesilen deepseek-chat</string>
-    <string name="model_example_grok">Mesilen grok-4</string>
+    <string name="model_example">Mesilen %1$s</string>
     <string name="model_probe_not_found">«%1$s» namliq modël mewjut emes. Mulazimet teminligüchining höjjitidiki toluq modël ID sini (%2$s) toldurush kërek.</string>
     <string name="model_probe_no_tools_pick">%1$s qoral chaqirmidi, WanDot ning ishlishi üchün qoral chaqiralaydighan modël kërek, asasiy modëlgha bashqa birni tallang.</string>
     <string name="model_preset_match">Bu «%1$s» ning resmiy adrësi, uning aldin teyyarlan\'ghan tengshikini ishletsingiz tëximu asan: adrës we ulanma tipining hemmisi toldurulup bolghan.</string>

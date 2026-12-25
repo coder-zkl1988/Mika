@@ -12,7 +12,6 @@
     <string name="harness_open">查看产物</string>
     <string name="harness_cancel">请求取消</string>
     <string name="harness_submit">确认提交</string>
-    <string name="harness_prompt">请先在输入框填写生成要求。</string>
     <string name="harness_issue">服务不可用或结果待核实，请查询原任务。</string>
     <string name="harness_unknown">结果待核实</string>
     <string name="harness_queued">排队中</string>

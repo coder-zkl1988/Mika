@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">باشقا AI تېخى WanDot بىلەن سۆھبەتلەشمىدى. ئۇنى «يېڭى AI ئۇلاش» ئارقىلىق ئۇلاڭ.</string>
     <string name="mcp_external_foot">باشقا AI قاتناشقان سۆھبەتلەرنىڭ ھەممىسى بۇ يەردە. بۇلار يان بالداقتىكى بىلەن ئوخشاش؛ ئۆچۈرۈلسە، ھەر ئىككى يەردىن يوقىلىدۇ.</string>
     <string name="connect_ais">ئۇلانغان AI</string>
-    <string name="connect_ais_in_use">%1$d AI ئىشلىتىۋاتىدۇ</string>
     <string name="connect_add">يېڭى AI ئۇلاش</string>
     <string name="connect_add_sub">claude.ai، Manus، Doubao Work…</string>
     <string name="connect_other">باشقا ئۇلىنىش ئۇسۇللىرى</string>

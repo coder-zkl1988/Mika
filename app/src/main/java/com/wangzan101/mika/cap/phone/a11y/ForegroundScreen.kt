@@ -111,13 +111,13 @@ internal class ForegroundScreen(
             PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.END }
         val button = Button(svc).apply {
             setText(R.string.workspace_stop)
-            setOnClickListener { lastBlock = "stop_button"; halt() }
-            setOnTouchListener { _, event ->
-                if (event.actionMasked == MotionEvent.ACTION_OUTSIDE && !event.isSelfInput()) {
-                    lastBlock = if (event.deviceId > 0) "local_touch" else "virtual_touch"
-                    halt()
-                }
-                false
+            var reason = "stop_button"
+            setOnClickListener { lastBlock = reason; halt() }
+            setOnTouchListener { view, event ->
+                // Button handles normal taps and accessibility clicks. Only outside touches need forwarding.
+                if (event.actionMasked != MotionEvent.ACTION_OUTSIDE || event.isSelfInput()) return@setOnTouchListener false
+                reason = if (event.deviceId > 0) "local_touch" else "virtual_touch"
+                view.performClick()
             }
         }
         svc.getSystemService(WindowManager::class.java).addView(button, params)

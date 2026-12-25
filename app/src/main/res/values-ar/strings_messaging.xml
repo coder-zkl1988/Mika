@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="messaging_channels_title">قنوات المراسلة</string>
-    <string name="messaging_channels_intro">اربط WeChat أو Telegram أو Discord أو Slack لمراسلة WanDot وتشغيل المهام عن بُعد من أي جهاز.</string>
-    <string name="messaging_channels_section">المنصات</string>
     <string name="messaging_channels_connected_count">%1$d متصل</string>
     <string name="messaging_channels_none_connected">غير متصل</string>
     <string name="messaging_wechat_subtitle">تحكّم في WanDot عبر محادثة WeChat الخاصة</string>

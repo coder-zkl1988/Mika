@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">هنوز هیچ هوش مصنوعی دیگری با WanDot حرف نزده. از «اتصال یک هوش مصنوعی تازه» اضافه کنید.</string>
     <string name="mcp_external_foot">گفتگوهایی که هوش مصنوعی دیگری در آن‌ها با WanDot صحبت کرده است. همان گفتگوهای نوار کناری هستند؛ حذف یکی آن را از هر دو جا برمی‌دارد.</string>
     <string name="connect_ais">هوش‌های مصنوعی متصل</string>
-    <string name="connect_ais_in_use">%1$d در حال استفاده</string>
     <string name="connect_add">اتصال یک هوش مصنوعی تازه</string>
     <string name="connect_add_sub">claude.ai، Manus، Doubao…</string>
     <string name="connect_other">راه‌های دیگر اتصال</string>

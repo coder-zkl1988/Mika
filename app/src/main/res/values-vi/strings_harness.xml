@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Đăng nhập doanh nghiệp</string>
     <string name="harness_scope">Đăng nhập qua trình duyệt để dùng mô hình doanh nghiệp. Cuộc trò chuyện mới sẽ đồng bộ tin nhắn và tệp gốc tối đa 200 MB mỗi tệp. Chọn từng cuộc trò chuyện cũ.</string>
-    <string name="harness_server">Máy chủ doanh nghiệp</string>
     <string name="harness_models">Mô hình doanh nghiệp</string>
     <string name="harness_no_models">Chưa có mô hình khả dụng.</string>
     <string name="harness_vision">Hình ảnh</string>

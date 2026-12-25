@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Acceso de empresa</string>
     <string name="harness_scope">Accede desde el navegador a los modelos de tu empresa. Los chats nuevos sincronizan mensajes y adjuntos originales de hasta 200 MB cada uno. Elige los chats anteriores uno a uno.</string>
-    <string name="harness_server">Servidor de empresa</string>
     <string name="harness_models">Modelos de empresa</string>
     <string name="harness_no_models">No hay modelos asignados.</string>
     <string name="harness_vision">Visión</string>

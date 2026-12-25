@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="messaging_channels_title">メッセージチャンネル</string>
-    <string name="messaging_channels_intro">WeChat、Telegram、Discord、Slack を接続して、どの端末からでも WanDot にメッセージやリモートタスクを送信できます。</string>
-    <string name="messaging_channels_section">プラットフォーム</string>
     <string name="messaging_channels_connected_count">%1$d 件接続中</string>
     <string name="messaging_channels_none_connected">未接続</string>
     <string name="messaging_wechat_subtitle">WeChat の個人チャットから WanDot を操作</string>

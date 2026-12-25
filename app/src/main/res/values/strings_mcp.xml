@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">No other AI has talked to WanDot yet. Add one under “Connect a new AI”.</string>
     <string name="mcp_external_foot">Conversations where another AI talked to WanDot. They are the same conversations as in the sidebar; deleting one removes it from both.</string>
     <string name="connect_ais">Connected AIs</string>
-    <string name="connect_ais_in_use">%1$d in use</string>
     <string name="connect_add">Connect a new AI</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao…</string>
     <string name="connect_other">Other ways to connect</string>

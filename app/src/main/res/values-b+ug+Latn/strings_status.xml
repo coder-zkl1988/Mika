@@ -9,8 +9,8 @@
     <string name="payment_item">Mal: %1$s</string>
     <string name="payment_amount">Somma: %1$s</string>
     <string name="payment_address">Adrës: %1$s</string>
-    <string name="state_on">Ëchilghan</string>
-    <string name="state_off">Ëchilmighan</string>
+    <string name="app_state_on">Ëchilghan</string>
+    <string name="app_state_off">Ëchilmighan</string>
     <string name="stop_summarizing">Qilin\'ghan ishlar retliniwatidu…</string>
     <string name="channel_progress">Wezipe ilgirilishi</string>
     <string name="channel_computer">Kompyutër ulinishi</string>

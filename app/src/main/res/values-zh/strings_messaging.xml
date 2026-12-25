@@ -1,8 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="messaging_channels_title">消息渠道</string>
-    <string name="messaging_channels_intro">连接微信、Telegram、Discord 或 Slack，在任何设备上给新氧豌豆发消息并远程运行任务。</string>
-    <string name="messaging_channels_section">支持平台</string>
     <string name="messaging_channels_connected_count">已连接 %1$d 个</string>
     <string name="messaging_channels_none_connected">未连接</string>
     <string name="messaging_wechat_subtitle">通过微信私聊控制新氧豌豆</string>

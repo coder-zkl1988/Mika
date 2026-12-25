@@ -67,11 +67,7 @@
     <string name="model_save_untested_confirm">يەنىلا ساقلاش</string>
     <string name="model_saved_untested">%1$s بىۋاسىتە ساقلاندى. مۇلازىمەت تەمىنلىگۈچى تەپسىلات بېتىدىن مودېل تىزىملىكىنى يېڭىلىسىڭىز بولىدۇ.</string>
     <string name="cap_typed">قولدا تولدۇرۇلغان</string>
-    <string name="model_example_gemini">مەسىلەن gemini-flash-latest</string>
-    <string name="model_example_anthropic">مەسىلەن claude-sonnet-4-5</string>
-    <string name="model_example_openai">مەسىلەن gpt-5-mini</string>
-    <string name="model_example_compat">مەسىلەن deepseek-chat</string>
-    <string name="model_example_grok">مەسىلەن grok-4</string>
+    <string name="model_example">مەسىلەن %1$s</string>
     <string name="model_probe_not_found">«%1$s» ناملىق مودېل مەۋجۇت ئەمەس. مۇلازىمەت تەمىنلىگۈچىنىڭ ھۆججىتىدىكى تولۇق مودېل ID سىنى (%2$s) تولدۇرۇش كېرەك.</string>
     <string name="model_probe_no_tools_pick">%1$s قورال چاقىرمىدى، WanDot نىڭ ئىشلىشى ئۈچۈن قورال چاقىرالايدىغان مودېل كېرەك، ئاساسىي مودېلغا باشقا بىرنى تاللاڭ.</string>
     <string name="model_preset_match">بۇ «%1$s» نىڭ رەسمىي ئادرېسى، ئۇنىڭ ئالدىن تەييارلانغان تەڭشىكىنى ئىشلەتسىڭىز تېخىمۇ ئاسان: ئادرېس ۋە ئۇلانما تىپىنىڭ ھەممىسى تولدۇرۇلۇپ بولغان.</string>

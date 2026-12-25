@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Enterprise sign-in</string>
     <string name="harness_scope">Your browser signs you in to company models. New enterprise chats sync messages and original attachments up to 200 MB each. Choose older chats individually.</string>
-    <string name="harness_server">Enterprise server</string>
     <string name="harness_models">Enterprise models</string>
     <string name="harness_no_models">No models have been assigned to this account.</string>
     <string name="harness_vision">Vision</string>

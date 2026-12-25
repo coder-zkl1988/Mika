@@ -31,8 +31,8 @@ internal data class CardInteraction(val next: String? = null, val send: ((String
 
 @Composable
 internal fun MobileCardList(
-    surface: MobileSurface, interaction: CardInteraction = CardInteraction(),
-    hasFiles: Boolean = false, modifier: Modifier = Modifier,
+    surface: MobileSurface, modifier: Modifier = Modifier,
+    interaction: CardInteraction = CardInteraction(), hasFiles: Boolean = false,
 ) {
     if (surface.cards.isEmpty() || (hasFiles && surface.cards.size == 1 && surface.delivery != null)) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {

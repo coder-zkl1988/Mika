@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">Nenhuma outra IA falou com a WanDot ainda. Adicione em “Conectar uma nova IA”.</string>
     <string name="mcp_external_foot">Conversas em que outra IA falou com o WanDot. São as mesmas da barra lateral; apagar uma remove dos dois lugares.</string>
     <string name="connect_ais">IAs conectadas</string>
-    <string name="connect_ais_in_use">%1$d em uso</string>
     <string name="connect_add">Conectar uma nova IA</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao…</string>
     <string name="connect_other">Outras formas de conectar</string>

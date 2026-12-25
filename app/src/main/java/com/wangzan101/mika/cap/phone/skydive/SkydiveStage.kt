@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
  * 一次只开一块([current]);离开页面时 [close] 放掉屏、还原剪贴板。
  */
 internal class SkydiveStage private constructor(
-    val context: Context,
+    val context: IYoungApp,
     private val shell: IMikaShell,
     val display: AgentDisplay,
     /** 桌面页 Activity 的类名(功能层给)。 */
@@ -139,7 +139,7 @@ internal class SkydiveStage private constructor(
     }
 
     /** 吸附半径:大约半个手指宽(24dp)。 */
-    private val snapRadius: Int = (24 * context.resources.displayMetrics.density).roundToInt()
+    private val snapRadius: Int = (24 * context.getResources().displayMetrics.density).roundToInt()
 
     /** 落点按屏上能点的控件吸附;无障碍没开、读不到树时照原样。 */
     private fun snapped(x: Int, y: Int): Pair<Int, Int> {
@@ -242,8 +242,8 @@ internal class SkydiveStage private constructor(
         override val http = http
         override suspend fun credentials(fresh: Boolean) = credentials(fresh)
         override val launcher = this@SkydiveStage.launcher
-        override val clientVersion get() = (context.applicationContext as IYoungApp).skydiveVersions.current
-        override suspend fun newerClientVersion() = (context.applicationContext as IYoungApp).skydiveVersions.fetch()
+        override val clientVersion get() = context.skydiveVersions.current
+        override suspend fun newerClientVersion() = context.skydiveVersions.fetch()
         override suspend fun open() = SkydiveWebRtc.open(context, width, height, mic = mic) { w -> display.latestFrameScaled(w) }
     }
 
@@ -302,7 +302,7 @@ internal class SkydiveStage private constructor(
 
         /** 连内置助手、建屏、放上桌面页;助手没在运行返回 null。 */
         suspend fun open(context: Context, homeActivity: String): SkydiveStage? = withContext(Dispatchers.IO) {
-            val app = context.applicationContext
+            val app = context.applicationContext as IYoungApp
             val conn = PhoneServices.of(app).sharedShell.acquire()
             val shell = withTimeoutOrNull(10_000) { conn.shell.filterNotNull().first() }
             if (shell == null) {

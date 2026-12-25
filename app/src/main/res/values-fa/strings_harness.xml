@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">ورود با حساب سازمانی</string>
     <string name="harness_scope">برای استفاده از مدل‌های سازمان با مرورگر وارد شوید. پیام‌ها و پیوست‌های اصلی تا ۲۰۰ مگابایت برای هر فایل در گفتگوهای جدید همگام می‌شوند. گفتگوهای گذشته را جداگانه انتخاب کنید.</string>
-    <string name="harness_server">سرور سازمان</string>
     <string name="harness_models">مدل‌های سازمان</string>
     <string name="harness_no_models">مدلی برای این حساب در دسترس نیست.</string>
     <string name="harness_vision">تصویر</string>

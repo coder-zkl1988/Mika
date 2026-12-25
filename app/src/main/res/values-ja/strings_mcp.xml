@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">ほかの AI はまだ WanDot と話していません。「新しい AI を接続」から追加します。</string>
     <string name="mcp_external_foot">ほかの AI が WanDot と話した会話です。サイドバーと同じ会話で、削除すると両方から消えます。</string>
     <string name="connect_ais">接続済みの AI</string>
-    <string name="connect_ais_in_use">%1$d 個が使用中</string>
     <string name="connect_add">新しい AI を接続</string>
     <string name="connect_add_sub">claude.ai、Manus、Doubao…</string>
     <string name="connect_other">その他の接続方法</string>

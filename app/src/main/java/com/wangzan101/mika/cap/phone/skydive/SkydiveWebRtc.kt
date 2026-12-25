@@ -53,17 +53,23 @@ internal object SkydiveWebRtc {
     /** WebRTC 一帧音频的时长。 */
     private const val SILENT_FRAME_MS = 10L
 
-    private var factory: PeerConnectionFactory? = null
-    private var encoders: AnyH264EncoderFactory? = null
-    private var adm: JavaAudioDeviceModule? = null
+    // Only publish the process-wide WebRTC objects together after successful initialization.
+    private class RtcResources(
+        val factory: PeerConnectionFactory,
+        val encoders: AnyH264EncoderFactory,
+        val audio: JavaAudioDeviceModule,
+    )
+
+    @Volatile private var resources: RtcResources? = null
 
     /** 这台手机能不能开(WebRTC 原生库只带了 arm64-v8a,且要有 H.264 编码器)。 */
-    fun supported(context: Context): Boolean = runCatching { factory(context); encoders?.codecName() != null }.getOrDefault(false)
+    fun supported(context: Context): Boolean = runCatching { resources(context).encoders.codecName() != null }.getOrDefault(false)
 
     @Synchronized
-    private fun factory(context: Context): PeerConnectionFactory = factory ?: run {
-        PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context.applicationContext).createInitializationOptions())
-        val adm = JavaAudioDeviceModule.builder(context.applicationContext)
+    private fun resources(context: Context): RtcResources = resources ?: run {
+        val app = context.applicationContext
+        PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(app).createInitializationOptions())
+        val adm = JavaAudioDeviceModule.builder(app)
             // 没开采集时(没录音权限、任务里不用麦克风)库的录音线程不等待、全速往发送队列塞静音帧,十来秒就把内存吃光闪退:
             // 这里按一帧的时长(10ms)等一下。真在录音时 read 自己会等,不用管
             .setAudioBufferCallback { _, _, _, _, bytesRead, captureTimeNs ->
@@ -77,18 +83,21 @@ internal object SkydiveWebRtc {
             .setUseHardwareAcousticEchoCanceler(true)
             .setUseHardwareNoiseSuppressor(true)
             .createAudioDeviceModule()
-        prepareSkydiveMicForOpen(false, adm::setAudioRecordEnabled, adm::setMicrophoneMute)
-        adm.setSpeakerMute(true)
-        this.adm = adm
-        val enc = AnyH264EncoderFactory()
-        android.util.Log.i(TAG, "h264 encoder: ${enc.codecName()}")
-        encoders = enc
-        PeerConnectionFactory.builder()
-            .setAudioDeviceModule(adm)
-            .setVideoEncoderFactory(enc)
-            .setVideoDecoderFactory(SoftwareVideoDecoderFactory())
-            .createPeerConnectionFactory()
-            .also { factory = it }
+        try {
+            prepareSkydiveMicForOpen(false, adm::setAudioRecordEnabled, adm::setMicrophoneMute)
+            adm.setSpeakerMute(true)
+            val enc = AnyH264EncoderFactory()
+            android.util.Log.i(TAG, "h264 encoder: ${enc.codecName()}")
+            val factory = PeerConnectionFactory.builder()
+                .setAudioDeviceModule(adm)
+                .setVideoEncoderFactory(enc)
+                .setVideoDecoderFactory(SoftwareVideoDecoderFactory())
+                .createPeerConnectionFactory()
+            RtcResources(factory, enc, adm).also { resources = it }
+        } catch (t: Throwable) {
+            adm.release()
+            throw t
+        }
     }
 
     @Volatile private var micOn = false
@@ -135,11 +144,11 @@ internal object SkydiveWebRtc {
     fun setMicOn(on: Boolean) {
         micOn = on
         if (!on) _micLevel.value = 0f
-        adm?.let { applySkydiveMicState(on, it::setAudioRecordEnabled, it::setMicrophoneMute) }
+        resources?.audio?.let { applySkydiveMicState(on, it::setAudioRecordEnabled, it::setMicrophoneMute) }
     }
 
     /** 放不放出 Skydive 的声音。 */
-    fun setSpeakerOn(on: Boolean) { adm?.setSpeakerMute(!on) }
+    fun setSpeakerOn(on: Boolean) { resources?.audio?.setSpeakerMute(!on) }
 
     /** 画面大小:长边不超过 [MAX_LONG_EDGE],对齐到 16。 */
     fun videoSize(screenW: Int, screenH: Int): Pair<Int, Int> {
@@ -155,17 +164,18 @@ internal object SkydiveWebRtc {
      * 为假时不初始化 AudioRecord(无录音权限或任务模式),实时操控页在用户随后授权后可由 [setMicOn] 动态开启。
      */
     suspend fun open(context: Context, screenW: Int, screenH: Int, mic: Boolean = false, frame: (width: Int) -> Bitmap?): SkydiveLink {
-        val f = factory(context)
+        val rtc = resources(context)
+        val adm = rtc.audio
         micOn = false
         _micLevel.value = 0f
-        adm?.let { prepareSkydiveMicForOpen(mic, it::setAudioRecordEnabled, it::setMicrophoneMute) }
+        prepareSkydiveMicForOpen(mic, adm::setAudioRecordEnabled, adm::setMicrophoneMute)
         val (vw, vh) = videoSize(screenW, screenH)
-        return Link(f, vw, vh, frame).also {
+        return Link(rtc.factory, vw, vh, frame).also {
             try {
                 it.start()
             } catch (t: Throwable) {
                 it.close()
-                adm?.let { a -> applySkydiveMicState(false, a::setAudioRecordEnabled, a::setMicrophoneMute) }
+                applySkydiveMicState(false, adm::setAudioRecordEnabled, adm::setMicrophoneMute)
                 throw t
             }
         }

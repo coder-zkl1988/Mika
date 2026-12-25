@@ -9,8 +9,8 @@
     <string name="payment_item">مال: %1$s</string>
     <string name="payment_amount">سومما: %1$s</string>
     <string name="payment_address">ئادرېس: %1$s</string>
-    <string name="state_on">ئېچىلغان</string>
-    <string name="state_off">ئېچىلمىغان</string>
+    <string name="app_state_on">ئېچىلغان</string>
+    <string name="app_state_off">ئېچىلمىغان</string>
     <string name="stop_summarizing">قىلىنغان ئىشلار رەتلىنىۋاتىدۇ…</string>
     <string name="channel_progress">ۋەزىپە ئىلگىرىلىشى</string>
     <string name="channel_computer">كومپيۇتېر ئۇلىنىشى</string>

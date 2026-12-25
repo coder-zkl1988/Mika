@@ -3,7 +3,7 @@
     <string name="harness_asr">Enterprise transcription</string>
     <string name="harness_tts">Read the last reply</string>
     <string name="harness_image">Generate an image</string>
-    <string name="harness_video">Generate a video</string>
+    <string name="harness_video">Gerar um vídeo</string>
     <string name="harness_missing">Unavailable</string>
     <string name="harness_notice">Audio or text goes to your enterprise. Generation may incur charges. Only the current text is sent.</string>
     <string name="harness_finish">Finish and transcribe</string>
@@ -12,7 +12,6 @@
     <string name="harness_open">Open result</string>
     <string name="harness_cancel">Cancel generation</string>
     <string name="harness_submit">Confirm submission</string>
-    <string name="harness_prompt">Enter your prompt in the chat box first.</string>
     <string name="harness_issue">Service unavailable or delivery uncertain. Check the original request.</string>
     <string name="harness_unknown">Unconfirmed</string>
     <string name="harness_queued">Queued</string>

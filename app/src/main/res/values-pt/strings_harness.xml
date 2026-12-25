@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Entrar com conta corporativa</string>
     <string name="harness_scope">Entre pelo navegador para usar modelos da empresa. Novos chats corporativos sincronizam mensagens e anexos originais de até 200 MB cada. Escolha os chats antigos individualmente.</string>
-    <string name="harness_server">Servidor da empresa</string>
     <string name="harness_models">Modelos da empresa</string>
     <string name="harness_no_models">Nenhum modelo atribuído.</string>
     <string name="harness_vision">Visão</string>

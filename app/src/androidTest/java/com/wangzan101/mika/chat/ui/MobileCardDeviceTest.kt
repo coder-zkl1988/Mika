@@ -112,7 +112,7 @@ class MobileCardDeviceTest {
                 Column(Modifier.fillMaxSize().background(IYoungTheme.colors.bg).statusBarsPadding()
                     .verticalScroll(rememberScrollState()).padding(18.dp)) {
                     val surface = MobileCards.read(message(example))
-                    MobileCardList(surface, CardInteraction(answer, if (answer == null) { value -> answer = value } else null),
+                    MobileCardList(surface, interaction = CardInteraction(answer, if (answer == null) { value -> answer = value } else null),
                         hasFiles = example == "delivery")
                     if (example == "delivery") DeliveredFiles(listOf(SharedFile("联调记录.txt", 45)), message(example))
                 }

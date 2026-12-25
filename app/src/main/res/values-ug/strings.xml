@@ -30,8 +30,8 @@
     <string name="ui_locale">ug</string>
     <string name="list_sep">"، "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%1$d-ئاينىڭ %3$d-كۈنى</string>
-    <string name="date_year_month_day">%1$d-يىلى %2$d-ئاينىڭ %4$d-كۈنى</string>
+    <string name="date_month_day">%1$s-ئاينىڭ %2$d-كۈنى</string>
+    <string name="date_year_month_day">%1$d-يىلى %2$s-ئاينىڭ %3$d-كۈنى</string>
     <string name="ok_got_it">بىلدىم</string>
     <string name="cancel">بىكار قىلىش</string>
     <string name="model_reasoning_title">ئويلىنىش كۈچى · %1$s</string>

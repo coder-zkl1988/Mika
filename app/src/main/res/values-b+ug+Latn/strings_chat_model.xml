@@ -9,7 +9,6 @@
     <string name="chat_model_more">Tëximu köp modël</string>
     <string name="chat_model_unavailable">Bu tallashni emdi ishletkili bolmaydu, këyinki wezipe tengshek boyiche ijra qilinidu.</string>
     <string name="chat_model_switch">Modël almashturush</string>
-    <string name="chat_model_reset">Köngüldikige qayturush</string>
     <string name="chat_thinking_switch">Oylinish derijisi</string>
     <string name="chat_thinking_title">Bu söhbetning oylinish derijisi</string>
     <string name="chat_thinking_note">Peqet bu söhbetning këyinki wezipisigila tesir körsitidu. «Köngüldiki» tengshektiki asasiy modëlning oylinish derijisige egishidu.</string>

@@ -4,7 +4,7 @@ import com.wangzan101.mika.i18n.ClockFormat
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
-import com.wangzan101.mika.i18n.uiLocale
+import com.wangzan101.mika.i18n.shortDate
 import com.wangzan101.mika.core.cap.web.WebUrlPolicy
 import java.time.Instant
 import java.time.ZoneId
@@ -72,8 +72,7 @@ object StartPageModel {
         return when {
             days == 0L -> tr(R.string.browser_today_at, ClockFormat.clock(atMs, zone))
             days == 1L -> tr(R.string.drawer_yesterday)
-            then.year == now.year -> tr(R.string.date_month_day, then.monthValue, then.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), then.dayOfMonth)
-            else -> tr(R.string.date_year_month_day, then.year, then.monthValue, then.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), then.dayOfMonth)
+            else -> shortDate(then.toLocalDate(), now.toLocalDate())
         }
     }
 }

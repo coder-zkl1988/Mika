@@ -67,11 +67,7 @@
     <string name="model_save_untested_confirm">Tetap simpan</string>
     <string name="model_saved_untested">%1$s disimpan tanpa pengujian. Anda dapat menyegarkan daftar model dari halaman penyedia.</string>
     <string name="cap_typed">Diketik sendiri</string>
-    <string name="model_example_gemini">mis. gemini-flash-latest</string>
-    <string name="model_example_anthropic">mis. claude-sonnet-4-5</string>
-    <string name="model_example_openai">mis. gpt-5-mini</string>
-    <string name="model_example_compat">mis. deepseek-chat</string>
-    <string name="model_example_grok">mis. grok-4</string>
+    <string name="model_example">mis. %1$s</string>
     <string name="model_probe_not_found">Model “%1$s” tidak ada. Masukkan ID model lengkap dari dokumentasi penyedia (%2$s).</string>
     <string name="model_probe_no_tools_pick">%1$s tidak memanggil alat. WanDot memerlukan model yang bisa memanggil alat untuk menyelesaikan tugas; pilih model utama lain.</string>
     <string name="model_preset_match">Ini alamat resmi %1$s. Prasetnya mengisi alamat dan jenis antarmuka untuk Anda.</string>

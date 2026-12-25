@@ -23,7 +23,6 @@ RELIGIOUS = re.compile(
     "peyghember|roza|hej|diniy|shehid|kapir|amin|axiret|jennet|dozax|gunah|sawab|sheri\\\\?'et|xelipe|hijret|mazar|tengri|ibadet|hëyt|ramizan)\\b",
     re.I,
 )
-NO_DATE = {"date_month_day", "date_year_month_day"}
 
 
 def load(path):
@@ -38,7 +37,7 @@ def load(path):
 
 def issues(name, zh, ug, latin):
     out = []
-    if sorted(ARGS.findall(zh)) != sorted(ARGS.findall(ug)) and name not in NO_DATE:
+    if sorted(ARGS.findall(zh)) != sorted(ARGS.findall(ug)):
         out.append(f"placeholders {sorted(ARGS.findall(zh))} != {sorted(ARGS.findall(ug))}")
     if zh.count("\\n") != ug.count("\\n"):
         out.append("line breaks differ")

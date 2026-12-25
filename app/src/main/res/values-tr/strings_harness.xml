@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="harness_login">Kurumsal giriş</string>
-    <string name="harness_scope">Kurumsal modeller için tarayıcıda oturum açın. Yeni kurumsal sohbetler iletileri ve her biri 200 MB’a kadar olan eklerin asıllarını eşitler. Eski sohbetleri tek tek seçin.</string>
-    <string name="harness_server">Kurumsal sunucu</string>
+    <string name="harness_scope">Kurumsal modeller için tarayıcıda oturum açın. Yeni kurumsal sohbetler iletileri ve her biri 200 MB’a kadar olan eklerin asıllarını eşitler. Eski sohbetlerin her birini ayrıca seçin.</string>
     <string name="harness_models">Kurumsal modeller</string>
     <string name="harness_no_models">Hesaba model atanmamış.</string>
     <string name="harness_vision">Görsel</string>

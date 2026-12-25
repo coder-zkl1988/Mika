@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
@@ -98,9 +99,10 @@ internal class MediaStoreWriter(context: Context, val collection: Uri, directory
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION,
                 "${MediaColumns.IS_PENDING} = 1 AND ${MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaColumns.OWNER_PACKAGE_NAME} = ?")
             putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, arrayOf("$directory/%", packageName))
-            putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+            if (Build.VERSION.SDK_INT >= 30) putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
         }
-        val ids = resolver.query(collection, arrayOf(MediaColumns._ID), args, null)?.use { c ->
+        val target = if (Build.VERSION.SDK_INT >= 30) collection else MediaStore.setIncludePending(collection)
+        val ids = resolver.query(target, arrayOf(MediaColumns._ID), args, null)?.use { c ->
             buildList { while (c.moveToNext()) add(c.getLong(0)) }
         }.orEmpty()
         for (id in ids) discard(ContentUris.withAppendedId(collection, id))

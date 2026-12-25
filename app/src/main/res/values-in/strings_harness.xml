@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Masuk akun perusahaan</string>
     <string name="harness_scope">Masuk melalui browser untuk memakai model perusahaan. Pesan dan lampiran asli hingga 200 MB per berkas di chat perusahaan baru akan disinkronkan. Pilih chat lama satu per satu.</string>
-    <string name="harness_server">Server perusahaan</string>
     <string name="harness_models">Model perusahaan</string>
     <string name="harness_no_models">Belum ada model untuk akun ini.</string>
     <string name="harness_vision">Gambar</string>

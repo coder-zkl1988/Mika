@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">كارخانا ھېساباتىغا كىرىش</string>
     <string name="harness_scope">تور كۆرگۈچتىن كىرىپ كارخانا مودېلىنى ئىشلىتىڭ. يېڭى سۆھبەتنىڭ ئۇچۇرلىرى ۋە ھەر بىرى 200 MB غىچە بولغان ئەسلى قوشۇمچە ھۆججەتلەر ماسقەدەملىنىدۇ. كونىلىرىنى بىرلەپ تاللاڭ.</string>
-    <string name="harness_server">كارخانا مۇلازىمىتېرى</string>
     <string name="harness_models">كارخانا مودېللىرى</string>
     <string name="harness_no_models">بۇ ھېساباتقا مودېل بېرىلمىگەن.</string>
     <string name="harness_vision">رەسىم</string>

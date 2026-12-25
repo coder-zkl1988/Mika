@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">Henüz başka bir yapay zekâ WanDot ile konuşmadı. “Yeni bir yapay zekâ bağla”dan ekle.</string>
     <string name="mcp_external_foot">Başka bir yapay zekânın WanDot ile konuştuğu sohbetler. Kenar çubuğundakilerle aynıdır; birini silmek iki yerden de kaldırır.</string>
     <string name="connect_ais">Bağlı yapay zekâlar</string>
-    <string name="connect_ais_in_use">%1$d kullanımda</string>
     <string name="connect_add">Yeni bir yapay zekâ bağla</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao…</string>
     <string name="connect_other">Diğer bağlantı yolları</string>

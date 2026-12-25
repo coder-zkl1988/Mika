@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">Karxana hësabatigha kirish</string>
     <string name="harness_scope">Tor körgüchten kirip karxana modëlini ishliting. Yëngi söhbetning uchur we esli qoshumche höjjetliri (her biri 200 MB ghiche) masqedemlinidu. Konilirini birlep tallang.</string>
-    <string name="harness_server">Karxana mulazimëtiri</string>
     <string name="harness_models">Karxana modëlliri</string>
     <string name="harness_no_models">Bu hësabatqa modël bërilmigen.</string>
     <string name="harness_vision">Resim</string>

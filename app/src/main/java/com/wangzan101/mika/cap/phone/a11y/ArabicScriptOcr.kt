@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
-import android.content.Context
+import android.app.Application
 import android.graphics.Bitmap
 import com.wangzan101.mika.diag.IYoungLog
 import com.googlecode.tesseract.android.TessBaseAPI
@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * apps with a poor accessibility tree was invisible. Tesseract (`assets/tessdata/uig.traineddata`, tessdata_fast)
  * runs as a third recognizer, only while the app language is Uyghur, and only its Arabic-script lines are kept.
  */
-internal class ArabicScriptOcr(private val context: Context) {
+internal class ArabicScriptOcr(private val context: Application) {
     private var api: TessBaseAPI? = null
     private var broken = false
 

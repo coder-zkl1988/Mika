@@ -67,11 +67,7 @@
     <string name="model_save_untested_confirm">Vẫn lưu</string>
     <string name="model_saved_untested">%1$s đã được lưu mà không kiểm tra. Bạn có thể làm mới danh sách mô hình từ trang của nhà cung cấp.</string>
     <string name="cap_typed">Đã nhập tay</string>
-    <string name="model_example_gemini">vd: gemini-flash-latest</string>
-    <string name="model_example_anthropic">vd: claude-sonnet-4-5</string>
-    <string name="model_example_openai">vd: gpt-5-mini</string>
-    <string name="model_example_compat">vd: deepseek-chat</string>
-    <string name="model_example_grok">vd: grok-4</string>
+    <string name="model_example">vd: %1$s</string>
     <string name="model_probe_not_found">Mô hình “%1$s” không tồn tại. Nhập ID mô hình đầy đủ từ tài liệu của nhà cung cấp (%2$s).</string>
     <string name="model_probe_no_tools_pick">%1$s đã không gọi công cụ. WanDot cần một mô hình gọi được công cụ để hoàn thành công việc; hãy chọn một mô hình chính khác.</string>
     <string name="model_preset_match">Đây là địa chỉ chính thức của %1$s. Cài đặt sẵn của nó sẽ điền địa chỉ và loại giao diện cho bạn.</string>

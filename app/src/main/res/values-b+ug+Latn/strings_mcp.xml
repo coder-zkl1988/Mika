@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">Bashqa AI tëxi WanDot bilen söhbetleshmidi. Uni «yëngi AI ulash» arqiliq ulang.</string>
     <string name="mcp_external_foot">Bashqa AI qatnashqan söhbetlerning hemmisi bu yerde. Bular yan baldaqtiki bilen oxshash; öchürülse, her ikki yerdin yoqilidu.</string>
     <string name="connect_ais">Ulan\'ghan AI</string>
-    <string name="connect_ais_in_use">%1$d AI ishlitiwatidu</string>
     <string name="connect_add">Yëngi AI ulash</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao Work…</string>
     <string name="connect_other">Bashqa ulinish usulliri</string>

@@ -1,6 +1,7 @@
 package com.wangzan101.mika.device
 
 import com.wangzan101.mika.core.model.takeWhole
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.nsd.NsdManager
@@ -23,6 +24,25 @@ import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.*
 import okhttp3.*
 import okio.ByteString.Companion.toByteString
+
+/**
+ * The self-signed LAN peer advertises the SHA-256 of its entire leaf certificate, not a CA or SPKI.
+ * Only this exact, currently valid leaf can authenticate the server. The cloud client keeps system trust.
+ */
+@SuppressLint("CustomX509TrustManager")
+internal class DesktopCertificateTrust(private val pin: String) : X509TrustManager {
+    override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+
+    override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
+        throw CertificateException("Client certificates are not supported")
+    }
+
+    override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+        val leaf = chain.firstOrNull() ?: throw CertificateException("Missing desktop certificate")
+        leaf.checkValidity()
+        if (digest(leaf.encoded) != pin) throw CertificateException("Desktop certificate mismatch")
+    }
+}
 
 internal class DeviceLink(
     private val context: Context,
@@ -149,14 +169,14 @@ internal class DeviceLink(
             account.state.filter { !it.busy || it.identity != null }.map { it.identity }.distinctUntilChanged().collect { next ->
                 val previous = identity
                 if (next?.sessionId == previous?.sessionId && next?.owner == previous?.owner && next?.origin == previous?.origin) {
-                    if (next == null && preferences.contains("resume")) preferences.edit().clear().commit()
+                    if (next == null && preferences.contains("resume")) clearTaskGrants()
                     identity = next
                     return@collect
                 }
                 val resume = previous == null && next != null &&
                     preferences.getString("resume", null) == digest(next.sessionId.toByteArray())
-                if (!resume) preferences.edit().clear().commit()
                 stopConnections()
+                if (!resume) clearTaskGrants()
                 identity = next
                 directory.reset(next)
                 id = newId()
@@ -231,8 +251,13 @@ internal class DeviceLink(
     fun disable() {
         directory.visibility(false)
         // Turning off device connections revokes remembered task authority as well as the live socket.
-        preferences.edit().clear().commit()
         stopConnections()
+        clearTaskGrants()
+    }
+
+    private fun clearTaskGrants() {
+        // Report a failed durable revocation even after the live channel has closed.
+        if (!preferences.edit().clear().commit()) trustFailed.value = true
     }
 
     /** Stop the process-owned transport without changing the user's explicit reconnect preference. */
@@ -258,15 +283,7 @@ internal class DeviceLink(
         if (!enabled || local != null) return
         if (session.value?.pin?.let { it != address.pin } == true) return
         failed.value = false
-        val trust = object : X509TrustManager {
-            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-            override fun checkClientTrusted(chain: Array<X509Certificate>, auth: String) { throw CertificateException() }
-            override fun checkServerTrusted(chain: Array<X509Certificate>, auth: String) {
-                val leaf = chain.firstOrNull() ?: throw CertificateException()
-                leaf.checkValidity()
-                if (digest(leaf.encoded) != address.pin) throw CertificateException()
-            }
-        }
+        val trust = DesktopCertificateTrust(address.pin)
         val ssl = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trust), null) }
         val lan = client.newBuilder().proxy(Proxy.NO_PROXY).sslSocketFactory(ssl.socketFactory, trust)
             .hostnameVerifier { host, connection -> host == address.host && digest(connection.peerCertificates.first().encoded) == address.pin }
@@ -335,8 +352,9 @@ internal class DeviceLink(
             if (old == null) {
                 val saved = reconnect?.takeIf { address != null && frame["resumed"] == JsonPrimitive(true) }
                 if (address != null && reconnect != null && saved == null) {
-                    preferences.edit().remove("tasks:" + address.pin).commit()
-                    trustFailed.value = !trust.forget(trustScope, address.pin)
+                    val grantRemoved = preferences.edit().remove("tasks:" + address.pin).commit()
+                    val trustRemoved = trust.forget(trustScope, address.pin)
+                    trustFailed.value = !grantRemoved || !trustRemoved
                 }
                 reconnect = null
                 changedAt = now(); autoResume = false

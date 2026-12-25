@@ -12,7 +12,6 @@
     <string name="harness_open">Open result</string>
     <string name="harness_cancel">Cancel generation</string>
     <string name="harness_submit">Confirm submission</string>
-    <string name="harness_prompt">Enter your prompt in the chat box first.</string>
     <string name="harness_issue">Service unavailable or delivery uncertain. Check the original request.</string>
     <string name="harness_unknown">Unconfirmed</string>
     <string name="harness_queued">Queued</string>

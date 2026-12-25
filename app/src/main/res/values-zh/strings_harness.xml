@@ -2,7 +2,6 @@
 <resources>
     <string name="harness_login">登录企业账号</string>
     <string name="harness_scope">通过浏览器登录，使用企业分配的模型。新的企业对话会同步消息和附件原件，每个文件上限 200 MB。旧对话由你逐条选择。</string>
-    <string name="harness_server">企业服务地址</string>
     <string name="harness_models">企业模型</string>
     <string name="harness_no_models">当前账号还没有可用的企业模型。</string>
     <string name="harness_vision">看图</string>

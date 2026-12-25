@@ -111,9 +111,9 @@ fun McpServerManageScreen(
         testing -> stringResource(R.string.mcp_servers_testing)
         signingIn -> stringResource(R.string.mcp_servers_signing_in)
         state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty())
-        !current.enabled -> stringResource(R.string.state_off)
+        !current.enabled -> stringResource(R.string.app_state_off)
         state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size)
-        else -> stringResource(R.string.state_on)
+        else -> stringResource(R.string.app_state_on)
     }
     val statusColor = if (!busy && state != null && !state.ok) c.bad else Color.Unspecified
     val statusTone = when {

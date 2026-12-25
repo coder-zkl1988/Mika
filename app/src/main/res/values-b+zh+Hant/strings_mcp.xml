@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">還沒有其他 AI 跟新氧豌豆說過話。在「接一個新的 AI」裡把它接上。</string>
     <string name="mcp_external_foot">其他 AI 說過話的對話都在這裡，和側欄裡是同一段，刪掉就兩邊都沒了。</string>
     <string name="connect_ais">已接入的 AI</string>
-    <string name="connect_ais_in_use">%1$d 個在用</string>
     <string name="connect_add">接一個新的 AI</string>
     <string name="connect_add_sub">claude.ai、Manus、豆包工作…</string>
     <string name="connect_other">其他連接方式</string>

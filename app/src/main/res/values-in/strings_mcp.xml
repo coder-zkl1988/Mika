@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">Belum ada AI lain yang bicara dengan WanDot. Tambahkan di “Hubungkan AI baru”.</string>
     <string name="mcp_external_foot">Percakapan tempat AI lain berbicara dengan WanDot. Sama dengan yang ada di bilah samping; menghapus satu akan menghapusnya dari keduanya.</string>
     <string name="connect_ais">AI yang terhubung</string>
-    <string name="connect_ais_in_use">%1$d dipakai</string>
     <string name="connect_add">Hubungkan AI baru</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao…</string>
     <string name="connect_other">Cara lain untuk terhubung</string>

@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">لم يتحدث أي ذكاء اصطناعي آخر مع WanDot بعد. أضِف واحدًا من «ربط ذكاء اصطناعي جديد».</string>
     <string name="mcp_external_foot">المحادثات التي تحدّث فيها ذكاء اصطناعي آخر مع WanDot. إنها نفس المحادثات في الشريط الجانبي؛ حذف إحداها يزيلها من المكانين.</string>
     <string name="connect_ais">الذكاء الاصطناعي المتصل</string>
-    <string name="connect_ais_in_use">قيد الاستخدام: %1$d</string>
     <string name="connect_add">ربط ذكاء اصطناعي جديد</string>
     <string name="connect_add_sub">claude.ai، Manus، Doubao…</string>
     <string name="connect_other">طرق اتصال أخرى</string>

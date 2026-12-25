@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">Другие ИИ пока не говорили с WanDot. Добавьте в «Подключить новый ИИ».</string>
     <string name="mcp_external_foot">Разговоры, в которых другой ИИ говорил с WanDot. Это те же разговоры, что и на боковой панели; удаление убирает их из обоих мест.</string>
     <string name="connect_ais">Подключённые ИИ</string>
-    <string name="connect_ais_in_use">Используют: %1$d</string>
     <string name="connect_add">Подключить новый ИИ</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao…</string>
     <string name="connect_other">Другие способы подключения</string>

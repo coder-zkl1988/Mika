@@ -30,8 +30,8 @@
     <string name="ui_locale">ko</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%1$d월 %3$d일</string>
-    <string name="date_year_month_day">%1$d년 %2$d월 %4$d일</string>
+    <string name="date_month_day">%1$s월 %2$d일</string>
+    <string name="date_year_month_day">%1$d년 %2$s월 %3$d일</string>
     <string name="ok_got_it">확인</string>
     <string name="cancel">취소</string>
     <string name="model_reasoning_title">추론 강도 · %1$s</string>

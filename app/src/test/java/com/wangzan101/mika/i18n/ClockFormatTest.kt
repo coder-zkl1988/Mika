@@ -3,6 +3,7 @@ package com.wangzan101.mika.i18n
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.util.Locale
@@ -13,6 +14,21 @@ class ClockFormatTest {
     @After fun reset() {
         ClockFormat.uses24Hour = { true }
         UiText.source = null
+    }
+
+    @Test
+    fun shortDatePreservesMonthStyleAndOmitsOnlyTheCurrentYear() {
+        val day = LocalDate.of(2026, 3, 17)
+        val nextYear = day.plusYears(1)
+        UiText.source = ResFileTexts.english
+        assertEquals("Mar 17", shortDate(day, day))
+        assertEquals("Mar 17, 2026", shortDate(day, nextYear))
+        UiText.source = ResFileTexts.chinese
+        assertEquals("3 月 17 日", shortDate(day, day))
+        assertEquals("2026 年 3 月 17 日", shortDate(day, nextYear))
+        UiText.source = ResFileTexts("values-b+ug+Latn", Locale.forLanguageTag("ug-Latn"))
+        assertEquals("3-ayning 17-küni", shortDate(day, day))
+        assertEquals("2026-yili 3-ayning 17-küni", shortDate(day, nextYear))
     }
 
     @Test

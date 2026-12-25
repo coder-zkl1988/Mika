@@ -196,7 +196,7 @@ fun McpServerListScreen(
                                     val (detail, detailColor) = when {
                                         testing && server.enabled -> stringResource(R.string.mcp_servers_testing) to c.ink3
                                         state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty()) to c.bad
-                                        !server.enabled -> stringResource(R.string.state_off) to c.ink3
+                                        !server.enabled -> stringResource(R.string.app_state_off) to c.ink3
                                         state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size) to c.ok
                                         else -> null to Color.Unspecified
                                     }

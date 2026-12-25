@@ -10,8 +10,8 @@
     <string name="payment_item">Item: %1$s</string>
     <string name="payment_amount">Valor: %1$s</string>
     <string name="payment_address">Endereço: %1$s</string>
-    <string name="state_on">Ativado</string>
-    <string name="state_off">Desativado</string>
+    <string name="app_state_on">Ativado</string>
+    <string name="app_state_off">Desativado</string>
     <string name="stop_summarizing">Resumindo o que foi feito…</string>
     <string name="channel_progress">Andamento das tarefas</string>
     <string name="channel_computer">Conexão com o computador</string>

@@ -38,7 +38,6 @@
     <string name="mcp_external_empty">Chưa có AI nào khác nói chuyện với WanDot. Thêm trong “Kết nối AI mới”.</string>
     <string name="mcp_external_foot">Các cuộc trò chuyện mà AI khác đã nói với WanDot. Chúng giống với thanh bên; xóa ở đâu cũng mất cả hai nơi.</string>
     <string name="connect_ais">AI đã kết nối</string>
-    <string name="connect_ais_in_use">%1$d đang dùng</string>
     <string name="connect_add">Kết nối AI mới</string>
     <string name="connect_add_sub">claude.ai, Manus, Doubao…</string>
     <string name="connect_other">Cách kết nối khác</string>

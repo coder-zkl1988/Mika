@@ -73,8 +73,7 @@ class StringResourcesTest {
 
     @Test
     fun placeholdersMatch() {
-        // 日期两种语言取的字段不同(中文写月份数字,英文写月份名)
-        for (name in zh.strings.keys - setOf("date_month_day", "date_year_month_day")) assertEquals(name, args(en.strings.getValue(name)), args(zh.strings.getValue(name)))
+        for (name in zh.strings.keys) assertEquals(name, args(en.strings.getValue(name)), args(zh.strings.getValue(name)))
         for (name in zh.plurals.keys) {
             val expected = args(zh.plurals.getValue(name).getValue("other"))
             en.plurals.getValue(name).values.forEach { assertEquals(name, expected, args(it)) }
@@ -98,7 +97,7 @@ class StringResourcesTest {
             val t = o.texts
             assertEquals(o.folder, en.strings.keys - fixed, t.strings.keys)
             assertEquals(o.folder, en.plurals.keys, t.plurals.keys)
-            for (name in t.strings.keys - setOf("date_month_day", "date_year_month_day")) {
+            for (name in t.strings.keys) {
                 assertEquals("${o.folder}/$name", args(en.strings.getValue(name)), args(t.strings.getValue(name)))
             }
             for (name in t.plurals.keys) {

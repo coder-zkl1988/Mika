@@ -30,5 +30,4 @@
     <string name="desk_card_detail">عرض المسار ›</string>
     <string name="desk_pill_many">%1$d قيد التنفيذ</string>
     <string name="desk_pill_waiting">· %1$d بانتظارك</string>
-    <string name="desk_card_preparing">جارٍ التحضير</string>
 </resources>

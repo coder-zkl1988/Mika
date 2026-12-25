@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="messaging_channels_title">ئۇچۇر قاناللىرى</string>
-    <string name="messaging_channels_intro">ئۈندىدار، Telegram، Discord ياكى Slack نى ئۇلاپ، ھەرقانداق ئۈسكۈنىدىن WanDot غا ئۇچۇر ئەۋەتىڭ ۋە ۋەزىپىلەرنى يىراقتىن ئىجرا قىلىڭ.</string>
-    <string name="messaging_channels_section">قوللايدىغان سۇپىلار</string>
     <string name="messaging_channels_connected_count">%1$d قانال ئۇلاندى</string>
     <string name="messaging_channels_none_connected">ئۇلانمىغان</string>
     <string name="messaging_wechat_subtitle">ئۈندىدار شەخسىي سۆھبىتى ئارقىلىق WanDot نى كونترول قىلىش</string>

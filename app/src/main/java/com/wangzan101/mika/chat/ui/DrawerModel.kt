@@ -17,6 +17,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle as DateTextStyle
 import java.time.temporal.TemporalAdjusters
+import com.wangzan101.mika.i18n.shortDate
 import com.wangzan101.mika.i18n.uiLocale
 
 /** 侧栏里的一条对话。[id] 为 null 是还没存进对话列表的当前对话。 */
@@ -259,8 +260,7 @@ fun conversationTime(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault())
         days <= 0L -> "%d:%02d".format(t.hour, t.minute)
         days == 1L -> tr(R.string.drawer_yesterday)
         days < 7L -> t.dayOfWeek.getDisplayName(DateTextStyle.SHORT, uiLocale())
-        day.year == today.year -> tr(R.string.date_month_day, day.monthValue, day.month.getDisplayName(DateTextStyle.SHORT, uiLocale()), day.dayOfMonth)
-        else -> tr(R.string.date_year_month_day, day.year, day.monthValue, day.month.getDisplayName(DateTextStyle.SHORT, uiLocale()), day.dayOfMonth)
+        else -> shortDate(day, today)
     }
 }
 

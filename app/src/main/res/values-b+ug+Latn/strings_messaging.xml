@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="messaging_channels_title">Uchur qanalliri</string>
-    <string name="messaging_channels_intro">Ündidar, Telegram, Discord yaki Slack ni ulap, herqandaq üskünidin WanDot gha uchur eweting we wezipilerni yiraqtin ijra qiling.</string>
-    <string name="messaging_channels_section">Qollaydighan supilar</string>
     <string name="messaging_channels_connected_count">%1$d qanal ulandi</string>
     <string name="messaging_channels_none_connected">Ulanmighan</string>
     <string name="messaging_wechat_subtitle">Ündidar shexsiy söhbiti arqiliq WanDot ni kontrol qilish</string>

@@ -166,7 +166,9 @@ val tailscaleBinary = tasks.register<Exec>("tailscaleBinary") {
     doFirst { output.get().asFile.parentFile.mkdirs() }
     commandLine("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", output.get().asFile.absolutePath, ".")
 }
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(bundleLocalHelp) }
+// merge*Assets 和各变体的 lint 任务(lintVitalAnalyze*/lint*Model 等)都读这份目录,它们都必须等它生成完
+// (Gradle 8.11 起未声明依赖会让 assembleRelease 直接失败)
+tasks.matching { (it.name.startsWith("merge") && it.name.endsWith("Assets")) || it.name.lowercase().contains("lint") }.configureEach { dependsOn(bundleLocalHelp) }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(tailscaleBinary) }
 
 dependencies {

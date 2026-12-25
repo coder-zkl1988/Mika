@@ -162,8 +162,8 @@ fun ChatScreen(
     val ui by vm.ui.collectAsState()
     val application = appContext as? IYoungApp
     val harness = application?.harness
-    var enterpriseSheet by remember(harness?.state?.value?.identity) { mutableStateOf(false) }
     val person = harness?.state?.collectAsState()?.value?.identity
+    var enterpriseSheet by remember(person) { mutableStateOf(false) }
     val dialogue = remember(person, ui.conversationId) { TaskDialogue() }
     val projects by vm.projects.collectAsState()
     val currentProject = remember(projects, ui.projectId) { ui.projectId?.let { pid -> projects.firstOrNull { it.id == pid } } }

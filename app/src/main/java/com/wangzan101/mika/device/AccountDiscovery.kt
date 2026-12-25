@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.*
 
 internal data class DesktopInvitation(val id: String, val name: String, val pin: String, val ticket: String, val expires: Long) {
-    val code get() = digest("$pin:$ticket".toByteArray()).take(8).uppercase()
+    val code get() = digest("$pin:$ticket".toByteArray()).takeWhole(8).uppercase()
     fun matches(frame: JsonObject, now: Long) = now < expires && frame.field("pin") == pin && frame.field("ticket") == ticket
 
     companion object {
@@ -89,7 +90,7 @@ internal class AccountDiscovery(private val context: Context, private val accoun
         suspend fun send(action: String, invite: DesktopInvitation? = null): JsonObject {
             val body = buildJsonObject {
                 put("operation", action); put("instance", instance); put("lease", current)
-                put("name", Build.MODEL.take(70).ifBlank { "Android" }); put("platform", "android")
+                put("name", Build.MODEL.takeWhole(70).ifBlank { "Android" }); put("platform", "android")
                 put("busy", link.session.value != null)
                 if (invite != null) put("invitation", invite.id)
                 if (action == "accept") put("relay", link.relayId)

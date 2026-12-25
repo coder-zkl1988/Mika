@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.content.Context
 import android.content.Intent
 import android.net.nsd.NsdManager
@@ -193,7 +194,7 @@ internal class DeviceLink(
                     val secret = ByteArray(32).also { SecureRandom().nextBytes(it) }.toByteString().hex()
                     val device = id
                     val body = buildJsonObject {
-                        put("desktopId", device); put("attachSecret", secret); put("displayName", "WanDot · " + Build.MODEL.take(70))
+                        put("desktopId", device); put("attachSecret", secret); put("displayName", "WanDot · " + Build.MODEL.takeWhole(70))
                     }
                     val ids = account.authorized(login) { s ->
                         val response = account.api.request(s.origin, "/mobile/bind", s.access, body)

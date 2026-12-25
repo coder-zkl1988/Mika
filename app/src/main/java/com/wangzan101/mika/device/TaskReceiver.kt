@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.app.KeyguardManager
 import android.os.Build
 import androidx.compose.foundation.layout.*
@@ -57,7 +58,7 @@ internal fun TaskReceiver(account: HarnessAccount) {
                         put("registration_epoch", 1)
                         put("protocol", "wandot.task.v1")
                         put("platform", "android")
-                        put("name", Build.MODEL.take(50))
+                        put("name", Build.MODEL.takeWhole(50))
                     }
                 }
         }

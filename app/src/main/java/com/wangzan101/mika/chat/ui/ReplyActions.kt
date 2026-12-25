@@ -2,6 +2,7 @@
 
 package com.wangzan101.mika.chat.ui
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.app.NotificationManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -179,7 +180,7 @@ internal fun ReplyActions(ex: Exchange, index: Int, thread: String?, latest: Boo
                 IYoungButton(stringResource(R.string.report_close), { panel = null }, Modifier.fillMaxWidth())
             }
         }
-        Panel.Reminder -> if (thread != null) ReviewSheet(title, plain().lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().take(96), reviewId, thread, calendar, { panel = null }) { time ->
+        Panel.Reminder -> if (thread != null) ReviewSheet(title, plain().lineSequence().firstOrNull { it.isNotBlank() }.orEmpty().takeWhole(96), reviewId, thread, calendar, { panel = null }) { time ->
             reminder = time
             prefs.edit().putLong("at-$id", time).apply()
             panel = null
@@ -257,6 +258,6 @@ internal fun SavedReplies(thread: String, turns: List<Exchange>, jump: (Int) -> 
         if (prefs.getBoolean(ex.replyKey(thread, index), false)) index to text else null
     } }
     ActionSheet(stringResource(if (saved.isEmpty()) R.string.reply_none else R.string.reply_marks),
-        saved.map { (index, raw) -> SheetAction(MarkdownModel.toPlainText(MobileCards.read(raw).plain).take(100), IYoungIcons.Bookmark) { jump(index) } },
+        saved.map { (index, raw) -> SheetAction(MarkdownModel.toPlainText(MobileCards.read(raw).plain).takeWhole(100), IYoungIcons.Bookmark) { jump(index) } },
         onDismiss = dismiss)
 }

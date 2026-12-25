@@ -29,6 +29,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.wangzan101.mika.R
 import com.wangzan101.mika.calls.instructions.CallInstruction
 import com.wangzan101.mika.calls.instructions.CallInstructionStore
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.ui.components.*
 import com.wangzan101.mika.ui.theme.IYoungIcons
 import com.wangzan101.mika.ui.theme.IYoungShapes
@@ -226,9 +227,9 @@ private fun InstructionEditor(
                 keyboard?.show()
             }
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                IYoungTextField(title, { title = it.take(64); onChange() }, Modifier.focusRequester(titleFocus).testTag("call-instruction-title-input"),
+                IYoungTextField(title, { title = it.takeWhole(64); onChange() }, Modifier.focusRequester(titleFocus).testTag("call-instruction-title-input"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_instructions_heading)) }, singleLine = true)
-                IYoungTextField(situation, { situation = it.take(200); onChange() }, Modifier.testTag("call-instruction-situation-input"),
+                IYoungTextField(situation, { situation = it.takeWhole(200); onChange() }, Modifier.testTag("call-instruction-situation-input"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_instructions_situation)) }, maxLines = 3)
                 IYoungTextField(response, { response = it; onChange() }, Modifier.testTag("call-instruction-response-input"),
                     enabled = !saving, label = { Text(stringResource(R.string.call_instructions_response)) },

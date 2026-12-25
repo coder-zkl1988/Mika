@@ -1,5 +1,6 @@
 package com.wangzan101.mika.enterprise
 
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.core.model.ListedModel
 import com.wangzan101.mika.core.model.ModelEndpoint
@@ -196,7 +197,7 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
         fun expiry(key: String) = start + (result.number(key)?.takeIf { it in 1..315_360_000L } ?: invalid()) * 1000
         return HarnessSession(
             origin, tenant.required("id"), user.required("id"), tenant.required("name"),
-            user.string("display_name")?.takeIf { it.isNotBlank() }?.take(256) ?: user.required("username"),
+            user.string("display_name")?.takeIf { it.isNotBlank() }?.takeWhole(256) ?: user.required("username"),
             result.required("access_token", 32768).also { if (it.any { ch -> ch.code !in 33..126 }) invalid() },
             result.required("refresh_token", 256), expiry("expires_in"), expiry("refresh_expires_in"), result.required("session_id"),
         )
@@ -231,7 +232,7 @@ internal class HarnessApi(client: OkHttpClient, val now: () -> Long = System::cu
                 }?.distinct()?.take(32)
             val route = if (responses) ModelProtocol.Responses else ModelProtocol.ChatCompletions
             val listed = ListedModel(
-                id = id, displayName = entry.string("display_name")?.trim()?.take(128)
+                id = id, displayName = entry.string("display_name")?.trim()?.takeWhole(128)
                     ?.takeUnless { it.isBlank() || it == id } ?: harnessModelLabel(id),
                 toolCalls = tools, vision = vision, reasoning = reasoning || !levels.isNullOrEmpty(), chat = true,
                 contextTokens = entry.number("context_window")?.takeIf { it in 1..Int.MAX_VALUE.toLong() }?.toInt(),

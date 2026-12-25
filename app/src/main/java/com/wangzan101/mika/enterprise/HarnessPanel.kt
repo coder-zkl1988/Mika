@@ -1,5 +1,6 @@
 package com.wangzan101.mika.enterprise
 
+import com.wangzan101.mika.core.model.takeWhole
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -95,7 +96,7 @@ private fun HarnessPanel(app: IYoungApp, account: HarnessAccount, state: Harness
             if (id == null) {
                 if (state.waiting) {
                     Text(stringResource(R.string.chatgpt_waiting), style = IYoungType.Body, color = c.ink)
-                    IYoungTextField(ticket, { ticket = it.take(256) }, Modifier.fillMaxWidth().testTag("harness-ticket"),
+                    IYoungTextField(ticket, { ticket = it.takeWhole(256) }, Modifier.fillMaxWidth().testTag("harness-ticket"),
                         label = { Text(stringResource(R.string.connect_how_code)) },
                         singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
                         secret = true)

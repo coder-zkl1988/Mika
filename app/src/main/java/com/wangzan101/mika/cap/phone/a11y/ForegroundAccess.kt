@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.content.Context
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.core.device.shell.HelperRestart
@@ -45,7 +46,7 @@ internal class ForegroundAccess(context: Context) {
         request.value = null
     }
     suspend fun ask(key: String, task: String, pkg: String): Boolean {
-        val row = Request(key, task.take(240), pkg)
+        val row = Request(key, task.takeWhole(240), pkg)
         if (!owns(key) || !request.compareAndSet(null, row)) return false
         return try {
             withTimeoutOrNull(90000) { row.reply.await() } == true && owns(key)

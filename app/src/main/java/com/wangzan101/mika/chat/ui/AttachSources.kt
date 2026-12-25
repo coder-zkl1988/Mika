@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.diag.IYoungLog
 import android.Manifest
 import android.content.ContentResolver
@@ -93,7 +94,7 @@ object AttachFiles {
                 val root = File(context.cacheDir, "attach/viewing")
                 root.deleteRecursively()
                 val location = if (history == null) root else File(root, "sync-$history")
-                File(location, UUID.randomUUID().toString().take(8) + "/" + safe).apply {
+                File(location, UUID.randomUUID().toString().takeWhole(8) + "/" + safe).apply {
                     parentFile?.mkdirs()
                     copyTo(this)
                 }

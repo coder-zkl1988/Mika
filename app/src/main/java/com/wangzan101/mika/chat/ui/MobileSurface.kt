@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
+import com.wangzan101.mika.core.model.takeWhole
 import kotlinx.serialization.json.*
 
 /** A2UI v1 mobile catalog. Only literal values are interpreted. No executable actions or file locations. */
@@ -115,7 +116,7 @@ internal object MobileCards {
                 }
             }
         }
-        val json = if (partial) payload.take(lastEvent + 1) + "]" else payload
+        val json = if (partial) payload.takeWhole(lastEvent + 1) + "]" else payload
         val events = Json.parseToJsonElement(json).jsonArray
         require(events.size in 2..12)
         val create = events[0].jsonObject.event("createSurface")
@@ -157,7 +158,7 @@ internal object MobileCards {
         }
         val start = text.indexOf(MARK)
         if (start < 0 || (start > 0 && text[start-1] != '\n') || text.indexOf("```") != start) return MobileSurface(raw, emptyList())
-        val prose = text.take(start).trimEnd()
+        val prose = text.takeWhole(start).trimEnd()
         val partial = !text.endsWith("\n```")
         if (partial && !streaming) return MobileSurface(raw, emptyList())
         val fallback = MobileSurface(if (streaming) prose else raw, emptyList())

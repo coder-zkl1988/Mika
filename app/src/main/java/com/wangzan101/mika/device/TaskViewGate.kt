@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.core.model.takeWhole
 import java.util.UUID
 import kotlinx.serialization.json.*
 
@@ -79,7 +80,7 @@ internal class TaskViewGate(private val interactive: Boolean = true, private val
         val action = message["action"]?.jsonPrimitive?.content
         if (action == "join" && viewer == null) {
             viewer = key
-            code = UUID.randomUUID().toString().take(8).uppercase()
+            code = UUID.randomUUID().toString().takeWhole(8).uppercase()
         }
         require(viewer == key && action in listOf("join", "pull", "close"))
         last = time()

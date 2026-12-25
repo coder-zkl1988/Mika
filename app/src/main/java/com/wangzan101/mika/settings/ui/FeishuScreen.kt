@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
@@ -465,7 +466,7 @@ private fun PlanEditor(
                         " · " +
                         d.required("platform") +
                         " · " +
-                        d.required("device_id").take(6)
+                        d.required("device_id").takeWhole(6)
                 )
             }
         }

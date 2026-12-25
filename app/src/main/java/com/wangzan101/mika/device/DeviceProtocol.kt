@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.core.model.takeWhole
 import java.security.MessageDigest
 import kotlinx.serialization.json.*
 
@@ -29,7 +30,7 @@ internal data class DeviceSession(
     val accepted: Boolean = false, val connected: Boolean = false, val messages: List<DeviceText> = emptyList(),
     val outbound: DeviceText? = null, val seen: List<String> = emptyList(),
 ) {
-    val code get() = digest("$pin:$ticket".toByteArray()).take(8).uppercase()
+    val code get() = digest("$pin:$ticket".toByteArray()).takeWhole(8).uppercase()
     fun exchange(frame: JsonObject, lan: Boolean): Pair<DeviceSession?, JsonObject> {
         if (!lan && frame.field("ticket") != ticket) return this to packet("denied")
         val type = frame.field("type")
@@ -57,7 +58,7 @@ internal data class DeviceSession(
             val options = (frame["addresses"] as? JsonArray).orEmpty().take(8).mapNotNull {
                 DesktopAddress.parse((it as? JsonPrimitive)?.content.orEmpty())?.takeIf { addr -> addr.pin == pin }
             }
-            return DeviceSession(frame.field("name").take(80), pin, ticket, (listOfNotNull(local) + options).distinct())
+            return DeviceSession(frame.field("name").takeWhole(80), pin, ticket, (listOfNotNull(local) + options).distinct())
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device.ui
 
+import com.wangzan101.mika.core.model.takeWhole
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,7 +32,7 @@ internal fun TaskViewConsent(link: DeviceLink) {
     } else if (status.mode == "waiting") {
         IYoungDialog(onDismissRequest = share::stop,
             title = { Text(stringResource(R.string.workspace_watch_title)) },
-            text = { Text(stringResource(R.string.workspace_watch_body, peer?.name.orEmpty(), status.code, share.run.goal.take(180))) },
+            text = { Text(stringResource(R.string.workspace_watch_body, peer?.name.orEmpty(), status.code, share.run.goal.takeWhole(180))) },
             confirmButton = { TextButton({ if (!SelfInputWindow.main.blocksConfirmation()) share.allowView() }) {
                 Text(stringResource(R.string.workspace_once))
             } }, dismissButton = { TextButton(share::stop) { Text(stringResource(R.string.workspace_decline)) } })

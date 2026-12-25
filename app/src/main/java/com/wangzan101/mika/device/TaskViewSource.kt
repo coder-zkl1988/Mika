@@ -1,5 +1,6 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.app.KeyguardManager
 import android.graphics.Bitmap
 import android.os.SystemClock
@@ -278,7 +279,7 @@ internal class TaskViewSource(private val app: IYoungApp, val run: TaskRun, val 
                         )
                     room = reply.required("room")
                     secret = reply.required("key")
-                    address = room!!.take(6)
+                    address = room!!.takeWhole(6)
                 } else {
                     withContext(Dispatchers.IO) { server = TaskViewServer(app, gate) }
                     val socket = requireNotNull(server)

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.Context
@@ -51,7 +52,7 @@ internal class ForegroundScreen(
     fun packages(): List<String?> = service?.let { MainScreenCapture.sourcePackages(it, true)?.toList() ?: listOf(null) }.orEmpty()
 
     private fun problem(): String = when {
-        ended -> "stopped:" + lastBlock.take(20)
+        ended -> "stopped:" + lastBlock.takeWhole(20)
         !access.owns(key) -> "other_session"
         guard.isDeviceLocked -> "locked"
         ScreenAccessibility.instance.value !== service -> "service_changed"

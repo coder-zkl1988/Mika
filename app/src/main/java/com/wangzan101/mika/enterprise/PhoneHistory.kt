@@ -1,5 +1,6 @@
 package com.wangzan101.mika.enterprise
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.net.Uri
 import com.wangzan101.mika.IYoungApp
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
@@ -264,7 +265,7 @@ internal class PhoneHistory(
         val linked = state.value.rows.mapNotNull { it.local }.toSet()
         conversations.list(includeArchived = true).asSequence()
             .filter { it.origin == null && it.id !in linked }
-            .map { LocalChat(it.id, ChatCopy.plainTitle(it.title).take(120), emptyList()) }
+            .map { LocalChat(it.id, ChatCopy.plainTitle(it.title).takeWhole(120), emptyList()) }
             .toList().takeIf { account.state.value.identity == owner }.orEmpty()
     }
 
@@ -321,7 +322,7 @@ internal class PhoneHistory(
                 words.takeIf(String::isNotBlank)?.lineSequence()?.firstOrNull()
             }
             ?: messages.first().files.firstOrNull()?.name
-        disk.queue(local, title.orEmpty().trim().take(160).ifBlank { "WanDot" }, messages, thread, sources)
+        disk.queue(local, title.orEmpty().trim().takeWhole(160).ifBlank { "WanDot" }, messages, thread, sources)
     }
 
     // Read committed snapshots directly, so a slow network request never blocks offline browsing.

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui
 
+import com.wangzan101.mika.core.model.takeWhole
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -122,7 +123,7 @@ internal fun FeishuTaskRow(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
-                    task.string("text").orEmpty().ifBlank { "#" + id.take(8) },
+                    task.string("text").orEmpty().ifBlank { "#" + id.takeWhole(8) },
                     maxLines = if (expanded) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium,
@@ -170,7 +171,7 @@ internal fun FeishuTaskRow(
                             .distinct()
                     if (problems.isNotEmpty())
                         Text(problems.joinToString(" · "), color = MaterialTheme.colorScheme.error)
-                    Text("#" + id.take(8), style = MaterialTheme.typography.labelSmall)
+                    Text("#" + id.takeWhole(8), style = MaterialTheme.typography.labelSmall)
                     if (
                         state in
                             listOf(
@@ -261,7 +262,7 @@ internal fun ScheduleRow(
                 CardFact(
                     listOfNotNull(
                             target.string("name") ?: context.stageLabel(target.string("kind")),
-                            target.string("device_id")?.take(6),
+                            target.string("device_id")?.takeWhole(6),
                         )
                         .joinToString(" · "),
                     if (target.string("kind") == "device") "device" else "cloud",

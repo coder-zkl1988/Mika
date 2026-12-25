@@ -116,7 +116,7 @@ class ExportDocumentBuilder(
             )
         }
 
-        val finalTitle = redact(title.trim().ifEmpty { turns.firstOrNull()?.userText?.take(80) ?: "WanDot" }, content)
+        val finalTitle = redact(title.trim().ifEmpty { turns.firstOrNull()?.userText?.takeWhole(80) ?: "WanDot" }, content)
         return ExportDocument(
             meta = ExportMeta(
                 conversationId = conversationId,

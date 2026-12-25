@@ -1,5 +1,6 @@
 package com.wangzan101.mika.enterprise
 
+import com.wangzan101.mika.core.model.takeWhole
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -200,7 +201,7 @@ internal fun EnterpriseToolsPanel(
                 }
                 val role = pending
                 if (role != null && role.endsWith("_gen")) {
-                    Text(input.take(220))
+                    Text(input.takeWhole(220))
                     IYoungButton(stringResource(R.string.harness_submit) + " · " + stringResource(roleName(role)),
                         { pending = null; submit("create", MediaReceipt(role, UUID.randomUUID().toString(), "unknown")) },
                         size = ButtonSize.Medium)
